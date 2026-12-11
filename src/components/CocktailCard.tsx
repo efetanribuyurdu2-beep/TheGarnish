@@ -8,6 +8,7 @@ import type { Cocktail } from "@/lib/types";
 import { ingredientById } from "@/data/ingredients";
 import { GlassArt } from "./GlassArt";
 import { nameLang } from "@/lib/ui";
+import { seasonById } from "@/lib/seasons";
 
 export function CocktailCard({ c: original, note }: { c: Cocktail; note?: React.ReactNode }) {
   const { pick, favourites, toggleFav, t, zero } = usePrefs();
@@ -25,6 +26,7 @@ export function CocktailCard({ c: original, note }: { c: Cocktail; note?: React.
           <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={84} animate={false} />
         </div>
         {c.world !== "all" && <span className="badge">{c.author ? t("creations") : t("signature")}</span>}
+        {c.season && <span className="badge season">{pick(seasonById(c.season)!.name)}</span>}
         {(native || swapped) && <span className="badge zero" title={native ? t("zeroNative") : t("zeroVersion")}>0%</span>}
         <h3 lang={nameLang(c.name)}>{pick(c.name)}</h3>
         <p className="card-ings">

@@ -92,7 +92,12 @@ export type Glass =
   | "kuksa"
   | "iceglass"
   | "kylix"
-  | "terracotta";
+  | "terracotta"
+  // hot drinks
+  | "toddy";
+
+/** A season laid over every world (src/lib/seasons.ts). */
+export type SeasonId = "yilbasi";
 
 export type Method = "shake" | "dryshake" | "stir" | "build" | "blend" | "swizzle";
 export type Ice = "none" | "cube" | "sphere" | "crushed" | "collins";
@@ -130,4 +135,6 @@ export interface Cocktail {
   moods: Mood[];
   note?: L; // extra step / tip
   author?: string; // user creations
+  season?: SeasonId; // a season's drink (world "all"): on the menus while its season is on
+  hot?: boolean; // served hot (Glögg in its kuksa); every drink in the toddy glass is hot too
 }

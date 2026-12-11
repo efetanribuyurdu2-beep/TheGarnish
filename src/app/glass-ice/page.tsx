@@ -17,6 +17,7 @@ const GLASSES: { g: Glass; color: string; text: L }[] = [
   { g: "wine", color: "#f05a1a", text: { tr: "Spritz'ler ve aromatik uzun içimler için geniş hazne.", en: "A generous bowl for spritzes and aromatic long drinks." } },
   { g: "mug", color: "#efe2b0", text: { tr: "Bakır soğuğu en iyi ileten metal: Moscow Mule buz gibi kalır.", en: "Copper conducts cold best: the Moscow Mule stays icy." } },
   { g: "tiki", color: "#f4d35e", text: { tr: "Polinezya tanrılarından ilham alan seramik kupalar; her bar kendi kupasını yaptırır.", en: "Ceramic mugs inspired by Polynesian gods; every bar commissions its own." } },
+  { g: "toddy", color: "#9a2a1e", text: { tr: "Ayaklı, saplı ve kalın camdan: sıcak şarap ve toddy elini yakmadan içilir, renk görünür kalır.", en: "Footed, handled and thick-walled: mulled wine and toddies stay hot without burning your hand, and their colour stays on show." } },
 ];
 
 const ICE: { name: L; text: L }[] = [

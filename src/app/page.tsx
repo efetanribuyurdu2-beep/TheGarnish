@@ -15,6 +15,8 @@ import { SecretSeal } from "@/components/SecretSeal";
 import { daysLeft, weekId } from "@/lib/secret";
 import { GREETING, HOUR_LINE } from "@/lib/daytime";
 import { usePhase } from "@/lib/useDaytime";
+import { SeasonTeaser } from "@/components/Season";
+import { isClassic } from "@/lib/catalog";
 
 const FEATURES: [string, UIKey, UIKey, string][] = [
   ["/cellar", "nav_cellar", "cellarSub", "❦"],
@@ -46,7 +48,7 @@ export default function Home() {
   const phase = usePhase();
   const w = worldById(world ?? "maison");
   const signatures = COCKTAILS.filter((c) => c.world === w.id);
-  const pool = [...signatures, ...COCKTAILS.filter((c) => c.world === "all")];
+  const pool = [...signatures, ...COCKTAILS.filter(isClassic)];
   const day = Math.floor(Date.now() / 86_400_000);
   const featured = pool[day % pool.length];
 
@@ -78,6 +80,8 @@ export default function Home() {
           <LogoFull />
         </div>
       </section>
+
+      <SeasonTeaser />
 
       <Link href="/secret" className={`secret-teaser ${secrets?.[week] ? "done" : ""}`}>
         <SecretSeal week={week} world={w.id} size={74} uid="home" />

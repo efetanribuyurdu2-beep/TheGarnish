@@ -6,6 +6,7 @@ import { COCKTAILS } from "@/data/cocktails";
 import type { Cocktail, L, Lang, PaletteId, WorldId } from "./types";
 import { DEFAULT_PARTY, type PartyPlan } from "./party";
 import { tr as translate, type UIKey } from "./ui";
+import { badgeKey, seasonById } from "./seasons";
 
 interface Prefs {
   world: WorldId | null;
@@ -21,12 +22,13 @@ interface Prefs {
   sfx: boolean; // transition sound effects (independent of the music)
   party: PartyPlan; // the party planner's guest list and drinks
   secrets: Record<string, { ing: string; date: string }>; // weekly secret ingredient seals: "2026-W45" -> earned
+  badges: Record<string, string>; // season badges for the Journal: "yilbasi-2027" -> ISO date earned
 }
 
 export type StampKind = "arrival" | "tasting" | "master";
 export const STAMP_KINDS: StampKind[] = ["arrival", "tasting", "master"];
 
-const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {} };
+const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {}, badges: {} };
 const KEY = "garnish:prefs:v1";
 
 interface Ctx extends Prefs {
@@ -44,6 +46,9 @@ interface Ctx extends Prefs {
   /** Press this week's wax seal (the secret ingredient challenge). */
   sealSecret: (week: string, ing: string) => void;
   freshSecret: string | null; // the week just sealed (for the toast)
+  /** Earn a season's badge (saving one of its drinks while it is on). */
+  earnBadge: (key: string) => void;
+  freshBadge: string | null; // the badge just earned (for the toast)
   /** Travel to a world with its themed transition (the world swaps while the screen is covered). */
   travel: (to: WorldId, patch?: Partial<Prefs>) => void;
   transit: { to: WorldId; from: WorldId | null; phase: "in" | "out" } | null;
@@ -119,6 +124,15 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const [freshBadge, setFreshBadge] = useState<string | null>(null);
+  const earnBadge = useCallback((key: string) => {
+    setPrefs((p) => {
+      if (p.badges?.[key]) return p;
+      setTimeout(() => setFreshBadge(key), 0);
+      return { ...p, badges: { ...p.badges, [key]: new Date().toISOString() } };
+    });
+  }, []);
+
   // arriving in a world stamps the passport
   useEffect(() => {
     if (ready && prefs.world) stamp(prefs.world, "arrival");
@@ -150,6 +164,9 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
     toggle("favourites")(id);
     const c = COCKTAILS.find((x) => x.id === id);
     if (adding && c && c.world !== "all") stamp(c.world, "tasting");
+    // a season's drink saved while its season is on earns the season's badge
+    const season = c?.season && document.documentElement.dataset.season === c.season ? seasonById(c.season) : undefined;
+    if (adding && season) earnBadge(badgeKey(season));
   };
 
   const value = useMemo<Ctx>(
@@ -168,14 +185,17 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
       clearFresh: () => {
         setFresh(null);
         setFreshSecret(null);
+        setFreshBadge(null);
       },
       sealSecret,
       freshSecret,
+      earnBadge,
+      freshBadge,
       travel,
       transit,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [prefs, ready, gate, set, fresh, stamp, travel, transit, sealSecret, freshSecret],
+    [prefs, ready, gate, set, fresh, stamp, travel, transit, sealSecret, freshSecret, earnBadge, freshBadge],
   );
 
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;

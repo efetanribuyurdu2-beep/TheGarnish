@@ -7,16 +7,36 @@ import { usePrefs } from "@/lib/prefs";
 import { PassportStamp } from "./PassportStamp";
 import { SecretSeal } from "./SecretSeal";
 import { ingredientById } from "@/data/ingredients";
+import { seasonById } from "@/lib/seasons";
+import { SeasonBadge } from "./Season";
 
 /** "Your passport has been stamped": a stamp slams down in the corner for a few seconds. */
 export function StampToast() {
-  const { fresh, clearFresh, t, pick, lang, stamps, freshSecret, secrets, world } = usePrefs();
+  const { fresh, clearFresh, t, pick, lang, stamps, freshSecret, secrets, world, freshBadge } = usePrefs();
 
   useEffect(() => {
-    if (!fresh && !freshSecret) return;
+    if (!fresh && !freshSecret && !freshBadge) return;
     const timer = setTimeout(clearFresh, 4200);
     return () => clearTimeout(timer);
-  }, [fresh, freshSecret, clearFresh]);
+  }, [fresh, freshSecret, freshBadge, clearFresh]);
+
+  const badgeSeason = freshBadge ? seasonById(freshBadge.split("-")[0]) : undefined;
+  if (freshBadge && badgeSeason) {
+    const year = Number(freshBadge.split("-")[1]);
+    return (
+      <Link href="/season" className="stamp-toast" onClick={clearFresh} key={freshBadge}>
+        <span className="stamp-toast-art">
+          <SeasonBadge season={badgeSeason} year={year} lang={lang} size={78} ink="#9a7424" />
+        </span>
+        <span>
+          <b>{t("seasonBadgeToast")}</b>
+          <small>
+            {pick(badgeSeason.name)} · {year}
+          </small>
+        </span>
+      </Link>
+    );
+  }
 
   if (freshSecret) {
     const ing = ingredientById(secrets[freshSecret]?.ing ?? "");

@@ -1101,6 +1101,22 @@ select.input {
     opacity: 0;
   }
 }
+/* steam over a hot drink (toddy glass): rises and fades, slowly */
+.glass-art .steam path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: steam 3.6s ease-in-out infinite;
+}
+.glass-art .steam path:nth-child(2) { animation-delay: 1.2s; }
+.glass-art .steam path:nth-child(3) { animation-delay: 2.4s; }
+@keyframes steam {
+  0% { transform: translateY(6px) scaleY(0.7); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-6px) scaleY(1.1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-art .steam path { animation: none; }
+}
 
 /* ─────────────────────────────── Detail pages */
 .detail {
@@ -5056,3 +5072,100 @@ body.sheet-open { overflow: hidden; }
 .music-source button { flex: 1; padding: 7px 8px; font-size: 0.76rem; }
 .music-pop.src-synth .spotify-host { display: none; }
 .music-vol { margin-top: 10px; }
+
+/* ─────────────────────────────── SEASONS
+   <html data-season="yilbasi"> from the visitor's date (src/lib/seasons.ts). A layer over
+   every world, coloured by the world's own tokens: never nine designs. The garland sits
+   behind the content (z-index 0, like .daylight), just under the header; the lights
+   twinkle with opacity only, and the whole layer hides while a world transition plays. */
+.season-layer { position: fixed; left: 0; right: 0; top: 62px; height: 110px; z-index: 0; pointer-events: none; transition: opacity 1.2s ease; }
+.season-layer.off { visibility: hidden; opacity: 0; transition: none; }
+.sl-wire { position: absolute; inset: 0 0 auto; width: 100%; height: 100px; overflow: visible; }
+.sl-wire path { fill: none; stroke: color-mix(in srgb, var(--ink) 34%, transparent); stroke-width: 1.2px; }
+.sl-bulb {
+  position: absolute; width: 7px; height: 10px; margin-left: -3.5px; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background: var(--accent);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 16px 3px color-mix(in srgb, var(--accent) 28%, transparent);
+  animation: sl-twinkle 3.4s ease-in-out infinite;
+}
+.sl-bulb::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 3.5px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 55%, #000); }
+.sl-bulb[data-c="1"] { background: var(--accent2); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--accent2) 60%, transparent), 0 0 16px 3px color-mix(in srgb, var(--accent2) 22%, transparent); }
+.sl-bulb[data-c="2"] { background: #fff4d8; box-shadow: 0 0 6px 1px rgba(255, 236, 190, 0.6), 0 0 16px 3px rgba(255, 236, 190, 0.22); }
+@keyframes sl-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+/* the world's emblem hangs on a thread from the two middle swags */
+.sl-pendant { position: absolute; width: 30px; height: calc(30px + var(--h)); margin-left: -15px; }
+.sl-pendant::before { content: ""; position: absolute; left: 50%; top: 0; height: var(--h); border-left: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.sl-pendant::after { content: ""; position: absolute; left: 0; bottom: 0; width: 30px; height: 30px; background: var(--emblem) center / contain no-repeat; opacity: 0.85; }
+@media (max-width: 1100px) { .sl-pendant { display: none; } }
+@media (max-width: 600px) {
+  .season-layer { top: 54px; }
+  .sl-bulb:nth-child(even) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sl-bulb { animation: none; } }
+@media print { .season-layer { display: none; } }
+
+/* season badge on cards and the Garnish menu */
+.badge.season { border-style: dashed; }
+.cocktail-card .badge.season + .badge.zero { margin-left: 6px; }
+.gm-season .gm-name::after { content: " ✦"; color: var(--accent); }
+
+/* the medal (prefs.badges) */
+.season-badge { flex: none; }
+.season-badge.unearned { opacity: 0.42; }
+
+/* home: the host's line and the way to the season's menu */
+.season-teaser {
+  position: relative; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  max-width: 760px; margin: 10px auto 0; padding: 16px 24px 16px 18px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface) 70%);
+  border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.season-teaser:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -24px var(--accent); }
+.season-teaser > span:nth-child(2) { display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px; min-width: 0; }
+.season-teaser b { font-family: var(--font-prose, var(--font-display)); font-weight: 400; font-style: italic; font-size: 1.05rem; line-height: 1.45; }
+.season-teaser-go { color: var(--accent); font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
+.season-teaser + .secret-teaser { margin-top: 14px; }
+
+/* the season's page */
+.season-hero { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 40px; align-items: center; max-width: 980px; margin: 8px auto 0; }
+.season-side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.season-host { margin: 0; padding: 4px 0 4px 22px; border-left: 2px solid var(--accent); }
+.season-host p { margin: 8px 0 0; font-family: var(--font-prose, var(--font-display)); font-style: italic; font-size: 1.3rem; line-height: 1.5; }
+.season-task { display: flex; align-items: center; gap: 18px; padding: 16px 20px 16px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.season-task p { margin: 4px 0 0; }
+.season-past { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 760px) {
+  .season-hero { grid-template-columns: minmax(0, 1fr); gap: 26px; justify-items: center; }
+  .season-side { width: 100%; }
+  .season-host p { font-size: 1.12rem; }
+}
+
+/* the poster: drawn frame, garland and fireworks; the type is the world's */
+.season-poster {
+  position: relative; margin: 0; width: 100%; max-width: 340px; aspect-ratio: 3 / 4; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--accent) 16%, var(--surface2)), var(--bg) 75%);
+  border-radius: var(--radius); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+.sp-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sp-frame { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+.sp-frame.thin { stroke-width: 0.6; opacity: 0.6; }
+.sp-wire { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 0.8; }
+.sp-bulb.c0 { fill: var(--accent); }
+.sp-bulb.c1 { fill: var(--accent2); }
+.sp-bulb.c2 { fill: #fff4d8; }
+.sp-burst line { stroke-width: 1.3; }
+.sp-burst.a line { stroke: var(--accent); }
+.sp-burst.a circle { fill: var(--accent); }
+.sp-burst.b line { stroke: var(--accent2); opacity: 0.8; }
+.sp-burst.b circle { fill: var(--accent2); opacity: 0.8; }
+.sp-rule { stroke: var(--accent); stroke-width: 0.8; }
+.sp-thread { stroke: color-mix(in srgb, var(--accent) 60%, transparent); stroke-width: 0.8; }
+.sp-emblem { position: absolute; left: 50%; top: 14.5%; width: 30px; height: 30px; margin-left: -15px; background: var(--emblem) center / contain no-repeat; opacity: 0.9; }
+.season-poster figcaption {
+  position: absolute; inset: auto 0 6%; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 0 12%;
+}
+.sp-kicker { font-size: 0.62rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.sp-title { font-family: var(--font-display); font-weight: var(--display-weight, 500); letter-spacing: var(--display-spacing); text-transform: var(--display-case, none); font-size: 1.7rem; line-height: 1.05; color: var(--ink); }
+.sp-year { font-family: var(--font-brand); font-weight: 600; font-size: 3.6rem; line-height: 1; letter-spacing: 0.04em; color: var(--accent); }
+.sp-foot { margin-top: 8px; font-size: 0.66rem; letter-spacing: 0.3em; color: var(--muted); }
