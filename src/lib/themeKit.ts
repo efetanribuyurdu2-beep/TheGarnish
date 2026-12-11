@@ -393,9 +393,20 @@ function kitVars(k: Kit) {
   ].join(";");
 }
 
-/** CSS that attaches every world's kit to [data-world] and to the gate cards. */
-export function themeCSS(): string {
-  return (Object.keys(KITS) as WorldId[])
+/**
+ * CSS that attaches the worlds' kits to [data-world] and to the cross-world cards (`.wc-<id>`:
+ * the gate, /worlds, the passport, the transition). Every world when none is named.
+ * Served as static files, one per world (/theme/<id>.css) and all of them (/theme/all.css).
+ */
+export function themeCSS(worlds?: WorldId[]): string {
+  return (worlds ?? (Object.keys(KITS) as WorldId[]))
     .map((id) => `[data-world="${id}"],.wc-${id}{${kitVars(KITS[id])}}`)
     .join("\n");
+}
+
+/** A short hash of every world's theme: the stylesheets' addresses carry it, so browsers keep them until it changes. */
+export function themeVersion(): string {
+  let h = 2166136261;
+  for (const ch of themeCSS()) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return (h >>> 0).toString(36);
 }

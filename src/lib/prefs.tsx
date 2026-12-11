@@ -3,10 +3,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { playTransitionSfx } from "./sfx";
 import { COCKTAILS } from "@/data/cocktails";
-import type { Cocktail, L, Lang, PaletteId, WorldId } from "./types";
+import type { Cocktail, L, Lang, PaletteId, SeasonId, WorldId } from "./types";
 import { DEFAULT_PARTY, type PartyPlan } from "./party";
 import { tr as translate, type UIKey } from "./ui";
 import { badgeKey, seasonById } from "./seasons";
+import { COOKIE, cookieLine, encodeShown, type Shown } from "./prefsCookie";
 
 interface Prefs {
   world: WorldId | null;
@@ -32,7 +33,10 @@ const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: 
 const KEY = "garnish:prefs:v1";
 
 interface Ctx extends Prefs {
+  /** localStorage has been read: favourites, My Bar, creations, stamps… are the visitor's (before it, the server's defaults) */
   ready: boolean;
+  /** the season the server saw from its date (useSeason starts from it, then reads the visitor's own date) */
+  serverSeason: SeasonId | undefined;
   gate: boolean;
   openGate: (open: boolean) => void;
   set: (patch: Partial<Prefs>) => void;
@@ -60,21 +64,23 @@ export const TRANSIT_OUT = 1050;
 
 const PrefsContext = createContext<Ctx | null>(null);
 
-function load(): Prefs {
+/** The saved preferences; a first visit keeps what the server drew (its language comes from the browser's Accept-Language). */
+function load(first: Prefs): Prefs {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) {
-      const lang: Lang = navigator.language?.toLowerCase().startsWith("tr") ? "tr" : "en";
-      return { ...DEFAULTS, lang };
-    }
+    if (!raw) return first;
     return { ...DEFAULTS, ...JSON.parse(raw) };
   } catch {
-    return DEFAULTS;
+    return first;
   }
 }
 
-export function PrefsProvider({ children }: { children: React.ReactNode }) {
-  const [prefs, setPrefs] = useState<Prefs>(DEFAULTS);
+/**
+ * `initial` is what the server drew the page for (the `garnish` cookie, see prefsCookie.ts):
+ * the first render matches the server's HTML exactly, then localStorage fills in the rest.
+ */
+export function PrefsProvider({ children, initial, season }: { children: React.ReactNode; initial: Shown; season?: SeasonId }) {
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ ...DEFAULTS, ...initial }));
   const [ready, setReady] = useState(false);
   const [gate, openGate] = useState(false);
   const [fresh, setFresh] = useState<Ctx["fresh"]>(null);
@@ -85,7 +91,7 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
   }, [prefs.sfx]);
 
   useEffect(() => {
-    setPrefs(load());
+    setPrefs((p) => load(p));
     setReady(true);
   }, []);
 
@@ -100,6 +106,9 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
     html.dataset.world = prefs.world ?? "maison";
     html.dataset.palette = prefs.palette;
     html.lang = prefs.lang;
+    // the server draws the next page in this world and language
+    const shown: Shown = { world: prefs.world, palette: prefs.palette, lang: prefs.lang, zero: prefs.zero };
+    if (!document.cookie.split("; ").includes(`${COOKIE}=${encodeShown(shown)}`)) document.cookie = cookieLine(shown);
   }, [prefs, ready]);
 
   const set = useCallback((patch: Partial<Prefs>) => setPrefs((p) => ({ ...p, ...patch })), []);
@@ -173,6 +182,7 @@ export function PrefsProvider({ children }: { children: React.ReactNode }) {
     () => ({
       ...prefs,
       ready,
+      serverSeason: season,
       gate,
       openGate,
       set,

@@ -16,6 +16,7 @@ import { badgeKey, daysToEnd, seasonYear, type Season } from "@/lib/seasons";
 import { useSeason } from "@/lib/useSeason";
 import type { Lang, WorldId } from "@/lib/types";
 import { nameLang } from "@/lib/ui";
+import { cos, sin } from "@/lib/trig";
 
 // ── the garland: four swags across the screen, seven lights on each
 const SWAGS = 4;
@@ -64,7 +65,7 @@ export function SeasonBadge({ season, year, lang, size = 78, ink = "var(--accent
       {Array.from({ length: 12 }, (_, i) => {
         const a = (i * Math.PI) / 6;
         const r = i % 2 ? 10 : 13;
-        return <line key={i} x1={50 + Math.cos(a) * 5} y1={32 + Math.sin(a) * 5} x2={50 + Math.cos(a) * r} y2={32 + Math.sin(a) * r} stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />;
+        return <line key={i} x1={50 + cos(a) * 5} y1={32 + sin(a) * 5} x2={50 + cos(a) * r} y2={32 + sin(a) * r} stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />;
       })}
       <circle cx="50" cy="32" r="2" fill="currentColor" />
       <text x="50" y="66" textAnchor="middle" fontSize="21" fill="currentColor" style={{ fontFamily: "var(--font-brand)", fontWeight: 600 }}>
@@ -88,8 +89,8 @@ function Burst({ x, y, r, rays, cls }: { x: number; y: number; r: number; rays: 
         const r1 = r * (long ? 1 : 0.72);
         return (
           <g key={i}>
-            <line x1={x + Math.cos(a) * r0} y1={y + Math.sin(a) * r0} x2={x + Math.cos(a) * r1} y2={y + Math.sin(a) * r1} strokeLinecap="round" />
-            <circle cx={x + Math.cos(a) * (r1 + 4)} cy={y + Math.sin(a) * (r1 + 4)} r={long ? 1.6 : 1.1} />
+            <line x1={x + cos(a) * r0} y1={y + sin(a) * r0} x2={x + cos(a) * r1} y2={y + sin(a) * r1} strokeLinecap="round" />
+            <circle cx={x + cos(a) * (r1 + 4)} cy={y + sin(a) * (r1 + 4)} r={long ? 1.6 : 1.1} />
           </g>
         );
       })}

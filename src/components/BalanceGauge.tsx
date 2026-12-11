@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { usePrefs } from "@/lib/prefs";
 import type { WorldId } from "@/lib/types";
+import { cos, sin } from "@/lib/trig";
 
 /**
  * The balance dial (tart ← balanced → sweet), crafted differently in every world:
@@ -11,7 +12,7 @@ import type { WorldId } from "@/lib/types";
  */
 const CX = 100;
 const CY = 108;
-const pol = (a: number, r: number) => [CX + r * Math.sin((a * Math.PI) / 180), CY - r * Math.cos((a * Math.PI) / 180)];
+const pol = (a: number, r: number) => [CX + r * sin((a * Math.PI) / 180), CY - r * cos((a * Math.PI) / 180)];
 const arc = (a0: number, a1: number, r: number) => {
   const [x0, y0] = pol(a0, r);
   const [x1, y1] = pol(a1, r);

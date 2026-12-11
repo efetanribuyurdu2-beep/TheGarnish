@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { COCKTAILS } from "@/data/cocktails";
 import { INGREDIENTS } from "@/data/ingredients";
 import { usePrefs } from "@/lib/prefs";
+import { useHydrated } from "@/lib/useHydrated";
 
 const READY = "garnish:offline-ready";
 const PAGES = ["/", "/cocktails", "/book", "/cellar", "/atelier", "/lineage", "/concierge", "/bar", "/party", "/secret", "/season", "/glass-ice", "/games", "/passport", "/worlds", "/defter", "/collection", "/offline"];
@@ -32,7 +33,7 @@ export function OfflineKit() {
   const { t } = usePrefs();
   const [state, setState] = useState<{ done: number; total: number } | null>(null);
   const [ready, setReady] = useState<string | null>(null);
-  const supported = typeof navigator !== "undefined" && "serviceWorker" in navigator;
+  const supported = useHydrated() && "serviceWorker" in navigator;
 
   useEffect(() => {
     try {

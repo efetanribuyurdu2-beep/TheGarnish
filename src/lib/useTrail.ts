@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
 import { canGoBack, parentOf, step } from "./nav";
+import { NAV_KEY } from "./prefsCookie";
 
 /**
  * The tab's trail of pages (see nav.ts) and the back button's action: back when the
@@ -47,7 +48,14 @@ export function useTrail() {
       // a fresh visit (a link from outside, a typed address) starts a new trail; a reload keeps it
       first.current = false;
       const nav = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
-      trail = step(nav && nav.type !== "navigate" ? read() : [], path, nav?.type === "back_forward");
+      let type = nav?.type ?? "navigate";
+      try {
+        // the boot script reloaded once to bring the cookie up to date: go by the visit it replaced
+        const was = sessionStorage.getItem(NAV_KEY);
+        if (was) type = was as NavigationTimingType;
+        sessionStorage.removeItem(NAV_KEY);
+      } catch {}
+      trail = step(type !== "navigate" ? read() : [], path, type === "back_forward");
     } else if (upTo === path) {
       // gone up, not back: the page we left is not behind this one
       trail = [path];

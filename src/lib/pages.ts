@@ -1,0 +1,45 @@
+import type { L } from "./types";
+import type { UIKey } from "./ui";
+
+/**
+ * Every page, in the three groups of the Garnish menu (GarnishMenu.tsx). The same lines give
+ * each page its title and description for search engines (pageMeta in serverPrefs.ts).
+ */
+export type Item = [href: string, key: UIKey, sub: L];
+const l = (tr: string, en: string): L => ({ tr, en });
+
+export const GROUPS: { title: L; items: Item[] }[] = [
+  {
+    title: l("Bar", "The bar"),
+    items: [
+      ["/cocktails", "nav_cocktails", l("Bu dünyanın menüsü", "This world's menu")],
+      ["/season", "nav_season", l("Mevsimin menüsü, afişi ve rozeti", "The season's menu, poster and badge")],
+      ["/book", "nav_book", l("Herkesin bildiği klasikler", "The classics everyone knows")],
+      ["/atelier", "nav_atelier", l("Kendi kokteylini yap", "Make your own cocktail")],
+      ["/bar", "nav_bar", l("Evdeki şişelerle ne yapılır", "What your bottles can make")],
+      ["/party", "nav_party", l("Kalabalığa toplu tarif ve alışveriş listesi", "Batches and a shopping list for a crowd")],
+    ],
+  },
+  {
+    title: l("Keşif", "Discover"),
+    items: [
+      ["/cellar", "nav_cellar", l("212 malzeme, tadım notlarıyla", "212 ingredients, with tasting notes")],
+      ["/lineage", "nav_lineage", l("Kokteyllerin soy ağacı", "The family tree of cocktails")],
+      ["/glass-ice", "nav_glass", l("Kadeh, buz ve garnitür", "Glass, ice and garnish")],
+      ["/concierge", "nav_concierge", l("Ruh haline göre öneri", "A suggestion for your mood")],
+      ["/secret", "nav_secret", l("Mühürlü zarf, her pazartesi yenisi", "A sealed envelope, a new one every Monday")],
+    ],
+  },
+  {
+    title: l("Yolculuk", "The journey"),
+    items: [
+      ["/defter", "nav_journal", l("Kaydettiklerin, imzaların ve rozetlerin", "Your saved drinks, signatures and badges")],
+      ["/worlds", "nav_worlds", l("Başka bir dünyaya geç", "Travel to another world")],
+      ["/passport", "nav_passport", l("Damgaların ve vizelerin", "Your stamps and visas")],
+      ["/games", "nav_games", l("Her dünyanın oyunu", "A game in every world")],
+      ["/collection", "nav_collection", l("Kaydettiklerin, basılı menü", "Your saved drinks, a printable menu")],
+    ],
+  },
+];
+
+export const PAGE_ITEMS: Item[] = GROUPS.flatMap((g) => g.items);
