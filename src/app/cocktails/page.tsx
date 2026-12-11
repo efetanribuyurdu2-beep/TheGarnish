@@ -5,7 +5,7 @@ import { CocktailCard } from "@/components/CocktailCard";
 import { MOODS, ROOTS } from "@/data/cocktails";
 import { ingredientById } from "@/data/ingredients";
 import { worldById } from "@/data/worlds";
-import { visibleCocktails } from "@/lib/catalog";
+import { isClassic, visibleCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import type { Mood, Root } from "@/lib/types";
 import { Ornament } from "@/components/Ornament";
@@ -41,7 +41,7 @@ export default function CocktailsPage() {
   const list = useMemo(() => {
     const needle = q.trim().toLocaleLowerCase();
     return visibleCocktails(world, creations).filter((c) => {
-      if (scope === "classics" && c.world !== "all") return false;
+      if (scope === "classics" && !isClassic(c)) return false;
       if (scope === "signature" && c.world === "all") return false;
       if (root && c.root !== root) return false;
       if (mood && !c.moods.includes(mood)) return false;

@@ -7,11 +7,11 @@ import { GlassArt } from "@/components/GlassArt";
 import { Ornament } from "@/components/Ornament";
 import { worldById } from "@/data/worlds";
 import { analyse } from "@/lib/balance";
-import { findCocktail, visibleCocktails } from "@/lib/catalog";
+import { findCocktail, isClassic, visibleCocktails } from "@/lib/catalog";
 import { batchFor, DEFAULT_PARTY, drinksFor, garnishesFor, iceFor, MAX_DRINKS, servingsFor, shoppingList, type Batch, type PartyPlan, type Role } from "@/lib/party";
 import { usePrefs } from "@/lib/prefs";
 import type { L, Lang, WorldId } from "@/lib/types";
-import { formatAmount, GLASS_LABEL, nameLang } from "@/lib/ui";
+import { formatAmount, GLASS_LABEL, isHot, nameLang } from "@/lib/ui";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 
@@ -78,6 +78,9 @@ const METHOD_NOTE: Record<string, L> = {
   blend: l("Tabanı önceden karıştır; blender'da dörder kadehlik turlarla buzla çek.", "Mix the base ahead; blend with ice four glasses at a time."),
   swizzle: l("Hepsini önceden karıştır; kırık buzla dolu bardağa dök ve swizzle çubuğuyla buğulanana kadar çevir.", "Batch everything; pour over crushed ice and swizzle until the glass frosts."),
 };
+const HOT_NOTE = l("Hepsini bir tencerede karıştır; misafirler gelmeden kısık ateşte buğusu çıkana kadar ısıt, kaynatma. Isıtılmış kadehe kepçeyle dök.", "Mix it all in a pan; before the guests arrive warm it on a low flame until it steams, never to a boil. Ladle into warmed glasses.");
+const NEAT_NOTE = l("Tabanı önceden karıştır, soğuk tut. Buz yok: soğutulmuş kadehe dök, köpüklüyü en son ekle.", "Mix the base ahead and keep it cold. No ice: pour into a chilled glass, add the bubbles last.");
+const noteFor = (b: Batch): L => (isHot(b.c) ? HOT_NOTE : b.method === "build" && b.c.ice === "none" ? NEAT_NOTE : METHOD_NOTE[b.method]);
 
 function stepper(value: number, set: (n: number) => void, min: number, max: number, label: string) {
   return (
@@ -134,7 +137,7 @@ export default function PartyPage() {
     [T.mine, pickable.filter((c) => c.author)],
     [T.favs, pickable.filter((c) => !c.author && favourites.includes(c.id))],
     [T.here, pickable.filter((c) => !c.author && !favourites.includes(c.id) && c.world === world)],
-    [T.classics, pickable.filter((c) => !c.author && !favourites.includes(c.id) && c.world === "all")],
+    [T.classics, pickable.filter((c) => !c.author && !favourites.includes(c.id) && isClassic(c))],
   ];
   const full = plan.drinks.length >= MAX_DRINKS;
 
@@ -315,7 +318,7 @@ function BatchCard({ b, lang, p }: { b: Batch; lang: Lang; p: (x: L, v?: Record<
         <h3 lang={nameLang(b.c.name)}>{name}</h3>
         <span className="pt-count">× {b.servings}</span>
       </header>
-      <p className="muted pt-note">{p(METHOD_NOTE[b.method])}</p>
+      <p className="muted pt-note">{p(noteFor(b))}</p>
       {ROLE_ORDER.map((role) => {
         const list = rows(role);
         if (!list.length && !(role === "batch" && b.water)) return null;
@@ -365,9 +368,12 @@ function timeline(batches: Batch[], spheres: boolean, lang: Lang): [L, L[]][] {
   const before: L[] = [l("Buzu al ya da teslim al; kovaları doldur.", "Buy or collect the ice; fill the buckets.")];
   if (anyFresh) before.push(l("Narenciyeyi sık (en fazla 4 saat önce), süz ve karışımlara ekle.", "Squeeze the citrus (no more than 4 hours ahead), strain and add to the batches."));
   before.push(l("Garnitürleri kes, nemli bezle örtüp soğukta tut.", "Cut the garnishes, cover with a damp cloth and keep cold."));
-  const hour: L[] = [l("Bardakları dondurucuya ya da buzlu suya koy.", "Put the glasses in the freezer or in iced water.")];
+  const hour: L[] = batches.some((b) => !isHot(b.c)) ? [l("Bardakları dondurucuya ya da buzlu suya koy.", "Put the glasses in the freezer or in iced water.")] : [];
   if (anyTop) hour.push(l("Köpüklüleri buzdolabının en soğuk rafına al.", "Move the sparkling bottles to the coldest shelf."));
+  const hot = batches.filter((b) => isHot(b.c)).map((b) => b.c.name[lang]).join(", ");
+  if (hot) hour.push(l(`${hot}: tencerede kısık ateşte ısıt, buğulu tut; kaynatma.`, `${hot}: warm in a pan on a low flame and keep it steaming; never boil.`));
   const serve: L[] = [];
+  if (hot) serve.push(l("Sıcaklar: kadehi sıcak suyla ısıt, tencereden kepçeyle doldur.", "Hot drinks: warm the glass with hot water and ladle from the pan."));
   if (has(["stir"])) serve.push(l("Karıştırılanlar: dondurucudan doğrudan bardağa.", "Stirred: straight from the freezer into the glass."));
   if (has(["shake", "dryshake"])) serve.push(l("Çalkalananlar: ölçülü karışım + buz, 12 saniye.", "Shaken: measured batch + ice, 12 seconds."));
   if (anyServe) serve.push(l("Yumurta akı, krema ya da naneyi her kadehte ayrıca ekle.", "Add egg white, cream or mint to each glass separately."));

@@ -234,6 +234,22 @@ const dict = {
   sharedFrom: { tr: "{world} dünyasında dökülmüş.", en: "Poured in the {world} world." },
   addToMine: { tr: "İmzalarıma ekle", en: "Add to my signatures" },
   sharedMissing: { tr: "Bu paylaşım bağlantısı okunamadı.", en: "This share link could not be read." },
+  // seasons (src/lib/seasons.ts)
+  nav_season: { tr: "Mevsim", en: "The season" },
+  seasonMenu: { tr: "Mevsimin menüsü", en: "The season's menu" },
+  seasonOpen: { tr: "Menüyü aç", en: "Open the menu" },
+  seasonDays: { tr: "{n} gün kaldı", en: "{n} days left" },
+  seasonLastDay: { tr: "Son gün", en: "The last day" },
+  seasonNewYear: { tr: "Yeni yıla {n} gün", en: "{n} days to the new year" },
+  seasonNewYearEve: { tr: "Bu gece yeni yıl", en: "The new year is tonight" },
+  seasonNewYearDay: { tr: "Mutlu yıllar", en: "Happy New Year" },
+  seasonHost: { tr: "Ev sahibinden", en: "From your host" },
+  seasonTask: { tr: "Rozet", en: "The badge" },
+  seasonEarned: { tr: "Rozet senin. Her yılın rozeti bu sayfada saklanır.", en: "The badge is yours. Every year's badge is kept on this page." },
+  seasonBadgeToast: { tr: "Mevsim rozeti işlendi", en: "Season badge earned" },
+  seasonClosed: { tr: "Bu mevsim kapandı. {name} {n} gün sonra yeniden açılıyor; tarifler burada.", en: "This season is over. {name} opens again in {n} days; the recipes are here." },
+  seasonPoster: { tr: "Mevsimin afişi", en: "The season's poster" },
+  seasonZero: { tr: "Alkolsüz", en: "Alcohol-free" },
 } as const;
 
 export type UIKey = keyof typeof dict;
@@ -270,6 +286,26 @@ export const METHOD_STEPS: Record<string, { tr: string[]; en: string[] }> = {
   },
 };
 
+/** Built drinks served without ice (Kir Royal, Champagne Cocktail): the glass is chilled, not filled with ice. */
+const BUILD_NEAT = {
+  tr: ["Bardağı önceden soğut.", "Malzemeleri sırayla doğrudan bardağa ekle, köpüklüleri en son.", "Gerekirse bar kaşığıyla bir kez, nazikçe karıştır."],
+  en: ["Chill the glass first.", "Add the ingredients directly to the glass, sparkling ones last.", "If it needs it, one gentle stir with a bar spoon."],
+};
+/** Hot drinks (toddy glass): a warmed glass, steaming but never boiled. */
+const HOT_STEPS = {
+  tr: ["Kadehi sıcak suyla ısıt, suyu dök.", "Malzemeleri ısınmış kadehe ekle; sıcak olanlar buğulu olsun ama kaynamasın.", "Bir kez karıştır, hemen servis et."],
+  en: ["Warm the glass with hot water, then empty it.", "Add the ingredients to the warmed glass; the hot ones should steam but never boil.", "Stir once and serve at once."],
+};
+export const HOT_ICE = { tr: "Buzsuz, sıcak servis", en: "No ice, served hot" };
+export const isHot = (c: { glass: string; hot?: boolean }) => !!c.hot || c.glass === "toddy";
+
+/** The steps a drink's page shows: its method's, unless it is hot or built without ice. */
+export function stepsFor(c: { method: string; ice: string; glass: string; hot?: boolean }, lang: Lang): string[] {
+  if (isHot(c)) return HOT_STEPS[lang];
+  if (c.method === "build" && c.ice === "none") return BUILD_NEAT[lang];
+  return (METHOD_STEPS[c.method] ?? METHOD_STEPS.build)[lang];
+}
+
 export const GLASS_LABEL: Record<string, { tr: string; en: string }> = {
   coupe: { tr: "Coupe", en: "Coupe" },
   martini: { tr: "Martini bardağı", en: "Martini glass" },
@@ -296,6 +332,7 @@ export const GLASS_LABEL: Record<string, { tr: string; en: string }> = {
   iceglass: { tr: "Buzdan bardak", en: "Glass of ice" },
   kylix: { tr: "Kylix (Yunan kadehi)", en: "Kylix (Greek cup)" },
   terracotta: { tr: "Terakota kupa", en: "Terracotta cup" },
+  toddy: { tr: "Sıcak içki kadehi", en: "Toddy glass" },
 };
 
 /** Vessels that belong to a world: shown first in that world's bar. */

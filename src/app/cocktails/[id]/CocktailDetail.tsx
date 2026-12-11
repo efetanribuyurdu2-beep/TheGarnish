@@ -11,12 +11,13 @@ import { worldById } from "@/data/worlds";
 import { analyse } from "@/lib/balance";
 import { childrenOf, findCocktail, visibleCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
-import { GLASS_LABEL, ICE_LABEL, METHOD_STEPS, nameLang } from "@/lib/ui";
+import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor } from "@/lib/ui";
 import { isZeroCocktail, pour } from "@/lib/zero";
 import { Echo } from "@/components/Echo";
 import { SharePanel } from "@/components/SharePanel";
 import type { Cocktail } from "@/lib/types";
 import { explain, ROLE_LABEL } from "@/lib/why";
+import { seasonById } from "@/lib/seasons";
 
 /** `shared`: a recipe that arrived by link (see /r/[code]); `initialZero`: the version it was shared in. */
 export function CocktailDetail({ id, shared, initialZero }: { id: string; shared?: Cocktail; initialZero?: boolean }) {
@@ -62,7 +63,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
       {sharing && <SharePanel cocktail={original} zero={wantZero && !native} onClose={closeShare} />}
       <div>
         <span className="eyebrow">
-          {c.author === "shared" ? t("signature") : c.author ? t("creations") : c.world === "all" ? t("classics") : pick(worldById(c.world).collection)}
+          {c.author === "shared" ? t("signature") : c.author ? t("creations") : c.season ? pick(seasonById(c.season)!.name) : c.world === "all" ? t("classics") : pick(worldById(c.world).collection)}
         </span>
         <h1 lang={nameLang(c.name)}>{pick(c.name)}</h1>
         <Echo text={pick(c.name)} />
@@ -85,7 +86,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
         <dl className="facts">
           <div><dt>{t("origin")}</dt><dd>{pick(c.origin)}</dd></div>
           <div><dt>{t("glass")}</dt><dd>{pick(GLASS_LABEL[c.glass])}</dd></div>
-          <div><dt>{t("ice")}</dt><dd>{pick(ICE_LABEL[c.ice])}</dd></div>
+          <div><dt>{t("ice")}</dt><dd>{pick(isHot(c) ? HOT_ICE : ICE_LABEL[c.ice])}</dd></div>
           <div><dt>{t("garnish")}</dt><dd>{pick(GARNISHES[c.garnish] ?? GARNISHES.none)}</dd></div>
           <div><dt>{t("finalAbv")}</dt><dd>{(a.abv * 100).toFixed(1)}%</dd></div>
           <div><dt>{t("calories")}</dt><dd>≈ {Math.round(a.kcal)} kcal</dd></div>
@@ -112,7 +113,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
 
         <h2>{t("method")}</h2>
         <ol className="steps">
-          {METHOD_STEPS[c.method][lang].map((s) => (
+          {stepsFor(c, lang).map((s) => (
             <li key={s}>{s}</li>
           ))}
           {c.note && <li>{pick(c.note)}</li>}

@@ -24,7 +24,7 @@ export interface Shared {
 }
 
 const PALETTES: PaletteId[] = ["noir", "midnight", "bordeaux"];
-const GLASSES: Glass[] = ["coupe", "martini", "rocks", "highball", "flute", "nicknora", "mug", "tiki", "wine", "fincan", "istikan", "raki", "ochoko", "masu", "teacup", "orb", "beaker", "flask", "coconut", "pineapple", "ryumka", "kuksa", "iceglass", "kylix", "terracotta"];
+const GLASSES: Glass[] = ["coupe", "martini", "rocks", "highball", "flute", "nicknora", "mug", "tiki", "wine", "fincan", "istikan", "raki", "ochoko", "masu", "teacup", "orb", "beaker", "flask", "coconut", "pineapple", "ryumka", "kuksa", "iceglass", "kylix", "terracotta", "toddy"];
 const METHODS: Method[] = ["shake", "dryshake", "stir", "build", "blend", "swizzle"];
 const ICES: Ice[] = ["none", "cube", "sphere", "crushed", "collins"];
 const ROOTS: Root[] = ["oldfashioned", "martini", "daiquiri", "sidecar", "highball", "flip"];

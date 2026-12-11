@@ -15,6 +15,7 @@ import { WorldBackdrop } from "./WorldBackdrop";
 import { LangToggle, WorldGate } from "./WorldGate";
 import { usePhase } from "@/lib/useDaytime";
 import { useOnline } from "./Offline";
+import { SeasonLayer } from "./Season";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { ready, world, gate, t, pick, palette, set, zero, transit } = usePrefs();
@@ -34,6 +35,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <WorldBackdrop world={w} />
       {/* the light of the hour over the world (see "TIME OF DAY" in globals.css) */}
       <div className={`daylight ${transit ? "off" : ""}`} aria-hidden />
+      {/* the season's decoration, over every world while a season is on (src/lib/seasons.ts) */}
+      <SeasonLayer off={!!transit} />
       <WorldTransition />
       {showGate ? (
         <WorldGate />

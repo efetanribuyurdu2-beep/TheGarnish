@@ -17,6 +17,7 @@ import type { L, Lang, PaletteId, WorldId } from "./types";
 import { formatAmount, GLASS_LABEL, tr } from "./ui";
 import { svgDataUri, svgString } from "./svgString";
 import { pour } from "./zero";
+import { seasonById } from "./seasons";
 
 export type CardFormat = "wide" | "tall";
 export const CARD_SIZE: Record<CardFormat, [number, number]> = { wide: [1200, 630], tall: [1080, 1350] };
@@ -119,7 +120,7 @@ export async function renderCard(s: Shared, format: CardFormat) {
 
   // Aboreto draws only capitals: uppercase it ourselves so Turkish i becomes İ
   const name = world === "riviera" ? upper(c.name, lang) : pick(c.name);
-  const eyebrow = [upper(w.name, lang), s.creation ? (lang === "tr" ? "İMZA KOKTEYL" : "SIGNATURE") : c.world === "all" ? (lang === "tr" ? "KLASİK" : "CLASSIC") : upper(w.collection, lang)].join("  ·  ");
+  const eyebrow = [upper(w.name, lang), s.creation ? (lang === "tr" ? "İMZA KOKTEYL" : "SIGNATURE") : c.season ? upper(seasonById(c.season)!.name, lang) : c.world === "all" ? (lang === "tr" ? "KLASİK" : "CLASSIC") : upper(w.collection, lang)].join("  ·  ");
   const maxRows = wide ? 6 : 7;
   const rows = parts.map((p) => {
     const ing = ingredientById(p.id)!;

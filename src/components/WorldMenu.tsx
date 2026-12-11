@@ -7,6 +7,8 @@ import { analyse } from "@/lib/balance";
 import { usePrefs } from "@/lib/prefs";
 import type { Cocktail, L, Root, WorldId } from "@/lib/types";
 import { isZeroCocktail, pour } from "@/lib/zero";
+import { isClassic } from "@/lib/catalog";
+import { useSeason } from "@/lib/useSeason";
 
 /**
  * The world's own printed menu: the first thing a visitor sees on /cocktails.
@@ -64,6 +66,10 @@ const JA: Record<string, string> = {
   "shirley-temple": "シャーリー・テンプル", pussyfoot: "プッシーフット", "lime-rickey": "ライム・リッキー",
   "japanese-highball": "ハイボール", "hanami-sour": "花見サワー", "yuzu-whisky-sour": "柚子ウイスキーサワー", "matcha-fizz": "抹茶フィズ",
   "umeshu-spritz": "梅酒スプリッツ", saketini: "サケティーニ", "matcha-tonic": "抹茶トニック", "haru-soda": "春ソーダ",
+  // Yılbaşı (正月)
+  "nar-royale": "ザクロ・ロワイヤル", "champagne-cocktail": "シャンパン・カクテル", "sicak-sarap": "ホットワイン", "cayli-toddy": "紅茶トディ",
+  "buyuk-ikramiye": "大当たり", "geri-sayim": "カウントダウン", "kar-tanesi": "雪の結晶", "mandalina-gazozu": "みかんソーダ",
+  "tarcinli-elma": "シナモン林檎", "kis-isiltisi": "冬の輝き",
 };
 const JA_SECTION = { signature: "花見の品", own: "私の一杯", classics: "定番" };
 
@@ -128,7 +134,10 @@ export function WorldMenu({ list, onShowAll }: { list: Cocktail[]; onShowAll: ()
   const head = HEAD[id];
   const signatures = list.filter((c) => c.world === id && !c.author);
   const own = list.filter((c) => c.author);
-  const classics = list.filter((c) => c.world === "all");
+  const classics = list.filter(isClassic);
+  const season = useSeason();
+  const seasonal = season ? list.filter((c) => c.season === season.id) : [];
+  const n = seasonal.length;
 
   return (
     <div className={`wmenu wmenu-${id}`}>
@@ -148,9 +157,10 @@ export function WorldMenu({ list, onShowAll }: { list: Cocktail[]; onShowAll: ()
           <p className="wm-greeting">{pick(w.greeting)}</p>
         </header>
         <div className="wm-body">
-          <Section title={pick(w.collection)} ja={JA_SECTION.signature} list={signatures} world={id} />
-          {own.length > 0 && <Section title={t("creations")} ja={JA_SECTION.own} list={own} world={id} offset={signatures.length} />}
-          <Section title={t("classics")} ja={JA_SECTION.classics} list={classics} world={id} offset={signatures.length + own.length} />
+          {season && n > 0 && <Section title={pick(season.name)} ja={season.ja} list={seasonal} world={id} />}
+          <Section title={pick(w.collection)} ja={JA_SECTION.signature} list={signatures} world={id} offset={n} />
+          {own.length > 0 && <Section title={t("creations")} ja={JA_SECTION.own} list={own} world={id} offset={n + signatures.length} />}
+          <Section title={t("classics")} ja={JA_SECTION.classics} list={classics} world={id} offset={n + signatures.length + own.length} />
         </div>
         <footer className="wm-foot">
           {id === "sakura" && (

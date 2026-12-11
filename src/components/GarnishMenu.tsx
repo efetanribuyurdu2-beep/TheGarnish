@@ -10,6 +10,7 @@ import { nameLang, type UIKey } from "@/lib/ui";
 import { LogoMark } from "./Logo";
 import { LangToggle } from "./WorldGate";
 import { OfflineKit } from "./Offline";
+import { useSeason } from "@/lib/useSeason";
 
 /**
  * Every page of the site in one place, opened from the GARNISH logo (or the menu
@@ -26,6 +27,7 @@ const GROUPS: { title: L; items: Item[] }[] = [
     title: l("Bar", "The bar"),
     items: [
       ["/cocktails", "nav_cocktails", l("Bu dünyanın menüsü", "This world's menu")],
+      ["/season", "nav_season", l("Mevsimin menüsü, afişi ve rozeti", "The season's menu, poster and badge")],
       ["/book", "nav_book", l("Herkesin bildiği klasikler", "The classics everyone knows")],
       ["/atelier", "nav_atelier", l("Kendi kokteylini yap", "Make your own cocktail")],
       ["/bar", "nav_bar", l("Evdeki şişelerle ne yapılır", "What your bottles can make")],
@@ -35,7 +37,7 @@ const GROUPS: { title: L; items: Item[] }[] = [
   {
     title: l("Keşif", "Discover"),
     items: [
-      ["/cellar", "nav_cellar", l("211 malzeme, tadım notlarıyla", "211 ingredients, with tasting notes")],
+      ["/cellar", "nav_cellar", l("212 malzeme, tadım notlarıyla", "212 ingredients, with tasting notes")],
       ["/lineage", "nav_lineage", l("Kokteyllerin soy ağacı", "The family tree of cocktails")],
       ["/glass-ice", "nav_glass", l("Kadeh, buz ve garnitür", "Glass, ice and garnish")],
       ["/concierge", "nav_concierge", l("Ruh haline göre öneri", "A suggestion for your mood")],
@@ -58,6 +60,7 @@ export function GarnishMenu({ open, onClose }: { open: boolean; onClose: () => v
   const path = usePathname();
   const w = worldById(world ?? "maison");
   const panel = useRef<HTMLDivElement>(null);
+  const season = useSeason();
 
   useEffect(() => {
     if (!open) return;
@@ -114,10 +117,10 @@ export function GarnishMenu({ open, onClose }: { open: boolean; onClose: () => v
             <section key={g.title.en} className="gm-group">
               <h2 className="gm-group-title">{pick(g.title)}</h2>
               <ul>
-                {g.items.map(([href, key, sub]) => (
+                {g.items.filter(([href]) => href !== "/season" || season).map(([href, key, sub]) => (
                   <li key={href}>
-                    <Link href={href} onClick={onClose} className={path.startsWith(href) ? "on" : ""} aria-current={path.startsWith(href) ? "page" : undefined}>
-                      <span className="gm-name">{t(key)}</span>
+                    <Link href={href} onClick={onClose} className={`${path.startsWith(href) ? "on" : ""} ${href === "/season" ? "gm-season" : ""}`} aria-current={path.startsWith(href) ? "page" : undefined}>
+                      <span className="gm-name">{href === "/season" && season ? pick(season.name) : t(key)}</span>
                       <span className="gm-sub">{pick(sub)}</span>
                     </Link>
                   </li>
