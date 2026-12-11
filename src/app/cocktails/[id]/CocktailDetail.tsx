@@ -9,7 +9,7 @@ import { GARNISHES, ROOTS } from "@/data/cocktails";
 import { ingredientById } from "@/data/ingredients";
 import { worldById } from "@/data/worlds";
 import { analyse } from "@/lib/balance";
-import { childrenOf, findCocktail, visibleCocktails } from "@/lib/catalog";
+import { allCocktails, childrenOf, findCocktail } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor } from "@/lib/ui";
 import { isZeroCocktail, pour } from "@/lib/zero";
@@ -40,7 +40,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
   const a = analyse(c.parts, c.method);
   const fav = favourites.includes(c.id);
   const parent = c.parent ? findCocktail(c.parent, creations) : undefined;
-  const kids = childrenOf(c.id, visibleCocktails(world, creations));
+  const kids = childrenOf(c.id, allCocktails(world, creations));
   const root = ROOTS.find((r) => r.id === c.root)!;
   const otherWorld = c.world !== "all" && c.world !== world && !c.author;
 
@@ -73,9 +73,12 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           </div>
         )}
         {otherWorld && (
-          <p className="hint">
-            {pick(worldById(c.world as never).name)} ·{" "}
-            <Link className="link" href={`/worlds#${c.world}`}>{t("changeWorld")} →</Link>
+          // every recipe is open in every world (0.5); this one is a guest from another bar
+          <p className="hint from-world">
+            {t("fromWorld", { world: worldById(c.world as never).name.en })}{" "}
+            <Link className="link" href={`/worlds#${c.world}`}>
+              {t("visitWorld")} →
+            </Link>
           </p>
         )}
       </header>

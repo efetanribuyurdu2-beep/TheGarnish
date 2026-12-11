@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CocktailCard } from "@/components/CocktailCard";
 import { MOODS } from "@/data/cocktails";
 import { analyse } from "@/lib/balance";
-import { visibleCocktails } from "@/lib/catalog";
+import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import type { Flavor, Mood } from "@/lib/types";
 import { Ornament } from "@/components/Ornament";
@@ -18,7 +18,7 @@ export default function ConciergePage() {
   const [likes, setLikes] = useState<Flavor[]>([]);
   const [shown, setShown] = useState(false);
 
-  const results = visibleCocktails(world, creations)
+  const results = allCocktails(world, creations)
     .map((c) => {
       const p = analyse(c.parts, c.method).profile;
       let score = 0;

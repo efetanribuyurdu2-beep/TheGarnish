@@ -5,7 +5,7 @@ import vm from "node:vm";
 import { SEASONS, seasonById, inSeason, seasonOn, seasonYear, badgeKey, daysToEnd, daysToStart, SEASON_BOOT } from "@/lib/seasons";
 import { WORLDS } from "@/data/worlds";
 import { COCKTAILS } from "@/data/cocktails";
-import { isClassic, seasonDrinks, visibleCocktails } from "@/lib/catalog";
+import { allCocktails, isClassic, seasonDrinks } from "@/lib/catalog";
 import { isZeroCocktail } from "@/lib/zero";
 import { analyse } from "@/lib/balance";
 
@@ -95,7 +95,7 @@ test("the season's drinks: shared by every world, some alcohol-free, all balance
       assert.equal(a.tip?.kind, "ok", `${c.id}: ${JSON.stringify(a.tip)}`);
     }
     for (const w of WORLDS) {
-      const seen = new Set(visibleCocktails(w.id, []).map((c) => c.id));
+      const seen = new Set(allCocktails(w.id, []).map((c) => c.id));
       for (const c of drinks) assert.ok(seen.has(c.id), `${c.id} in ${w.id}`);
     }
   }

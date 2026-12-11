@@ -44,7 +44,7 @@ export default function SecretPage() {
     setTimeout(() => setOpen(true), still ? 0 : 1100);
   };
 
-  const drinks = cocktailsWith(ing.id).filter((c) => c.world === "all" || c.world === world);
+  const drinks = cocktailsWith(ing.id).sort((a, b) => Number(b.world === world) - Number(a.world === world));
   const days = daysLeft();
   const past = Object.entries(secrets ?? {}).filter(([k]) => k !== week).sort().reverse();
 

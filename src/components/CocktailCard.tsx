@@ -9,9 +9,10 @@ import { ingredientById } from "@/data/ingredients";
 import { GlassArt } from "./GlassArt";
 import { nameLang } from "@/lib/ui";
 import { seasonById } from "@/lib/seasons";
+import { worldById } from "@/data/worlds";
 
 export function CocktailCard({ c: original, note }: { c: Cocktail; note?: React.ReactNode }) {
-  const { pick, favourites, toggleFav, t, zero } = usePrefs();
+  const { pick, favourites, toggleFav, t, zero, world } = usePrefs();
   const native = isZeroCocktail(original);
   const { c, swapped } = pour(original, zero);
   const a = analyse(c.parts, c.method);
@@ -25,7 +26,17 @@ export function CocktailCard({ c: original, note }: { c: Cocktail; note?: React.
         <div className="card-glass">
           <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={84} animate={false} />
         </div>
-        {c.world !== "all" && <span className="badge">{c.author ? t("creations") : t("signature")}</span>}
+        {c.world !== "all" &&
+          (c.author ? (
+            <span className="badge">{t("creations")}</span>
+          ) : c.world === world ? (
+            <span className="badge">{t("signature")}</span>
+          ) : (
+            // a guest signature: every recipe is open in every world (0.5), the badge says where it comes from
+            <span className="badge guest">
+              {t("signature")} · <span lang="en">{worldById(c.world).name.en}</span>
+            </span>
+          ))}
         {c.season && <span className="badge season">{pick(seasonById(c.season)!.name)}</span>}
         {(native || swapped) && <span className="badge zero" title={native ? t("zeroNative") : t("zeroVersion")}>0%</span>}
         <h3 lang={nameLang(c.name)}>{pick(c.name)}</h3>

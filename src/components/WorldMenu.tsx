@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { ingredientById } from "@/data/ingredients";
-import { worldById } from "@/data/worlds";
+import { JA, JA_SECTION, JA_WORLD } from "@/data/ja";
+import { worldById, type World } from "@/data/worlds";
 import { analyse } from "@/lib/balance";
 import { usePrefs } from "@/lib/prefs";
 import type { Cocktail, L, Root, WorldId } from "@/lib/types";
 import { isZeroCocktail, pour } from "@/lib/zero";
-import { isClassic } from "@/lib/catalog";
+import { isClassic, otherWorlds } from "@/lib/catalog";
 import { useSeason } from "@/lib/useSeason";
 
 /**
@@ -16,11 +18,25 @@ import { useSeason } from "@/lib/useSeason";
  * under an arch, a flight manifest, a speakeasy card with prices in cents, a
  * vertical oshinagaki, an apothecary's formulary, a bamboo grog log, a birch
  * bark scroll and a bistro chalkboard.
+ *
+ * Every recipe is on every world's menu (roadmap 0.5): after the season, this
+ * bar's own signatures, the visitor's own and the classics comes "From our guest
+ * bars", the other eight worlds' signatures, each under its own bar's name (a
+ * tap opens it; the lines are in the HTML either way).
  */
 
 type Mark = (c: Cocktail, i: number, abv: number) => string;
 
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI", "XXII", "XXIII", "XXIV", "XXV", "XXVI", "XXVII", "XXVIII", "XXIX", "XXX"];
+const ROMAN: [number, string][] = [[100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+const roman = (n: number) => {
+  let out = "";
+  for (const [v, r] of ROMAN)
+    while (n >= v) {
+      out += r;
+      n -= v;
+    }
+  return out;
+};
 const KANJI = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
 const kanji = (n: number) => (n <= 10 ? KANJI[n - 1] : n < 20 ? `十${KANJI[n - 11]}` : `${KANJI[Math.floor(n / 10) - 1]}十${n % 10 ? KANJI[(n % 10) - 1] : ""}`);
 const arabic = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
@@ -29,7 +45,7 @@ const hash = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0))
 const PLANET: Record<Root, string> = { oldfashioned: "♄", martini: "☿", daiquiri: "☽", sidecar: "☉", highball: "♃", flip: "♀" };
 
 const MARK: Record<WorldId, Mark> = {
-  maison: (_c, i) => `No. ${ROMAN[i] ?? i + 1}`,
+  maison: (_c, i) => `No. ${roman(i + 1)}`,
   anatolia: (_c, i) => arabic(i + 1),
   cosmos: (c) => {
     const h = hash(c.id);
@@ -56,22 +72,6 @@ const HEAD: Record<WorldId, { kicker: L; foot: L }> = {
 };
 
 const nameLang = (l: L) => (l.tr === l.en ? "en" : undefined);
-
-/** Sakura's oshinagaki writes each drink in Japanese, top to bottom; the Latin name sits level beneath it. */
-const JA: Record<string, string> = {
-  martini: "ドライ・マティーニ", negroni: "ネグローニ", "old-fashioned": "オールド・ファッションド", manhattan: "マンハッタン", daiquiri: "ダイキリ",
-  margarita: "マルガリータ", "whiskey-sour": "ウイスキー・サワー", gimlet: "ギムレット", mojito: "モヒート", "moscow-mule": "モスコー・ミュール",
-  "aperol-spritz": "アペロール・スプリッツ", "french-75": "フレンチ75", boulevardier: "ブールヴァルディエ", sidecar: "サイドカー",
-  paloma: "パロマ", "espresso-martini": "エスプレッソ・マティーニ", americano: "アメリカーノ", "tom-collins": "トム・コリンズ",
-  "shirley-temple": "シャーリー・テンプル", pussyfoot: "プッシーフット", "lime-rickey": "ライム・リッキー",
-  "japanese-highball": "ハイボール", "hanami-sour": "花見サワー", "yuzu-whisky-sour": "柚子ウイスキーサワー", "matcha-fizz": "抹茶フィズ",
-  "umeshu-spritz": "梅酒スプリッツ", saketini: "サケティーニ", "matcha-tonic": "抹茶トニック", "haru-soda": "春ソーダ",
-  // Yılbaşı (正月)
-  "nar-royale": "ザクロ・ロワイヤル", "champagne-cocktail": "シャンパン・カクテル", "sicak-sarap": "ホットワイン", "cayli-toddy": "紅茶トディ",
-  "buyuk-ikramiye": "大当たり", "geri-sayim": "カウントダウン", "kar-tanesi": "雪の結晶", "mandalina-gazozu": "みかんソーダ",
-  "tarcinli-elma": "シナモン林檎", "kis-isiltisi": "冬の輝き",
-};
-const JA_SECTION = { signature: "花見の品", own: "私の一杯", classics: "定番" };
 
 function Item({ c, i, world }: { c: Cocktail; i: number; world: WorldId }) {
   const { pick, zero } = usePrefs();
@@ -127,6 +127,45 @@ function Section({ title, ja, list, world, offset = 0 }: { title: string; ja?: s
   );
 }
 
+/** Each guest bar's sign on the menu (a plain glyph, so it takes the host menu's ink). */
+const GLYPH: Record<WorldId, string> = { maison: "◆", anatolia: "◉", cosmos: "✦", jazz: "♫", sakura: "❀", alchemist: "☿", tiki: "☀", boreal: "❄", riviera: "❦" };
+
+/** One guest bar on the host's menu: its name, where it is from, how many drinks; a tap opens its list. */
+function Guest({ from, list, world, offset, open, onToggle }: { from: World; list: Cocktail[]; world: WorldId; offset: number; open: boolean; onToggle: () => void }) {
+  const { pick, t } = usePrefs();
+  if (!list.length) return null;
+  return (
+    <div className={`wm-guest ${open ? "open" : ""}`}>
+      <h3 className="wm-guest-title">
+        <button className="wm-guest-head" aria-expanded={open} aria-controls={`wm-guest-${from.id}`} onClick={onToggle}>
+          <span className="wm-guest-glyph" aria-hidden>
+            {GLYPH[from.id]}
+          </span>
+          {world === "sakura" && (
+            <span className="wm-guest-ja" lang="ja">
+              {JA_WORLD[from.id]}
+            </span>
+          )}
+          <span className="wm-guest-bar" lang={nameLang(from.bar)}>
+            {pick(from.bar)}
+          </span>
+          <span className="wm-guest-from">
+            <span lang="en">{from.name.en}</span> · {pick(from.collection)}
+          </span>
+          <span className="wm-guest-n">{t("drinksN", { n: list.length })}</span>
+          <span className="wm-guest-chev" aria-hidden />
+        </button>
+      </h3>
+      {/* drawn on the server either way, so every drink is a link in the page */}
+      <ol className="wm-list" id={`wm-guest-${from.id}`} hidden={!open}>
+        {list.map((c, i) => (
+          <Item key={c.id} c={c} i={i + offset} world={world} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 export function WorldMenu({ list, onShowAll }: { list: Cocktail[]; onShowAll: () => void }) {
   const { world, pick, t } = usePrefs();
   const id = world ?? "maison";
@@ -138,6 +177,10 @@ export function WorldMenu({ list, onShowAll }: { list: Cocktail[]; onShowAll: ()
   const season = useSeason();
   const seasonal = season ? list.filter((c) => c.season === season.id) : [];
   const n = seasonal.length;
+  const guests = otherWorlds(id).map((o) => ({ o, list: list.filter((c) => c.world === o.id && !c.author) }));
+  const [opened, setOpened] = useState<WorldId[]>([]);
+  const toggle = (o: WorldId) => setOpened((now) => (now.includes(o) ? now.filter((x) => x !== o) : [...now, o]));
+  let at = n + signatures.length + own.length + classics.length;
 
   return (
     <div className={`wmenu wmenu-${id}`}>
@@ -161,6 +204,24 @@ export function WorldMenu({ list, onShowAll }: { list: Cocktail[]; onShowAll: ()
           <Section title={pick(w.collection)} ja={JA_SECTION.signature} list={signatures} world={id} offset={n} />
           {own.length > 0 && <Section title={t("creations")} ja={JA_SECTION.own} list={own} world={id} offset={n + signatures.length} />}
           <Section title={t("classics")} ja={JA_SECTION.classics} list={classics} world={id} offset={n + signatures.length + own.length} />
+          <section className="wm-section wm-guests">
+            <h2 className="wm-section-title">
+              {id === "sakura" && (
+                <span className="wm-ja" lang="ja">
+                  {JA_SECTION.guests}
+                </span>
+              )}
+              <span>{t("guestBars")}</span>
+            </h2>
+            <div className="wm-guest-list">
+              <p className="wm-guests-sub">{t("guestBarsSub")}</p>
+              {guests.map(({ o, list: theirs }) => {
+                const offset = at;
+                at += theirs.length;
+                return <Guest key={o.id} from={o} list={theirs} world={id} offset={offset} open={opened.includes(o.id)} onToggle={() => toggle(o.id)} />;
+              })}
+            </div>
+          </section>
         </div>
         <footer className="wm-foot">
           {id === "sakura" && (

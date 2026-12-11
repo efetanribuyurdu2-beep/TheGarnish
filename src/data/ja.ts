@@ -1,0 +1,61 @@
+import type { WorldId } from "@/lib/types";
+
+/**
+ * Sakura's oshinagaki writes every drink in Japanese, top to bottom (the Latin
+ * name sits level beneath it). Since every recipe is on every world's menu
+ * (roadmap 0.5), every drink has a Japanese name: katakana for names that travel
+ * as they are, a translation where the name means something (Henna Night → ヘナの夜).
+ * Search also reads these, so a Japanese name finds its drink.
+ */
+export const JA: Record<string, string> = {
+  // classics
+  martini: "ドライ・マティーニ", negroni: "ネグローニ", "old-fashioned": "オールド・ファッションド", manhattan: "マンハッタン", daiquiri: "ダイキリ",
+  margarita: "マルガリータ", "whiskey-sour": "ウイスキー・サワー", gimlet: "ギムレット", mojito: "モヒート", "moscow-mule": "モスコー・ミュール",
+  "aperol-spritz": "アペロール・スプリッツ", "french-75": "フレンチ75", boulevardier: "ブールヴァルディエ", sidecar: "サイドカー",
+  paloma: "パロマ", "espresso-martini": "エスプレッソ・マティーニ", americano: "アメリカーノ", "tom-collins": "トム・コリンズ",
+  "shirley-temple": "シャーリー・テンプル", pussyfoot: "プッシーフット", "lime-rickey": "ライム・リッキー",
+  // Sakura
+  "japanese-highball": "ハイボール", "hanami-sour": "花見サワー", "yuzu-whisky-sour": "柚子ウイスキーサワー", "matcha-fizz": "抹茶フィズ",
+  "umeshu-spritz": "梅酒スプリッツ", saketini: "サケティーニ", "matcha-tonic": "抹茶トニック", "haru-soda": "春ソーダ",
+  // Maison
+  vesper: "ヴェスパー", "hanky-panky": "ハンキー・パンキー", "white-lady": "ホワイト・レディ", bijou: "ビジュー", diamant: "ディアマン", "faux-martini": "フォー・マティーニ",
+  // Anatolia
+  "nar-sumak-sour": "ヘナの夜", "antep-old-fashioned": "ゼウグマ", "sakiz-martini": "チェシメの夕べ", "kahve-fali": "珈琲占い",
+  "gul-raki-highball": "獅子の乳", "adana-mary": "タシュキョプリュ", "visne-smash": "祖母のジャム", "kizilcik-sour": "フドレルレズ", "nar-serbeti": "チューリップ時代",
+  // Cosmos
+  nebula: "星雲", "event-horizon": "事象の地平線", supernova: "超新星", andromeda: "アンドロメダ", orion: "オリオン", stardust: "星屑", "dark-matter": "暗黒物質",
+  // Jazz
+  "bees-knees": "ビーズ・ニーズ", aviation: "アビエーション", "mary-pickford": "メアリー・ピックフォード", southside: "サウスサイド", sazerac: "サゼラック",
+  teetotaler: "ティートータラー", "dry-agent": "ドライ・エージェント",
+  // Alchemist
+  "last-word": "ラスト・ワード", "corpse-reviver": "コープス・リバイバー2", "trinidad-sour": "トリニダード・サワー", "death-afternoon": "午後の死",
+  "chartreuse-swizzle": "シャルトリューズ・スウィズル", "elixir-of-life": "命の霊薬", "night-tincture": "夜のチンキ",
+  // Tiki
+  "mai-tai": "マイタイ", "pina-colada": "ピニャ・コラーダ", "jungle-bird": "ジャングル・バード", painkiller: "ペインキラー", zombie: "ゾンビ",
+  "lagoon-cooler": "ラグーン・クーラー", "hibiscus-moon": "ハイビスカスの月",
+  // Boreal
+  aurora: "オーロラ", taiga: "タイガ", "lingon-sour": "リンゴン・サワー", "midnight-sun": "白夜", glogg: "グロッグ", "lingon-fizz": "リンゴン・フィズ", "birch-spring": "白樺の春",
+  // Riviera
+  "limoncello-spritz": "リモンチェッロ・スプリッツ", "kir-royal": "キール・ロワイヤル", mauresque: "モレスク", hugo: "ヒューゴ", "basilico-smash": "バジリコ・スマッシュ",
+  "aegean-garden": "エーゲの庭", "verjus-spritz": "ヴェルジュ・スプリッツ", "chinotto-rosmarino": "キノット＆ローズマリー",
+  // Yılbaşı (正月)
+  "nar-royale": "ザクロ・ロワイヤル", "champagne-cocktail": "シャンパン・カクテル", "sicak-sarap": "ホットワイン", "cayli-toddy": "紅茶トディ",
+  "buyuk-ikramiye": "大当たり", "geri-sayim": "カウントダウン", "kar-tanesi": "雪の結晶", "mandalina-gazozu": "みかんソーダ",
+  "tarcinli-elma": "シナモン林檎", "kis-isiltisi": "冬の輝き",
+};
+
+/** Section titles on Sakura's menu. */
+export const JA_SECTION = { signature: "花見の品", own: "私の一杯", classics: "定番", guests: "客の品" };
+
+/** The other worlds, as Sakura's menu names them under "客の品" (from the guest bars). */
+export const JA_WORLD: Record<WorldId, string> = {
+  maison: "メゾン",
+  anatolia: "アナトリア",
+  cosmos: "宇宙",
+  jazz: "ジャズ",
+  sakura: "桜",
+  alchemist: "錬金術",
+  tiki: "ティキ",
+  boreal: "北方",
+  riviera: "リヴィエラ",
+};
