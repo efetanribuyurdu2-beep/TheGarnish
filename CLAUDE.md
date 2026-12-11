@@ -6,7 +6,7 @@ Read this first. It is the hand-off for any new session.
 - The owner writes in **Turkish**. Reply in Turkish, keep the site bilingual (TR/EN).
 - Taste: **luxury**, immersive, crafted. Avoid anything that looks cheap or flat; every world must *feel* like a real place.
 - Workflow: develop on a branch, push, open a PR; the owner merges on GitHub and **Vercel** auto-deploys `main`.
-- Always verify visually: `npm run build`, `npx next start -p 3100`, then `npm run smoke` (every page × every world × phone and desktop: console errors, overflow, dotted İ in names, transition fps; `-- --quick` for a short pass) and Playwright screenshots (Chromium is preinstalled).
+- Always verify: `npm run lint`, `npm test`, `npm run build`, `npx next start -p 3100`, then `npm run smoke` (every page × every world × phone and desktop: console errors, overflow, dotted İ in names, transition fps; `-- --quick` for a short pass) and Playwright screenshots (Chromium is preinstalled).
 
 ## Stack
 Next.js 16 (App Router) + React 19 + TypeScript. No UI library, no image files: **every visual is hand-written inline SVG**.
@@ -14,8 +14,10 @@ Preferences (world, palette, lang, favourites, bar, creations) live in `localSto
 Fonts load from Google Fonts in `src/app/layout.tsx`. Every display font must have the **latin-ext** subset (ğ ş ı İ); check before adding one.
 
 ```
-npm install · npm run dev · npm run build · npm run lint (tsc) · npm run smoke (needs a server on :3100)
+npm install · npm run dev · npm run build · npm run lint (tsc) · npm test · npm run smoke (needs a server on :3100)
 ```
+
+**Tests & CI.** `tests/*.test.mjs` run in plain Node 22 (`node --test`; type stripping loads the app's TypeScript, `tests/support/alias.mjs` resolves `@/` and extensionless imports, so only modules without JSX can be tested this way): data integrity (ids, parts, garnishes, families, the book's pages and leaves), the 0% stand-ins, `analyse()` against Dave Arnold's measured Daiquiri, share codes round trip and refusals, the weekly secret. `.github/workflows/ci.yml` runs on every pull request and push to main: types, unit tests, build, then `npm run smoke -- --quick` against `next start` (Playwright 1.63.0 installed in CI only, `--no-save`: locally the preinstalled one is used).
 
 ## Map of the code
 | Path | What |
@@ -136,10 +138,54 @@ The logo wordmark and nav brand use a fixed `--font-brand` (Cormorant Garamond) 
 - Effect: the photo (or, until there is one, the glass drawn large) sits faded and grey; when the spread is in view (`IntersectionObserver` → `.lit`) or hovered it comes up to full colour, and the text page brightens with it.
 - Book form per world ("COCKTAIL BOOK" in `globals.css`): Maison black morocco with gilt fillets, Anatolia illuminated manuscript (gold and lapis tezhip, arch), Cosmos holographic star atlas, Jazz black ledger with brass corners, Sakura stitched orihon with hanko, Alchemist oxblood grimoire with brass clasp, Tiki bamboo-bound scrapbook with tape, Boreal birch-bark boards, Riviera linen cellar notebook. Cover titles in `COVER`.
 - **The leaf** (`src/data/bookDetail*.ts`, `Leaf` in `CocktailBook.tsx`): under every spread, a full-width page with the researched history (contested origins told as such: Margarita, Paloma, Bee's Knees, Mary Pickford, Southside, Last Word…), numbered steps, why it works, variations and a bartender's note, TR/EN, for all 53 drinks. Chapters: `Canon`, `Golden`, `Islands` (tiki, wine/highball, 0%), `Extras`. Add a drink to the book → add its entry too.
-- **Photos: 46 of 53 done** (`src/data/bookPhotos.ts`). Still drawn: Sidecar, Tom Collins, White Russian, Paper Plane, Sazerac, Kir Royal, Shirley Temple (every Unsplash result had a logo, a face or the wrong drink). The API key allows 50 requests an hour; search and the `download_location` ping both count. A page uses its photo as soon as an entry exists. Unsplash only (Pexels blocks automated access). Use the official API with `UNSPLASH_ACCESS_KEY` from the environment (`Authorization: Client-ID …`); never scrape, never spoof a browser. Hotlink `urls.raw` (the page adds size params), call the photo's `links.download_location` once when you choose it, and keep the credit (photographer + Unsplash, with links; the page renders it). Check every photo by eye: the right drink, no logos, no faces. This is the only exception to "no image files".
+- **Photos: 46 of 53 done** (the plan removes them in 1.9, in favour of better drawings; add no more) (`src/data/bookPhotos.ts`). Still drawn: Sidecar, Tom Collins, White Russian, Paper Plane, Sazerac, Kir Royal, Shirley Temple (every Unsplash result had a logo, a face or the wrong drink). The API key allows 50 requests an hour; search and the `download_location` ping both count. A page uses its photo as soon as an entry exists. Unsplash only (Pexels blocks automated access). Use the official API with `UNSPLASH_ACCESS_KEY` from the environment (`Authorization: Client-ID …`); never scrape, never spoof a browser. Hotlink `urls.raw` (the page adds size params), call the photo's `links.download_location` once when you choose it, and keep the credit (photographer + Unsplash, with links; the page renders it). Check every photo by eye: the right drink, no logos, no faces. This is the only exception to "no image files".
 
-## Next up
-The last 7 book photos (see Cocktail Book). One PR each.
+## Roadmap: from a site to an app (Dec 2026)
+From the plan deck "Siteden satılan bir uygulamaya" (Dec 2026). Verdict: the design cannot be copied, the gaps can be closed. Strengths: nine real worlds, the drink maths, 0% mode, Anatolia, the tools (My Bar, party, sharing, offline, the book). Gaps before asking for money: ~28 drinks visible per world, navigation, world lock hides content, games and passport do not help anyone make a drink, every feature × 9 worlds (~15 faces per world), photos clash with the drawn identity, Turkish law on alcohol advertising.
 
-## Ideas parked for later
-User accounts (would need a backend, e.g. Supabase), photo-real assets.
+**Owner's decisions (survey):**
+| Topic | Decision |
+| --- | --- |
+| Navigation | Phone bottom bar (Keşfet · Tarifler · Atölye · Barım · Defter) + a world-drawn back button on every sub-page |
+| Games & passport | Games go; the passport becomes **Ustalık Yolu** (Mastery Path) |
+| World lock | Every recipe everywhere; a world's signatures under their own heading in the menu |
+| Visuals | Unsplash photos go; drawings become more realistic and eye-catching |
+| Price & platform | Garnish Pro 24.99 $/yr · 4.99 $/mo · 59.99 $ lifetime; iOS first (Capacitor), Android 2–4 weeks later. Free: classics, one world, basic My Bar |
+| Brands · Jazz | Brand suggestions become generic recipes · the Jazz password stays as a ritual, locks nothing, gives a hint after the first wrong try |
+| Design | Identity stays; legibility and layout renewed (0.8) |
+| New Year · music | Yılbaşı right after 0.1 · Spotify goes, the worlds' own generated music is remade better |
+| Market | Turkey bans alcohol promotion (4250/6, widened by 7584, Jun 2026; Meta allows no alcohol ads): English first, world market; in Turkey speak through 0%. App Store most likely 18+. Trademark search for "Garnish" before the domain |
+
+**Faz 0 · Dec – early Jan · solid ground**
+- 0.1 Next.js 16.5 security update and CI (types, tests, build, quick smoke) ✔ (16.5.1, `npm audit` clean; the tests also caught the shaken-dilution sign, fixed in `balance.ts`)
+- 0.2 Season layer + **Yılbaşı** (on the web by ~20 Dec)
+- 0.3 Back button, phone bottom bar, reorganised cocktail page (name, ingredients and "Yap" on the first screen; today they sit ~900 px down)
+- 0.4 World and language in a cookie → content rendered on the server (today the HTML is empty, the recipe is drawn in the browser); fonts and theme per world (today 135 KB of theme CSS and 22 font families on every page); Google recipe data
+- 0.5 Search across every world; world lock off, signatures under their own heading
+- 0.6 Unit tests, error tracking, analytics that collect no personal data
+- 0.7 Games go; brand suggestions become generic recipes
+- 0.8 Design pass: screen sweep of the 9 worlds, type scale, readable body text, ornaments away from text, contrast, the new cocktail page (after 0.3)
+
+**Faz 1 · Jan – Mar · a product worth paying for**
+- 1.1 Shared core package (site + Venue), a "world definition" structure, CSS in one file per world
+- 1.2 Accounts and sync (right after 0.4): email code, Google; Apple once the developer account exists. The app works without an account (account = backup, sync, Pro); local data moves in at the first sign-in; delete account in the app. Letters come in the user's world's paper (Venue's ~520 lines of email code move over): sign-in code, welcome (3 drinks from My Bar), weekly secret envelope, season opening, "sent you a drink", party invitation, Pro gift card. Promotional letters: İYS registration, explicit consent, unsubscribe. "Hide My Email" needs the sending domain registered with Apple. Order: A domain · B preference layer · C sign-in · D sync · E account page · F consented letters
+- 1.3 Rehberli Yapım (Guided Making): step by step in large type, screen kept awake, shake timer with the world's sound, scaling, jigger drawing
+- 1.4 Damak Defteri (Palate Journal): drinks made or had, rating, note, own photo; the 6-axis radar becomes the user's palate map
+- 1.5 Ustalık Yolu: one lesson per family (6), three drinks each; made and saved → a stamp; at the end the "Usta" card
+- 1.6 Barım 2.0: next bottle ("buy this, +14 recipes"), shopping list, units ml / oz / cl, scaling
+- 1.7 Content wave 1: 87 → ~250 recipes, automatic balance check
+- 1.8 Kadehler 2.0 (Venue's realistic glasses as the base, ~30 vessels: shot, snifter, Glencairn, hurricane, julep, wine, beer; "why this glass" on each), shot bar (~25 brand-free shots) and a layer calculator (density from sugar and alcohol: pour order, will the layers hold). No drinking games or counters (App Store 1.4.3)
+- 1.9 The book's content onto the cocktail pages (+ reading mode); photos go
+
+**Faz 2 · Mar – May · store: iOS first, Android 2–4 weeks later**
+- 2.1 Capacitor shell (offline bundle, haptics, share, swipe back). Not React Native: the world system is CSS and SVG
+- 2.2 Garnish Pro: RevenueCat and store payments; a paywall in each world's style
+- 2.3 Privacy, KVKK/GDPR, terms; age gate (18, US 21); responsible drinking
+- 2.4 Store images, transition video, App Store featuring request; English first, DE/ES/FR
+- 2.5 TestFlight with 50–100 people. Targets: day-7 retention ≥ 20%, trial → paid ≥ 4%
+
+**Faz 3 · June → · growth**: Garnish'e sor (chat with the world's host; knows My Bar and the palate; every invented recipe goes through the balance engine) · Ev partisi menüsü (guests choose on their own phones, Venue's technology) · content waves to 450–600 recipes, wine, beer and coffee guide (Venue's cellar library: Turkish grapes, serving temperature; Kir, sangria, mulled wine, Michelada, Shandy, Irish coffee, Hot Toddy; food pairing) · season calendar (Yılbaşı · Sıfır Ocak · Sevgililer · Bahar · Yaz spritz · Bağ bozumu · Cadılar Bayramı · Kış ve sıcak şarap: decoration, 8–12 drinks, the host's line, a poster, a Journal badge; not a full world) · widget and My Bar from a shelf photo · Venue bridge: a real stamp in the Journal for a drink had at a bar.
+- Cut if time runs short: shelf photo, widget, Android at launch, 7 languages (TR/EN instead). Cut already: Spotify.
+- Merged: Cellar + Glass & Ice + techniques → Akademi · Concierge → Garnish'e sor · Collection and print → Party and Favourites · Lineage → a view in Recipes.
+
+**Costs and timing**: Google Play 25 $ once (before Android) · trademark search (before the domain) · Apple Developer 99 $/yr (start of Faz 2, ~March; a company account takes 2–3 weeks) · Supabase Pro ~25 $/mo (free is enough while developing; required before TestFlight) · a Garnish domain (before 1.2). Sign in with Apple once the Apple account exists.
