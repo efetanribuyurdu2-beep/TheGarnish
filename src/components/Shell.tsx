@@ -16,6 +16,10 @@ import { LangToggle, WorldGate } from "./WorldGate";
 import { usePhase } from "@/lib/useDaytime";
 import { useOnline } from "./Offline";
 import { SeasonLayer } from "./Season";
+import { BackGlyph, EdgeSwipe } from "./BackButton";
+import { TabBar } from "./TabBar";
+import { isTabRoot } from "@/lib/nav";
+import { useTrail } from "@/lib/useTrail";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const { ready, world, gate, t, pick, palette, set, zero, transit } = usePrefs();
@@ -25,6 +29,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const closeMenu = useCallback(() => setMenu(false), []);
   usePhase(); // keeps <html data-time> in step with the clock
   const online = useOnline();
+  const { parent, back } = useTrail();
 
   if (!ready) return <div className="boot" />;
   const showGate = world === null || gate;
@@ -42,7 +47,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <WorldGate />
       ) : (
         <>
-          <header className="nav">
+          <header className={`nav ${parent ? "has-back" : ""}`}>
+            {/* back, or up when the visitor did not come from a page of ours (src/lib/nav.ts);
+                on a phone a tab's own page has the bottom bar instead */}
+            {parent && (
+              <button className={`back-btn ${isTabRoot(path) ? "at-tab" : ""}`} onClick={back} aria-label={t("back")} title={t("back")}>
+                <BackGlyph world={w} />
+              </button>
+            )}
             {/* the logo opens the menu: every page lives in one place, not in a row of tabs */}
             <button className="brand" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)} title={t("menu")}>
               <LogoMark size={38} />
@@ -92,6 +104,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <GarnishMenu open={menu} onClose={closeMenu} />
           <main className="main">{children}</main>
           <StampToast />
+          <TabBar />
+          <EdgeSwipe world={w} onBack={back} enabled={!!parent && !menu} />
           <footer className="footer">
             <LogoMark size={28} />
             <p>{t("footer")}</p>

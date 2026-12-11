@@ -2,6 +2,8 @@
 //  - console errors and uncaught exceptions
 //  - horizontal overflow (page wider than the viewport) at phone and desktop width
 //  - dotted capital İ inside English names (Turkish uppercase on a name without lang="en")
+//  - a header wider than its row (the back button, logo and signs must fit at 390px)
+//  - the back button: back after an in-site visit, up to the parent page after an outside link
 //  - how smoothly each world transition runs (frames per second, worst frame)
 //
 // Usage: npm run build && npx next start -p 3100   (in another terminal)
@@ -17,8 +19,8 @@ const BASE = process.env.BASE || "http://localhost:3100";
 const QUICK = process.argv.includes("--quick");
 const WORLDS = ["maison", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"];
 const PAGES = QUICK
-  ? ["/", "/worlds", "/cocktails", "/cocktails/martini", "/atelier", "/passport", "/season"]
-  : ["/", "/worlds", "/cocktails", "/cocktails/martini", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/bar", "/party", "/secret", "/season", "/offline", "/glass-ice", "/games", "/passport", "/collection"];
+  ? ["/", "/worlds", "/cocktails", "/cocktails/martini", "/atelier", "/passport", "/season", "/defter"]
+  : ["/", "/worlds", "/cocktails", "/cocktails/martini", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/bar", "/party", "/secret", "/season", "/offline", "/glass-ice", "/games", "/passport", "/defter", "/collection"];
 const VIEWPORTS = QUICK ? [{ width: 1440, height: 900 }] : [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
 
 // English names that must never show a dotted İ: world names and cocktail names written with n("…")
@@ -58,13 +60,49 @@ for (const vp of VIEWPORTS) {
           const lang = el.closest("[lang]")?.getAttribute("lang");
           if (lang === "tr" && getComputedStyle(el).textTransform === "uppercase") dotted.push(text);
         }
-        return { wide, dotted: [...new Set(dotted)] };
+        const nav = document.querySelector(".nav");
+        const navWide = nav ? nav.scrollWidth - nav.clientWidth : 0;
+        return { wide, navWide, dotted: [...new Set(dotted)] };
       }, NAMES);
       if (out.wide > 1) report(world, page, vp.width, "overflow", `${out.wide}px wider than the screen`);
+      if (out.navWide > 1) report(world, page, vp.width, "header", `the header is ${out.navWide}px wider than its row`);
       if (out.dotted.length) report(world, page, vp.width, "dotted-İ", out.dotted.join(", "));
       for (const e of errs) report(world, page, vp.width, "console", e.slice(0, 200));
     }
   }
+  await ctx.close();
+}
+
+// The back button (src/lib/nav.ts): back when the visitor came from one of our pages, up otherwise
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  await p.goto(BASE + "/");
+  await p.evaluate((v) => localStorage.setItem("garnish:prefs:v1", JSON.stringify(v)), prefs("anatolia"));
+  const at = () => new URL(p.url()).pathname;
+  const expect = (what, want) => at() !== want && report("anatolia", what, 390, "back", `ended at ${at()}, wanted ${want}`);
+  // an outside link straight to a drink: up to the list, then up to home
+  await p.goto(BASE + "/cocktails/negroni", { waitUntil: "networkidle" });
+  await p.locator(".back-btn").click();
+  await p.waitForURL("**/cocktails");
+  expect("/cocktails/negroni → up", "/cocktails");
+  await p.goto(BASE + "/cellar/gin", { waitUntil: "networkidle" });
+  await p.locator(".back-btn").click();
+  await p.waitForURL("**/cellar");
+  expect("/cellar/gin → up", "/cellar");
+  // inside the site: from the home page into a drink and back again
+  await p.goto(BASE + "/", { waitUntil: "networkidle" });
+  await p.locator("a[href^='/cocktails/']").first().click();
+  await p.waitForURL("**/cocktails/*");
+  await p.locator(".back-btn").click();
+  await p.waitForURL(BASE + "/");
+  expect("home → drink → back", "/");
+  // the bottom bar: five tabs, the one you are in marked
+  await p.locator(".tabbar a[href='/atelier']").click();
+  await p.waitForURL("**/atelier");
+  const tabs = await p.locator(".tabbar .tab").count();
+  const on = await p.locator(".tabbar .tab.on").getAttribute("href");
+  if (tabs !== 5 || on !== "/atelier") report("anatolia", "/atelier", 390, "tabbar", `${tabs} tabs, marked ${on}`);
   await ctx.close();
 }
 

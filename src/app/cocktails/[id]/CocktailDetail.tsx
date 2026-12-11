@@ -44,24 +44,21 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
   const root = ROOTS.find((r) => r.id === c.root)!;
   const otherWorld = c.world !== "all" && c.world !== world && !c.author;
 
+  // "Yap": to the steps (Guided Making, roadmap 1.3, will open from here)
+  const toSteps = (e: React.MouseEvent) => {
+    const el = document.getElementById("yap");
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    el.classList.remove("lit");
+    void el.offsetWidth;
+    el.classList.add("lit");
+  };
+
+  // name, ingredients and "Yap" come first; on a phone the glass sits beside the name
   return (
-    <article className="detail">
-      <aside className="detail-art">
-        <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={200} />
-        <FlavorRadar profile={a.profile} size={230} />
-        <div className="detail-actions">
-          {!shared?.author && (
-            <button className={`btn ${fav ? "" : "ghost"}`} onClick={() => toggleFav(c.id)}>
-              {fav ? "♥ " + t("saved") : "♡ " + t("save")}
-            </button>
-          )}
-          <button className="btn ghost share-btn" onClick={() => setSharing(true)} aria-haspopup="dialog">
-            <ShareIcon /> {t("share")}
-          </button>
-        </div>
-      </aside>
-      {sharing && <SharePanel cocktail={original} zero={wantZero && !native} onClose={closeShare} />}
-      <div>
+    <article className="detail drink">
+      <header className="detail-head">
         <span className="eyebrow">
           {c.author === "shared" ? t("signature") : c.author ? t("creations") : c.season ? pick(seasonById(c.season)!.name) : c.world === "all" ? t("classics") : pick(worldById(c.world).collection)}
         </span>
@@ -81,18 +78,16 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
             <Link className="link" href={`/worlds#${c.world}`}>{t("changeWorld")} →</Link>
           </p>
         )}
-        <p className="story">{pick(c.story)}</p>
-
-        <dl className="facts">
-          <div><dt>{t("origin")}</dt><dd>{pick(c.origin)}</dd></div>
-          <div><dt>{t("glass")}</dt><dd>{pick(GLASS_LABEL[c.glass])}</dd></div>
-          <div><dt>{t("ice")}</dt><dd>{pick(isHot(c) ? HOT_ICE : ICE_LABEL[c.ice])}</dd></div>
-          <div><dt>{t("garnish")}</dt><dd>{pick(GARNISHES[c.garnish] ?? GARNISHES.none)}</dd></div>
-          <div><dt>{t("finalAbv")}</dt><dd>{(a.abv * 100).toFixed(1)}%</dd></div>
-          <div><dt>{t("calories")}</dt><dd>≈ {Math.round(a.kcal)} kcal</dd></div>
-        </dl>
-
-        <h2>{t("ingredients")}</h2>
+      </header>
+      <aside className="detail-art">
+        <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={200} />
+        <div className="detail-radar">
+          <FlavorRadar profile={a.profile} size={230} />
+        </div>
+      </aside>
+      {sharing && <SharePanel cocktail={original} zero={wantZero && !native} onClose={closeShare} />}
+      <div className="detail-body">
+        <h2 className="recipe-title">{t("ingredients")}</h2>
         {swapped && <p className="zero-note">{t("zeroNote")}</p>}
         <ul className="recipe">
           {parts.map((p) => {
@@ -110,19 +105,55 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
             );
           })}
         </ul>
+        <p className="recipe-meta">
+          {pick(GLASS_LABEL[c.glass])} · {(a.abv * 100).toFixed(1)}% · ≈ {Math.round(a.finalVolume)} ml · ≈ {Math.round(a.kcal)} kcal
+        </p>
+        <div className="detail-actions">
+          <a href="#yap" className="btn make-btn" onClick={toSteps}>
+            {t("make")} <span aria-hidden>→</span>
+          </a>
+          {!shared?.author && (
+            <button className={`btn icon-btn ${fav ? "" : "ghost"}`} onClick={() => toggleFav(c.id)} aria-pressed={fav} aria-label={fav ? t("saved") : t("save")} title={fav ? t("saved") : t("save")}>
+              <span className="fav-mark" aria-hidden>{fav ? "♥" : "♡"}</span>
+              <span className="lbl">{fav ? t("saved") : t("save")}</span>
+            </button>
+          )}
+          <button className="btn ghost share-btn icon-btn" onClick={() => setSharing(true)} aria-haspopup="dialog" aria-label={t("share")} title={t("share")}>
+            <ShareIcon /> <span className="lbl">{t("share")}</span>
+          </button>
+        </div>
 
-        <h2>{t("method")}</h2>
-        <ol className="steps">
-          {stepsFor(c, lang).map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-          {c.note && <li>{pick(c.note)}</li>}
-          <li>
-            {t("garnish")}: {pick(GARNISHES[c.garnish] ?? GARNISHES.none)}.
-          </li>
-        </ol>
+        <p className="story">{pick(c.story)}</p>
+
+        <dl className="facts">
+          <div><dt>{t("origin")}</dt><dd>{pick(c.origin)}</dd></div>
+          <div><dt>{t("glass")}</dt><dd>{pick(GLASS_LABEL[c.glass])}</dd></div>
+          <div><dt>{t("ice")}</dt><dd>{pick(isHot(c) ? HOT_ICE : ICE_LABEL[c.ice])}</dd></div>
+          <div><dt>{t("garnish")}</dt><dd>{pick(GARNISHES[c.garnish] ?? GARNISHES.none)}</dd></div>
+          <div><dt>{t("finalAbv")}</dt><dd>{(a.abv * 100).toFixed(1)}%</dd></div>
+          <div><dt>{t("calories")}</dt><dd>≈ {Math.round(a.kcal)} kcal</dd></div>
+        </dl>
+
+        <section className="make" id="yap">
+          <h2>{t("method")}</h2>
+          <ol className="steps">
+            {stepsFor(c, lang).map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+            {c.note && <li>{pick(c.note)}</li>}
+            <li>
+              {t("garnish")}: {pick(GARNISHES[c.garnish] ?? GARNISHES.none)}.
+            </li>
+          </ol>
+        </section>
 
         <WhyItWorks c={c} a={a} />
+
+        {/* on a phone the taste radar leaves the glass's side and comes here */}
+        <section className="detail-taste">
+          <h2>{t("tasteProfile")}</h2>
+          <FlavorRadar profile={a.profile} size={230} />
+        </section>
 
         <h2 style={{ marginTop: 32 }}>{t("nav_lineage")}</h2>
         <p>
