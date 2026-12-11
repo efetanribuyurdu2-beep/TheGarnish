@@ -2,13 +2,14 @@
  *
  *  pages (HTML and RSC)  network first (3 s), then the copy kept from the last visit,
  *                        then /offline
- *  /_next/static, icons  cache first (file names are hashed, they never change)
+ *  /_next/static, icons, cache first (file names are hashed, they never change; the
+ *  /theme/*.css          worlds' theme files carry a hash of their content)
  *  Google Fonts          cache first once fetched
  *  /api/*                network only (cards and PDFs are made on the server)
  *
  * The page can ask for everything up front: postMessage({ type: "precache", urls }).
  */
-const VERSION = "garnish-v1";
+const VERSION = "garnish-v2";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const FONTS = `${VERSION}-fonts`;
@@ -68,7 +69,7 @@ self.addEventListener("fetch", (e) => {
   }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pwa-icon/") || url.pathname === "/icon.svg") {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/theme/") || url.pathname.startsWith("/pwa-icon/") || url.pathname === "/icon.svg") {
     e.respondWith(cacheFirst(req, ASSETS));
     return;
   }
@@ -100,11 +101,16 @@ self.addEventListener("message", (e) => {
             const res = await fetch(u, { credentials: "same-origin" });
             if (res.ok) {
               await cache.put(new URL(u, self.location.origin).toString(), res.clone());
-              // the page's scripts and styles, so it can start without a network
+              // the page's scripts and styles (and its world's theme and fonts), so it can start without a network
               const html = await res.text();
-              const assets = [...html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map((m) => m[1]);
+              const assets = [...html.matchAll(/(?:src|href)="(\/(?:_next\/static|theme)\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+              const fonts = [...html.matchAll(/href="(https:\/\/fonts\.googleapis\.com\/[^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, "&"));
               const a = await caches.open(ASSETS);
-              await Promise.all(assets.map((x) => a.match(x).then((hit) => hit || a.add(x).catch(() => {}))));
+              const f = await caches.open(FONTS);
+              await Promise.all([
+                ...assets.map((x) => a.match(x).then((hit) => hit || a.add(x).catch(() => {}))),
+                ...fonts.map((x) => f.match(x).then((hit) => hit || f.add(x).catch(() => {}))),
+              ]);
             }
           } catch {
             /* skip this one */

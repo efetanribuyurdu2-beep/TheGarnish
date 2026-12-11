@@ -12,6 +12,7 @@ import { batchFor, DEFAULT_PARTY, drinksFor, garnishesFor, iceFor, MAX_DRINKS, s
 import { usePrefs } from "@/lib/prefs";
 import type { L, Lang, WorldId } from "@/lib/types";
 import { formatAmount, GLASS_LABEL, isHot, nameLang } from "@/lib/ui";
+import { useHydrated } from "@/lib/useHydrated";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 
@@ -105,6 +106,7 @@ const litres = (ml: number) => (Math.round(ml / 100) / 10).toLocaleString("tr-TR
 
 export default function PartyPage() {
   const { pick, lang, world, creations, favourites, bar, zero, set, party: saved } = usePrefs();
+  const hydrated = useHydrated();
   const plan: PartyPlan = saved ?? DEFAULT_PARTY;
   const p = (x: L, vars?: Record<string, string | number>) => {
     let s = x[lang];
@@ -281,7 +283,7 @@ export default function PartyPage() {
               </ul>
               <div className="row-gap">
                 <button className="btn" onClick={copy}>{copied ? "✓ " + p(T.copied) : p(T.copy)}</button>
-                {typeof navigator !== "undefined" && "share" in navigator && <button className="btn ghost" onClick={send}>{p(T.send)}</button>}
+                {hydrated && "share" in navigator && <button className="btn ghost" onClick={send}>{p(T.send)}</button>}
               </div>
             </div>
           </section>

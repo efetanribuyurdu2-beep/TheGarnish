@@ -15,6 +15,7 @@ import { WORLDS } from "@/data/worlds";
 import { usePrefs } from "@/lib/prefs";
 import type { L, WorldId } from "@/lib/types";
 import { Echo } from "@/components/Echo";
+import { useHydrated } from "@/lib/useHydrated";
 
 const GAMES: Record<WorldId, { name: L; Comp: () => React.ReactElement }> = {
   maison: { name: { tr: "Barmenin Bilmecesi", en: "Bartender's Riddles" }, Comp: BartenderRiddle },
@@ -33,6 +34,7 @@ export default function GamesPage() {
   const [game, setGame] = useState<WorldId>(world ?? "maison");
   useEffect(() => setGame(world ?? "maison"), [world]);
   const G = GAMES[game];
+  const hydrated = useHydrated();
 
   return (
     <>
@@ -55,7 +57,8 @@ export default function GamesPage() {
           {lang === "tr" ? "Bu oyun başka bir dünyaya ait; kendi dünyasında daha da güzel." : "This game belongs to another world; it shines brightest at home."}
         </p>
       )}
-      <G.Comp key={game} />
+      {/* the games deal their cards and levels at random: drawn in the browser only, so the server's HTML never disagrees */}
+      {hydrated ? <G.Comp key={game} /> : <section className="game game-wait" aria-busy />}
     </>
   );
 }

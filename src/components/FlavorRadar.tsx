@@ -2,6 +2,7 @@
 
 import { usePrefs } from "@/lib/prefs";
 import type { Flavor, Profile } from "@/lib/types";
+import { cos, sin } from "@/lib/trig";
 
 const AXES: Flavor[] = ["sweet", "sour", "bitter", "strong", "fresh", "aromatic"];
 
@@ -10,7 +11,7 @@ export function FlavorRadar({ profile, size = 220 }: { profile: Profile; size?: 
   const r = 70;
   const pt = (i: number, v: number) => {
     const a = (Math.PI * 2 * i) / AXES.length - Math.PI / 2;
-    return [Math.cos(a) * r * v, Math.sin(a) * r * v];
+    return [cos(a) * r * v, sin(a) * r * v];
   };
   const poly = AXES.map((k, i) => pt(i, Math.max(0.04, profile[k] / 5)).join(",")).join(" ");
   return (

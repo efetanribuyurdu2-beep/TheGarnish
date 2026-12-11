@@ -32,6 +32,12 @@ const NAMES = [
 
 const prefs = (world) => ({ world, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: true, party: { guests: 12, hours: 4, drinks: [{ id: "negroni" }, { id: "whiskey-sour" }, { id: "mojito" }, { id: "french-75", n: 10 }] } });
 
+// the saved preferences and the cookie the server draws the page from (src/lib/prefsCookie.ts)
+async function setPrefs(p, world) {
+  await p.evaluate((v) => localStorage.setItem("garnish:prefs:v1", JSON.stringify(v)), prefs(world));
+  await p.context().addCookies([{ name: "garnish", value: `${world}.noir.tr.0`, url: BASE }]);
+}
+
 const problems = [];
 const report = (world, page, vp, kind, detail) => problems.push({ world, page, vp, kind, detail });
 
@@ -44,7 +50,7 @@ for (const vp of VIEWPORTS) {
   p.on("pageerror", (e) => errs.push(String(e)));
   await p.goto(BASE + "/");
   for (const world of WORLDS) {
-    await p.evaluate((v) => localStorage.setItem("garnish:prefs:v1", JSON.stringify(v)), prefs(world));
+    await setPrefs(p, world);
     for (const page of PAGES) {
       errs = [];
       const res = await p.goto(BASE + page, { waitUntil: "networkidle" });
@@ -78,7 +84,7 @@ for (const vp of VIEWPORTS) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
   await p.goto(BASE + "/");
-  await p.evaluate((v) => localStorage.setItem("garnish:prefs:v1", JSON.stringify(v)), prefs("anatolia"));
+  await setPrefs(p, "anatolia");
   const at = () => new URL(p.url()).pathname;
   const expect = (what, want) => at() !== want && report("anatolia", what, 390, "back", `ended at ${at()}, wanted ${want}`);
   // an outside link straight to a drink: up to the list, then up to home
@@ -110,7 +116,7 @@ for (const vp of VIEWPORTS) {
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const p = await ctx.newPage();
 await p.goto(BASE + "/");
-await p.evaluate((v) => localStorage.setItem("garnish:prefs:v1", JSON.stringify(v)), prefs("riviera"));
+await setPrefs(p, "riviera");
 await p.goto(BASE + "/worlds", { waitUntil: "networkidle" });
 const fps = [];
 for (const world of WORLDS) {

@@ -1,5 +1,6 @@
 import type { WorldId } from "@/lib/types";
 import { INK } from "./PassportStamp";
+import { cos, sin } from "@/lib/trig";
 
 /** A wax seal: an irregular blob of wax in the world's ink, the week pressed into it. */
 export function SecretSeal({ week, world, size = 96, uid, broken = false }: { week: string; world: WorldId; size?: number; uid: string; broken?: boolean }) {
@@ -10,7 +11,7 @@ export function SecretSeal({ week, world, size = 96, uid, broken = false }: { we
   const blob = Array.from({ length: 14 }, (_, i) => {
     const a = (i / 14) * Math.PI * 2;
     const r = 44 + ((i * 37) % 7) - 2;
-    return `${50 + Math.cos(a) * r},${50 + Math.sin(a) * r}`;
+    return `${50 + cos(a) * r},${50 + sin(a) * r}`;
   }).join(" ");
   const text = `GARNISH · ${year} · `;
   return (

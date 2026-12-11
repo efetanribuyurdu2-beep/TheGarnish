@@ -1,43 +1,57 @@
 import type { Metadata, Viewport } from "next";
 import { PrefsProvider } from "@/lib/prefs";
 import { Shell } from "@/components/Shell";
-import { themeCSS } from "@/lib/themeKit";
+import { themeVersion } from "@/lib/themeKit";
 import { PHASE_BOOT } from "@/lib/daytime";
-import { SEASON_BOOT } from "@/lib/seasons";
+import { SEASON_BOOT, seasonOn } from "@/lib/seasons";
+import { COOKIE_BOOT, encodeShown } from "@/lib/prefsCookie";
+import { shownNow } from "@/lib/serverPrefs";
+import { siteUrl } from "@/lib/siteUrl";
 import "./globals.css";
 
-// absolute URLs for social previews (og:image); Vercel names the production host
-const host = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
-
-export const metadata: Metadata = {
-  metadataBase: new URL(host ? `https://${host}` : "http://localhost:3100"),
+const BASE_META: Metadata = {
+  // absolute URLs for social previews (og:image) and recipe data
+  metadataBase: new URL(siteUrl()),
   title: "Garnish — Cocktail Worlds",
-  description: "A luxury cocktail atlas: seven worlds, a sommelier-style ingredient cellar and an atelier to design your own signature.",
   icons: { icon: "/icon.svg", apple: "/pwa-icon/180" },
   appleWebApp: { capable: true, title: "Garnish", statusBarStyle: "black-translucent" },
 };
 
+const DESCRIPTION = {
+  tr: "Lüks bir kokteyl atlası: dokuz dünya, tadım notlarıyla bir malzeme mahzeni ve kendi imzanı tasarlayacağın bir atölye.",
+  en: "A luxury cocktail atlas: nine worlds, a sommelier-style ingredient cellar and an atelier to design your own signature.",
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang } = await shownNow();
+  return { ...BASE_META, description: DESCRIPTION[lang] };
+}
+
 export const viewport: Viewport = { themeColor: "#0b0b0b", viewportFit: "cover" };
 
-const FONTS =
-  "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400&family=Aref+Ruqaa:wght@400;700&family=Syncopate:wght@400;700&family=Exo+2:wght@300;400;600&family=Limelight&family=Poiret+One&family=Forum&family=Josefin+Sans:wght@300;400;600&family=Zen+Antique&family=Shippori+Mincho:wght@400;600&family=Zen+Kaku+Gothic+New:wght@300;400;500&family=Grenze+Gotisch:wght@400;500;600&family=Kavoon&family=Karla:wght@300;400;600&family=Ruslan+Display&family=Aboreto&family=Lora:ital,wght@0,400;0,500;1,400&family=Noto+Sans+Runic&family=Noto+Sans+Old+Turkic&family=GFS+Didot&display=swap";
+// Before first paint: the saved world (no colour flash), the cookie for visitors from before it
+// (src/lib/prefsCookie.ts), the hour and the season.
+const boot = `try{var p=JSON.parse(localStorage.getItem("garnish:prefs:v1")||"{}");var h=document.documentElement;h.dataset.world=p.world||"maison";h.dataset.palette=p.palette||"noir";if(p.lang)h.lang=p.lang;${COOKIE_BOOT}}catch(e){}try{var h=document.documentElement;${PHASE_BOOT}}catch(e){}try{var h=document.documentElement;${SEASON_BOOT}}catch(e){}`;
 
-// Applies the saved world before first paint so there is no colour flash.
-const boot = `try{var p=JSON.parse(localStorage.getItem("garnish:prefs:v1")||"{}");var h=document.documentElement;h.dataset.world=p.world||"maison";h.dataset.palette=p.palette||"noir";if(p.lang)h.lang=p.lang;}catch(e){}try{var h=document.documentElement;${PHASE_BOOT}}catch(e){}try{var h=document.documentElement;${SEASON_BOOT}}catch(e){}`;
+const THEME_V = themeVersion();
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/**
+ * The page is drawn on the server in the visitor's world and language (the `garnish` cookie;
+ * a first visit in the language the browser asks for), so the recipe is in the HTML. The
+ * fonts and theme of that world only are linked (WorldAssets, from Shell).
+ */
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const shown = await shownNow();
   return (
-    <html lang="tr" data-world="maison" data-palette="noir" data-time="dusk" suppressHydrationWarning>
+    <html lang={shown.lang} data-world={shown.world ?? "maison"} data-palette={shown.palette} data-time="dusk" data-shown={encodeShown(shown)} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href={FONTS} />
         <script dangerouslySetInnerHTML={{ __html: boot }} />
-        <style dangerouslySetInnerHTML={{ __html: themeCSS() }} />
       </head>
       <body>
-        <PrefsProvider>
-          <Shell>{children}</Shell>
+        <PrefsProvider initial={shown} season={seasonOn()?.id}>
+          <Shell themeV={THEME_V}>{children}</Shell>
         </PrefsProvider>
       </body>
     </html>
