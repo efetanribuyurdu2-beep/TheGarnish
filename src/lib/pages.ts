@@ -12,7 +12,7 @@ export const GROUPS: { title: L; items: Item[] }[] = [
   {
     title: l("Bar", "The bar"),
     items: [
-      ["/cocktails", "nav_cocktails", l("Bu dünyanın menüsü", "This world's menu")],
+      ["/cocktails", "nav_cocktails", l("Bu dünyanın menüsü, her dünyanın tarifleri", "This world's menu, every world's recipes")],
       ["/season", "nav_season", l("Mevsimin menüsü, afişi ve rozeti", "The season's menu, poster and badge")],
       ["/book", "nav_book", l("Herkesin bildiği klasikler", "The classics everyone knows")],
       ["/atelier", "nav_atelier", l("Kendi kokteylini yap", "Make your own cocktail")],

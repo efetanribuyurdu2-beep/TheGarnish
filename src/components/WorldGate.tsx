@@ -8,6 +8,7 @@ import { LogoFull } from "./Logo";
 import { Nazar } from "./WorldBackdrop";
 import { SfxToggle } from "./SfxToggle";
 import { nameLang } from "@/lib/ui";
+import { DoorLine, useDoor } from "./JazzDoor";
 
 const ICON: Record<string, string> = {
   maison: "◆",
@@ -39,26 +40,19 @@ export function WorldGate() {
   const firstVisit = world === null;
   const [adult, setAdult] = useState(!firstVisit);
   const [step, setStep] = useState<{ kind: "list" } | { kind: "palette"; w: World } | { kind: "door"; w: World }>({ kind: "list" });
-  const [pw, setPw] = useState("");
-  const [wrong, setWrong] = useState(false);
   const [chosenPalette, setChosenPalette] = useState<PaletteId>(palette);
 
   const enter = (w: World, p?: PaletteId) => travel(w.id, { ...(p ? { palette: p } : {}), ...(w.password ? { jazzKey: true } : {}) });
+  const doorWorld = step.kind === "door" ? step.w : undefined;
+  const door = useDoor(doorWorld, () => doorWorld && enter(doorWorld));
 
   const choose = (w: World) => {
     if (!adult) return;
     if (w.id === "maison") setStep({ kind: "palette", w });
-    else if (w.password && world !== "jazz" && !jazzKey) setStep({ kind: "door", w });
-    else enter(w);
-  };
-
-  const tryPassword = (w: World) => {
-    const norm = pw.toUpperCase().replace(/[^A-Z ]/g, "").replace(/\s+/g, " ").trim();
-    if (norm === w.password!.answer || norm.replace(/ /g, "") === w.password!.answer.replace(/ /g, "")) enter(w);
-    else {
-      setWrong(true);
-      setTimeout(() => setWrong(false), 700);
-    }
+    else if (w.password && world !== "jazz" && !jazzKey) {
+      door.reset();
+      setStep({ kind: "door", w });
+    } else enter(w);
   };
 
   return (
@@ -133,18 +127,17 @@ export function WorldGate() {
 
         {step.kind === "door" && (
           <div className="gate-step door">
-            <div className={`peephole ${wrong ? "shake" : ""}`}>
+            <div className={`peephole ${door.wrong ? "shake" : ""}`}>
               <span>{t("password")}</span>
             </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                tryPassword(step.w);
+                door.knock();
               }}
             >
-              <input className="input center" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="• • • • •" autoFocus aria-label={t("password")} />
-              <p className="hint">{pick(step.w.password!.hint)}</p>
-              {wrong && <p className="hint warn">{t("passwordWrong")}</p>}
+              <input className="input center" value={door.pw} onChange={(e) => door.setPw(e.target.value)} placeholder="• • • • •" autoFocus aria-label={t("password")} />
+              <DoorLine w={step.w} tries={door.tries} />
               <div className="row-gap">
                 <button type="button" className="link" onClick={() => setStep({ kind: "list" })}>← {t("back")}</button>
                 <button className="btn">{t("knock")}</button>

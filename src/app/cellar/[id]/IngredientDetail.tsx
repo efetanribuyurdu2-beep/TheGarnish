@@ -5,7 +5,7 @@ import { CocktailCard } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
 import { Bottle } from "@/components/Bottle";
 import { CATEGORY_LABEL, ingredientById } from "@/data/ingredients";
-import { visibleCocktails } from "@/lib/catalog";
+import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { Echo } from "@/components/Echo";
 import { nameLang } from "@/lib/ui";
@@ -14,7 +14,7 @@ export function IngredientDetail({ id }: { id: string }) {
   const { pick, t, world, creations } = usePrefs();
   const ing = ingredientById(id);
   if (!ing) return <div className="page-head"><h1>404</h1></div>;
-  const used = visibleCocktails(world, creations).filter((c) => c.parts.some((p) => p.id === ing.id));
+  const used = allCocktails(world, creations).filter((c) => c.parts.some((p) => p.id === ing.id));
 
   return (
     <>

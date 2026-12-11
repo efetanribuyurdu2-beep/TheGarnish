@@ -9,7 +9,7 @@ import { BOOK_FROM_SITE, BOOK_EXTRAS } from "../src/data/book.ts";
 import { BOOK_DETAIL } from "../src/data/bookDetail.ts";
 import { BOOK_PHOTOS } from "../src/data/bookPhotos.ts";
 import { isZeroCocktail } from "../src/lib/zero.ts";
-import { visibleCocktails } from "../src/lib/catalog.ts";
+import { allCocktails, signaturesOf } from "../src/lib/catalog.ts";
 
 const WORLD_IDS = WORLDS.map((w) => w.id);
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -68,14 +68,15 @@ test("cocktails: unique ids, every part, garnish, family, parent and world exist
   }
 });
 
-test("every world shows the classics, its own signatures and two alcohol-free ones", () => {
+test("every world shows every recipe, and has its own signatures with two alcohol-free ones", () => {
   const classics = COCKTAILS.filter((c) => c.world === "all");
   assert.ok(classics.length >= 21);
   for (const w of WORLD_IDS) {
-    const seen = visibleCocktails(w);
+    const seen = allCocktails(w);
     assert.ok(classics.every((c) => seen.includes(c)), `${w}: a classic is missing`);
-    assert.ok(seen.every((c) => c.world === "all" || c.world === w), `${w}: shows another world's signature`);
-    const own = seen.filter((c) => c.world === w);
+    // no world lock (roadmap 0.5): the other worlds' signatures are there too
+    assert.ok(COCKTAILS.every((c) => seen.includes(c)), `${w}: a recipe is missing`);
+    const own = signaturesOf(w);
     assert.ok(own.length >= 6, `${w}: ${own.length} signatures`);
     assert.ok(own.filter(isZeroCocktail).length >= 2, `${w}: fewer than two alcohol-free signatures`);
   }

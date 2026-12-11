@@ -9,6 +9,8 @@ import { FlavorRadar } from "@/components/FlavorRadar";
 import { GarnishIcon, GlassArt } from "@/components/GlassArt";
 import { Ornament } from "@/components/Ornament";
 import { COCKTAILS, GARNISHES, ROOTS } from "@/data/cocktails";
+import { isClassic, otherWorlds, signaturesOf } from "@/lib/catalog";
+import { SEASONS } from "@/lib/seasons";
 import { CATEGORY_LABEL, INGREDIENTS, ingredientById } from "@/data/ingredients";
 import { worldById } from "@/data/worlds";
 import { analyse } from "@/lib/balance";
@@ -57,7 +59,9 @@ export default function AtelierPage() {
   }, []);
 
   const a = useMemo(() => analyse(parts, method), [parts, method]);
-  const ownVessels = WORLD_VESSELS[w.id] as Glass[];
+  // a guest drink can arrive in another world's vessel (0.5): it then stands with this world's own
+  const homeVessels = WORLD_VESSELS[w.id] as Glass[];
+  const ownVessels = SPECIAL_VESSELS.includes(glass) && !homeVessels.includes(glass) ? [...homeVessels, glass] : homeVessels;
   const classic = (Object.keys(GLASS_LABEL) as Glass[]).filter((g) => !SPECIAL_VESSELS.includes(g) && !ownVessels.includes(g));
   const inRecipe = new Set(parts.map((p) => p.id));
 
@@ -228,8 +232,18 @@ export default function AtelierPage() {
               {t("startFrom")}
               <select className="input" value="" onChange={(e) => startFrom(e.target.value)}>
                 <option value="">—</option>
-                {COCKTAILS.filter((c) => c.world === "all" || c.world === w.id).map((c) => (
-                  <option key={c.id} value={c.id}>{pick(c.name)}</option>
+                {/* every recipe can be a starting point (0.5): this bar's own first, then the classics, then the guest bars */}
+                {[
+                  { key: w.id, label: pick(w.collection), list: signaturesOf(w.id) },
+                  { key: "all", label: t("classics"), list: COCKTAILS.filter(isClassic) },
+                  ...SEASONS.map((x) => ({ key: x.id, label: pick(x.name), list: COCKTAILS.filter((c) => c.season === x.id) })),
+                  ...otherWorlds(w.id).map((o) => ({ key: o.id, label: `${o.name.en} · ${pick(o.collection)}`, list: signaturesOf(o.id) })),
+                ].map((g) => (
+                  <optgroup key={g.key} label={g.label}>
+                    {g.list.map((c) => (
+                      <option key={c.id} value={c.id}>{pick(c.name)}</option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </label>

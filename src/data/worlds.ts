@@ -9,7 +9,7 @@ export interface World {
   bar: L; // the bar the Atelier becomes in this world
   greeting: L; // the bartender's welcome
   swatch: [string, string, string]; // bg, accent, accent2 for previews
-  password?: { answer: string; hint: L };
+  password?: { answer: string; said: string; hint: L }; // said: how the man at the door whispers it
 }
 
 export const WORLDS: World[] = [
@@ -66,6 +66,7 @@ export const WORLDS: World[] = [
     swatch: ["#0d0d0d", "#d9b25f", "#1f6f63"],
     password: {
       answer: "BEES KNEES",
+      said: "Bee's Knees",
       hint: {
         tr: "İpucu: 1920'lerin argosunda \"harika\" demekti. Arıların dizleri…",
         en: "Hint: in 1920s slang it meant \"excellent\". The knees of a bee…",

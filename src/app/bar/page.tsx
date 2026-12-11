@@ -2,7 +2,7 @@
 
 import { CocktailCard } from "@/components/CocktailCard";
 import { CATEGORY_LABEL, INGREDIENTS, ingredientById } from "@/data/ingredients";
-import { visibleCocktails } from "@/lib/catalog";
+import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import type { IngredientCategory } from "@/lib/types";
 import { Ornament } from "@/components/Ornament";
@@ -12,7 +12,7 @@ import { Echo } from "@/components/Echo";
 export default function BarPage() {
   const { bar, toggleBar, set, world, creations, pick, t, zero } = usePrefs();
   const owned = new Set(bar);
-  const rows = visibleCocktails(world, creations).map((c) => ({
+  const rows = allCocktails(world, creations).map((c) => ({
     c,
     missing: [...new Set(pour(c, zero).parts.map((p) => p.id))].filter((id) => !owned.has(id)),
   }));

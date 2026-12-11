@@ -5,14 +5,16 @@ import { useMemo, useState } from "react";
 import { Echo } from "@/components/Echo";
 import { GlassArt } from "@/components/GlassArt";
 import { Ornament } from "@/components/Ornament";
-import { worldById } from "@/data/worlds";
+import { worldById, type World } from "@/data/worlds";
 import { analyse } from "@/lib/balance";
-import { findCocktail, isClassic, visibleCocktails } from "@/lib/catalog";
+import { allCocktails, findCocktail, isClassic, otherWorlds } from "@/lib/catalog";
 import { batchFor, DEFAULT_PARTY, drinksFor, garnishesFor, iceFor, MAX_DRINKS, servingsFor, shoppingList, type Batch, type PartyPlan, type Role } from "@/lib/party";
 import { usePrefs } from "@/lib/prefs";
-import type { L, Lang, WorldId } from "@/lib/types";
+import type { Cocktail, L, Lang, WorldId } from "@/lib/types";
 import { formatAmount, GLASS_LABEL, isHot, nameLang } from "@/lib/ui";
 import { useHydrated } from "@/lib/useHydrated";
+import { SEASONS } from "@/lib/seasons";
+import { useSeason } from "@/lib/useSeason";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 
@@ -28,6 +30,9 @@ const HOST: Record<WorldId, L> = {
   boreal: l("Uzun bir gece için kaç misafir? Şişeler karın içinde, kadehler buz gibi beklesin.", "How many guests for a long night? Let the bottles wait in the snow and the glasses ice-cold."),
   riviera: l("Bahçeye kaç sandalye? Söyleyin, mahzenden ne kadar ineceğini ve kaç limon toplanacağını yazalım.", "How many chairs in the garden? Tell us, and we'll write down what comes up from the cellar and how many lemons to pick."),
 };
+
+/** A group of drinks in the picker: its title and, for a guest bar, the world it comes from. */
+type Group = [L, Cocktail[], World?];
 
 const T = {
   title: l("Parti Planlayıcı", "Party Planner"),
@@ -118,7 +123,8 @@ export default function PartyPage() {
   const w = worldById(world ?? "maison");
   const update = (patch: Partial<PartyPlan>) => set({ party: { ...plan, ...patch } });
 
-  const all = useMemo(() => visibleCocktails(world, creations), [world, creations]);
+  const all = useMemo(() => allCocktails(world, creations), [world, creations]);
+  const season = useSeason();
   const chosen = plan.drinks.map((d) => findCocktail(d.id, creations)).filter((c) => !!c);
   const servings = servingsFor({ ...plan, drinks: plan.drinks.filter((d) => findCocktail(d.id, creations)) });
   const batches: Batch[] = chosen.map((c, i) => batchFor(c, servings[i], zero));
@@ -135,11 +141,17 @@ export default function PartyPage() {
     return !s || name.tr.toLocaleLowerCase("tr").includes(s) || name.en.toLowerCase().includes(s) || ids.some((id) => id.includes(s));
   };
   const pickable = all.filter((c) => !inPlan.has(c.id) && match(c.name, c.parts.map((x) => x.id)));
-  const groups: [L, typeof pickable][] = [
+  // every recipe can go on the menu (0.5): this world's first, then the season, the classics and the guest bars
+  const rest = pickable.filter((c) => !c.author && !favourites.includes(c.id));
+  const seasons = SEASONS.map((x): Group => [x.name, rest.filter((c) => c.season === x.id)]);
+  const groups: Group[] = [
     [T.mine, pickable.filter((c) => c.author)],
     [T.favs, pickable.filter((c) => !c.author && favourites.includes(c.id))],
-    [T.here, pickable.filter((c) => !c.author && !favourites.includes(c.id) && c.world === world)],
-    [T.classics, pickable.filter((c) => !c.author && !favourites.includes(c.id) && isClassic(c))],
+    [T.here, rest.filter((c) => c.world === world)],
+    ...seasons.filter((_, i) => SEASONS[i].id === season?.id),
+    [T.classics, rest.filter(isClassic)],
+    ...otherWorlds(world).map((w): Group => [w.collection, rest.filter((c) => c.world === w.id), w]),
+    ...seasons.filter((_, i) => SEASONS[i].id !== season?.id),
   ];
   const full = plan.drinks.length >= MAX_DRINKS;
 
@@ -219,10 +231,13 @@ export default function PartyPage() {
           <details className="pt-picker" open={chosen.length === 0}>
             <summary className="btn ghost">+ {p(T.add)}</summary>
             <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={p(T.search)} aria-label={p(T.search)} />
-            {groups.map(([title, list]) =>
+            {groups.map(([title, list, from]) =>
               list.length ? (
                 <div key={title.en} className="pt-group">
-                  <span className="eyebrow">{pick(title)}</span>
+                  <span className="eyebrow">
+                    {from && <span lang="en">{from.name.en} · </span>}
+                    {pick(title)}
+                  </span>
                   <div className="chips left">
                     {list.map((c) => (
                       <button key={c.id} className="chip" lang={nameLang(c.name)} onClick={() => update({ drinks: [...plan.drinks, { id: c.id }] })}>

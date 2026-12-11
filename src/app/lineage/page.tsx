@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ROOTS } from "@/data/cocktails";
-import { visibleCocktails } from "@/lib/catalog";
+import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import type { Cocktail } from "@/lib/types";
 import { Ornament } from "@/components/Ornament";
@@ -29,7 +29,7 @@ function Branch({ nodes, all, depth, family }: { nodes: Cocktail[]; all: Cocktai
 
 export default function LineagePage() {
   const { world, creations, pick, t } = usePrefs();
-  const all = visibleCocktails(world, creations);
+  const all = allCocktails(world, creations);
   const ids = new Set(all.map((c) => c.id));
 
   return (

@@ -8,6 +8,7 @@ import { PALETTES, WORLDS, type World } from "@/data/worlds";
 import { usePrefs } from "@/lib/prefs";
 import type { PaletteId, WorldId } from "@/lib/types";
 import { SfxToggle } from "@/components/SfxToggle";
+import { DoorLine, useDoor } from "@/components/JazzDoor";
 
 const ICON: Record<WorldId, string> = {
   maison: "◆",
@@ -26,8 +27,8 @@ export default function WorldsPage() {
   const { t, pick, world, palette, travel, jazzKey, stamps } = usePrefs();
   const [open, setOpen] = useState<WorldId | null>(null);
   const [chosen, setChosen] = useState<PaletteId>(palette);
-  const [pw, setPw] = useState("");
-  const [wrong, setWrong] = useState(false);
+  const jazz = WORLDS.find((w) => w.password);
+  const door = useDoor(jazz, () => jazz && travel(jazz.id, { jazzKey: true }));
 
   // /worlds#jazz opens that portal (links from the passport and other pages)
   useEffect(() => {
@@ -41,20 +42,12 @@ export default function WorldsPage() {
   const choose = (w: World) => {
     if (w.id === "maison" || (w.password && !jazzKey && world !== "jazz")) {
       setOpen(open === w.id ? null : w.id);
-      setPw("");
+      door.reset();
       return;
     }
     if (w.id !== world) travel(w.id);
   };
 
-  const tryPassword = (w: World) => {
-    const norm = pw.toUpperCase().replace(/[^A-Z ]/g, "").replace(/\s+/g, " ").trim();
-    if (norm.replace(/ /g, "") === w.password!.answer.replace(/ /g, "")) travel(w.id, { jazzKey: true });
-    else {
-      setWrong(true);
-      setTimeout(() => setWrong(false), 700);
-    }
-  };
 
   return (
     <>
@@ -106,16 +99,15 @@ export default function WorldsPage() {
               )}
               {isOpen && w.password && (
                 <form
-                  className={`portal-step door ${wrong ? "shake" : ""}`}
+                  className={`portal-step door ${door.wrong ? "shake" : ""}`}
                   onSubmit={(e) => {
                     e.preventDefault();
-                    tryPassword(w);
+                    door.knock();
                   }}
                 >
                   <span className="eyebrow">{t("password")}</span>
-                  <input className="input center" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="• • • • •" autoFocus aria-label={t("password")} />
-                  <p className="hint">{pick(w.password.hint)}</p>
-                  {wrong && <p className="hint warn">{t("passwordWrong")}</p>}
+                  <input className="input center" value={door.pw} onChange={(e) => door.setPw(e.target.value)} placeholder="• • • • •" autoFocus aria-label={t("password")} />
+                  <DoorLine w={w} tries={door.tries} />
                   <button className="btn">{t("knock")}</button>
                 </form>
               )}

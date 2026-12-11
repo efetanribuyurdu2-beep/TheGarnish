@@ -1,30 +1,50 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PALETTES, worldById } from "@/data/worlds";
+import { allCocktails } from "@/lib/catalog";
+import { fold, searchCocktails, searchIngredients } from "@/lib/search";
+import { seasonById } from "@/lib/seasons";
 import { usePrefs } from "@/lib/prefs";
 import { nameLang } from "@/lib/ui";
 import { LogoMark } from "./Logo";
 import { LangToggle } from "./WorldGate";
 import { OfflineKit } from "./Offline";
 import { useSeason } from "@/lib/useSeason";
-import { GROUPS } from "@/lib/pages";
+import { GROUPS, PAGE_ITEMS } from "@/lib/pages";
 
 /**
  * Every page of the site in one place, opened from the GARNISH logo (or the menu
  * button) instead of a row of tabs. The panel is drawn in the world's hand: its
  * pattern runs down the edge, its corners and section glyphs come from the theme
- * kit, and it is headed by the world's bar.
+ * kit, and it is headed by the world's bar. At its top, search across every
+ * world (roadmap 0.5): drinks, bottles and pages as you type, the full list on
+ * /cocktails?q=… with Enter.
  */
 
 export function GarnishMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { world, pick, t, palette, set } = usePrefs();
+  const { world, pick, t, palette, set, creations } = usePrefs();
+  const router = useRouter();
+  const [q, setQ] = useState("");
   const path = usePathname();
   const w = worldById(world ?? "maison");
   const panel = useRef<HTMLDivElement>(null);
   const season = useSeason();
+
+  // a closed menu forgets the search
+  useEffect(() => {
+    if (!open) setQ("");
+  }, [open]);
+
+  const asking = q.trim().length > 0;
+  const drinks = useMemo(() => (asking ? searchCocktails(allCocktails(world, creations), q).slice(0, 6) : []), [asking, q, world, creations]);
+  const bottles = useMemo(() => (asking ? searchIngredients(q, 4) : []), [asking, q]);
+  const pages = asking ? PAGE_ITEMS.filter(([href, key, sub]) => (href !== "/season" || season) && [t(key), pick(sub)].some((x) => fold(x).includes(fold(q)))).slice(0, 4) : [];
+  const everywhere = `/cocktails?q=${encodeURIComponent(q.trim())}#all`;
+  const where = (c: (typeof drinks)[number]) =>
+    c.author ? t("creations") : c.season ? pick(seasonById(c.season)!.name) : c.world === "all" ? t("classics") : worldById(c.world).name.en;
 
   useEffect(() => {
     if (!open) return;
@@ -76,23 +96,97 @@ export function GarnishMenu({ open, onClose }: { open: boolean; onClose: () => v
             ))}
           </div>
         )}
-        <nav className="gm-groups" aria-label="Main">
-          {GROUPS.map((g) => (
-            <section key={g.title.en} className="gm-group">
-              <h2 className="gm-group-title">{pick(g.title)}</h2>
-              <ul>
-                {g.items.filter(([href]) => href !== "/season" || season).map(([href, key, sub]) => (
-                  <li key={href}>
-                    <Link href={href} onClick={onClose} className={`${path.startsWith(href) ? "on" : ""} ${href === "/season" ? "gm-season" : ""}`} aria-current={path.startsWith(href) ? "page" : undefined}>
-                      <span className="gm-name">{href === "/season" && season ? pick(season.name) : t(key)}</span>
-                      <span className="gm-sub">{pick(sub)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </nav>
+        <form
+          className="gm-search"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!asking) return;
+            router.push(everywhere);
+            onClose();
+          }}
+        >
+          <label className="find-field">
+            <svg className="find-glyph" viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M15.4 15.4 21 21" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+            <input className="input" type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchAll")} aria-label={t("searchLabel")} />
+          </label>
+        </form>
+        {asking ? (
+          <div className="gm-results" aria-live="polite">
+            {drinks.length > 0 && (
+              <section className="gm-group">
+                <h2 className="gm-group-title">{t("nav_cocktails")}</h2>
+                <ul>
+                  {drinks.map((c) => (
+                    <li key={c.id}>
+                      <Link href={`/cocktails/${c.id}`} onClick={onClose}>
+                        <span className="gm-name" lang={nameLang(c.name)}>{pick(c.name)}</span>
+                        <span className="gm-sub" lang={c.world !== "all" && !c.author ? "en" : undefined}>{where(c)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {bottles.length > 0 && (
+              <section className="gm-group">
+                <h2 className="gm-group-title">{t("nav_cellar")}</h2>
+                <ul>
+                  {bottles.map((i) => (
+                    <li key={i.id}>
+                      <Link href={`/cellar/${i.id}`} onClick={onClose}>
+                        <span className="gm-name" lang={nameLang(i.name)}>{pick(i.name)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {pages.length > 0 && (
+              <section className="gm-group">
+                <h2 className="gm-group-title">{t("menu")}</h2>
+                <ul>
+                  {pages.map(([href, key, sub]) => (
+                    <li key={href}>
+                      <Link href={href} onClick={onClose}>
+                        <span className="gm-name">{t(key)}</span>
+                        <span className="gm-sub">{pick(sub)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {drinks.length + bottles.length + pages.length === 0 ? (
+              <p className="muted gm-none">{t("searchNone")}</p>
+            ) : (
+              <Link className="link gm-all" href={everywhere} onClick={onClose}>
+                {t("searchMore")} →
+              </Link>
+            )}
+          </div>
+        ) : (
+          <nav className="gm-groups" aria-label="Main">
+            {GROUPS.map((g) => (
+              <section key={g.title.en} className="gm-group">
+                <h2 className="gm-group-title">{pick(g.title)}</h2>
+                <ul>
+                  {g.items.filter(([href]) => href !== "/season" || season).map(([href, key, sub]) => (
+                    <li key={href}>
+                      <Link href={href} onClick={onClose} className={`${path.startsWith(href) ? "on" : ""} ${href === "/season" ? "gm-season" : ""}`} aria-current={path.startsWith(href) ? "page" : undefined}>
+                        <span className="gm-name">{href === "/season" && season ? pick(season.name) : t(key)}</span>
+                        <span className="gm-sub">{pick(sub)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </nav>
+        )}
         <OfflineKit />
       </div>
     </div>
