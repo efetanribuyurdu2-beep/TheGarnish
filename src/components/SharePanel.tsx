@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePrefs } from "@/lib/prefs";
+import { count } from "@/lib/count";
 import { shareCode, sharePath } from "@/lib/share";
 import type { Cocktail } from "@/lib/types";
 import { nameLang } from "@/lib/ui";
@@ -40,7 +41,11 @@ export function SharePanel({ cocktail, zero, onClose }: { cocktail: Cocktail; ze
     };
   }, [onClose]);
 
+  // which way a drink leaves the site (a visitor's own creation counts as "own", never by its name)
+  const counted = (x: string) => count("share", { d: cocktail.author ? "own" : cocktail.id, x });
+
   const copy = async () => {
+    counted("link");
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -57,6 +62,7 @@ export function SharePanel({ cocktail, zero, onClose }: { cocktail: Cocktail; ze
   };
 
   const download = async () => {
+    counted("card");
     setBusy(true);
     try {
       const file = await cardFile();
@@ -71,6 +77,7 @@ export function SharePanel({ cocktail, zero, onClose }: { cocktail: Cocktail; ze
   };
 
   const shareNative = async () => {
+    counted("native");
     setBusy(true);
     try {
       const file = await cardFile().catch(() => null);
@@ -113,8 +120,8 @@ export function SharePanel({ cocktail, zero, onClose }: { cocktail: Cocktail; ze
             <button className="btn" onClick={shareNative} disabled={busy}>{t("shareVia")}</button>
           )}
           <button className="btn ghost" onClick={download} disabled={busy}>{t("downloadCard")}</button>
-          <a className="btn ghost" href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
-          <a className="btn ghost" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">X</a>
+          <a className="btn ghost" href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noreferrer" onClick={() => counted("whatsapp")}>WhatsApp</a>
+          <a className="btn ghost" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer" onClick={() => counted("x")}>X</a>
         </div>
         {cocktail.author && <p className="hint share-note">{t("shareCreationNote")}</p>}
       </div>
