@@ -42,6 +42,7 @@ const ACTION: Record<string, string> = {
   create: "Atölyede imza tasarlandı",
   music: "Müzik açıldı",
   pdf: "PDF menü indirildi",
+  fal: "İçki falına bakıldı",
   zero: "0% açıldı",
   travel: "Dünya değiştirildi",
   search: "Arama yapıldı",

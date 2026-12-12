@@ -26,6 +26,7 @@ export const GROUPS: { title: L; items: Item[] }[] = [
       ["/cellar", "nav_cellar", l("212 malzeme, tadım notlarıyla", "212 ingredients, with tasting notes")],
       ["/lineage", "nav_lineage", l("Kokteyllerin soy ağacı", "The family tree of cocktails")],
       ["/glass-ice", "nav_glass", l("Kadeh, buz ve garnitür", "Glass, ice and garnish")],
+      ["/fal", "nav_fal", l("Üç soru, bir kart: bu akşamın içkisi", "Three questions, one card: tonight's drink")],
       ["/concierge", "nav_concierge", l("Ruh haline göre öneri", "A suggestion for your mood")],
       ["/secret", "nav_secret", l("Mühürlü zarf, her pazartesi yenisi", "A sealed envelope, a new one every Monday")],
     ],

@@ -28,7 +28,7 @@ create table if not exists public.site_events (
   -- travel: to world d from world x · search: q (folded), n results, x = list | menu
   -- fav, make ("Yap"), share (x = the channel), create (an Atelier signature, d = its family)
   -- zero (d = on | off), music (d = own | spotify), pdf (the printed menu)
-  kind    text not null check (kind in ('view', 'day', 'travel', 'search', 'fav', 'make', 'share', 'zero', 'create', 'music', 'pdf')),
+  kind    text not null check (kind in ('view', 'day', 'travel', 'search', 'fav', 'make', 'share', 'zero', 'create', 'music', 'pdf', 'fal')),
   page    text check (page ~ '^/[]a-z0-9/[-]{0,40}$'),
   d       text check (d ~ '^[a-z0-9:_-]{1,48}$'),
   x       text check (x ~ '^[a-z0-9:_-]{1,24}$'),
@@ -166,7 +166,7 @@ begin
          case when e->>'k' = 'day' then site_date(e->>'y') end
   from (select e from jsonb_array_elements(p->'events') with ordinality t(e, i) where i <= least(30, room, left_today)) x
   where jsonb_typeof(e) = 'object'
-    and e->>'k' in ('view', 'day', 'travel', 'search', 'fav', 'make', 'share', 'zero', 'create', 'music', 'pdf')
+    and e->>'k' in ('view', 'day', 'travel', 'search', 'fav', 'make', 'share', 'zero', 'create', 'music', 'pdf', 'fal')
     -- a search keeps its words only when they cannot be an address or a phone number
     and (e->>'k' <> 'search' or (char_length(e->>'q') between 1 and 32 and e->>'q' !~ '[@[:cntrl:]]' and e->>'q' !~ '([0-9][^0-9]*){5}'))
     -- the device's today within a day of ours, its first day before it and not too long ago
@@ -267,7 +267,7 @@ begin
     'zero', (select count(distinct visit) from ev where kind = 'view' and zero),
     'actions', coalesce((select jsonb_agg(x order by x.n desc) from (
       select kind, count(*) as n, count(distinct visit) as visits from ev
-      where kind in ('make', 'fav', 'share', 'create', 'music', 'pdf', 'zero', 'travel', 'search') and not (kind = 'zero' and d = 'off')
+      where kind in ('make', 'fav', 'share', 'fal', 'create', 'music', 'pdf', 'zero', 'travel', 'search') and not (kind = 'zero' and d = 'off')
       group by kind) x), '[]'::jsonb),
     'shares', coalesce((select jsonb_agg(x order by x.n desc) from (
       select coalesce(x, 'other') as channel, count(*) as n from ev where kind = 'share' group by 1) x), '[]'::jsonb),

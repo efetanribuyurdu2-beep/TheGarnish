@@ -14,7 +14,7 @@
 import { fold } from "./fold";
 import type { WorldId } from "./types";
 
-export const KINDS = ["view", "day", "travel", "search", "fav", "make", "share", "zero", "create", "music", "pdf"] as const;
+export const KINDS = ["view", "day", "travel", "search", "fav", "make", "share", "zero", "create", "music", "pdf", "fal"] as const;
 export type Kind = (typeof KINDS)[number];
 export const WORLD_IDS: readonly WorldId[] = ["maison", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"];
 export const DEVICES = ["phone", "tablet", "desktop"] as const;
@@ -73,7 +73,7 @@ export type Batch = {
 
 /* ─────────────── pages */
 
-const PAGES = new Set(["cocktails", "cellar", "atelier", "lineage", "concierge", "bar", "party", "secret", "season", "glass-ice", "games", "passport", "defter", "worlds", "book", "collection", "offline"]);
+const PAGES = new Set(["cocktails", "cellar", "atelier", "lineage", "concierge", "bar", "party", "secret", "season", "glass-ice", "games", "passport", "defter", "worlds", "book", "collection", "offline", "fal"]);
 const ID = /^[a-z0-9-]{1,48}$/;
 
 /**

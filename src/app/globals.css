@@ -5456,6 +5456,123 @@ body.sheet-open { overflow: hidden; }
 .gm-none { margin: 4px 0; font-size: 0.9rem; }
 .gm-all { align-self: flex-start; padding: 0; color: var(--accent); }
 
+/* ───────────── DRINK FORTUNE (/fal)
+   Three questions, three cards face down, one turned over. One design for every world, drawn only
+   from its tokens: the card's back is the world's wall, band and emblem, so it looks native in each.
+   Transforms and opacity only (no filter), so the flip stays smooth on phones. */
+.fal { max-width: 820px; margin: 0 auto; }
+.fal-q { text-align: center; animation: fal-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes fal-in { from { opacity: 0; transform: translateY(14px); } }
+.fal-step { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.2em; }
+.fal-step i { width: 7px; height: 7px; border: 1px solid var(--accent); transform: rotate(45deg); opacity: 0.5; transition: background 0.3s, opacity 0.3s; }
+.fal-step i.done { background: var(--accent); opacity: 0.8; }
+.fal-step i.now { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.fal-step span { margin-left: 6px; }
+.fal-ask {
+  font-family: var(--font-display); font-weight: var(--display-weight, 500); letter-spacing: var(--display-spacing);
+  font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; margin: 10px 0 26px; text-align: center;
+}
+.fal-ask.small { font-size: clamp(1.25rem, 3.6vw, 1.7rem); margin: 4px 0 0; min-height: 1.4em; }
+.fal-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.fal-opt {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  min-height: 150px; padding: 22px 16px; color: var(--ink); font: inherit; cursor: pointer;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 7%, var(--surface)), var(--surface));
+  border: 1px solid var(--line); border-radius: var(--radius);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s, box-shadow 0.3s;
+  animation: fal-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.08s + var(--k) * 0.06s);
+}
+.fal-opt svg { width: 46px; height: 46px; color: var(--accent); transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.fal-opt span { font-family: var(--font-prose, var(--font-display)); font-style: italic; font-size: 1.08rem; line-height: 1.3; text-wrap: balance; }
+.fal-opt:hover, .fal-opt:focus-visible { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 18px 44px -28px var(--accent); }
+.fal-opt:hover svg, .fal-opt:focus-visible svg { transform: scale(1.08) rotate(-4deg); }
+.fal-opt:active { transform: translateY(0) scale(0.98); }
+.fal-back { margin-top: 22px; background: none; border: 0; color: var(--muted); font: inherit; font-size: 0.88rem; cursor: pointer; }
+.fal-back:hover { color: var(--accent); }
+
+/* the deck */
+.fal-table { text-align: center; animation: fal-in 0.5s ease both; }
+.fal-deck { display: flex; justify-content: center; gap: 14px; padding: 34px 0 52px; }
+.fal-slot {
+  --w: clamp(96px, 27vw, 168px);
+  position: relative; width: var(--w); aspect-ratio: 2 / 3; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  perspective: 1100px; -webkit-tap-highlight-color: transparent;
+  animation: fal-deal 0.75s cubic-bezier(0.2, 0.8, 0.25, 1) both, fal-float 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.12s), calc(0.9s + var(--i) * 0.7s);
+  transition: transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.45s ease;
+}
+@keyframes fal-deal { from { opacity: 0; transform: translateY(60px) rotate(calc((var(--i) - 1) * 14deg)) scale(0.9); } }
+@keyframes fal-float { 50% { transform: translateY(-6px); } }
+.fal-table:not(.drawn) .fal-slot:hover .fal-card, .fal-table:not(.drawn) .fal-slot:focus-visible .fal-card { transform: translateY(-8px) rotate(calc((var(--i) - 1) * 2deg)); }
+.fal-slot.chosen { animation: none; z-index: 2; cursor: default; transform: translateX(calc((1 - var(--i)) * (100% + 14px))) scale(1.32); }
+.fal-slot.away { animation: none; opacity: 0; transform: translateY(26px) scale(0.86); pointer-events: none; }
+.fal-card {
+  position: absolute; inset: 0; display: block; transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.fal-slot.chosen .fal-card { transform: translateY(-4px); }
+.fal-slot.flipped .fal-card { transform: rotateY(180deg); }
+.fal-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  overflow: hidden; border-radius: calc(var(--radius) + 2px); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 22px 40px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.fal-face::before { content: ""; position: absolute; inset: 7px; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: calc(var(--radius) - 1px); pointer-events: none; }
+.fal-back-face { background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.5)), var(--wall) repeat 0 0 / auto, var(--bg); }
+.fal-band { display: block; flex: none; width: 100%; height: 10px; background: var(--band) repeat-x center / auto 10px; opacity: 0.9; }
+.fal-emblem { display: block; width: 54%; aspect-ratio: 1; background: var(--emblem) center / contain no-repeat; opacity: 0.92; }
+.fal-front {
+  transform: rotateY(180deg); color: var(--ink); gap: 2px;
+  background: radial-gradient(120% 80% at 50% 30%, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface) 70%), var(--bg);
+}
+.fal-glass { display: flex; justify-content: center; align-items: center; margin-top: 2px; }
+.fal-glass svg { width: auto; height: calc(var(--w) * 0.98); }
+.fal-name {
+  padding: 0 10px; font-family: var(--font-display); font-weight: var(--display-weight, 500); letter-spacing: var(--display-spacing);
+  font-size: clamp(0.8rem, 2.6vw, 1.12rem); line-height: 1.15; text-wrap: balance;
+}
+.fal-zero { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--accent); }
+.fal-front > .fal-band:last-child { margin-top: auto; }
+/* the turned card catches the light once */
+.fal-slot.flipped .fal-front::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, color-mix(in srgb, var(--accent) 35%, transparent) 50%, transparent 65%) no-repeat;
+  background-size: 260% 100%; background-position: 130% 0; animation: fal-shine 1.4s 0.75s ease-out both;
+}
+@keyframes fal-shine { to { background-position: -130% 0; } }
+
+/* the reading */
+.fal-read { max-width: 620px; margin: 0 auto; animation: fal-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.fal-opener { margin: 0; color: var(--accent); font-size: 0.92rem; letter-spacing: 0.14em; }
+.fal-line { margin: 10px 0 0; font-family: var(--font-prose, var(--font-display)); font-style: italic; font-size: clamp(1.3rem, 3.6vw, 1.7rem); line-height: 1.35; text-wrap: balance; }
+.fal-why { margin: 16px 0 0; color: var(--muted); font-size: 0.9rem; }
+.fal-why span { display: block; margin-top: 2px; color: var(--ink); }
+.fal-actions { justify-content: center; margin-top: 22px; }
+.fal-again { display: block; margin: 14px auto 0; }
+.fal-actions .btn.ghost.on { color: var(--accent); border-color: var(--accent); }
+.fal-others { margin: 20px 0 0; color: var(--muted); font-size: 0.88rem; }
+.fal-others > span:first-child { margin-right: 6px; }
+.fal-others a { color: var(--ink); border-bottom: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.fal-others a:hover { color: var(--accent); }
+
+/* on the home page, beside the secret's envelope */
+.fal-teaser .fal-cards { flex: none; color: var(--accent); overflow: visible; }
+.fal-teaser .fal-cards-mid { transform-origin: 37px 40px; animation: fal-peek 4.5s ease-in-out infinite; }
+@keyframes fal-peek { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-5px) rotate(-3deg); } 90% { transform: translateY(-2px); } }
+
+@media (max-width: 600px) {
+  .fal-opts { gap: 10px; }
+  .fal-opt { min-height: 128px; padding: 18px 10px; gap: 10px; }
+  .fal-opt span { font-size: 0.98rem; }
+  .fal-deck { gap: 10px; padding: 28px 0 46px; }
+  .fal-slot.chosen { transform: translateX(calc((1 - var(--i)) * (100% + 10px))) scale(1.38); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fal-q, .fal-opt, .fal-table, .fal-read, .fal-slot, .fal-teaser .fal-cards-mid { animation: none; }
+  .fal-slot, .fal-card { transition: none; }
+  .fal-slot.flipped .fal-front::after { display: none; }
+}
+
 /* ───────────── OWNER'S NUMBERS (/olcum, roadmap 0.6)
    The owner's working screen, always Maison noir whatever world is around it: its own tokens (the
    world UI kit's classes are not used inside, so no world restyles it), Cormorant and Jost (loaded on
