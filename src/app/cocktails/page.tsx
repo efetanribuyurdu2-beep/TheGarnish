@@ -8,6 +8,7 @@ import { MOODS, ROOTS } from "@/data/cocktails";
 import { WORLDS } from "@/data/worlds";
 import { allCocktails, isClassic } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
+import { countSearch } from "@/lib/count";
 import { searchCocktails, searchIngredients } from "@/lib/search";
 import type { Mood, Root, WorldId } from "@/lib/types";
 import { nameLang } from "@/lib/ui";
@@ -95,6 +96,12 @@ export default function CocktailsPage() {
     return zero ? [...found].sort((a, b) => Number(isZeroCocktail(b)) - Number(isZeroCocktail(a))) : found;
   }, [everything, q, scope, root, mood, zero]);
   const bottles = useMemo(() => searchIngredients(q, 6), [q]);
+  // a search is counted once typing stops, with the drinks it finds in every world (filters aside):
+  // a search that finds nothing tells what the next recipes should be
+  const anywhere = useMemo(() => (q.trim() ? searchCocktails(everything, q).length : 0), [everything, q]);
+  useEffect(() => {
+    if (view === "all") countSearch("list", q, anywhere);
+  }, [view, q, anywhere]);
   // this world first among the world chips
   const worlds = useMemo(() => [...WORLDS].sort((a, b) => Number(b.id === world) - Number(a.id === world)), [world]);
 

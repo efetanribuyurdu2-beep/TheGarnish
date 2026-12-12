@@ -9,6 +9,7 @@ import { LogoFull } from "@/components/Logo";
 import { ingredientById } from "@/data/ingredients";
 import { findCocktail } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
+import { count } from "@/lib/count";
 import type { Cocktail } from "@/lib/types";
 import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";
@@ -22,6 +23,7 @@ export default function CollectionPage() {
 
   // a real PDF, made on the server: window.print() does nothing in phone in-app browsers
   const downloadPdf = async () => {
+    count("pdf");
     setPdf("busy");
     try {
       const o = { world: world ?? "maison", palette, lang, zero };

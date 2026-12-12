@@ -4,6 +4,7 @@ import { JA } from "@/data/ja";
 import { worldById } from "@/data/worlds";
 import { seasonById } from "./seasons";
 import type { Cocktail, Ingredient } from "./types";
+import { fold } from "./fold";
 
 /**
  * Search across every world (roadmap 0.5). One box finds a drink by its name in
@@ -12,21 +13,7 @@ import type { Cocktail, Ingredient } from "./types";
  * run it in plain Node.
  */
 
-/** Lower case, no accents, no Turkish dots, no apostrophes: "Kına" meets "kina", "Glögg" "glogg", "Piña" "pina", "Bee's" "bees", "İ" and "I" "i". */
-export function fold(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/ı/g, "i")
-    .replace(/ø/g, "o")
-    .replace(/æ/g, "ae")
-    .replace(/œ/g, "oe")
-    .replace(/ß/g, "ss")
-    .replace(/['’`]/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-}
+export { fold };
 
 type Hay = { names: string[]; ings: string[]; around: string[] };
 
