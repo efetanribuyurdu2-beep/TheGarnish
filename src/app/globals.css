@@ -5641,7 +5641,7 @@ html[data-season] .main { padding-top: 72px; }
 
 /* the card: sending one, and the page it opens */
 .ny-send { max-width: 980px; margin: 40px auto 0; padding: 26px 24px; border-radius: calc(var(--radius) * 2); background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); scroll-margin-top: 90px; }
-.ny-send > p { margin: 6px 0 18px; max-width: 36em; font-family: var(--font-prose, inherit); }
+.ny-send > p { margin: 6px 0 18px; max-width: 32em; font-family: var(--font-prose, inherit); }
 .ny-send-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .ny-send-card { width: 100%; height: auto; border-radius: var(--radius); background: var(--bg); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); aspect-ratio: 1200 / 630; }
 .ny-send-form { display: grid; gap: 12px; }
