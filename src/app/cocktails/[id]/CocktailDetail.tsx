@@ -11,6 +11,7 @@ import { worldById } from "@/data/worlds";
 import { analyse } from "@/lib/balance";
 import { allCocktails, childrenOf, findCocktail } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
+import { count } from "@/lib/count";
 import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor } from "@/lib/ui";
 import { isZeroCocktail, pour } from "@/lib/zero";
 import { Echo } from "@/components/Echo";
@@ -46,6 +47,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
 
   // "Yap": to the steps (Guided Making, roadmap 1.3, will open from here)
   const toSteps = (e: React.MouseEvent) => {
+    count("make", { d: c.author ? "own" : c.id });
     const el = document.getElementById("yap");
     if (!el) return;
     e.preventDefault();

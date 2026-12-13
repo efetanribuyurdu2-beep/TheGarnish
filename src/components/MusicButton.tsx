@@ -6,6 +6,7 @@ import { getPlayer } from "@/lib/music";
 import { nameLang } from "@/lib/ui";
 import { loadSpotify, playlistUri, playlistUrl, type SpotifyController } from "@/lib/spotify";
 import { usePrefs } from "@/lib/prefs";
+import { count } from "@/lib/count";
 import type { WorldId } from "@/lib/types";
 
 /** A tiny instrument per world. Parts with class names animate while music plays. */
@@ -251,6 +252,7 @@ export function MusicButton() {
   };
 
   const start = async (src = source) => {
+    count("music", { d: src === "synth" ? "own" : "spotify" });
     setOn(true);
     setOpen(true);
     if (src === "synth") return startSynth(w);

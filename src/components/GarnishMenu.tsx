@@ -8,6 +8,7 @@ import { allCocktails } from "@/lib/catalog";
 import { fold, searchCocktails, searchIngredients } from "@/lib/search";
 import { seasonById } from "@/lib/seasons";
 import { usePrefs } from "@/lib/prefs";
+import { countSearch } from "@/lib/count";
 import { nameLang } from "@/lib/ui";
 import { LogoMark } from "./Logo";
 import { LangToggle } from "./WorldGate";
@@ -39,7 +40,12 @@ export function GarnishMenu({ open, onClose }: { open: boolean; onClose: () => v
   }, [open]);
 
   const asking = q.trim().length > 0;
-  const drinks = useMemo(() => (asking ? searchCocktails(allCocktails(world, creations), q).slice(0, 6) : []), [asking, q, world, creations]);
+  const found = useMemo(() => (asking ? searchCocktails(allCocktails(world, creations), q) : []), [asking, q, world, creations]);
+  const drinks = found.slice(0, 6);
+  // counted once the visitor stops typing, with how many drinks it found (src/lib/count.ts)
+  useEffect(() => {
+    if (open) countSearch("menu", q, found.length);
+  }, [open, q, found.length]);
   const bottles = useMemo(() => (asking ? searchIngredients(q, 4) : []), [asking, q]);
   const pages = asking ? PAGE_ITEMS.filter(([href, key, sub]) => (href !== "/season" || season) && [t(key), pick(sub)].some((x) => fold(x).includes(fold(q)))).slice(0, 4) : [];
   const everywhere = `/cocktails?q=${encodeURIComponent(q.trim())}#all`;

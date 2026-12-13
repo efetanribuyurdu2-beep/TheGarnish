@@ -21,6 +21,7 @@ import { TabBar } from "./TabBar";
 import { isTabRoot } from "@/lib/nav";
 import { useTrail } from "@/lib/useTrail";
 import { WorldAssets } from "./WorldAssets";
+import { CountNote, Counter } from "./Counter";
 
 /** pages that show every world at once: they load every theme and each world's name face */
 const EVERY = (path: string) => path === "/worlds" || path.startsWith("/passport");
@@ -116,8 +117,12 @@ export function Shell({ children, themeV }: { children: React.ReactNode; themeV:
         <EdgeSwipe world={w} onBack={back} enabled={!!parent && !menu} />
         <footer className="footer">
           <LogoMark size={28} />
-          <p>{t("footer")}</p>
+          <div className="footer-text">
+            <p>{t("footer")}</p>
+            <CountNote />
+          </div>
         </footer>
+        <Counter />
       </div>
     </>
   );

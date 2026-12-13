@@ -5,7 +5,8 @@
  *  /_next/static, icons, cache first (file names are hashed, they never change; the
  *  /theme/*.css          worlds' theme files carry a hash of their content)
  *  Google Fonts          cache first once fetched
- *  /api/*                network only (cards and PDFs are made on the server)
+ *  /api/*                network only (cards and PDFs are made on the server); where the
+ *                        browser can, they never reach this worker at all (below)
  *
  * The page can ask for everything up front: postMessage({ type: "precache", urls }).
  */
@@ -16,6 +17,14 @@ const FONTS = `${VERSION}-fonts`;
 const CORE = ["/", "/cocktails", "/book", "/offline", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
+  // /api/* straight to the network, without waking this worker: a visit's last counts leave as a
+  // beacon while the page unloads, and a beacon that has to pass a worker then is lost (Chromium's
+  // static routing, 123+; elsewhere the fetch handler below lets them through)
+  try {
+    if (e.addRoutes && typeof URLPattern === "function") e.addRoutes([{ condition: { urlPattern: new URLPattern({ pathname: "/api/*" }) }, source: "network" }]).catch(() => {});
+  } catch {
+    /* an older browser: the fetch handler decides */
+  }
   e.waitUntil(
     caches
       .open(PAGES)

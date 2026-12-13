@@ -93,6 +93,15 @@ export default function Home() {
         <span className="secret-teaser-go">{t("secretOpen")} →</span>
       </Link>
 
+      <Link href="/fal" className="secret-teaser fal-teaser">
+        <FalCards />
+        <span>
+          <span className="eyebrow">{t("nav_fal")}</span>
+          <b>{t("falTeaser")}</b>
+        </span>
+        <span className="secret-teaser-go">{t("falOpen")} →</span>
+      </Link>
+
       <section className="section">
         <div className="page-head" style={{ marginBottom: 24 }}>
           <Ornament />
@@ -132,5 +141,25 @@ function Feature({ href, title, sub, icon }: { href: string; title: string; sub:
       <h3>{title}</h3>
       <p className="muted" style={{ margin: 0 }}>{sub}</p>
     </Link>
+  );
+}
+
+/** Three cards fanned out, the middle one turning: the way into the drink fortune. */
+function FalCards() {
+  const card = (r: number, x: number) => (
+    <g transform={`rotate(${r} 37 62)`}>
+      <rect x={x} y="12" width="30" height="46" rx="3" fill="var(--surface)" stroke="currentColor" strokeWidth="1.2" />
+      <rect x={x + 4} y="16" width="22" height="38" rx="1.5" fill="none" stroke="currentColor" strokeWidth="0.6" opacity="0.6" />
+    </g>
+  );
+  return (
+    <svg className="fal-cards" viewBox="0 0 74 74" width="74" height="74" aria-hidden>
+      {card(-18, 8)}
+      {card(18, 36)}
+      <g className="fal-cards-mid">
+        {card(0, 22)}
+        <path d="M37 27l2.2 6.3L45.5 35l-6.3 2.2L37 43.5l-2.2-6.3L28.5 35l6.3-1.7Z" fill="currentColor" />
+      </g>
+    </svg>
   );
 }
