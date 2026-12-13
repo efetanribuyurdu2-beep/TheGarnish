@@ -948,7 +948,7 @@ select.input {
   font-style: italic;
 }
 .hint.warn {
-  color: var(--accent2);
+  color: color-mix(in srgb, var(--accent2) 55%, var(--ink)); /* the second accent alone is too dark on most walls */
   font-style: normal;
 }
 @keyframes fadeUp {
@@ -2656,7 +2656,7 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   outline-offset: 4px;
 }
 [data-world="riviera"] .sign-board h1 { color: #2a1a10; }
-[data-world="riviera"] .sign-board .eyebrow { color: #b8603a; }
+[data-world="riviera"] .sign-board .eyebrow { color: #8f4526; }
 [data-world="riviera"] .backbar {
   background: radial-gradient(70% 60% at 50% 0%, rgba(255, 200, 120, 0.14), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5)), var(--wall) repeat 0 0 / auto;
 }
@@ -3587,7 +3587,7 @@ select.input:focus {
   --ui-field-focus: 0 0 0 1px #9b7bff, 0 0 18px rgba(155, 123, 255, 0.45);
 }
 [data-world="cosmos"] .btn {
-  background: linear-gradient(90deg, #7b5cff, #c46bff 55%, #ff7ac8);
+  background: linear-gradient(90deg, #5f3fe6, #9b45d9 55%, #c8468c); /* deep enough for white words (≥ 4.5:1) */
   border: 0;
   border-radius: 999px;
   color: #fff;
@@ -3669,7 +3669,7 @@ select.input:focus {
   --ui-eyebrow: "☿";
 }
 [data-world="alchemist"] .btn {
-  background: radial-gradient(circle at 7px 50%, #3a2b14 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 7px) 50%, #3a2b14 2px, transparent 2.5px), linear-gradient(180deg, #e0b866, #b07f35 60%, #7b5520);
+  background: radial-gradient(circle at 7px 50%, #3a2b14 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 7px) 50%, #3a2b14 2px, transparent 2.5px), linear-gradient(180deg, #e6c072, #c08f45 60%, #93682c);
   border: 1px solid #3a2b14;
   border-radius: 3px;
   color: #1d150a;
@@ -3713,7 +3713,7 @@ select.input:focus {
 [data-world="tiki"] .btn:hover { transform: translateY(-2px) rotate(-0.6deg); }
 [data-world="tiki"] .btn.ghost { background: transparent; color: var(--accent); border: 2px dashed var(--accent); box-shadow: none; }
 [data-world="tiki"] .chip { border-width: 2px; font-weight: 600; }
-[data-world="tiki"] .chip.on { background: #e2574c; border-color: #4a2f10; color: #fff4e0; box-shadow: 0 2px 0 #4a2f10; }
+[data-world="tiki"] .chip.on { background: #b83c33; border-color: #4a2f10; color: #fff4e0; box-shadow: 0 2px 0 #4a2f10; }
 [data-world="tiki"] .input,
 [data-world="tiki"] select.input { border-width: 2px; border-radius: 14px; }
 [data-world="tiki"] :focus-visible { outline: 3px dashed var(--accent); outline-offset: 3px; }
@@ -3810,8 +3810,8 @@ select.input:focus {
 .wm-leader { border-bottom: 1px dotted currentColor; opacity: 0.35; transform: translateY(-4px); min-width: 16px; }
 .wm-mark { font-size: 0.85rem; color: var(--wm-rule); white-space: nowrap; }
 .wm-ings { grid-column: 1 / -1; font-size: var(--fs-small); color: var(--wm-soft); margin-top: 2px; }
-.wm-foot { text-align: center; margin-top: 40px; font-size: 0.85rem; color: var(--wm-soft); font-style: italic; }
-.wm-foot p { margin: 0; }
+.wm-foot { text-align: center; margin-top: 40px; font-size: var(--fs-small); color: var(--wm-soft); font-style: italic; }
+.wm-foot p { margin: 0 auto; max-width: 36em; }
 @media (max-width: 720px) {
   .wm-list { grid-template-columns: minmax(0, 1fr); }
   .wm-corner { width: 30px; height: 30px; }
@@ -4100,8 +4100,8 @@ select.input:focus {
 .cbook {
   --cb-paper: #f3ead8;
   --cb-ink: #2b2218;
-  --cb-soft: #6b5c48;
-  --cb-rule: #7e642d;
+  --cb-soft: #5b4d3a;
+  --cb-rule: #6f5827;
   --cb-cover: linear-gradient(160deg, #2a2118, #120d08);
   --cb-cover-ink: var(--accent);
   --cb-edge: #d8ccb2;
@@ -4165,7 +4165,7 @@ select.input:focus {
 }
 .cb-spread.lit .cb-photo img,
 .cb-spread:hover .cb-photo img { opacity: 1; filter: none; transform: scale(1); }
-.cb-credit { position: absolute; left: 10px; bottom: 10px; padding: 3px 8px; border-radius: 3px; background: rgba(0, 0, 0, 0.55); font-size: var(--fs-tiny); color: #fff; opacity: 0; transition: opacity 0.8s 0.4s; }
+.cb-credit { position: absolute; left: 10px; bottom: 10px; padding: 3px 8px; border-radius: 3px; background: rgba(0, 0, 0, 0.7); font-size: var(--fs-tiny); color: #fff; opacity: 0; transition: opacity 0.8s 0.4s; }
 .cb-credit a { text-decoration: underline; text-underline-offset: 2px; }
 .cb-spread.lit .cb-credit,
 .cb-spread:hover .cb-credit { opacity: 0.9; }
@@ -4202,12 +4202,12 @@ select.input:focus {
 }
 
 /* ── Maison: black morocco leather, gilt fillets */
-.cbook-maison { --cb-cover: radial-gradient(120% 90% at 30% 20%, #23201c, #0b0a09 70%); --cb-cover-ink: #e0c27a; --cb-paper: #f4ecdc; --cb-rule: #7e642d; }
+.cbook-maison { --cb-cover: radial-gradient(120% 90% at 30% 20%, #23201c, #0b0a09 70%); --cb-cover-ink: #e0c27a; --cb-paper: #f4ecdc; --cb-rule: #6f5827; }
 .cbook-maison .cb-cover { border: 1px solid #c9a961; box-shadow: inset 0 0 0 10px #0b0a09, inset 0 0 0 11px rgba(201, 169, 97, 0.7), inset 0 0 0 16px #0b0a09, inset 0 0 0 17px rgba(201, 169, 97, 0.35), -10px 0 0 -4px #000, 0 50px 90px -40px #000; }
 .cbook-maison .cb-title { font-style: italic; }
 
 /* ── Anatolia: an illuminated manuscript, tezhip border in gold and lapis */
-.cbook-anatolia { --cb-cover: linear-gradient(160deg, #7a1d24, #4a0f15); --cb-cover-ink: #f0d08a; --cb-paper: #f1e5c8; --cb-ink: #2a1a10; --cb-rule: #855c21; }
+.cbook-anatolia { --cb-cover: linear-gradient(160deg, #7a1d24, #4a0f15); --cb-cover-ink: #f0d08a; --cb-paper: #f1e5c8; --cb-ink: #2a1a10; --cb-rule: #704c1a; }
 .cbook-anatolia .cb-cover { border-radius: 8px; box-shadow: inset 0 0 0 12px rgba(0, 0, 0, 0.2), inset 0 0 0 14px #d4a94a, inset 0 0 0 26px rgba(12, 35, 70, 0.55), inset 0 0 0 28px #d4a94a, 0 50px 90px -40px #000; }
 .cbook-anatolia .cb-cover::before { content: ""; position: absolute; inset: 40px; border-radius: 50% 50% 8px 8px / 30% 30% 8px 8px; border: 1px solid rgba(240, 208, 138, 0.55); pointer-events: none; }
 .cbook-anatolia .cb-right { border-left: 0; background: linear-gradient(90deg, transparent 0 calc(100% - 22px), rgba(168, 116, 42, 0.18) calc(100% - 22px)); }
@@ -4222,7 +4222,7 @@ select.input:focus {
 .cbook-cosmos .cb-title { background: linear-gradient(90deg, #e8ecff, #9b7bff, #ff7ac8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* ── Jazz: a black speakeasy ledger with brass corners */
-.cbook-jazz { --cb-cover: linear-gradient(160deg, #1a1611, #050403); --cb-cover-ink: #e9c97a; --cb-paper: #efe4c4; --cb-ink: #1b150c; --cb-rule: #7b5e27; }
+.cbook-jazz { --cb-cover: linear-gradient(160deg, #1a1611, #050403); --cb-cover-ink: #e9c97a; --cb-paper: #efe4c4; --cb-ink: #1b150c; --cb-rule: #694f1f; }
 .cbook-jazz .cb-cover { border-radius: 4px; box-shadow: inset 0 0 0 8px #050403, inset 0 0 0 10px #d9b25f, -10px 0 0 -4px #000, 0 50px 90px -40px #000; }
 .cbook-jazz .cb-cover::before,
 .cbook-jazz .cb-cover::after { content: ""; position: absolute; width: 54px; height: 54px; background: linear-gradient(135deg, #f0d38e, #8a6a2c); clip-path: polygon(0 0, 100% 0, 0 100%); }
@@ -4245,7 +4245,7 @@ select.input:focus {
 .cbook-alchemist .cb-clasp { display: block; right: -14px; top: 50%; width: 46px; height: 70px; transform: translateY(-50%); border-radius: 8px; background: linear-gradient(90deg, #6b4f22, #e0b866 50%, #6b4f22); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
 
 /* ── Tiki: a bamboo-bound scrapbook with lashed spine */
-.cbook-tiki { --cb-cover: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 24px), linear-gradient(160deg, #3a2412, #1e1209); --cb-cover-ink: #f0a04b; --cb-paper: #f2e6cc; --cb-ink: #2a1807; --cb-rule: #a34b26; }
+.cbook-tiki { --cb-cover: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 24px), linear-gradient(160deg, #3a2412, #1e1209); --cb-cover-ink: #f0a04b; --cb-paper: #f2e6cc; --cb-ink: #2a1807; --cb-rule: #8f3f1e; }
 .cbook-tiki .cb-cover { border-left: 22px solid transparent; border-image: repeating-linear-gradient(180deg, #d39a43 0 60px, #7a5a26 60px 64px) 22; box-shadow: 0 50px 90px -40px #000; }
 .cbook-tiki .cb-title { font-family: var(--font-display); text-shadow: 3px 3px 0 #4a2f10; }
 .cbook-tiki .cb-spread { border-radius: 14px; }
@@ -4258,7 +4258,7 @@ select.input:focus {
 .cbook-boreal .cb-title { color: #2a5d9f; }
 
 /* ── Riviera: a cellar notebook bound in linen, with a pressed lemon leaf */
-.cbook-riviera { --cb-cover: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 5px), linear-gradient(160deg, #3b4a2a, #1f2a16); --cb-cover-ink: #f1e6cc; --cb-paper: #f6efdc; --cb-ink: #2a2014; --cb-rule: #61702d; }
+.cbook-riviera { --cb-cover: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 5px), linear-gradient(160deg, #3b4a2a, #1f2a16); --cb-cover-ink: #f1e6cc; --cb-paper: #f6efdc; --cb-ink: #2a2014; --cb-rule: #536026; }
 .cbook-riviera .cb-cover { border-radius: 4px 12px 12px 4px; box-shadow: inset 0 0 0 12px rgba(0, 0, 0, 0.15), inset 0 0 0 13px rgba(227, 179, 65, 0.6), -10px 0 0 -4px #141c0e, 0 50px 90px -40px #000; }
 .cbook-riviera .cb-title { font-family: "Lora", serif; font-style: italic; text-transform: none; letter-spacing: 0.02em; }
 .cbook-riviera .cb-right::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--band) repeat-x left center / auto 8px; opacity: 0.8; }
@@ -4473,7 +4473,7 @@ body.sheet-open { overflow: hidden; }
 .pt-shop { position: relative; max-width: 760px; }
 .pt-shop li { padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); flex-wrap: wrap; }
 .pt-shop li a { color: var(--ink); }
-.pt-shop li.have { opacity: 0.78; } /* owned: quieter, still readable */
+.pt-shop li.have { opacity: 0.86; } /* owned: quieter, still readable */
 .pt-shop .pt-amt { white-space: normal; }
 .pt-box { flex: none; width: 16px; height: 16px; border: 1px solid var(--accent); border-radius: 2px; display: inline-grid; place-items: center; font-size: var(--fs-tiny); color: var(--accent); transform: translateY(2px); }
 .pt-have { flex-basis: 100%; padding-left: 24px; font-size: 0.75rem; }
@@ -5396,6 +5396,9 @@ html[data-season] .main { padding-top: 72px; }
 .why-points, .detail .choose, .section > p.muted, .journal-empty { max-width: 36em; }
 .wm-guests-sub { max-width: 36em; margin-inline: auto; }
 .pt-host { max-width: 36em; }
+/* Alchemist's Cormorant is narrow: the same line holds more letters */
+[data-world="alchemist"] :is(.page-head p, .pt-host, .why-points, .section > p.muted, .wm-guests-sub, .greeting, .detail .story, .detail .choose, .journal-empty, .wm-foot p) { max-width: 31em; }
+[data-world="boreal"] .pt-host { max-width: 34em; }
 .wmenu-sakura .wm-guests-sub { margin-inline: auto 0; }
 .footer .count-note { max-width: 40em; }
 

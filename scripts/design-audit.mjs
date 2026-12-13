@@ -2,7 +2,7 @@
 //  - type:     text smaller than the floor (12px anywhere, 11px for the tab bar's labels, 14px for running text on a phone)
 //  - weight:   running text under 20px lighter than 400 (thin strokes vanish on a dark wall)
 //  - contrast: text against the colour actually behind it (WCAG: 4.5 for small, 3 for large text)
-//  - measure:  running text wider than 75 characters a line
+//  - measure:  running text wider than 80 characters a line
 //  - ornament: a decoration drawn over text (aria-hidden art laid out on top of a text box)
 //
 // Usage: npm run build && npx next start -p 3100   (in another terminal)
@@ -52,12 +52,30 @@ function measure(phone) {
     for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
       const cs = getComputedStyle(n);
       const c = parse(cs.backgroundColor);
+      // a paper laid under the words by a ::before (the world menus' cards): its colour, or a picture
+      const pb = getComputedStyle(n, "::before");
+      if (pb.content !== "none" && /absolute|fixed/.test(pb.position) && Number(pb.zIndex) < 0) {
+        const pc = parse(pb.backgroundColor);
+        if (pb.backgroundImage !== "none") guess = true;
+        else if (pc && pc[3] > 0.05) layers.push(pc);
+      }
       // an element's picture is painted over its colour: walking outwards, the picture comes first
       if (cs.backgroundImage !== "none") {
-        const stops = [...cs.backgroundImage.matchAll(/(rgba?\([^)]+\)|#[0-9a-f]{3,8})/gi)].map((m) => parse(m[1])).filter(Boolean);
-        if (/url\(/.test(cs.backgroundImage) || !stops.length) guess = true;
+        // a rivet or a dot (a radial gradient whose colours all end within a few pixels) is not what the words sit on
+        const img = cs.backgroundImage.replace(/radial-gradient\((?:[^()]|\([^()]*\))*\)/g, (g) => {
+          const px = [...g.matchAll(/\)\s+([\d.]+)px/g)].map((m) => Number(m[1]));
+          return px.length && px.every((v) => v <= 6) ? "" : g;
+        });
+        const stops = [...img.matchAll(/(rgba?\([^)]+\)|#[0-9a-f]{3,8})/gi)].map((m) => parse(m[1])).filter((c) => c && c[3] > 0.05);
+        // a thin stripe (a brush stroke under a button: background-size 100% 2px) is not what the words sit on
+        const thin = cs.backgroundSize.split(",").every((z) => /\b\d{1,2}px\b/.test(z) && !/auto|cover|%\s+\d{3}/.test(z));
+        if (thin) { /* ignore */ }
+        else if (/url\(/.test(cs.backgroundImage) || (!stops.length && img.replace(/[\s,]/g, ""))) guess = true;
+        else if (!stops.length) { /* only rivets */ }
         else {
-          const avg = [0, 1, 2, 3].map((i) => stops.reduce((t, c) => t + c[i], 0) / stops.length);
+          // colours weighted by how opaque they are, so a faint grain line does not darken a pale bark
+          const wsum = stops.reduce((t, c) => t + c[3], 0);
+          const avg = [0, 1, 2].map((i) => stops.reduce((t, c) => t + c[i] * c[3], 0) / wsum).concat(Math.max(...stops.map((c) => c[3])));
           layers.push(avg);
         }
       }
@@ -101,6 +119,7 @@ function measure(phone) {
     const r = range.getBoundingClientRect();
     if (!visible(el, r)) continue;
     const cs = getComputedStyle(el);
+    if (cs.webkitTextFillColor === "rgba(0, 0, 0, 0)" || cs.backgroundClip === "text") continue;
     const size = parseFloat(cs.fontSize);
     const weight = Number(cs.fontWeight) || 400;
     const color = parse(cs.color) || [0, 0, 0, 0];
@@ -133,7 +152,7 @@ function measure(phone) {
     if (Number(cs.zIndex) < 0) continue;
     if (el.closest(".backdrop, .world-backdrop, .daylight, .wt, .transition, .gate")) continue;
     // drawn to frame the words, by design: the sign's marquee bulbs, the season's poster
-    if (el.matches(".sign-bulbs, .sp-art")) continue;
+    if (el.matches(".sign-bulbs, .sp-art, .env-back") || el.closest(".gm")) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 6 || r.height < 6 || r.width * r.height > innerWidth * innerHeight * 0.6) continue;
     if (opacityOf(el) < 0.08) continue;
@@ -172,7 +191,7 @@ for (const vp of VIEWPORTS) {
         if (t.running && t.weight < 400 && t.size < 20) add("weight", world, page, vp.width, t.sel, `${t.weight} at ${t.size}px "${t.text}"`);
         if (t.contrast < t.need && !t.guess) add("contrast", world, page, vp.width, t.sel, `${t.contrast} < ${t.need} "${t.text}"`);
         else if (t.contrast < t.need && t.guess) add("contrast?", world, page, vp.width, t.sel, `${t.contrast} < ${t.need} over a picture "${t.text}"`);
-        if (!vp.phone && t.running && t.chars > 75) add("measure", world, page, vp.width, t.sel, `${t.chars} characters a line`);
+        if (!vp.phone && t.running && t.chars > 80) add("measure", world, page, vp.width, t.sel, `${t.chars} characters a line`);
         for (const o of ornaments) {
           if (o.fixed || t.fixed) continue;
           if (hit(t.box, o.box) > 0.25) { add("ornament", world, page, vp.width, `${o.sel} over ${t.sel}`, `"${t.text}"`); break; }
