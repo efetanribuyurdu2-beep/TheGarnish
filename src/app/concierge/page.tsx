@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { CocktailCard } from "@/components/CocktailCard";
-import { MOODS } from "@/data/cocktails";
-import { analyse } from "@/lib/balance";
+import { MOODS } from "@/core/data/cocktails";
+import { analyse } from "@/core/balance";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
-import type { Flavor, Mood } from "@/lib/types";
+import type { Flavor, Mood } from "@/core/types";
 import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";
 

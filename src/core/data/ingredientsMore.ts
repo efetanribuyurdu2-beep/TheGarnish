@@ -2,7 +2,7 @@
  * Extended cellar: real-world ingredients with their true colours.
  * Compact rows → full Ingredient objects.
  */
-import type { BottleShape, Ingredient, IngredientCategory, WorldId } from "@/lib/types";
+import type { BottleShape, Ingredient, IngredientCategory, WorldId } from "../types";
 
 type Row = [
   id: string,

@@ -7,11 +7,11 @@ import { Ornament } from "@/components/Ornament";
 import { PassportStamp } from "@/components/PassportStamp";
 import { SeasonBadge } from "@/components/Season";
 import { SecretSeal } from "@/components/SecretSeal";
-import { WORLDS } from "@/data/worlds";
+import { WORLDS } from "@/core/data/worlds";
 import { findCocktail } from "@/lib/catalog";
 import { usePrefs, type StampKind } from "@/lib/prefs";
 import { seasonById } from "@/lib/seasons";
-import type { Cocktail, WorldId } from "@/lib/types";
+import type { Cocktail, WorldId } from "@/core/types";
 
 /**
  * Defter (the Journal), the fifth tab: what the visitor has kept, in one place. The

@@ -1,4 +1,4 @@
-import type { BottleShape, Ingredient, IngredientCategory, L, WorldId } from "@/lib/types";
+import type { BottleShape, Ingredient, IngredientCategory, L, WorldId } from "../types";
 import { CHOOSE } from "./bottleGuide";
 import { MORE_INGREDIENTS } from "./ingredientsMore";
 

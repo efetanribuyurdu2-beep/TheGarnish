@@ -1,6 +1,6 @@
 "use client";
 
-import type { WorldId } from "@/lib/types";
+import type { WorldId } from "@/core/types";
 
 // deterministic pseudo-random so server and client render the same
 function rand(seed: number) {

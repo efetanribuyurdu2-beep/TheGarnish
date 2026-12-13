@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { readShare } from "@/lib/share";
-import { SharedRecipe } from "./SharedRecipe";
+import { SharedRecipe } from "@/app/r/[code]/SharedRecipe";
 
 type Props = { params: Promise<{ code: string }> };
 

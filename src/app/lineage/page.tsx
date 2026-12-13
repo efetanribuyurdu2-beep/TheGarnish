@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ROOTS } from "@/data/cocktails";
+import { ROOTS } from "@/core/data/cocktails";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
-import type { Cocktail } from "@/lib/types";
+import type { Cocktail } from "@/core/types";
 import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";
 import { nameLang } from "@/lib/ui";

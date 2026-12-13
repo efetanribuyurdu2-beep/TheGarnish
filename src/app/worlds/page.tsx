@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { Echo } from "@/components/Echo";
 import { Ornament } from "@/components/Ornament";
 import { Nazar } from "@/components/WorldBackdrop";
-import { PALETTES, WORLDS, type World } from "@/data/worlds";
+import { PALETTES, WORLDS, type World } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import type { PaletteId, WorldId } from "@/lib/types";
+import type { PaletteId, WorldId } from "@/core/types";
 import { SfxToggle } from "@/components/SfxToggle";
 import { DoorLine, useDoor } from "@/components/JazzDoor";
 

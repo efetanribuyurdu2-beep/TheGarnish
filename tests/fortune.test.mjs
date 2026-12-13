@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { allCocktails } from "@/lib/catalog";
 import { LINE, OPENER, QUESTIONS, readFortune } from "@/lib/fortune";
-import { isZeroCocktail } from "@/lib/zero";
+import { isZeroCocktail } from "@/core/zero";
 import { isHot } from "@/lib/ui";
 
 const WORLDS = Object.keys(OPENER);

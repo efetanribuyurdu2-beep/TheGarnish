@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { LogoMark } from "@/components/Logo";
+import { LogoMark } from "@/core/components/Logo";
 import { svgDataUri, svgString } from "@/lib/svgString";
 
 /** App icons for the manifest and the home screen, drawn from the logo (no image files). */

@@ -3,7 +3,7 @@
  * No API key: Spotify streams and licenses the music; listeners signed in to Spotify
  * hear full tracks, others hear previews. Nothing is downloaded or mixed by the site.
  */
-import type { WorldId } from "./types";
+import type { WorldId } from "@/core/types";
 
 export const PLAYLISTS: Record<WorldId, string> = {
   maison: "3DtXF2xTfuxabsOyTnDzSs",

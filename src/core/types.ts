@@ -1,5 +1,11 @@
+/**
+ * Turkish and English, required everywhere (the site speaks these two). Venue's guest menus
+ * add five more, optional on every text and falling back to English (`MenuLang`).
+ */
 export type Lang = "tr" | "en";
-export type L = { tr: string; en: string };
+export type MoreLang = "ru" | "de" | "ar" | "fr" | "es";
+export type MenuLang = Lang | MoreLang;
+export type L = { tr: string; en: string } & Partial<Record<MoreLang, string>>;
 
 export type WorldId =
   | "maison"
@@ -57,7 +63,7 @@ export interface Ingredient {
   notes: { nose: L; palate: L; finish: L };
   story: L;
   swaps?: string[]; // ingredient ids
-  choose?: L; // what to look for on a bottle's label, never a brand (src/data/bottleGuide.ts)
+  choose?: L; // what to look for on a bottle's label, never a brand (data/bottleGuide.ts)
   world?: WorldId; // highlighted in this world
   kcal?: number; // per 100 ml, non-alcohol, non-sugar extra (cream etc.)
   shape?: BottleShape; // back-bar bottle silhouette (defaults by category)

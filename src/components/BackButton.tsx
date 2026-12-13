@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { WorldId } from "@/lib/types";
+import type { WorldId } from "@/core/types";
 
 /**
  * The back button, left of the logo on every page but home: a "‹" drawn in the

@@ -11,8 +11,8 @@
  *
  * Pure: no window, no data imports, so it runs in Node for the tests.
  */
-import { fold } from "./fold";
-import type { WorldId } from "./types";
+import { fold } from "@/lib/fold";
+import type { WorldId } from "@/core/types";
 
 export const KINDS = ["view", "day", "travel", "search", "fav", "make", "share", "zero", "create", "music", "pdf", "fal"] as const;
 export type Kind = (typeof KINDS)[number];

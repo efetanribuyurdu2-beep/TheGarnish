@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PALETTES, worldById } from "@/data/worlds";
+import { PALETTES, worldById } from "@/core/data/worlds";
 import { allCocktails } from "@/lib/catalog";
 import { fold, searchCocktails, searchIngredients } from "@/lib/search";
 import { seasonById } from "@/lib/seasons";
 import { usePrefs } from "@/lib/prefs";
 import { countSearch } from "@/lib/count";
 import { nameLang } from "@/lib/ui";
-import { LogoMark } from "./Logo";
-import { LangToggle } from "./WorldGate";
-import { OfflineKit } from "./Offline";
+import { LogoMark } from "@/core/components/Logo";
+import { LangToggle } from "@/components/WorldGate";
+import { OfflineKit } from "@/components/Offline";
 import { useSeason } from "@/lib/useSeason";
 import { GROUPS, PAGE_ITEMS } from "@/lib/pages";
 

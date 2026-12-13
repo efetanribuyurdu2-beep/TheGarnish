@@ -2,14 +2,14 @@
 // A broken id here shows up as an empty glass or a missing page, so CI checks them all.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COCKTAILS, GARNISHES, ROOTS, MOODS } from "../src/data/cocktails.ts";
-import { INGREDIENTS, ingredientById } from "../src/data/ingredients.ts";
-import { WORLDS } from "../src/data/worlds.ts";
-import { BOOK_FROM_SITE, BOOK_EXTRAS } from "../src/data/book.ts";
-import { BOOK_DETAIL } from "../src/data/bookDetail.ts";
-import { BOOK_PHOTOS } from "../src/data/bookPhotos.ts";
-import { isZeroCocktail } from "../src/lib/zero.ts";
-import { allCocktails, signaturesOf } from "../src/lib/catalog.ts";
+import { COCKTAILS, GARNISHES, ROOTS, MOODS } from "@/core/data/cocktails.ts";
+import { INGREDIENTS, ingredientById } from "@/core/data/ingredients.ts";
+import { WORLDS } from "@/core/data/worlds.ts";
+import { BOOK_FROM_SITE, BOOK_EXTRAS } from "@/data/book.ts";
+import { BOOK_DETAIL } from "@/data/bookDetail.ts";
+import { BOOK_PHOTOS } from "@/data/bookPhotos.ts";
+import { isZeroCocktail } from "@/core/zero.ts";
+import { allCocktails, signaturesOf } from "@/lib/catalog.ts";
 
 const WORLD_IDS = WORLDS.map((w) => w.id);
 const HEX = /^#[0-9a-f]{6}$/i;

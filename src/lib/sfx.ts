@@ -4,8 +4,8 @@
  * then the reveal (0.75 → 1.8 s). Independent of the background music; the
  * visitor can switch them off on their own (prefs.sfx).
  */
-import { unlockAudio } from "./audio";
-import type { WorldId } from "./types";
+import { unlockAudio } from "@/lib/audio";
+import type { WorldId } from "@/core/types";
 
 const COVER = 0.75; // seconds, same as TRANSIT_IN
 

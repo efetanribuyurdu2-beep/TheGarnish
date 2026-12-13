@@ -1,5 +1,5 @@
-import type { L } from "./types";
-import type { UIKey } from "./ui";
+import type { L } from "@/core/types";
+import type { UIKey } from "@/lib/ui";
 
 /**
  * Every page, in the three groups of the Garnish menu (GarnishMenu.tsx). The same lines give

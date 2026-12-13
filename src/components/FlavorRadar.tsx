@@ -1,7 +1,7 @@
 "use client";
 
 import { usePrefs } from "@/lib/prefs";
-import type { Flavor, Profile } from "@/lib/types";
+import type { Flavor, Profile } from "@/core/types";
 import { cos, sin } from "@/lib/trig";
 
 const AXES: Flavor[] = ["sweet", "sour", "bitter", "strong", "fresh", "aromatic"];

@@ -12,11 +12,11 @@
  *      swizzle the whole batch poured over crushed ice
  *  - Shopping: totals with a 10% margin, in bottles, fruit and packs.
  */
-import { GARNISHES } from "@/data/cocktails";
-import { ingredientById } from "@/data/ingredients";
-import { analyse } from "./balance";
-import type { Cocktail, Ice, Ingredient, L, Method } from "./types";
-import { pour } from "./zero";
+import { GARNISHES } from "@/core/data/cocktails";
+import { ingredientById } from "@/core/data/ingredients";
+import { analyse } from "@/core/balance";
+import type { Cocktail, Ice, Ingredient, L, Method } from "@/core/types";
+import { pour } from "@/core/zero";
 
 export interface PartyPlan {
   guests: number;

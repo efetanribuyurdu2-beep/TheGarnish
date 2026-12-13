@@ -1,8 +1,8 @@
 "use client";
 
-import { worldById } from "@/data/worlds";
+import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import type { WorldId } from "@/lib/types";
+import type { WorldId } from "@/core/types";
 
 /**
  * The slide-show style transition between worlds. The screen is covered in the

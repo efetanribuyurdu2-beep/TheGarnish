@@ -5,16 +5,16 @@
  * the glass, its name and who sent it. Served by /api/card?c=<code>&ny=<name>.
  */
 import { ImageResponse } from "next/og";
-import { GlassSvg } from "@/components/glassSvg";
-import { LogoMark } from "@/components/Logo";
-import { worldById } from "@/data/worlds";
-import { analyse } from "./balance";
-import { brand, CARD_SIZE, frameSvg, loadFont, MAISON_PALETTE, THEMES, upper, type CardFormat, type Font, type Theme } from "./card";
-import { cleanName, newYearMoment } from "./newyear";
-import type { Shared } from "./share";
-import { svgDataUri, svgString } from "./svgString";
-import { cos, sin } from "./trig";
-import { pour } from "./zero";
+import { GlassSvg } from "@/core/components/glassSvg";
+import { LogoMark } from "@/core/components/Logo";
+import { worldById } from "@/core/data/worlds";
+import { analyse } from "@/core/balance";
+import { brand, CARD_SIZE, frameSvg, loadFont, MAISON_PALETTE, THEMES, upper, type CardFormat, type Font, type Theme } from "@/lib/card";
+import { cleanName, newYearMoment } from "@/lib/newyear";
+import type { Shared } from "@/lib/share";
+import { svgDataUri, svgString } from "@/lib/svgString";
+import { cos, sin } from "@/lib/trig";
+import { pour } from "@/core/zero";
 
 const WORDS = {
   tr: { title: "Mutlu Yıllar", from: (n: string) => `${n} sana bu kadehi gönderdi`, anon: "Yeni yıla bir kadeh" },

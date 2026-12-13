@@ -5,7 +5,7 @@
  * Photos live in bookPhotos.ts (Unsplash, credited); a page without one shows
  * its glass drawn large.
  */
-import type { Glass, L } from "@/lib/types";
+import type { Glass, L } from "@/core/types";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 

@@ -1,5 +1,5 @@
-import type { WorldId } from "@/lib/types";
-import { INK } from "./PassportStamp";
+import type { WorldId } from "@/core/types";
+import { INK } from "@/components/PassportStamp";
 import { cos, sin } from "@/lib/trig";
 
 /** A wax seal: an irregular blob of wax in the world's ink, the week pressed into it. */

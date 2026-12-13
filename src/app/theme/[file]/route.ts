@@ -1,9 +1,9 @@
 import { themeFile } from "@/lib/themeFile";
 import { WORLD_IDS } from "@/lib/prefsCookie";
-import type { WorldId } from "@/lib/types";
+import type { WorldId } from "@/core/types";
 
 /**
- * The worlds' motifs (SVG data URIs as CSS variables) and their own rules (src/worlds/<id>/world.css)
+ * The worlds' motifs (SVG data URIs as CSS variables) and their own rules (src/core/worlds/<id>/world.css)
  * as static, cacheable stylesheets:
  * /theme/<world>.css for the world a page is in, /theme/all.css for the pages that show every
  * world. Inlined in the layout they were 135 KB sent twice on every page (HTML and RSC payload)

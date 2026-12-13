@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ingredientById } from "@/data/ingredients";
+import { ingredientById } from "@/core/data/ingredients";
 import { JA, JA_SECTION, JA_WORLD } from "@/data/ja";
-import { worldById, type World } from "@/data/worlds";
-import { analyse } from "@/lib/balance";
+import { worldById, type World } from "@/core/data/worlds";
+import { analyse } from "@/core/balance";
 import { usePrefs } from "@/lib/prefs";
-import type { Cocktail, L, Root, WorldId } from "@/lib/types";
-import { isZeroCocktail, pour } from "@/lib/zero";
+import type { Cocktail, L, Root, WorldId } from "@/core/types";
+import { isZeroCocktail, pour } from "@/core/zero";
 import { isClassic, otherWorlds } from "@/lib/catalog";
 import { useSeason } from "@/lib/useSeason";
 

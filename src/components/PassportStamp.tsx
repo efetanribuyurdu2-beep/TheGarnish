@@ -1,9 +1,9 @@
 "use client";
 
 import { useId } from "react";
-import { worldById } from "@/data/worlds";
+import { worldById } from "@/core/data/worlds";
 import type { StampKind } from "@/lib/prefs";
-import type { Lang, WorldId } from "@/lib/types";
+import type { Lang, WorldId } from "@/core/types";
 
 /**
  * A rubber stamp for the cocktail passport: each world has its own ink, outline

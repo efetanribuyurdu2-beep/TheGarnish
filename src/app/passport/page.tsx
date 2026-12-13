@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Echo } from "@/components/Echo";
-import { LogoMark } from "@/components/Logo";
+import { LogoMark } from "@/core/components/Logo";
 import { Ornament } from "@/components/Ornament";
 import { INK, PassportStamp } from "@/components/PassportStamp";
-import { WORLDS } from "@/data/worlds";
+import { WORLDS } from "@/core/data/worlds";
 import { SecretSeal } from "@/components/SecretSeal";
-import { ingredientById } from "@/data/ingredients";
+import { ingredientById } from "@/core/data/ingredients";
 import { STAMP_KINDS, usePrefs } from "@/lib/prefs";
 import { nameLang } from "@/lib/ui";
 

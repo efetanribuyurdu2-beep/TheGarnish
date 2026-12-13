@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Ornament } from "@/components/Ornament";
-import { COCKTAILS } from "@/data/cocktails";
+import { COCKTAILS } from "@/core/data/cocktails";
 import { usePrefs } from "@/lib/prefs";
 import { nameLang } from "@/lib/ui";
 

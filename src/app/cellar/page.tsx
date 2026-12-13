@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { CATEGORY_LABEL, INGREDIENTS } from "@/data/ingredients";
+import { CATEGORY_LABEL, INGREDIENTS } from "@/core/data/ingredients";
 import { usePrefs } from "@/lib/prefs";
-import type { IngredientCategory } from "@/lib/types";
+import type { IngredientCategory } from "@/core/types";
 import { Ornament } from "@/components/Ornament";
 import { Bottle } from "@/components/Bottle";
 import { Echo } from "@/components/Echo";

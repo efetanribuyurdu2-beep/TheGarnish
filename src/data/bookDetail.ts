@@ -4,11 +4,11 @@
  * classic variations and a bartender's note. Rendered by CocktailBook.tsx under
  * each spread ("the leaf"). Entries live in bookDetail*.ts by chapter.
  */
-import { CANON } from "./bookDetailCanon";
-import { GOLDEN } from "./bookDetailGolden";
-import { ISLANDS } from "./bookDetailIslands";
-import { EXTRAS } from "./bookDetailExtras";
-import type { BookDetail } from "./bookDetailTypes";
+import { CANON } from "@/data/bookDetailCanon";
+import { GOLDEN } from "@/data/bookDetailGolden";
+import { ISLANDS } from "@/data/bookDetailIslands";
+import { EXTRAS } from "@/data/bookDetailExtras";
+import type { BookDetail } from "@/data/bookDetailTypes";
 
 export type { BookDetail };
 export const BOOK_DETAIL: Record<string, BookDetail> = { ...CANON, ...GOLDEN, ...ISLANDS, ...EXTRAS };

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { COCKTAILS } from "@/data/cocktails";
-import { INGREDIENTS } from "@/data/ingredients";
+import { COCKTAILS } from "@/core/data/cocktails";
+import { INGREDIENTS } from "@/core/data/ingredients";
 import { usePrefs } from "@/lib/prefs";
 import { useHydrated } from "@/lib/useHydrated";
 

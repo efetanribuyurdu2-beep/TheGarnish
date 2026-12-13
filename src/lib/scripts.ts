@@ -3,7 +3,7 @@
  * alphabet: Elder Futhark runes (Boreal), Old Turkic / Orkhon (Anatolia) and
  * Greek capitals (Riviera). Letter-by-letter, decorative, not a translation.
  */
-import type { WorldId } from "./types";
+import type { WorldId } from "@/core/types";
 
 const RUNES: Record<string, string> = {
   a: "ᚨ", b: "ᛒ", c: "ᚲ", ç: "ᚲ", d: "ᛞ", e: "ᛖ", f: "ᚠ", g: "ᚷ", ğ: "ᚷ", h: "ᚺ", ı: "ᛁ", i: "ᛁ", j: "ᛃ", k: "ᚲ", l: "ᛚ", m: "ᛗ",

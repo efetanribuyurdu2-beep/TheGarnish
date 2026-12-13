@@ -3,11 +3,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { SEASONS, seasonById, inSeason, seasonOn, seasonYear, badgeKey, daysToEnd, daysToStart, SEASON_BOOT, seasonHere } from "@/lib/seasons";
-import { WORLDS } from "@/data/worlds";
-import { COCKTAILS } from "@/data/cocktails";
+import { WORLDS } from "@/core/data/worlds";
+import { COCKTAILS } from "@/core/data/cocktails";
 import { allCocktails, isClassic, seasonDrinks } from "@/lib/catalog";
-import { isZeroCocktail } from "@/lib/zero";
-import { analyse } from "@/lib/balance";
+import { isZeroCocktail } from "@/core/zero";
+import { analyse } from "@/core/balance";
 
 const yilbasi = seasonById("yilbasi");
 const day = (y, m, d) => new Date(y, m - 1, d, 12);

@@ -26,10 +26,10 @@ import {
   routeTemplate,
   scrub,
   UNCOUNTED,
-} from "../src/lib/metrics.ts";
-import { WORLDS } from "../src/data/worlds.ts";
-import { COCKTAILS } from "../src/data/cocktails.ts";
-import { INGREDIENTS } from "../src/data/ingredients.ts";
+} from "@/lib/metrics.ts";
+import { WORLDS } from "@/core/data/worlds.ts";
+import { COCKTAILS } from "@/core/data/cocktails.ts";
+import { INGREDIENTS } from "@/core/data/ingredients.ts";
 
 const SQL = readFileSync(new URL("../supabase/migrations/0001_site_metrics.sql", import.meta.url), "utf8");
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
@@ -338,7 +338,7 @@ test("errors thrown before the page wakes up wait for it (the boot script)", asy
   const handlers = {};
   const ctx = { addEventListener: (t, f) => (handlers[t] = f) };
   ctx.window = ctx;
-  const { ERROR_BOOT } = await import("../src/lib/count.ts");
+  const { ERROR_BOOT } = await import("@/lib/count.ts");
   vm.runInNewContext(ERROR_BOOT, ctx);
   handlers.error({ error: new Error("early") });
   handlers.unhandledrejection({ reason: "rejected" });

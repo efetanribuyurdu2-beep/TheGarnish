@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHOOSE } from "@/data/bottleGuide";
-import { INGREDIENTS } from "@/data/ingredients";
+import { CHOOSE } from "@/core/data/bottleGuide";
+import { INGREDIENTS } from "@/core/data/ingredients";
 import { PAGE_ITEMS } from "@/lib/pages";
 
 // the 19 bottles the cellar once recommended by name (roadmap 0.7: a guide to the label instead)

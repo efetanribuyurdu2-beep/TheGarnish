@@ -1,9 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { WORLDS } from "@/data/worlds";
+import { WORLDS } from "@/core/data/worlds";
 import { fontsHref, namesHref } from "@/lib/fonts";
-import type { WorldId } from "@/lib/types";
+import type { WorldId } from "@/core/types";
 
 const NAMES = namesHref(WORLDS.map((w) => `${w.name.tr}${w.name.en}`).join(""));
 

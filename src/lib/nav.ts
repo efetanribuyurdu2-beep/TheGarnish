@@ -6,7 +6,7 @@
  * know which, the shell keeps a trail of the pages seen in this tab (`step`), in
  * sessionStorage so a reload keeps it.
  */
-import type { L } from "./types";
+import type { L } from "@/core/types";
 
 export type TabId = "discover" | "recipes" | "atelier" | "bar" | "journal";
 

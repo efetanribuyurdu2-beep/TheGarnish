@@ -10,7 +10,7 @@
 // Usage: npm run build && npx next start -p 3100   (in another terminal)
 //        npm run smoke                              (BASE=http://localhost:3100 by default)
 //        npm run smoke -- --quick                   (desktop only, fewer pages)
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -27,8 +27,9 @@ const VIEWPORTS = QUICK ? [{ width: 1440, height: 900 }] : [{ width: 390, height
 // English names that must never show a dotted İ: world names and cocktail names written with n("…")
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const NAMES = [
-  ...[...read("src/data/worlds.ts").matchAll(/name: \{ tr: "([^"]+)", en: "\1" \}/g)].map((m) => m[1]),
-  ...[...read("src/data/cocktails.ts").matchAll(/\bn\("([^"]+)"\)/g)].map((m) => m[1]),
+  ...readdirSync(new URL("../src/core/worlds", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory())
+    .flatMap((d) => [...read(`src/core/worlds/${d.name}/index.ts`).matchAll(/name: \{ tr: "([^"]+)", en: "\1" \}/g)].map((m) => m[1])),
+  ...[...read("src/core/data/cocktails.ts").matchAll(/\bn\("([^"]+)"\)/g)].map((m) => m[1]),
 ].filter((s) => /i/.test(s));
 
 const prefs = (world) => ({ world, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: true, party: { guests: 12, hours: 4, drinks: [{ id: "negroni" }, { id: "whiskey-sour" }, { id: "mojito" }, { id: "french-75", n: 10 }] } });

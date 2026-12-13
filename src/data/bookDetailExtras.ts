@@ -1,5 +1,5 @@
 /** The Cocktail Book in depth: the famous drinks written only for the book. */
-import { l, v, type BookDetail } from "./bookDetailTypes";
+import { l, v, type BookDetail } from "@/data/bookDetailTypes";
 
 export const EXTRAS: Record<string, BookDetail> = {
   cosmopolitan: {

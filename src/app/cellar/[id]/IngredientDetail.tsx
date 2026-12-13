@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CocktailCard } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
 import { Bottle } from "@/components/Bottle";
-import { CATEGORY_LABEL, ingredientById } from "@/data/ingredients";
+import { CATEGORY_LABEL, ingredientById } from "@/core/data/ingredients";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { Echo } from "@/components/Echo";

@@ -1,4 +1,4 @@
-import type { L } from "@/lib/types";
+import type { L } from "../types";
 
 /**
  * "Şişe seçerken": what to look for on a label, never a brand (roadmap 0.7). It took the place of

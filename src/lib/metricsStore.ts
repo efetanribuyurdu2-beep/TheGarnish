@@ -8,7 +8,7 @@
  *   SUPABASE_ANON_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY, …PUBLISHABLE_KEY): writes, through log_site()
  *   SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY): reads the totals, through site_stats(), for /olcum
  */
-import type { Batch, ErrorIn } from "./metrics";
+import type { Batch, ErrorIn } from "@/lib/metrics";
 
 const URL_ = () => (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
 const PUBLIC_KEY = () =>
