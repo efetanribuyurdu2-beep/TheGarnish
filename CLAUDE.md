@@ -6,7 +6,7 @@ Read this first. It is the hand-off for any new session.
 - The owner writes in **Turkish**. Reply in Turkish, keep the site bilingual (TR/EN).
 - Taste: **luxury**, immersive, crafted. Avoid anything that looks cheap or flat; every world must *feel* like a real place.
 - Workflow: develop on a branch, push, open a PR; the owner merges on GitHub and **Vercel** auto-deploys `main`.
-- Always verify: `npm run lint`, `npm test`, `npm run build`, `npx next start -p 3100`, then `npm run smoke` (every page × every world × phone and desktop: console errors, overflow, dotted İ in names, transition fps; `-- --quick` for a short pass) and Playwright screenshots (Chromium is preinstalled).
+- Always verify: `npm run lint`, `npm test`, `npm run build`, `npx next start -p 3100`, then `npm run smoke` (every page × every world × phone and desktop: console errors, overflow, dotted İ in names, transition fps; `-- --quick` for a short pass), `npm run design` after any visual change (see "Design rules") and Playwright screenshots (Chromium is preinstalled).
 
 ## Stack
 Next.js 16 (App Router) + React 19 + TypeScript. No UI library, no image files: **every visual is hand-written inline SVG**.
@@ -14,7 +14,7 @@ Preferences (world, palette, lang, favourites, bar, creations) live in `localSto
 Fonts load from Google Fonts **per world** (`src/lib/fonts.ts`, linked by `WorldAssets`). Every display font must have the **latin-ext** subset (ğ ş ı İ); check before adding one, and add it to `WORLD_FONTS` (`tests/serverDraw.test.mjs` fails otherwise).
 
 ```
-npm install · npm run dev · npm run build · npm run lint (tsc) · npm test · npm run coverage · npm run smoke (needs a server on :3100)
+npm install · npm run dev · npm run build · npm run lint (tsc) · npm test · npm run coverage · npm run smoke (needs a server on :3100) · npm run design (the same)
 ```
 
 **Tests & CI.** `tests/*.test.mjs` run in plain Node 22 (`node --test`; type stripping loads the app's TypeScript, `tests/support/alias.mjs` resolves `@/` and extensionless imports, so only modules without JSX can be tested this way): data integrity (ids, parts, garnishes, families, the book's pages and leaves), the 0% stand-ins, `analyse()` against Dave Arnold's measured Daiquiri, share codes round trip and refusals, the weekly secret, the bottom bar's tabs and the back button's trail, the season windows, the boot script (run in `node:vm`) and the season's drinks, the preferences cookie and its boot script, each world's fonts and theme file, the recipe data, every recipe in every world and the search (`tests/search.test.mjs`: the order of `allCocktails`, folding, names, ingredients, worlds, bottles, every drink's Japanese name, the password), the bottle guide (`tests/brands.test.mjs`: no brand names, no `/games`), the tools (`tests/tools.test.mjs`: the party plan, "why it works", 900 seeded draws of "Şansına", the hour, the script echoes, the PDF writer, trig) and the counting (`tests/metrics.test.mjs`: the rules, the client in a fake browser, the error boot script). `npm run coverage` prints line and branch coverage of `src/` (≈90 % of lines). The database half of the counting has its own checks, run by hand (see "Counting & errors"). `.github/workflows/ci.yml` runs on every pull request and push to main: types, unit tests, build, then `npm run smoke -- --quick` against `next start` (Playwright 1.63.0 installed in CI only, `--no-save`: locally the preinstalled one is used).
@@ -67,6 +67,16 @@ npm install · npm run dev · npm run build · npm run lint (tsc) · npm test ·
 | `src/components/WorldTransition.tsx` | Themed cover/reveal animation per world, played by `travel()` |
 | `src/components/WorldGate.tsx` | Entry: age check, world choice, Maison palette, Jazz speakeasy password |
 | `src/app/globals.css` | World tokens `[data-world]`, all styling (theme-kit section, shelves, gauges, the World UI kit and menus at the end) |
+
+## Design rules (0.8)
+Measured, not eyeballed: `npm run design` (`scripts/design-audit.mjs`, needs a server on :3100; `-- --world maison --page /cellar/gin --json out.json` to narrow it; ~40 min for everything) walks 20 pages × 9 worlds × 390/1280 and reports, by selector:
+- **type**: nothing under 12 px (`--fs-tiny` 0.75rem; labels and eyebrows `--fs-label` 0.78rem; the phone's tab labels 11 px); running text on a phone ≥ 14 px (`--fs-small`). Tokens at the top of globals.css ("Type scale"); never write a font-size under 0.75rem.
+- **weight**: text under 20 px is never lighter than 400 (the body was 300: thin strokes vanished on dark walls). Jazz's prose face Poiret One has one hairline weight, so its prose gets a 0.45 px stroke in its own colour.
+- **contrast**: WCAG 4.5:1 (3:1 from 24 px) against what is actually behind the words (ancestors' colours, gradients weighted by opacity, a ::before paper; a picture behind is reported as "contrast?"). The book's inks (`--cb-rule`, `--cb-soft`) and the passport's are tuned to it; `.hint.warn` mixes `--accent2` with `--ink`; Cosmos buttons use a deeper gradient for white words.
+- **measure**: running text ≤ 80 characters a line (`max-width: 36em`, 31em in Alchemist's narrow Cormorant; "MEASURE" at the end of globals.css).
+- **ornament**: no decoration laid over words ("ORNAMENTS AWAY FROM TEXT"): the season's garland hangs at the top of the page and scrolls away (`position: absolute`; `html[data-season] .main` starts below its lowest bulb; the emblem pendants only from 1600 px); on phones the backdrop's figures (nazar, planet, record, branch, leaves, vine, lemons) are a 0.16 watermark, up to 1600 px 0.3, since the page's column reaches the screen's edges. Frames drawn around words on purpose (the Atelier's marquee bulbs, the season poster, the secret's envelope) are exempt.
+- Known findings, on purpose: the secret's clues sit on a drawn card ("contrast?"), and on a phone the sealed letter is half inside its envelope until the seal is broken ("ornament"). Everything else read "Nothing found" at the end of 0.8. Rivets and dots (radial gradients that end within 6 px) and thin stripes are not counted as what words sit on.
+- "Neden işe yarıyor?" is a thin proportion bar with a legend under it (role, ingredients, %), never words inside the coloured segments.
 
 ## Worlds (each restyles everything)
 | World | Look | Bar (Atelier) | Vessels | Gauge | Music icon |
@@ -133,7 +143,7 @@ The logo wordmark and nav brand use a fixed `--font-brand` (Cormorant Garamond) 
 - SVG arcs over 180° need the large-arc flag (see `BalanceGauge`).
 - Grid children with horizontal scrollers need `min-width: 0`, or the page widens.
 - No tabs in the header: all pages are in `GarnishMenu`; on phones (≤760px) the five most used are also in the bottom bar (`TabBar`). On phones (≤600px) the header keeps only signs (back, 0%, music, globe, menu; with a back button the world's name under GARNISH gives way, under 380px the wordmark too); add a new header control only if it still fits at 390px (`npm run smoke` reports a header wider than its row). Anything fixed to the bottom of the screen sits above the bar: `calc(… + var(--tabbar-h) + var(--safe-bottom))`.
-- The theme kit makes `.detail-art` `position: relative`, so its sticky `top: 100px` shifts it down wherever it is not sticky: the phone rule sets `top: auto`.
+- `.detail-art` is sticky beside the text (sticky also holds its frame corners); under 860px it is `relative` with `top: auto`. It used to be made `relative` by the theme kit everywhere, and its `top: 100px` then pushed it over the next section's title on wide screens.
 - Home hero ends with an invitation to open the world's menu (`INVITE` in `src/app/page.tsx`), one line per world in the host's voice.
 - Owner did not want: the old scale, flat bottles and glasses, the busy bright çini wall, the turquoise band on Anatolia glasses. (Same reason Riviera's counter is travertine with only a thin majolica edge.)
 - Backdrops are `position: fixed`; full-page screenshots only show them in the first viewport. That is expected.
@@ -188,7 +198,7 @@ From the plan deck "Siteden satılan bir uygulamaya" (Dec 2026). Verdict: the de
 - 0.5 Search across every world; world lock off, signatures under their own heading ✔ (every recipe in every world, "Konuk barlardan" on each menu, search on `/cocktails` and in the Garnish menu, world chips, a Japanese name for every drink, the Jazz password a ritual with a hint)
 - 0.6 Unit tests, error tracking, analytics that collect no personal data ✔ (69 unit tests incl. the tools and the counting, `npm run coverage`; our own counting and error tracking into Supabase, no cookie or IP; `/olcum` with returns on day 1, 7, 30; the database step waits for the owner's go-ahead)
 - 0.7 Games go; brand suggestions become generic recipes ✔ (`/games` and the nine games removed, `/games` redirects to `/fal` (permanent, `next.config.ts`), the home tile and the offline kit point at İçki Falı; the passport's master stamp comes from the Atelier alone; brand picks → the brand-free bottle guide)
-- 0.8 Design pass: screen sweep of the 9 worlds, type scale, readable body text, ornaments away from text, contrast, the new cocktail page (after 0.3)
+- 0.8 Design pass: screen sweep of the 9 worlds, type scale, readable body text, ornaments away from text, contrast, the new cocktail page (after 0.3) ✔ (`npm run design` measures it; type floors and tokens, body 400, the garland scrolls away, backdrop figures as watermarks, book/passport inks, Sakura's shelf chips, the sticky glass card, "why it works" as bar + legend; see "Design rules")
 
 **Faz 1 · Jan – Mar · a product worth paying for**
 - 1.1 Shared core package (site + Venue), a "world definition" structure, CSS in one file per world

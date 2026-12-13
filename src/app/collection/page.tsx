@@ -101,7 +101,7 @@ export default function CollectionPage() {
               {menu.map((c) => (
                 <div key={c.id} className="card" style={{ textAlign: "center" }}>
                   <h3 lang={nameLang(c.name)}>{pick(c.name)}</h3>
-                  <p className="muted" style={{ fontSize: ".85rem" }}>
+                  <p className="muted" style={{ fontSize: "var(--fs-small)" }}>
                     {c.parts
                       .map((p) => {
                         const i = ingredientById(p.id);
