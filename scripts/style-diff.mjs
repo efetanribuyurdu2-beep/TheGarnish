@@ -144,6 +144,7 @@ for (const world of page_worlds()) {
     if (page === "#gate" && world !== worlds[0]) continue;
     for (const width of widths) {
       const where = `${page} ${page === "#gate" ? "" : world} ${width}`;
+      const before = found.size;
       const [va, vb] = await Promise.all([open(browser, A, world, page, width), open(browser, B, world, page, width)]);
       checked++;
       if (va.h.length !== vb.h.length) {
@@ -167,7 +168,8 @@ for (const world of page_worlds()) {
         }
       }
       await Promise.all([va.ctx.close(), vb.ctx.close()]);
-      process.stdout.write(found.size ? "x" : ".");
+      // x: this view brought a new difference (one already seen elsewhere only adds a place to it)
+      process.stdout.write(found.size > before ? "x" : ".");
     }
   }
 }
