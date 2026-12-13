@@ -10,6 +10,11 @@ function withExt(url) {
 }
 
 export async function resolve(spec, ctx, next) {
+  // a world's CSS imported `with { type: "text" }` (src/worlds/css.ts): load() hands it over as a string
+  if (spec.endsWith(".css") && ctx.importAttributes?.type === "text") {
+    const r = await next(spec, { ...ctx, importAttributes: {} });
+    return { ...r, importAttributes: {}, format: "css-text", shortCircuit: true };
+  }
   if (spec.startsWith("@/")) {
     const hit = withExt(new URL(spec.slice(2), SRC));
     if (hit) return { url: hit, shortCircuit: true };
@@ -18,4 +23,12 @@ export async function resolve(spec, ctx, next) {
     if (hit) return { url: hit, shortCircuit: true };
   }
   return next(spec, ctx);
+}
+
+export async function load(url, ctx, next) {
+  if (ctx.format === "css-text") {
+    const { readFile } = await import("node:fs/promises");
+    return { format: "module", source: `export default ${JSON.stringify(await readFile(fileURLToPath(url), "utf8"))};`, shortCircuit: true };
+  }
+  return next(url, ctx);
 }

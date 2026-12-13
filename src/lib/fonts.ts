@@ -1,4 +1,5 @@
 import type { WorldId } from "./types";
+import { WORLD_DEFS } from "@/worlds";
 
 /**
  * Google Fonts, per world. The single stylesheet with all 22 families was 755 KB
@@ -38,20 +39,10 @@ export const BASE = ["Cormorant Garamond", "Jost"];
 /**
  * The families each world names in globals.css (its `[data-world]` tokens, `--font-prose`,
  * `.echo` script echoes, `.wmenu-`/`.cbook-` skins, Sakura's tategaki) and in its drawings
- * (the Jazz VU meter, the Riviera sundial, Kintsugi). A new face in a world goes here too;
- * tests/fonts.test.mjs checks the names against globals.css.
+ * (the Jazz VU meter, the Riviera sundial, Kintsugi): `fonts` in src/worlds/<id>/index.ts.
+ * tests/serverDraw.test.mjs checks the names against globals.css and each world.css.
  */
-export const WORLD_FONTS: Record<WorldId, string[]> = {
-  maison: ["Bodoni Moda"],
-  anatolia: ["Aref Ruqaa", "Noto Sans Old Turkic"],
-  cosmos: ["Syncopate", "Exo 2"],
-  jazz: ["Limelight", "Poiret One", "Josefin Sans"],
-  sakura: ["Zen Antique", "Zen Kaku Gothic New", "Shippori Mincho"],
-  alchemist: ["Grenze Gotisch"],
-  tiki: ["Kavoon", "Karla"],
-  boreal: ["Ruslan Display", "Forum", "Noto Sans Runic"],
-  riviera: ["Aboreto", "Lora", "GFS Didot"],
-};
+export const WORLD_FONTS = Object.fromEntries(Object.values(WORLD_DEFS).map((d) => [d.world.id, d.fonts])) as Record<WorldId, string[]>;
 
 export const FAMILY_NAMES = Object.keys(FAMILIES);
 
@@ -62,18 +53,8 @@ export function fontsHref(worlds?: WorldId[]): string {
   return `https://fonts.googleapis.com/css2?${q}&display=swap`;
 }
 
-/** each world's display face, for its name on the cards that show every world (`.wc-<id> .wc-name` in globals.css) */
-export const DISPLAY: Record<WorldId, string> = {
-  maison: "Bodoni Moda",
-  anatolia: "Aref Ruqaa",
-  cosmos: "Syncopate",
-  jazz: "Limelight",
-  sakura: "Zen Antique",
-  alchemist: "Grenze Gotisch",
-  tiki: "Kavoon",
-  boreal: "Ruslan Display",
-  riviera: "Aboreto",
-};
+/** each world's display face, for its name on the cards that show every world (`.wc-<id> .wc-name` in its world.css) */
+export const DISPLAY = Object.fromEntries(Object.values(WORLD_DEFS).map((d) => [d.world.id, d.display])) as Record<WorldId, string>;
 
 /**
  * The nine display faces cut down to the letters of `text` (Google's `text=`): the gate,

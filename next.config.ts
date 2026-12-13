@@ -1,4 +1,12 @@
 import type { NextConfig } from "next";
+import { readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+
+// every world's own rules (src/worlds/<id>/world.css), hashed: the theme files' addresses carry it
+// (themeVersion() in src/lib/themeKit.ts), so a changed rule reaches browsers that cached the old file
+const worldCss = createHash("sha1");
+for (const id of readdirSync("src/worlds", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort())
+  worldCss.update(readFileSync(`src/worlds/${id}/world.css`));
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -9,6 +17,7 @@ const nextConfig: NextConfig = {
   env: {
     // which build an error came from (src/lib/count.ts, src/instrumentation.ts): the commit on Vercel
     GARNISH_RELEASE: (process.env.VERCEL_GIT_COMMIT_SHA || "dev").slice(0, 7),
+    GARNISH_WORLD_CSS: worldCss.digest("hex").slice(0, 10),
   },
 };
 

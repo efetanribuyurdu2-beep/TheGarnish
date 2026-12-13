@@ -8,6 +8,8 @@ import { COOKIE, COOKIE_BOOT, NAV_KEY, WORLD_IDS, cookieLine, decodeShown, encod
 import { BASE, DISPLAY, FAMILY_NAMES, WORLD_FONTS, fontsHref, namesHref } from "@/lib/fonts";
 import { recipeLd, ldJson, cardWorld } from "@/lib/recipeData";
 import { themeCSS, themeVersion } from "@/lib/themeKit";
+import { themeFile } from "@/lib/themeFile";
+import { WORLD_DEFS } from "@/worlds";
 import { WORLDS } from "@/data/worlds";
 import { COCKTAILS } from "@/data/cocktails";
 import { PAGE_ITEMS } from "@/lib/pages";
@@ -68,7 +70,8 @@ test("the boot script writes the cookie for a visitor from before it and reloads
 });
 
 test("every font the stylesheet names is loaded by its world, or by every page", () => {
-  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const own = Object.fromEntries(WORLD_IDS.map((w) => [w, readFileSync(new URL(`../src/worlds/${w}/world.css`, import.meta.url), "utf8")]));
+  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8") + Object.values(own).join("\n");
   const faces = (decls) => [...decls.matchAll(/(?:font-family|--font-[a-z]+):\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Courier New");
   for (const f of new Set(faces(css))) assert.ok(FAMILY_NAMES.includes(f), `${f} is in fonts.ts`);
   // a rule about one world (its tokens, .wmenu-riviera, .echo under [data-world]…) uses that world's faces, or every page's
@@ -90,10 +93,51 @@ test("every font the stylesheet names is loaded by its world, or by every page",
 });
 
 test("the theme splits into one file per world, and the version follows the content", () => {
-  const all = themeCSS();
-  assert.equal(all, WORLD_IDS.map((w) => themeCSS([w])).join("\n"));
-  for (const w of WORLD_IDS) assert.ok(themeCSS([w]).startsWith(`[data-world="${w}"],.wc-${w}{`));
-  assert.match(themeVersion(), /^[0-9a-z]+$/);
+  assert.equal(themeCSS(), WORLD_IDS.map((w) => themeCSS([w])).join("\n"));
+  assert.equal(themeFile(), WORLD_IDS.map((w) => themeFile([w])).join("\n"));
+  for (const w of WORLD_IDS) {
+    const file = themeFile([w]);
+    assert.ok(file.startsWith(`[data-world="${w}"],.wc-${w}{`), `${w}: its motifs first`);
+    assert.ok(file.includes(readFileSync(new URL(`../src/worlds/${w}/world.css`, import.meta.url), "utf8")), `${w}: then its own rules`);
+  }
+  const v = themeVersion();
+  assert.match(v, /^[0-9a-z]+$/);
+  process.env.GARNISH_WORLD_CSS = "another";
+  assert.notEqual(themeVersion(), v, "a changed world.css changes the address");
+  delete process.env.GARNISH_WORLD_CSS;
+});
+
+test("each world lives in its folder: its definition, its motifs and only its own rules", () => {
+  assert.deepEqual(Object.keys(WORLD_DEFS), WORLD_IDS);
+  assert.deepEqual(WORLDS.map((w) => w.id), WORLD_IDS);
+  for (const w of WORLD_IDS) assert.equal(WORLD_DEFS[w].world.id, w);
+  const ids = WORLD_IDS.join("|");
+  const named = (selector) => new Set([...selector.matchAll(new RegExp(`\\b(${ids})\\b`, "g"))].map((m) => m[1]));
+  // a selector list's parts: commas outside :is(…) and other brackets
+  const parts = (sel) => {
+    const out = [""];
+    let depth = 0;
+    for (const ch of sel) {
+      depth += ch === "(" ? 1 : ch === ")" ? -1 : 0;
+      if (ch === "," && !depth) out.push("");
+      else out[out.length - 1] += ch;
+    }
+    return out;
+  };
+  const rules = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").matchAll(/([^{}@;]+)\{[^{}]*\}/g)].map((m) => m[1].trim());
+  for (const w of WORLD_IDS) {
+    const css = readFileSync(new URL(`../src/worlds/${w}/world.css`, import.meta.url), "utf8");
+    for (const sel of rules(css)) for (const one of parts(sel)) assert.deepEqual([...named(one)], [w], `${w}/world.css: ${one.trim()} is about ${w} alone`);
+  }
+  // a rule about one world alone belongs in that world's file, not in the stylesheet every page loads;
+  // but the transition into it and its card are seen from other worlds, before its file has loaded
+  const globals = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  for (const sel of rules(globals)) {
+    if (/\.(wt|wc)-/.test(sel)) continue;
+    const each = parts(sel).map(named);
+    const only = each.every((p) => p.size === 1) && new Set(each.map((p) => [...p][0])).size === 1;
+    assert.ok(!only, `${sel.replace(/\s+/g, " ")} names only ${[...each[0]][0]}: move it to src/worlds/${[...each[0]][0]}/world.css`);
+  }
 });
 
 test("every drink's recipe data says what its page says", () => {

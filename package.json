@@ -10,7 +10,8 @@
     "test": "node --no-warnings --import ./tests/support/alias.mjs --test tests/*.test.mjs",
     "coverage": "node --no-warnings --import ./tests/support/alias.mjs --test --experimental-test-coverage --test-coverage-include='src/**' tests/*.test.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "design": "node scripts/design-audit.mjs"
+    "design": "node scripts/design-audit.mjs",
+    "style-diff": "node scripts/style-diff.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
