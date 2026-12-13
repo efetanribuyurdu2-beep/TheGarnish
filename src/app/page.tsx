@@ -13,6 +13,7 @@ import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";
 import { SecretSeal } from "@/components/SecretSeal";
 import { daysLeft, weekId } from "@/lib/secret";
+import { useToday } from "@/lib/useToday";
 import { GREETING, HOUR_LINE } from "@/lib/daytime";
 import { usePhase } from "@/lib/useDaytime";
 import { NewYearHome } from "@/components/NewYear";
@@ -45,12 +46,14 @@ const INVITE: Record<WorldId, L> = {
 
 export default function Home() {
   const { world, pick, t, secrets } = usePrefs();
-  const week = weekId();
+  const today = useToday();
+  const week = weekId(today);
   const phase = usePhase();
   const w = worldById(world ?? "maison");
   const signatures = COCKTAILS.filter((c) => c.world === w.id);
   const pool = [...signatures, ...COCKTAILS.filter(isClassic)];
-  const day = Math.floor(Date.now() / 86_400_000);
+  // by the calendar day, not the moment: the same moment is another day on the server (UTC) and in Istanbul
+  const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86_400_000);
   const featured = pool[day % pool.length];
 
   return (
@@ -90,7 +93,7 @@ export default function Home() {
         <span>
           <span className="eyebrow">{t("nav_secret")}</span>
           <b>{secrets?.[week] ? t("secretDone") : t("secretTeaser")}</b>
-          <small className="muted">{t(daysLeft() === 1 ? "secretLastDay" : "secretDays", { n: daysLeft() })}</small>
+          <small className="muted">{t(daysLeft(today) === 1 ? "secretLastDay" : "secretDays", { n: daysLeft(today) })}</small>
         </span>
         <span className="secret-teaser-go">{t("secretOpen")} →</span>
       </Link>

@@ -23,6 +23,13 @@ const DESCRIPTION = {
   en: "A luxury cocktail atlas: nine worlds, a sommelier-style ingredient cellar and an atelier to design your own signature.",
 };
 
+
+/** The server's clock as the server reads it (its own time zone): the date fields, not the moment (see useToday). */
+function clockNow(): number[] {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()];
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const { lang } = await shownNow();
   return { ...BASE_META, description: DESCRIPTION[lang] };
@@ -51,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
       <body>
-        <PrefsProvider initial={shown} season={seasonOn()?.id}>
+        <PrefsProvider initial={shown} season={seasonOn()?.id} now={clockNow()}>
           <Shell themeV={THEME_V}>{children}</Shell>
         </PrefsProvider>
       </body>

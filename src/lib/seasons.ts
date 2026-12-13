@@ -70,6 +70,15 @@ export function inSeason(s: Season, d: Date): boolean {
 /** The season on this date, if any. */
 export const seasonOn = (d = new Date()): Season | undefined => SEASONS.find((s) => inSeason(s, d));
 
+/**
+ * The season for this visitor, decided as SEASON_BOOT decides it: a preview from ?mevsim=
+ * (kept in sessionStorage; "yok" or "off" for none, an unknown id is ignored), else their own date.
+ */
+export function seasonHere(d: Date, preview: string | null | undefined): Season | undefined {
+  if (preview === "yok" || preview === "off") return undefined;
+  return seasonById(preview) ?? seasonOn(d);
+}
+
 /** The year a season belongs to: for one that ends in January, the year it ends in (Yılbaşı 2027 runs Dec 2026 – Jan 1 2027). */
 export function seasonYear(s: Season, d = new Date()): number {
   const crosses = md(...s.from) > md(...s.to);

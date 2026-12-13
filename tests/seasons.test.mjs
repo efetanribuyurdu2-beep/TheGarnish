@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { SEASONS, seasonById, inSeason, seasonOn, seasonYear, badgeKey, daysToEnd, daysToStart, SEASON_BOOT } from "@/lib/seasons";
+import { SEASONS, seasonById, inSeason, seasonOn, seasonYear, badgeKey, daysToEnd, daysToStart, SEASON_BOOT, seasonHere } from "@/lib/seasons";
 import { WORLDS } from "@/data/worlds";
 import { COCKTAILS } from "@/data/cocktails";
 import { allCocktails, isClassic, seasonDrinks } from "@/lib/catalog";
@@ -71,6 +71,17 @@ test("?mevsim= previews a season for the tab, and yok turns it off", () => {
   assert.equal(boot({ date: day(2026, 12, 11), search: "?mevsim=yok" }).season, undefined);
   assert.equal(boot({ date: day(2026, 12, 11), stored: "off" }).season, undefined);
   assert.equal(boot({ date: day(2026, 12, 11), search: "?mevsim=bilinmeyen" }).season, "yilbasi", "an unknown name changes nothing");
+});
+
+test("seasonHere (the hook's own reading) agrees with the boot script", () => {
+  const cases = [
+    { date: day(2026, 12, 14) }, { date: day(2027, 6, 15) },
+    { date: day(2027, 6, 15), stored: "yilbasi" }, { date: day(2026, 12, 11), stored: "yok" },
+    { date: day(2026, 12, 11), stored: "off" }, { date: day(2026, 12, 11), stored: "bilinmeyen" },
+  ];
+  for (const c of cases) {
+    assert.equal(seasonHere(c.date, c.stored ?? null)?.id, boot(c).season, `${c.date.toDateString()} ${c.stored}`);
+  }
 });
 
 test("every season speaks in every world's voice, in both languages", () => {

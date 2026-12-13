@@ -14,6 +14,7 @@ import { worldById } from "@/data/worlds";
 import { usePrefs } from "@/lib/prefs";
 import { badgeKey, daysToEnd, seasonYear, type Season } from "@/lib/seasons";
 import { useSeason } from "@/lib/useSeason";
+import { useToday } from "@/lib/useToday";
 import type { Lang, WorldId } from "@/lib/types";
 import { nameLang } from "@/lib/ui";
 import { cos, sin } from "@/lib/trig";
@@ -102,7 +103,7 @@ function Burst({ x, y, r, rays, cls }: { x: number; y: number; r: number; rays: 
 export function SeasonPoster({ season, world }: { season: Season; world: WorldId }) {
   const { pick, lang } = usePrefs();
   const w = worldById(world);
-  const year = seasonYear(season);
+  const year = seasonYear(season, useToday());
   return (
     <figure className={`season-poster sp-${season.id}`}>
       <svg className="sp-art" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden>
@@ -141,15 +142,16 @@ export function SeasonPoster({ season, world }: { season: Season; world: WorldId
 export function SeasonTeaser() {
   const season = useSeason();
   const { world, pick, t, lang, badges } = usePrefs();
+  const today = useToday();
   if (!season) return null;
   const w = world ?? "maison";
-  const earned = !!badges?.[badgeKey(season)];
+  const earned = !!badges?.[badgeKey(season, today)];
   return (
     <Link href="/season" className={`season-teaser ${earned ? "done" : ""}`}>
-      <SeasonBadge season={season} year={seasonYear(season)} lang={lang} size={74} earned={earned} />
+      <SeasonBadge season={season} year={seasonYear(season, today)} lang={lang} size={74} earned={earned} />
       <span>
         <span className="eyebrow" lang={lang}>
-          {pick(season.name)} · {countdown(season, t)}
+          {pick(season.name)} · {countdown(season, t, today)}
         </span>
         <b>{pick(season.host[w])}</b>
       </span>
@@ -158,8 +160,8 @@ export function SeasonTeaser() {
   );
 }
 
-/** "21 days left", or for New Year's Eve the days to the new year. */
-export function countdown(season: Season, t: ReturnType<typeof usePrefs>["t"], d = new Date()): string {
+/** "21 days left", or for New Year's Eve the days to the new year. `d` comes from useToday() while rendering. */
+export function countdown(season: Season, t: ReturnType<typeof usePrefs>["t"], d: Date): string {
   const n = daysToEnd(season, d);
   if (season.id === "yilbasi") return n === 0 ? t("seasonNewYearDay") : n === 1 ? t("seasonNewYearEve") : t("seasonNewYear", { n });
   return n === 0 ? t("seasonLastDay") : t("seasonDays", { n });

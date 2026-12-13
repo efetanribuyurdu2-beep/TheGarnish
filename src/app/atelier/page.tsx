@@ -19,6 +19,7 @@ import type { Cocktail, Glass, Ice, IngredientCategory, Method, Part, Root } fro
 import { GLASS_LABEL, ICE_LABEL, SPECIAL_VESSELS, WORLD_VESSELS, nameLang } from "@/lib/ui";
 import { pour } from "@/lib/zero";
 import { secretFor, weekId } from "@/lib/secret";
+import { useToday } from "@/lib/useToday";
 import { drawCocktail } from "@/lib/randomizer";
 import { glassGeometry } from "@/components/glassSvg";
 import type { Ingredient } from "@/lib/types";
@@ -39,7 +40,7 @@ const GARNISH_KEYS = Object.keys(GARNISHES).filter((g) => g !== "none");
 
 export default function AtelierPage() {
   const { pick, t, lang, world, set, creations, zero, stamp, secrets, sealSecret, bar } = usePrefs();
-  const week = weekId();
+  const week = weekId(useToday());
   const secret = secretFor(week);
   const secretOpen = !secrets?.[week];
   const w = worldById(world ?? "maison");
