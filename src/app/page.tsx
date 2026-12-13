@@ -15,6 +15,7 @@ import { SecretSeal } from "@/components/SecretSeal";
 import { daysLeft, weekId } from "@/lib/secret";
 import { GREETING, HOUR_LINE } from "@/lib/daytime";
 import { usePhase } from "@/lib/useDaytime";
+import { NewYearHome } from "@/components/NewYear";
 import { SeasonTeaser } from "@/components/Season";
 import { isClassic } from "@/lib/catalog";
 
@@ -81,6 +82,7 @@ export default function Home() {
         </div>
       </section>
 
+      <NewYearHome />
       <SeasonTeaser />
 
       <Link href="/secret" className={`secret-teaser ${secrets?.[week] ? "done" : ""}`}>

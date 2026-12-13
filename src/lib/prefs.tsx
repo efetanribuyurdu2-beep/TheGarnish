@@ -24,12 +24,13 @@ interface Prefs {
   party: PartyPlan; // the party planner's guest list and drinks
   secrets: Record<string, { ing: string; date: string }>; // weekly secret ingredient seals: "2026-W45" -> earned
   badges: Record<string, string>; // season badges for the Journal: "yilbasi-2027" -> ISO date earned
+  advent: Record<string, number[]>; // the New Year calendar's opened doors, by the year it counts down to: "2027" -> [1, 2, 5]
 }
 
 export type StampKind = "arrival" | "tasting" | "master";
 export const STAMP_KINDS: StampKind[] = ["arrival", "tasting", "master"];
 
-const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {}, badges: {} };
+const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {}, badges: {}, advent: {} };
 const KEY = "garnish:prefs:v1";
 
 interface Ctx extends Prefs {

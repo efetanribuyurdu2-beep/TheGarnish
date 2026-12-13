@@ -16,6 +16,7 @@ import { LangToggle, WorldGate } from "./WorldGate";
 import { usePhase } from "@/lib/useDaytime";
 import { useOnline } from "./Offline";
 import { SeasonLayer } from "./Season";
+import { NewYearMoments, Snowfall } from "./NewYear";
 import { BackGlyph, EdgeSwipe } from "./BackButton";
 import { TabBar } from "./TabBar";
 import { isTabRoot } from "@/lib/nav";
@@ -50,8 +51,11 @@ export function Shell({ children, themeV }: { children: React.ReactNode; themeV:
       <div className={`daylight ${transit ? "off" : ""}`} aria-hidden />
       {/* the season's decoration, over every world while a season is on (src/lib/seasons.ts) */}
       <SeasonLayer off={!!transit} />
+      {/* New Year's Eve: snow behind the page, the opening once a season, the fireworks at midnight (NewYear.tsx) */}
+      <Snowfall off={!!transit} />
       <WorldTransition />
       {showGate && <WorldGate />}
+      <NewYearMoments hidden={!!transit} />
       {/* drawn on the server for every visitor (search engines too); hidden, not left out, while the gate is open */}
       <div className={`site ${showGate ? "gated" : ""}`}>
         <header className={`nav ${parent ? "has-back" : ""}`}>

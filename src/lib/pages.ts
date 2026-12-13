@@ -14,6 +14,7 @@ export const GROUPS: { title: L; items: Item[] }[] = [
     items: [
       ["/cocktails", "nav_cocktails", l("Bu dünyanın menüsü, her dünyanın tarifleri", "This world's menu, every world's recipes")],
       ["/season", "nav_season", l("Mevsimin menüsü, afişi ve rozeti", "The season's menu, poster and badge")],
+      ["/takvim", "nav_advent", l("31 kapı, her gün bir sürpriz", "31 doors, a surprise every day")],
       ["/book", "nav_book", l("Herkesin bildiği klasikler", "The classics everyone knows")],
       ["/atelier", "nav_atelier", l("Kendi kokteylini yap", "Make your own cocktail")],
       ["/bar", "nav_bar", l("Evdeki şişelerle ne yapılır", "What your bottles can make")],
