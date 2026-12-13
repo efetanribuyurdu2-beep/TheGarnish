@@ -18,155 +18,6 @@
   --radius: 2px;
   --glow: none;
 }
-[data-world="maison"][data-palette="midnight"] {
-  --bg: #0a1226;
-  --surface: #101b36;
-  --surface2: #16234a;
-  --accent: #d4b56a;
-  --line: rgba(212, 181, 106, 0.28);
-}
-[data-world="maison"][data-palette="bordeaux"] {
-  --bg: #26080f;
-  --surface: #350c16;
-  --surface2: #42111d;
-  --ink: #f1e3c6;
-  --muted: #c3a98d;
-  --accent: #e3c48e;
-  --line: rgba(227, 196, 142, 0.3);
-}
-[data-world="anatolia"] {
-  --bg: #0a1c36;
-  --surface: #0f2849;
-  --surface2: #143259;
-  --ink: #f5ecd9;
-  --muted: #a9b9cf;
-  --accent: #2fb7b0;
-  --accent2: #c8323c;
-  --gold: #d4a94a;
-  --line: rgba(212, 169, 74, 0.35);
-  --font-display: "Aref Ruqaa", Georgia, serif;
-  --font-body: "Jost", system-ui, sans-serif;
-  --display-weight: 700;
-  --display-spacing: 0.01em;
-  --radius: 14px;
-  --display-case: none;
-}
-[data-world="cosmos"] {
-  --bg: #05060f;
-  --surface: rgba(20, 20, 56, 0.72);
-  --surface2: rgba(38, 30, 90, 0.7);
-  --ink: #e8ecff;
-  --muted: #9aa3d6;
-  --accent: #9b7bff;
-  --accent2: #ff7ac8;
-  --line: rgba(155, 123, 255, 0.35);
-  --font-display: "Syncopate", system-ui, sans-serif;
-  --font-body: "Exo 2", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-spacing: 0.16em;
-  --display-case: uppercase;
-  --radius: 18px;
-  --glow: 0 0 24px rgba(155, 123, 255, 0.35);
-}
-[data-world="jazz"] {
-  --bg: #0b0a08;
-  --surface: #17140f;
-  --surface2: #201b13;
-  --ink: #f3e7c9;
-  --muted: #b5a581;
-  --accent: #d9b25f;
-  --accent2: #1f6f63;
-  --line: rgba(217, 178, 95, 0.35);
-  --font-display: "Limelight", Georgia, serif;
-  --font-body: "Josefin Sans", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-spacing: 0.08em;
-  --display-case: uppercase;
-  --radius: 0;
-}
-[data-world="sakura"] {
-  --bg: #170f13;
-  --surface: #22171c;
-  --surface2: #2d1e25;
-  --ink: #f7eef0;
-  --muted: #c3aab3;
-  --accent: #f2a7bb;
-  --accent2: #c8102e;
-  --line: rgba(242, 167, 187, 0.28);
-  --font-display: "Zen Antique", Georgia, serif;
-  --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-spacing: 0.08em;
-  --radius: 4px;
-  --display-case: none;
-}
-[data-world="alchemist"] {
-  --bg: #12100b;
-  --surface: #1d1912;
-  --surface2: #272117;
-  --ink: #e6d9bd;
-  --muted: #a8987a;
-  --accent: #c39245;
-  --accent2: #5f9470;
-  --line: rgba(195, 146, 69, 0.32);
-  --font-display: "Grenze Gotisch", Georgia, serif;
-  --font-body: "Cormorant Garamond", Georgia, serif;
-  --display-weight: 500;
-  --display-spacing: 0.02em;
-  --radius: 3px;
-  --display-case: none;
-}
-[data-world="tiki"] {
-  --bg: #0b1912;
-  --surface: #11251b;
-  --surface2: #173123;
-  --ink: #f4ead2;
-  --muted: #b8b394;
-  --accent: #f0a04b;
-  --accent2: #e2574c;
-  --line: rgba(240, 160, 75, 0.32);
-  --font-display: "Kavoon", Georgia, serif;
-  --font-body: "Karla", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-spacing: 0.02em;
-  --radius: 20px;
-  --display-case: none;
-}
-
-[data-world="boreal"] {
-  --bg: #07121f;
-  --surface: #0d1d2e;
-  --surface2: #13283d;
-  --ink: #e8f1f6;
-  --muted: #9db3c4;
-  --accent: #7fe3c4;
-  --accent2: #b7d4ff;
-  --gold: #b7d4ff;
-  --line: rgba(183, 212, 255, 0.3);
-  --font-display: "Ruslan Display", Georgia, serif;
-  --font-body: "Jost", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-spacing: 0.08em;
-  --display-case: uppercase;
-  --radius: 6px;
-}
-[data-world="riviera"] {
-  --bg: #17110d;
-  --surface: #221914;
-  --surface2: #2c2019;
-  --ink: #f4ead6;
-  --muted: #c2ad8e;
-  --accent: #e3b341;
-  --accent2: #7d8f3a;
-  --gold: #e3b341;
-  --line: rgba(227, 179, 65, 0.3);
-  --font-display: "Aboreto", Georgia, serif;
-  --font-body: "Lora", Georgia, serif;
-  --display-weight: 400;
-  --display-spacing: 0.1em;
-  --radius: 10px;
-  --display-case: uppercase;
-}
 
 /* ─────────────────────────────── Type scale (0.8): the smallest anything gets, labels, secondary text.
    Nothing on a page is smaller than --fs-tiny (12px); running text on a phone is never under --fs-small (14px);
@@ -197,10 +48,6 @@ body {
   line-height: 1.6;
   transition: background 0.6s ease, color 0.6s ease;
   overflow-x: hidden;
-}
-[data-world="alchemist"] body {
-  font-size: 1.12rem;
-  font-weight: 400;
 }
 a {
   color: inherit;
@@ -264,9 +111,6 @@ h3,
   width: 100%;
   height: 100%;
   opacity: 0.07;
-}
-.bd-cosmos .bd-pattern {
-  opacity: 1;
 }
 .bd-float {
   position: absolute;
@@ -991,12 +835,6 @@ select.input {
 .hero-cta {
   justify-content: flex-start;
 }
-[data-world="cosmos"] .hero h1 {
-  font-size: clamp(1.9rem, 3.6vw, 3rem);
-}
-[data-world="alchemist"] .hero h1 {
-  font-size: clamp(2rem, 4vw, 3.2rem);
-}
 @media (max-width: 820px) {
   .hero-cta {
     justify-content: center;
@@ -1035,23 +873,6 @@ select.input {
 .card:hover {
   transform: translateY(-3px);
   border-color: var(--accent);
-}
-[data-world="cosmos"] .card {
-  backdrop-filter: blur(8px);
-}
-[data-world="cosmos"] .card:hover {
-  transform: translateY(-6px);
-}
-[data-world="jazz"] .card {
-  border-width: 1px;
-  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--line);
-}
-[data-world="anatolia"] .card {
-  border-color: var(--line);
-  background: linear-gradient(180deg, var(--surface), var(--surface2));
-}
-[data-world="tiki"] .card {
-  border-width: 2px;
 }
 .card-link {
   display: block;
@@ -1652,32 +1473,6 @@ select.input {
 [data-world="tiki"] .fav {
   top: 18px;
 }
-/* sakura: washi paper surfaces with a whisper of grain */
-[data-world="sakura"] .card,
-[data-world="sakura"] .scale-panel,
-[data-world="sakura"] .detail-art {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 40%), var(--surface);
-}
-/* alchemist: parchment-toned panels */
-[data-world="alchemist"] .card,
-[data-world="alchemist"] .scale-panel,
-[data-world="alchemist"] .detail-art {
-  background: radial-gradient(120% 100% at 50% 0%, rgba(230, 217, 189, 0.07), transparent 60%), var(--surface);
-}
-/* jazz: marquee-lit page titles */
-[data-world="jazz"] .page-head h1,
-[data-world="jazz"] .hero h1 {
-  text-shadow: 0 0 18px rgba(217, 178, 95, 0.35);
-}
-/* cosmos: holographic glow */
-[data-world="cosmos"] .page-head h1 {
-  background: linear-gradient(90deg, #e8ecff, #9b7bff, #ff7ac8, #e8ecff);
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: holo 12s linear infinite;
-}
 @keyframes holo {
   to {
     background-position: 300% 0;
@@ -1786,24 +1581,6 @@ input[type="range"].themed:active::-webkit-slider-thumb {
     opacity: 0.55;
   }
 }
-[data-world="sakura"] .sign-board {
-  background: #f4ecdc;
-  color: #2a1a1f;
-  border-color: #5b3d24;
-}
-[data-world="sakura"] .sign-board h1 {
-  color: #2a1a1f;
-}
-[data-world="sakura"] .sign-board .eyebrow {
-  color: #c8102e;
-}
-[data-world="anatolia"] .sign-board {
-  border: 0;
-  outline: 0;
-  padding: 30px 50px 22px;
-  background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--band) repeat 0 0 / auto 14px border-box;
-  border: 14px solid transparent;
-}
 .greeting {
   font-family: var(--font-prose, var(--font-display));
   font-style: italic;
@@ -1865,15 +1642,9 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   min-height: 140px;
   align-items: flex-end;
 }
-[data-world="cosmos"] .shelf {
-  border-image: linear-gradient(90deg, #9b7bff, #7fe6ff, #ff7ac8) 1;
-}
 [data-world="maison"] .shelf,
 [data-world="jazz"] .shelf {
   border-image: linear-gradient(180deg, #f3e3b3, #8a6a2f) 1;
-}
-[data-world="sakura"] .shelf {
-  border-image: linear-gradient(180deg, #c9a27a, #6b4a2b) 1;
 }
 .bottle-btn {
   position: relative;
@@ -1935,33 +1706,12 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   color: var(--ink);
   border-top: 3px solid var(--accent);
 }
-[data-world="sakura"] .counter {
-  color: #2a1a1f;
-}
-[data-world="jazz"] .counter::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 10px;
-  height: 6px;
-  background: linear-gradient(180deg, #fff3c9, #d9b25f 40%, #7a5a22);
-  border-radius: 3px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-}
-[data-world="tiki"] .counter {
-  border-top: 14px solid transparent;
-  border-image: repeating-linear-gradient(100deg, #c9a25a 0 4px, #8a6a2f 4px 6px, #e3c17d 6px 9px) 14;
-}
 .counter-glass {
   filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.55));
 }
 .counter .scale {
   width: min(280px, 46vw);
   color: var(--accent);
-}
-[data-world="sakura"] .counter .scale {
-  color: #c8102e;
 }
 .scale .beam {
   transition: transform 0.8s cubic-bezier(0.3, 1.4, 0.4, 1);
@@ -2253,51 +2003,6 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   --plank-edge: transparent;
   --shelf-glow: rgba(255, 220, 160, 0.18);
 }
-[data-world="maison"] {
-  --plank-top: linear-gradient(180deg, #d8d2c6, #f4f0e8 60%, #bdb6a8);
-  --plank-front: linear-gradient(180deg, #f3e3b3, #c9a961 40%, #7a5a22);
-  --shelf-glow: rgba(255, 230, 180, 0.22);
-}
-[data-world="anatolia"] {
-  --plank-top: linear-gradient(180deg, #4a2c16, #6b4222);
-  --plank-front: linear-gradient(180deg, #e8c77a 0 2px, #6b4222 2px, #3a220f);
-  --shelf-glow: rgba(255, 210, 140, 0.18);
-}
-[data-world="sakura"] {
-  --plank-top: linear-gradient(180deg, #c9a27a, #e3c49a);
-  --plank-front: linear-gradient(180deg, #e8cfa8, #b8905f);
-  --shelf-glow: rgba(255, 240, 230, 0.25);
-}
-[data-world="jazz"] {
-  --plank-top: linear-gradient(180deg, #3a170c, #5a2414);
-  --plank-front: linear-gradient(180deg, #fff0c0 0 1px, #d9b25f 1px 4px, #5a2414 4px, #2b0f07);
-  --shelf-glow: rgba(255, 200, 120, 0.2);
-}
-[data-world="cosmos"] {
-  --plank-top: linear-gradient(180deg, rgba(155, 123, 255, 0.15), rgba(127, 230, 255, 0.35));
-  --plank-front: linear-gradient(90deg, #7fe6ff, #9b7bff, #ff7ac8);
-  --shelf-glow: rgba(155, 123, 255, 0.3);
-}
-[data-world="alchemist"] {
-  --plank-top: linear-gradient(180deg, #3b2612, #5a3d1f);
-  --plank-front: repeating-linear-gradient(90deg, #5a3d1f 0 22px, #4a3018 22px 24px), #5a3d1f;
-  --shelf-glow: rgba(255, 190, 110, 0.16);
-}
-[data-world="boreal"] {
-  --plank-top: linear-gradient(180deg, #e8eef2, #ffffff 50%, #c9d6e0);
-  --plank-front: linear-gradient(180deg, #ffffff 0 3px, #ece6d8 3px, #c9bfa9);
-  --shelf-glow: rgba(127, 227, 196, 0.16);
-}
-[data-world="riviera"] {
-  --plank-top: linear-gradient(180deg, #5a3a22, #7a5230);
-  --plank-front: linear-gradient(180deg, #e3b341 0 1px, #8a5a30 1px, #4a2e18);
-  --shelf-glow: rgba(255, 200, 120, 0.18);
-}
-[data-world="tiki"] {
-  --plank-top: repeating-linear-gradient(90deg, #c9a25a 0 10px, #b8914c 10px 12px);
-  --plank-front: repeating-linear-gradient(90deg, #d9b56a 0 9px, #8a6a2f 9px 10px, #c9a25a 10px 19px, #8a6a2f 19px 20px);
-  --shelf-glow: rgba(240, 160, 75, 0.22);
-}
 
 .shelves {
   position: relative;
@@ -2355,13 +2060,6 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   margin-top: -1px;
   background: var(--plank-front);
   box-shadow: 0 14px 18px -8px rgba(0, 0, 0, 0.85);
-}
-[data-world="cosmos"] .plank-front {
-  height: 4px;
-  box-shadow: 0 0 16px #9b7bff, 0 10px 18px -6px rgba(0, 0, 0, 0.8);
-}
-[data-world="maison"] .backbar {
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.06), transparent 30%, rgba(255, 255, 255, 0.04) 60%, transparent 75%), linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5)), var(--wall) repeat 0 0 / auto;
 }
 .bottle-btn {
   width: 86px;
@@ -2456,56 +2154,6 @@ input[type="range"].themed:active::-webkit-slider-thumb {
 }
 
 /* ─────────── Anatolia: a real woven kilim on the counter */
-[data-world="anatolia"] .counter {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(255, 240, 220, 0.06) 0 1px, transparent 1px 4px),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 20%, rgba(0, 0, 0, 0.3)),
-    var(--counter) repeat 0 0 / 120px;
-  border-top: 0;
-  padding-top: 38px;
-}
-[data-world="anatolia"] .counter::before,
-[data-world="anatolia"] .counter::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 14px;
-  background: repeating-linear-gradient(90deg, #efe3c6 0 2px, transparent 2px 5px);
-  opacity: 0.85;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
-}
-[data-world="anatolia"] .counter::before {
-  top: 0;
-  -webkit-mask-image: linear-gradient(#000, rgba(0, 0, 0, 0.6));
-  mask-image: linear-gradient(#000, rgba(0, 0, 0, 0.6));
-}
-[data-world="anatolia"] .counter::after {
-  bottom: 0;
-}
-
-/* Anatolia back bar: çini kept as a quiet, dimmed wall with a bright frieze, so bottles read clearly */
-[data-world="anatolia"] .backbar {
-  background:
-    linear-gradient(180deg, rgba(8, 18, 40, 0.55), rgba(8, 18, 40, 0.86) 40%, rgba(6, 12, 28, 0.92)),
-    var(--wall) repeat 0 0 / 72px;
-}
-[data-world="anatolia"] .backbar::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 26px;
-  background: var(--wall) repeat-x 0 0 / 26px;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
-  border-bottom: 2px solid #d9a521;
-}
-[data-world="anatolia"] .shelf-tabs {
-  margin-top: 26px;
-}
 .glass-picker.own .pick {
   width: 104px;
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
@@ -2536,7 +2184,6 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   50% { transform: translateX(6%) skewY(4deg) scaleY(1.25); }
   100% { transform: translateX(14%) skewY(-3deg) scaleY(0.9); }
 }
-.bd-boreal .bd-pattern { opacity: 0.7; }
 .bd-snow span {
   position: absolute;
   top: -12px;
@@ -2556,44 +2203,6 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   width: 100%;
   height: 26vh;
 }
-[data-world="boreal"] .card,
-[data-world="boreal"] .scale-panel,
-[data-world="boreal"] .detail-art {
-  background: linear-gradient(180deg, rgba(183, 212, 255, 0.07), transparent 45%), var(--surface);
-  backdrop-filter: blur(6px);
-}
-[data-world="boreal"] .page-head h1,
-[data-world="boreal"] .hero h1 {
-  text-shadow: 0 0 22px rgba(127, 227, 196, 0.35);
-}
-[data-world="boreal"] .sign-board {
-  background: linear-gradient(180deg, #f3f6f8, #dfe7ee);
-  color: #10233a;
-  border-color: #1f4fa8;
-  outline-color: rgba(183, 212, 255, 0.5);
-}
-[data-world="boreal"] .sign-board h1 { color: #10233a; }
-[data-world="boreal"] .sign-board .eyebrow { color: #1f4fa8; }
-[data-world="boreal"] .backbar {
-  background: linear-gradient(180deg, rgba(127, 227, 196, 0.08), rgba(0, 0, 0, 0.45)), var(--wall) repeat 0 0 / auto;
-}
-[data-world="boreal"] .shelf { border-image: linear-gradient(180deg, #ffffff, #c9bfa9) 1; }
-[data-world="boreal"] .counter {
-  color: #10233a;
-  border-top: 6px solid transparent;
-  border-image: linear-gradient(90deg, #dfeaf2, #ffffff 50%, #dfeaf2) 6;
-}
-[data-world="boreal"] .counter::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 10px;
-  background: repeating-linear-gradient(90deg, #fff 0 6px, transparent 6px 9px, #fff 9px 11px, transparent 11px 16px);
-  -webkit-mask: radial-gradient(4px 6px at 50% 0, #000 70%, transparent 71%) 0 0 / 12px 10px repeat-x;
-  mask: radial-gradient(4px 6px at 50% 0, #000 70%, transparent 71%) 0 0 / 12px 10px repeat-x;
-  opacity: 0.9;
-}
-[data-world="boreal"] .counter-reflection { opacity: 0.16; }
 
 /* ═════════════════════════════════════════════ RIVIERA */
 .bd-sun {
@@ -2625,75 +2234,6 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   width: 14px;
   background-size: 14px auto;
 }
-[data-world="riviera"] .card,
-[data-world="riviera"] .scale-panel,
-[data-world="riviera"] .detail-art {
-  background: radial-gradient(120% 90% at 50% 0%, rgba(242, 201, 76, 0.06), transparent 60%), var(--surface);
-}
-[data-world="riviera"] .card::after,
-[data-world="riviera"] .scale-panel::after {
-  content: "";
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 6px;
-  height: 8px;
-  background: var(--band) repeat-x left center / auto 8px;
-  opacity: 0.55;
-  pointer-events: none;
-}
-[data-world="riviera"] .card { padding-bottom: 26px; }
-[data-world="riviera"] .page-head h1,
-[data-world="riviera"] .hero h1 {
-  font-style: normal;
-  letter-spacing: 0.08em;
-}
-[data-world="riviera"] .sign-board {
-  background: #f2e6cc;
-  color: #2a1a10;
-  border: 3px solid #2a4f8a;
-  outline: 2px solid #e3b341;
-  outline-offset: 4px;
-}
-[data-world="riviera"] .sign-board h1 { color: #2a1a10; }
-[data-world="riviera"] .sign-board .eyebrow { color: #8f4526; }
-[data-world="riviera"] .backbar {
-  background: radial-gradient(70% 60% at 50% 0%, rgba(255, 200, 120, 0.14), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.5)), var(--wall) repeat 0 0 / auto;
-}
-[data-world="riviera"] .backbar::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 30px;
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  border-bottom: 3px solid rgba(227, 179, 65, 0.45);
-  pointer-events: none;
-}
-[data-world="riviera"] .shelf { border-image: linear-gradient(180deg, #e3b341, #4a2e18) 1; }
-[data-world="riviera"] .counter {
-  color: #2a1a10;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='120'%3E%3Cpath d='M0 30 C50 22 90 40 150 30 S200 24 220 32 M0 78 C40 86 100 70 160 82 S210 84 220 76' stroke='%23b8a27c' stroke-opacity='.45' fill='none'/%3E%3Cpath d='M20 0 C30 30 24 60 40 120' stroke='%23c8b48c' stroke-opacity='.3' fill='none'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 25%, rgba(60, 35, 15, 0.28)),
-    linear-gradient(90deg, #d8c6a2, #e6d6b6 45%, #d4c19a);
-  border-top: 6px solid #b8603a;
-  box-shadow: inset 0 2px 0 #e3b341;
-  padding-bottom: 30px;
-}
-[data-world="riviera"] .counter::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 22px;
-  background: var(--counter) repeat-x 0 0 / 22px;
-  border-top: 2px solid #2a4f8a;
-  opacity: 0.9;
-}
-[data-world="riviera"] .counter-reflection { opacity: 0.14; }
 
 /* music icons */
 .playing .ins-kantele .strings,
@@ -2857,9 +2397,6 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   color: var(--accent);
   opacity: 0.55;
 }
-[data-world="boreal"] .echo { font-family: "Noto Sans Runic", sans-serif; }
-[data-world="anatolia"] .echo { font-family: "Noto Sans Old Turkic", sans-serif; letter-spacing: 0.4em; color: var(--gold); }
-[data-world="riviera"] .echo { font-family: "GFS Didot", serif; letter-spacing: 0.24em; }
 .hero .echo { margin: -8px 0 18px; text-align: left; }
 .sign-board .echo { color: inherit; opacity: 0.45; font-size: 0.8rem; }
 
@@ -3103,16 +2640,6 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   70% { opacity: 1; transform: scale(0.94); }
   100% { transform: scale(1); }
 }
-
-/* long prose keeps a readable face where the display font is caps-only or very bold */
-[data-world="boreal"] { --font-prose: "Forum", Georgia, serif; }
-[data-world="riviera"] { --font-prose: "Lora", Georgia, serif; }
-[data-world="cosmos"] { --font-prose: "Exo 2", system-ui, sans-serif; }
-[data-world="jazz"] { --font-prose: "Poiret One", Georgia, serif; }
-[data-world="tiki"] { --font-prose: "Karla", system-ui, sans-serif; }
-[data-world="cosmos"] .hero h1 { font-size: clamp(1.8rem, 3.6vw, 2.9rem); line-height: 1.25; }
-[data-world="cosmos"] .page-head h1 { font-size: clamp(1.7rem, 3.8vw, 2.7rem); }
-[data-world="boreal"] .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.5rem); }
 
 /* ═════════════════════════════════════════════ WORLD TRANSITIONS (slide-show style) */
 .wt {
@@ -3528,240 +3055,6 @@ select.input:focus {
   box-shadow: var(--ui-field-focus, 0 0 0 1px var(--accent));
 }
 
-/* ── Maison: Art Deco. Gilded metal, double rules, sharp corners */
-[data-world="maison"] {
-  --ui-thumb: linear-gradient(180deg, #f3e3b3, #b8954a);
-  --ui-thumb-r: 0;
-  --ui-nav: linear-gradient(var(--accent), var(--accent)) top / 100% 1px no-repeat, linear-gradient(var(--accent), var(--accent)) bottom / 100% 1px no-repeat;
-  --ui-nav-h: 4px;
-  --ui-eyebrow: "◆";
-}
-[data-world="maison"] .btn {
-  background: linear-gradient(180deg, #f3e3b3 0%, var(--accent) 45%, #9c7b38 100%);
-  border: 0;
-  border-radius: 0;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 0 0 3px var(--accent), inset 0 0 0 4px rgba(0, 0, 0, 0.35);
-  color: #120f08;
-}
-[data-world="maison"] .btn.ghost {
-  background: transparent;
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--line);
-}
-[data-world="maison"] .chip { border-radius: 0; letter-spacing: 0.08em; }
-[data-world="maison"] .chip.on { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--accent); }
-[data-world="maison"] .input,
-[data-world="maison"] select.input { background: transparent; border-width: 0 0 1px; border-radius: 0; }
-[data-world="maison"] :focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; box-shadow: 0 0 0 6px var(--bg), 0 0 0 7px var(--line); }
-
-/* ── Anatolia: woven kilim, madder red, gold thread, rounded arch tops */
-[data-world="anatolia"] {
-  --ui-thumb: linear-gradient(180deg, #c8323c, #8e1f27);
-  --ui-nav: var(--band) repeat-x left center / auto 6px;
-  --ui-nav-h: 6px;
-  --ui-nav-origin: left;
-  --ui-eyebrow: "❖";
-  --ui-field-focus: 0 0 0 3px rgba(212, 169, 74, 0.25);
-}
-[data-world="anatolia"] .btn {
-  background: linear-gradient(180deg, #c8323c, #8e1f27);
-  border: 1px solid var(--gold);
-  color: #f5ecd9;
-  border-radius: 18px 18px 6px 6px;
-  box-shadow: inset 0 -5px 0 -2px rgba(212, 169, 74, 0.55), inset 0 0 0 3px rgba(10, 28, 54, 0.35);
-}
-[data-world="anatolia"] .btn.ghost { background: transparent; color: var(--gold); box-shadow: inset 0 -3px 0 -1px rgba(212, 169, 74, 0.5); }
-[data-world="anatolia"] .chip { border-style: dashed; border-color: rgba(212, 169, 74, 0.45); }
-[data-world="anatolia"] .chip.on { background: #a3262e; border: 1px solid var(--gold); color: #f5ecd9; }
-[data-world="anatolia"] .input,
-[data-world="anatolia"] select.input { border-color: rgba(212, 169, 74, 0.45); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(212, 169, 74, 0.18); }
-[data-world="anatolia"] :focus-visible { outline: 2px dashed var(--gold); outline-offset: 3px; }
-[data-world="anatolia"] ::selection { background: #c8323c; color: #f5ecd9; }
-
-/* ── Cosmos: neon glass, glowing rails */
-[data-world="cosmos"] {
-  --ui-thumb: linear-gradient(180deg, #9b7bff, #ff7ac8);
-  --ui-nav: linear-gradient(90deg, transparent, #9b7bff, #ff7ac8, transparent);
-  --ui-nav-h: 2px;
-  --ui-eyebrow: "✦";
-  --ui-field-focus: 0 0 0 1px #9b7bff, 0 0 18px rgba(155, 123, 255, 0.45);
-}
-[data-world="cosmos"] .btn {
-  background: linear-gradient(90deg, #5f3fe6, #9b45d9 55%, #c8468c); /* deep enough for white words (≥ 4.5:1) */
-  border: 0;
-  border-radius: 999px;
-  color: #fff;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 0 22px rgba(155, 123, 255, 0.45);
-}
-[data-world="cosmos"] .btn:hover { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4) inset, 0 0 34px rgba(255, 122, 200, 0.55); }
-[data-world="cosmos"] .btn.ghost { background: rgba(20, 20, 56, 0.5); color: #e8ecff; box-shadow: 0 0 0 1px #9b7bff inset, 0 0 14px rgba(155, 123, 255, 0.3); backdrop-filter: blur(6px); }
-[data-world="cosmos"] .chip { background: rgba(20, 20, 56, 0.45); backdrop-filter: blur(6px); }
-[data-world="cosmos"] .chip.on { background: rgba(155, 123, 255, 0.25); color: #fff; box-shadow: 0 0 14px rgba(155, 123, 255, 0.5); }
-[data-world="cosmos"] .input,
-[data-world="cosmos"] select.input { border-radius: 999px; background: rgba(8, 9, 26, 0.6); }
-[data-world="cosmos"] :focus-visible { outline: 0; box-shadow: 0 0 0 2px #9b7bff, 0 0 18px rgba(255, 122, 200, 0.6); border-radius: 12px; }
-
-/* ── Jazz: brass marquee, ticket stubs, piano black */
-[data-world="jazz"] {
-  --ui-thumb: linear-gradient(90deg, #8a6a2c, #e9c97a, #8a6a2c);
-  --ui-thumb-r: 0;
-  --ui-nav: radial-gradient(circle, var(--accent) 1.2px, transparent 1.6px) 0 50% / 7px 4px repeat-x;
-  --ui-nav-h: 4px;
-  --ui-eyebrow: "♪";
-}
-[data-world="jazz"] .btn {
-  letter-spacing: 0.18em;
-  font-weight: 600;
-  background: linear-gradient(180deg, #f0d38e, #c79a45 55%, #8a6a2c);
-  border: 0;
-  border-radius: 0;
-  color: #120e07;
-  box-shadow: inset 0 0 0 1px #2a2013, inset 0 0 0 3px #e9c97a, 0 0 18px -6px rgba(217, 178, 95, 0.7);
-}
-[data-world="jazz"] .btn.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 0 4px var(--bg), inset 0 0 0 5px rgba(217, 178, 95, 0.4); }
-/* ticket stub: notched sides */
-[data-world="jazz"] .chip {
-  border-radius: 0;
-  -webkit-mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
-  mask: radial-gradient(circle 5px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 5px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
-  padding-inline: 18px;
-}
-[data-world="jazz"] .chip.on { background: var(--accent); color: #120e07; }
-[data-world="jazz"] .input,
-[data-world="jazz"] select.input { background: #050403; border-width: 0 0 2px; border-color: var(--accent); border-radius: 0; }
-[data-world="jazz"] :focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; box-shadow: 0 0 14px rgba(217, 178, 95, 0.5); }
-
-/* ── Sakura: vermilion hanko, ink brush strokes, washi */
-[data-world="sakura"] {
-  --ui-thumb: #f2a7bb;
-  --ui-nav: linear-gradient(90deg, transparent, #c8102e 12%, #e8495f 60%, rgba(200, 16, 46, 0.4) 88%, transparent);
-  --ui-nav-h: 3px;
-  --ui-nav-origin: left;
-  --ui-eyebrow: "❀";
-}
-[data-world="sakura"] .nav-links a::after { border-radius: 50% 40% 60% 30% / 100%; }
-[data-world="sakura"] .btn {
-  background: #c8102e;
-  border: 0;
-  color: #fff6f2;
-  border-radius: 4px 9px 3px 8px;
-  box-shadow: inset 0 0 0 2px rgba(255, 246, 242, 0.25), 0 6px 18px -10px #c8102e;
-}
-[data-world="sakura"] .btn.ghost {
-  background: linear-gradient(90deg, transparent 4%, rgba(242, 167, 187, 0.9) 10%, rgba(242, 167, 187, 0.7) 85%, transparent 96%) bottom / 100% 2px no-repeat;
-  color: var(--accent);
-  box-shadow: none;
-  border-radius: 0;
-}
-[data-world="sakura"] .chip { border-radius: 2px; background: rgba(247, 238, 240, 0.04); }
-[data-world="sakura"] .chip.on { background: #f7eef0; color: #c8102e; border-color: #f7eef0; }
-[data-world="sakura"] .input,
-[data-world="sakura"] select.input { background: rgba(247, 238, 240, 0.04); border-width: 0 0 1px; border-radius: 0; }
-[data-world="sakura"] :focus-visible { outline: 2px solid #c8102e; outline-offset: 3px; }
-[data-world="sakura"] ::selection { background: #c8102e; color: #fff6f2; }
-
-/* ── Alchemist: riveted brass plaques, apothecary labels */
-[data-world="alchemist"] {
-  --ui-thumb: linear-gradient(90deg, #6b4f22, #c39245, #6b4f22);
-  --ui-thumb-r: 2px;
-  --ui-nav: linear-gradient(var(--accent), var(--accent)) center / 100% 1px no-repeat, radial-gradient(circle, var(--accent) 2px, transparent 2.5px) left center / 5px 5px no-repeat, radial-gradient(circle, var(--accent) 2px, transparent 2.5px) right center / 5px 5px no-repeat;
-  --ui-nav-h: 5px;
-  --ui-eyebrow: "☿";
-}
-[data-world="alchemist"] .btn {
-  background: radial-gradient(circle at 7px 50%, #3a2b14 2px, transparent 2.5px), radial-gradient(circle at calc(100% - 7px) 50%, #3a2b14 2px, transparent 2.5px), linear-gradient(180deg, #e6c072, #c08f45 60%, #93682c);
-  border: 1px solid #3a2b14;
-  border-radius: 3px;
-  color: #1d150a;
-  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.5), 0 2px 0 #3a2b14;
-}
-[data-world="alchemist"] .btn.ghost { background: rgba(230, 217, 189, 0.06); color: #e0b866; font-weight: 600; border: 1px solid var(--accent); box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--line); }
-/* apothecary label: clipped corners */
-[data-world="alchemist"] .chip {
-  border-radius: 0;
-  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
-  background: rgba(230, 217, 189, 0.07);
-  border: 0;
-  padding-inline: 18px;
-}
-[data-world="alchemist"] .chip.on { background: #e6d9bd; color: #1d150a; }
-[data-world="alchemist"] .input,
-[data-world="alchemist"] select.input { background: rgba(230, 217, 189, 0.05); border-style: double; border-width: 3px; }
-[data-world="alchemist"] :focus-visible { outline: 1px dashed var(--accent2); outline-offset: 4px; }
-
-/* ── Tiki: bamboo poles, rope, chunky carved shapes */
-[data-world="tiki"] {
-  --ui-thumb: repeating-linear-gradient(180deg, #c99a4e 0 22px, #7a5a26 22px 24px);
-  --ui-thumb-r: 6px;
-  --ui-nav: repeating-linear-gradient(115deg, #f0a04b 0 4px, #7a5a26 4px 7px);
-  --ui-nav-h: 4px;
-  --ui-nav-origin: left;
-  --ui-eyebrow: "✺";
-}
-[data-world="tiki"] .nav-links a::after { border-radius: 4px; }
-[data-world="tiki"] .btn {
-  /* bamboo: a node near each end, the grain running along the pole */
-  background: linear-gradient(90deg, transparent 10px, rgba(70, 45, 15, 0.6) 10px 12px, rgba(255, 230, 170, 0.4) 12px 13px, transparent 13px calc(100% - 13px), rgba(255, 230, 170, 0.4) calc(100% - 13px) calc(100% - 12px), rgba(70, 45, 15, 0.6) calc(100% - 12px) calc(100% - 10px), transparent calc(100% - 10px)),
-    repeating-linear-gradient(180deg, transparent 0 3px, rgba(120, 80, 25, 0.12) 3px 4px), linear-gradient(180deg, #f2cd7d, #d39a43 55%, #a06c22);
-  padding-inline: 32px;
-  border: 2px solid #4a2f10;
-  border-radius: 14px;
-  color: #2a1807;
-  font-weight: 700;
-  box-shadow: 0 3px 0 #4a2f10, inset 0 2px 0 rgba(255, 240, 200, 0.5);
-}
-[data-world="tiki"] .btn:hover { transform: translateY(-2px) rotate(-0.6deg); }
-[data-world="tiki"] .btn.ghost { background: transparent; color: var(--accent); border: 2px dashed var(--accent); box-shadow: none; }
-[data-world="tiki"] .chip { border-width: 2px; font-weight: 600; }
-[data-world="tiki"] .chip.on { background: #b83c33; border-color: #4a2f10; color: #fff4e0; box-shadow: 0 2px 0 #4a2f10; }
-[data-world="tiki"] .input,
-[data-world="tiki"] select.input { border-width: 2px; border-radius: 14px; }
-[data-world="tiki"] :focus-visible { outline: 3px dashed var(--accent); outline-offset: 3px; }
-
-/* ── Boreal: frosted ice, aurora edge, snow-crust highlight */
-[data-world="boreal"] {
-  --ui-thumb: linear-gradient(180deg, #e8f1f6, #7fe3c4);
-  --ui-nav: linear-gradient(90deg, transparent, #7fe3c4, #b7d4ff, #c9a6ff, transparent);
-  --ui-nav-h: 2px;
-  --ui-eyebrow: "❄";
-  --ui-field-focus: 0 0 0 1px #b7d4ff, 0 0 16px rgba(127, 227, 196, 0.35);
-}
-[data-world="boreal"] .btn {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), #dbe9f2 45%, #a9c6da);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 8px;
-  color: #10233a;
-  box-shadow: inset 0 2px 0 #fff, 0 0 0 1px rgba(127, 227, 196, 0.4), 0 8px 22px -12px #7fe3c4;
-}
-[data-world="boreal"] .btn.ghost { background: rgba(232, 241, 246, 0.06); color: #e8f1f6; border: 1px solid rgba(183, 212, 255, 0.5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); backdrop-filter: blur(6px); }
-[data-world="boreal"] .chip { background: rgba(232, 241, 246, 0.05); border-color: rgba(183, 212, 255, 0.35); }
-[data-world="boreal"] .chip.on { background: #e8f1f6; color: #10233a; border-color: #fff; box-shadow: 0 0 0 1px #7fe3c4; }
-[data-world="boreal"] .input,
-[data-world="boreal"] select.input { background: rgba(232, 241, 246, 0.05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
-[data-world="boreal"] :focus-visible { outline: 0; box-shadow: 0 0 0 2px #e8f1f6, 0 0 0 4px rgba(127, 227, 196, 0.6); border-radius: 6px; }
-
-/* ── Riviera: majolica tile edge, cobalt and lemon, engraved caps */
-[data-world="riviera"] {
-  --ui-thumb: linear-gradient(180deg, #e3b341, #b8862a);
-  --ui-nav: var(--band) repeat-x left center / auto 6px;
-  --ui-nav-h: 6px;
-  --ui-eyebrow: "❦";
-}
-[data-world="riviera"] .btn {
-  background: #f1e6cc;
-  border: 0;
-  border-radius: 2px;
-  color: #23407a;
-  box-shadow: inset 0 0 0 2px #23407a, inset 0 0 0 4px #f1e6cc, inset 0 0 0 5px #e3b341;
-}
-[data-world="riviera"] .btn:hover { box-shadow: inset 0 0 0 2px #23407a, inset 0 0 0 4px #f1e6cc, inset 0 0 0 5px #e3b341, 0 8px 24px -10px #e3b341; }
-[data-world="riviera"] .btn.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 0 3px var(--bg), inset 0 0 0 4px rgba(125, 143, 58, 0.6); }
-[data-world="riviera"] .chip { border-radius: 2px; }
-[data-world="riviera"] .chip.on { background: #23407a; border-color: #e3b341; color: #f4ead6; }
-[data-world="riviera"] .input,
-[data-world="riviera"] select.input { border-radius: 2px; box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(125, 143, 58, 0.35); }
-[data-world="riviera"] :focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; box-shadow: 0 0 0 5px rgba(35, 64, 122, 0.6); }
-
 /* ═════════════════════════════════════════════ WORLD MENUS (/cocktails, first view)
    One printed menu per world. Shared skeleton first, then each world's skin. */
 .wmenu { padding: 24px 0 40px; }
@@ -3816,156 +3109,7 @@ select.input:focus {
   .wm-list { grid-template-columns: minmax(0, 1fr); }
   .wm-corner { width: 30px; height: 30px; }
 }
-
-/* ── Maison: an Art Deco carte, black lacquer with a gilded stepped frame */
-.wmenu-maison .wm-card {
-  --wm-paper: linear-gradient(180deg, #121110, #0b0a09);
-  border: 1px solid var(--accent);
-  box-shadow: inset 0 0 0 6px #0b0a09, inset 0 0 0 7px rgba(201, 169, 97, 0.5), inset 0 0 0 14px #0b0a09, inset 0 0 0 15px rgba(201, 169, 97, 0.25), 0 40px 80px -40px #000;
-  border-radius: 0;
-}
-.wmenu-maison .wm-head::after {
-  content: "";
-  display: block;
-  height: 60px;
-  margin: 22px auto 0;
-  max-width: 320px;
-  background: repeating-conic-gradient(from -90deg at 50% 100%, rgba(201, 169, 97, 0.55) 0 4deg, transparent 4deg 12deg) bottom / 100% 200% no-repeat;
-  -webkit-mask: radial-gradient(circle at 50% 100%, #000 0 58px, transparent 59px);
-  mask: radial-gradient(circle at 50% 100%, #000 0 58px, transparent 59px);
-}
-.wmenu-maison .wm-title { font-style: italic; }
-.wmenu-maison .wm-mark { font-family: var(--font-display); letter-spacing: 0.08em; }
-
-/* ── Anatolia: a meyhane list under a mihrab arch, kilim band, gold thread */
-.wmenu-anatolia .wm-card {
-  --wm-paper: linear-gradient(180deg, #102a4c, #0a1c36 70%);
-  --wm-rule: var(--gold);
-  border-radius: 50% 50% 18px 18px / 140px 140px 18px 18px;
-  border: 2px solid var(--gold);
-  box-shadow: inset 0 0 0 6px #0a1c36, inset 0 0 0 8px rgba(200, 50, 60, 0.7), 0 40px 80px -40px #000;
-  padding-top: clamp(60px, 9vw, 110px);
-}
-.wmenu-anatolia .wm-card::before {
-  content: "";
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: 14px;
-  height: 12px;
-  background: var(--band) repeat-x left center / auto 12px;
-}
-.wmenu-anatolia .wm-body { position: relative; isolation: isolate; }
-.wmenu-anatolia .wm-body::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 50%;
-  width: min(78%, 560px);
-  aspect-ratio: 3 / 4;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  opacity: 0.17;
-  /* tulip: pink petals, green stem and leaves, a thin gold line around them */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'%3E%3Cg stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M150 250 C 148 300 150 340 152 390' fill='none' stroke='%235f9a6a' stroke-width='5'/%3E%3Cpath d='M151 320 C 118 312 92 290 78 254 C 112 258 138 280 151 320 Z' fill='%235f9a6a' stroke='%23d4a94a'/%3E%3Cpath d='M151 350 C 186 340 212 316 226 280 C 192 286 164 308 151 350 Z' fill='%235f9a6a' stroke='%23d4a94a'/%3E%3Cpath d='M150 250 C 92 236 66 176 78 104 C 102 132 124 140 136 128 C 128 92 134 56 150 28 C 166 56 172 92 164 128 C 176 140 198 132 222 104 C 234 176 208 236 150 250 Z' fill='%23e8899f' stroke='%23d4a94a'/%3E%3Cpath d='M150 250 C 132 210 128 166 136 128 M150 250 C 168 210 172 166 164 128' fill='none' stroke='%23b8506a'/%3E%3Cpath d='M150 250 V 70' fill='none' stroke='%23f4b8c6' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-}
-.wmenu-anatolia .wm-corner.tl,
-.wmenu-anatolia .wm-corner.tr { display: none; }
-.wmenu-anatolia .wm-section-title { justify-content: center; font-family: var(--font-display); text-transform: none; letter-spacing: 0.02em; font-size: 1.5rem; }
-.wmenu-anatolia .wm-section-title::before,
-.wmenu-anatolia .wm-section-title::after { height: 6px; background: var(--band) repeat-x left center / auto 6px; opacity: 0.9; }
-.wmenu-anatolia .wm-mark { font-family: var(--font-display); font-size: 1.3rem; }
-.wmenu-anatolia .wm-leader { border-bottom-style: dashed; border-color: var(--gold); }
-
-/* ── Cosmos: a holographic flight manifest with star coordinates */
-.wmenu-cosmos .wm-card {
-  --wm-paper: linear-gradient(160deg, rgba(30, 24, 80, 0.75), rgba(8, 9, 26, 0.85));
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(155, 123, 255, 0.6);
-  border-radius: 28px;
-  box-shadow: 0 0 40px rgba(155, 123, 255, 0.25), inset 0 0 60px rgba(155, 123, 255, 0.08);
-}
-.wmenu-cosmos .wm-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(155, 123, 255, 0.05) 3px 4px);
-  pointer-events: none;
-}
-.wmenu-cosmos .wm-title { background: linear-gradient(90deg, #e8ecff, #9b7bff, #ff7ac8); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.wmenu-cosmos .wm-section-title::before,
-.wmenu-cosmos .wm-section-title::after { background: linear-gradient(90deg, transparent, #9b7bff, #ff7ac8, transparent); opacity: 1; }
-.wmenu-cosmos .wm-mark { font-family: var(--font-body); font-size: var(--fs-label); letter-spacing: 0.12em; color: #7fe6ff; }
-.wmenu-cosmos .wm-leader { border-bottom: 1px dashed rgba(127, 230, 255, 0.5); opacity: 1; }
-.wmenu-cosmos .wm-item a::before { content: "✦"; position: absolute; margin-left: -18px; color: #ff7ac8; font-size: var(--fs-tiny); opacity: 0; transition: opacity 0.25s; }
-.wmenu-cosmos .wm-item a { position: relative; }
-.wmenu-cosmos .wm-item a:hover::before { opacity: 1; }
-
-/* ── Jazz: a speakeasy card, piano black and brass, prices in cents */
-.wmenu-jazz .wm-card {
-  --wm-paper: radial-gradient(120% 80% at 50% 0%, #1b1710, #070605 70%);
-  border-radius: 0;
-  border: 2px solid var(--accent);
-  box-shadow: inset 0 0 0 5px #070605, inset 0 0 0 6px var(--accent), inset 0 0 0 12px #070605, inset 0 0 0 13px rgba(217, 178, 95, 0.4), 0 0 40px -10px rgba(217, 178, 95, 0.4);
-}
-.wmenu-jazz .wm-head { border-bottom: 1px solid rgba(217, 178, 95, 0.4); padding-bottom: 24px; }
-.wmenu-jazz .wm-head::before {
-  content: "";
-  display: block;
-  height: 10px;
-  margin: 0 auto 18px;
-  max-width: 260px;
-  background: radial-gradient(circle, #ffe7a6 2px, rgba(217, 178, 95, 0.3) 3px, transparent 4px) 0 50% / 14px 10px repeat-x;
-  animation: wmBulbs 1.6s steps(2) infinite;
-}
 @keyframes wmBulbs { 50% { filter: brightness(0.6); } }
-.wmenu-jazz .wm-title { text-shadow: 0 0 18px rgba(217, 178, 95, 0.45); }
-.wmenu-jazz .wm-mark { font-family: var(--font-display); font-size: 1.05rem; }
-.wmenu-jazz .wm-section-title { font-family: var(--font-display); }
-.wmenu-jazz .wm-section-title::before,
-.wmenu-jazz .wm-section-title::after { height: 3px; background: linear-gradient(var(--accent), var(--accent)) top / 100% 1px no-repeat, linear-gradient(var(--accent), var(--accent)) bottom / 100% 1px no-repeat; }
-.wmenu-jazz .wm-foot { letter-spacing: 0.08em; }
-
-/* ── Sakura: an oshinagaki on washi, written top to bottom, right to left */
-.wmenu-sakura .wm-card {
-  --wm-paper: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 30%), #f4ece4;
-  --wm-ink: #2a1a1f;
-  --wm-soft: #6d5a60;
-  --wm-rule: #c8102e;
-  border-radius: 2px;
-  box-shadow: 0 40px 80px -40px #000, inset 0 0 80px rgba(120, 80, 60, 0.12);
-}
-.wmenu-sakura .wm-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(rgba(120, 80, 60, 0.07) 1px, transparent 1.5px) 0 0 / 6px 6px;
-  pointer-events: none;
-}
-.wmenu-sakura .wm-corner { display: none; }
-.wmenu-sakura .wm-greeting { color: #6d5a60; }
-/* each section: its title standing on the right, then the entries read right to left, wrapping into rows.
-   Japanese is written top to bottom; Latin names stay level beneath (the owner did not want sideways Latin). */
-.wmenu-sakura .wm-section { display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 22px; }
-.wmenu-sakura .wm-section + .wm-section { margin-top: 30px; padding-top: 26px; border-top: 1px solid rgba(200, 16, 46, 0.25); }
-.wmenu-sakura .wm-section-title { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 76px; margin: 0; color: #c8102e; letter-spacing: 0.08em; font-size: var(--fs-tiny); text-align: center; }
-.wmenu-sakura .wm-section-title .wm-ja { font-size: 1.35rem; letter-spacing: 0.3em; }
-.wmenu-sakura .wm-section-title::before,
-.wmenu-sakura .wm-section-title::after { display: none; }
-.wmenu-sakura .wm-list { flex: 1; display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 22px 4px; }
-.wmenu-sakura .wm-item { width: 72px; }
-.wmenu-sakura .tcy { text-combine-upright: all; }
-.wmenu-sakura .wm-item a { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0; text-align: center; }
-.wmenu-sakura .wm-ja { writing-mode: vertical-rl; font-family: var(--font-display); line-height: 1.1; }
-.wmenu-sakura .wm-item .wm-ja { font-size: 1.12rem; letter-spacing: 0.06em; min-height: 9.5em; color: #2a1a1f; transition: color 0.25s; }
-.wmenu-sakura .wm-name { font-family: var(--font-body); font-size: var(--fs-tiny); letter-spacing: 0.04em; line-height: 1.3; text-transform: none; color: #6d5a60; }
-.wmenu-sakura .wm-zero { display: block; width: max-content; margin: 4px auto 0; }
-.wmenu-sakura .wm-mark { order: -1; color: #c8102e; font-family: var(--font-display); }
-.wmenu-sakura .wm-leader,
-.wmenu-sakura .wm-ings { display: none; }
-.wmenu-sakura .wm-item a:hover .wm-ja { color: #c8102e; }
 .wm-hanko {
   display: inline-grid;
   place-items: center;
@@ -3983,106 +3127,8 @@ select.input:focus {
   opacity: 0.85;
 }
 
-/* ── Alchemist: a formulary on parchment, planet signs, wax seal */
-.wmenu-alchemist .wm-card {
-  --wm-paper: radial-gradient(120% 90% at 50% 20%, #efe2c3, #d6c39a 70%, #b49a68);
-  --wm-ink: #2b2014;
-  --wm-soft: #5c4a30;
-  --wm-rule: #7b3f12;
-  border-radius: 4px;
-  box-shadow: 0 40px 80px -40px #000, inset 0 0 60px rgba(90, 60, 20, 0.35);
-}
-.wmenu-alchemist .wm-card::after {
-  content: "☿";
-  position: absolute;
-  right: 34px;
-  bottom: -18px;
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #c0392b, #7a1712 70%);
-  color: #f3d9a8;
-  font-size: 1.6rem;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
-}
-.wmenu-alchemist .wm-corner { filter: sepia(1) brightness(0.45); }
-.wmenu-alchemist .wm-section-title { font-family: var(--font-display); text-transform: none; letter-spacing: 0.04em; font-size: 1.5rem; }
-.wmenu-alchemist .wm-mark { font-size: 1.3rem; color: #7b3f12; }
-.wmenu-alchemist .wm-item a { border-bottom: 1px solid rgba(123, 63, 18, 0.18); }
-.wmenu-alchemist .wm-leader { opacity: 0; }
-
-/* ── Tiki: a grog log on a bamboo-framed board, mana strength dots */
-.wmenu-tiki .wm-card {
-  --wm-paper: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 22px), linear-gradient(180deg, #3a2412, #24160a);
-  --wm-ink: #f4ead2;
-  --wm-soft: #cdb98e;
-  border-radius: 22px;
-  border: 14px solid transparent;
-  border-image: repeating-linear-gradient(90deg, #d39a43 0 54px, #7a5a26 54px 57px, #f2cd7d 57px 58px) 14;
-  box-shadow: 0 40px 80px -40px #000, inset 0 0 50px rgba(0, 0, 0, 0.5);
-}
-.wmenu-tiki .wm-title { color: #f0a04b; text-shadow: 3px 3px 0 #4a2f10; transform: rotate(-1.5deg); }
-.wmenu-tiki .wm-section-title { font-family: var(--font-display); text-transform: none; letter-spacing: 0.02em; font-size: 1.5rem; color: #e2574c; }
-.wmenu-tiki .wm-section-title::before,
-.wmenu-tiki .wm-section-title::after { height: 4px; background: repeating-linear-gradient(115deg, #f0a04b 0 4px, #7a5a26 4px 7px); opacity: 1; border-radius: 4px; }
-.wmenu-tiki .wm-mark { color: #f0a04b; letter-spacing: 0.15em; }
-.wmenu-tiki .wm-leader { border-bottom: 2px dashed rgba(240, 160, 75, 0.35); opacity: 1; }
-
-/* ── Boreal: a birch-bark scroll with a Selbu star and frost degrees */
-.wmenu-boreal .wm-card {
-  /* birch bark: pale, with faint horizontal grain (kept light so it never crosses the text) */
-  --wm-paper: repeating-linear-gradient(180deg, transparent 0 46px, rgba(60, 55, 45, 0.07) 46px 47px, transparent 47px 83px), linear-gradient(90deg, #f1efe8, #e2ded2 50%, #f4f2ec);
-  --wm-ink: #10233a;
-  --wm-soft: #4b5d70;
-  --wm-rule: #2a5d9f;
-  border-radius: 6px;
-  box-shadow: 0 40px 80px -40px #000, inset 0 0 0 1px rgba(255, 255, 255, 0.6);
-}
-.wmenu-boreal .wm-card::before {
-  /* birch lenticels: short dark dashes scattered across the bark */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 14px 2px at 20% 30%, rgba(30, 30, 30, 0.45), transparent), radial-gradient(ellipse 10px 2px at 70% 12%, rgba(30, 30, 30, 0.4), transparent),
-    radial-gradient(ellipse 18px 2px at 84% 64%, rgba(30, 30, 30, 0.4), transparent), radial-gradient(ellipse 12px 2px at 12% 82%, rgba(30, 30, 30, 0.4), transparent);
-  pointer-events: none;
-}
-.wmenu-boreal .wm-corner { filter: brightness(0.35) saturate(1.6) hue-rotate(10deg); }
-.wmenu-boreal .wm-title { color: #2a5d9f; }
-.wmenu-boreal .wm-section-title::before,
-.wmenu-boreal .wm-section-title::after { height: 8px; opacity: 0.8; background: radial-gradient(circle, #2a5d9f 2px, transparent 2.5px) 0 50% / 12px 8px repeat-x; }
-.wmenu-boreal .wm-mark { color: #2a5d9f; }
-
-/* ── Riviera: a bistro chalkboard in a wooden frame, lemons and vintages */
-.wmenu-riviera .wm-card {
-  --wm-paper: radial-gradient(120% 80% at 30% 20%, #2f3a33, #1d2521 70%);
-  --wm-ink: #f1ede2;
-  --wm-soft: #b9c0b3;
-  --wm-rule: #e3b341;
-  border-radius: 6px;
-  border: 16px solid #6b4a2b;
-  box-shadow: inset 0 0 0 2px #3b2716, 0 0 0 2px #3b2716, 0 40px 80px -40px #000, inset 0 0 70px rgba(0, 0, 0, 0.5);
-}
-.wmenu-riviera .wm-card::before {
-  /* chalk dust */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.5px) 0 0 / 5px 5px;
-  pointer-events: none;
-}
-.wmenu-riviera .wm-title { font-family: "Lora", serif; font-style: italic; text-transform: none; letter-spacing: 0.02em; }
-.wmenu-riviera .wm-name { font-family: "Lora", serif; font-style: italic; text-transform: none; letter-spacing: 0; font-size: 1.2rem; }
-.wmenu-riviera .wm-section-title::before,
-.wmenu-riviera .wm-section-title::after { height: 6px; background: var(--band) repeat-x left center / auto 6px; opacity: 0.85; }
-.wmenu-riviera .wm-mark { font-family: "Lora", serif; font-style: italic; color: #e3b341; }
-.wmenu-riviera .wm-leader { border-bottom: 1px dashed rgba(241, 237, 226, 0.35); opacity: 1; }
-
 @media (prefers-reduced-motion: reduce) {
   .wm-card { animation: none; }
-  .wmenu-jazz .wm-head::before { animation: none; }
 }
 
 /* ═════════════════════════════════════════════ TRANSITION SOUNDS (toggle) */
@@ -4200,70 +3246,6 @@ select.input:focus {
 @media (prefers-reduced-motion: reduce) {
   .cb-photo img, .cb-drawn-glass, .cb-right > * { transition: none; }
 }
-
-/* ── Maison: black morocco leather, gilt fillets */
-.cbook-maison { --cb-cover: radial-gradient(120% 90% at 30% 20%, #23201c, #0b0a09 70%); --cb-cover-ink: #e0c27a; --cb-paper: #f4ecdc; --cb-rule: #6f5827; }
-.cbook-maison .cb-cover { border: 1px solid #c9a961; box-shadow: inset 0 0 0 10px #0b0a09, inset 0 0 0 11px rgba(201, 169, 97, 0.7), inset 0 0 0 16px #0b0a09, inset 0 0 0 17px rgba(201, 169, 97, 0.35), -10px 0 0 -4px #000, 0 50px 90px -40px #000; }
-.cbook-maison .cb-title { font-style: italic; }
-
-/* ── Anatolia: an illuminated manuscript, tezhip border in gold and lapis */
-.cbook-anatolia { --cb-cover: linear-gradient(160deg, #7a1d24, #4a0f15); --cb-cover-ink: #f0d08a; --cb-paper: #f1e5c8; --cb-ink: #2a1a10; --cb-rule: #704c1a; }
-.cbook-anatolia .cb-cover { border-radius: 8px; box-shadow: inset 0 0 0 12px rgba(0, 0, 0, 0.2), inset 0 0 0 14px #d4a94a, inset 0 0 0 26px rgba(12, 35, 70, 0.55), inset 0 0 0 28px #d4a94a, 0 50px 90px -40px #000; }
-.cbook-anatolia .cb-cover::before { content: ""; position: absolute; inset: 40px; border-radius: 50% 50% 8px 8px / 30% 30% 8px 8px; border: 1px solid rgba(240, 208, 138, 0.55); pointer-events: none; }
-.cbook-anatolia .cb-right { border-left: 0; background: linear-gradient(90deg, transparent 0 calc(100% - 22px), rgba(168, 116, 42, 0.18) calc(100% - 22px)); }
-.cbook-anatolia .cb-right::before { content: ""; position: absolute; inset: 14px; border: 2px solid rgba(168, 116, 42, 0.55); box-shadow: inset 0 0 0 4px var(--cb-paper), inset 0 0 0 5px rgba(23, 60, 110, 0.45); pointer-events: none; }
-.cbook-anatolia .cb-name { font-family: var(--font-display); }
-
-/* ── Cosmos: a holographic star atlas, dark pages with silver ink */
-.cbook-cosmos { --cb-cover: radial-gradient(80% 70% at 60% 30%, #3a2a8a, #0b0b2a 70%); --cb-cover-ink: #e8ecff; --cb-paper: linear-gradient(160deg, #10123a, #070818); --cb-ink: #e8ecff; --cb-soft: #9aa3d6; --cb-rule: #7fe6ff; --cb-edge: #2a2a6a; }
-.cbook-cosmos .cb-cover { border-radius: 24px; border: 1px solid rgba(155, 123, 255, 0.6); box-shadow: 0 0 60px rgba(155, 123, 255, 0.35), inset 0 0 80px rgba(255, 122, 200, 0.12); }
-.cbook-cosmos .cb-cover::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 40% 80%, #fff, transparent), radial-gradient(1px 1px at 85% 65%, #fff, transparent), radial-gradient(1px 1px at 10% 75%, #fff, transparent); opacity: 0.8; }
-.cbook-cosmos .cb-spread { border-radius: 18px; border: 1px solid rgba(155, 123, 255, 0.35); }
-.cbook-cosmos .cb-title { background: linear-gradient(90deg, #e8ecff, #9b7bff, #ff7ac8); -webkit-background-clip: text; background-clip: text; color: transparent; }
-
-/* ── Jazz: a black speakeasy ledger with brass corners */
-.cbook-jazz { --cb-cover: linear-gradient(160deg, #1a1611, #050403); --cb-cover-ink: #e9c97a; --cb-paper: #efe4c4; --cb-ink: #1b150c; --cb-rule: #694f1f; }
-.cbook-jazz .cb-cover { border-radius: 4px; box-shadow: inset 0 0 0 8px #050403, inset 0 0 0 10px #d9b25f, -10px 0 0 -4px #000, 0 50px 90px -40px #000; }
-.cbook-jazz .cb-cover::before,
-.cbook-jazz .cb-cover::after { content: ""; position: absolute; width: 54px; height: 54px; background: linear-gradient(135deg, #f0d38e, #8a6a2c); clip-path: polygon(0 0, 100% 0, 0 100%); }
-.cbook-jazz .cb-cover::before { top: 0; left: 0; }
-.cbook-jazz .cb-cover::after { bottom: 0; right: 0; transform: rotate(180deg); }
-.cbook-jazz .cb-right { background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(138, 106, 44, 0.2) 31px 32px); }
-.cbook-jazz .cb-name { font-family: var(--font-display); }
-
-/* ── Sakura: an orihon accordion fold on washi, stitched spine */
-.cbook-sakura { --cb-cover: linear-gradient(160deg, #3a1520, #1c0b10); --cb-cover-ink: #f7eef0; --cb-paper: #f6efe6; --cb-ink: #2a1a1f; --cb-soft: #6d5a60; --cb-rule: #c8102e; }
-.cbook-sakura .cb-cover { border-radius: 2px; box-shadow: inset 26px 0 0 -10px rgba(0, 0, 0, 0.35), 0 50px 90px -40px #000; }
-.cbook-sakura .cb-cover::before { content: ""; position: absolute; left: 18px; top: 30px; bottom: 30px; width: 2px; background: repeating-linear-gradient(180deg, #f2a7bb 0 18px, transparent 18px 46px); }
-.cbook-sakura .cb-cover::after { content: "花見"; position: absolute; right: 34px; bottom: 34px; width: 58px; height: 58px; display: grid; place-items: center; border: 3px solid #c8102e; border-radius: 6px; color: #c8102e; font-family: var(--font-display); writing-mode: vertical-rl; background: #f7eef0; transform: rotate(-4deg); }
-.cbook-sakura .cb-spread { border-radius: 0; }
-.cbook-sakura .cb-spread::after { width: 2px; background: rgba(42, 26, 31, 0.15); }
-
-/* ── Alchemist: a grimoire bound in oxblood with a brass clasp */
-.cbook-alchemist { --cb-cover: radial-gradient(120% 100% at 50% 30%, #5a1e14, #2a0c08 70%); --cb-cover-ink: #e6c27a; --cb-paper: radial-gradient(120% 90% at 50% 20%, #efe2c3, #d6c39a 80%); --cb-ink: #2b2014; --cb-soft: #5c4a30; --cb-rule: #7b3f12; }
-.cbook-alchemist .cb-cover { border-radius: 10px 18px 18px 10px; box-shadow: inset 0 0 0 10px rgba(0, 0, 0, 0.25), inset 0 0 0 12px rgba(230, 194, 122, 0.5), -10px 0 0 -4px #1a0604, 0 50px 90px -40px #000; }
-.cbook-alchemist .cb-clasp { display: block; right: -14px; top: 50%; width: 46px; height: 70px; transform: translateY(-50%); border-radius: 8px; background: linear-gradient(90deg, #6b4f22, #e0b866 50%, #6b4f22); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
-
-/* ── Tiki: a bamboo-bound scrapbook with lashed spine */
-.cbook-tiki { --cb-cover: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 24px), linear-gradient(160deg, #3a2412, #1e1209); --cb-cover-ink: #f0a04b; --cb-paper: #f2e6cc; --cb-ink: #2a1807; --cb-rule: #8f3f1e; }
-.cbook-tiki .cb-cover { border-left: 22px solid transparent; border-image: repeating-linear-gradient(180deg, #d39a43 0 60px, #7a5a26 60px 64px) 22; box-shadow: 0 50px 90px -40px #000; }
-.cbook-tiki .cb-title { font-family: var(--font-display); text-shadow: 3px 3px 0 #4a2f10; }
-.cbook-tiki .cb-spread { border-radius: 14px; }
-.cbook-tiki .cb-left::after { content: ""; position: absolute; top: 14px; left: 50%; width: 90px; height: 26px; transform: translateX(-50%) rotate(-3deg); background: rgba(240, 220, 170, 0.75); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
-
-/* ── Boreal: birch-bark boards with a Selbu-star clasp */
-.cbook-boreal { --cb-cover: linear-gradient(90deg, #f1efe8, #e2ded2 50%, #f4f2ec); --cb-cover-ink: #2a5d9f; --cb-paper: #f7f6f1; --cb-ink: #10233a; --cb-soft: #4b5d70; --cb-rule: #2a5d9f; }
-.cbook-boreal .cb-cover { color: #10233a; box-shadow: inset 0 0 0 1px rgba(40, 40, 40, 0.15), -10px 0 0 -4px #b9b4a6, 0 50px 90px -40px #000; }
-.cbook-boreal .cb-cover::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 22px 3px at 18% 22%, rgba(30, 30, 30, 0.45), transparent), radial-gradient(ellipse 16px 3px at 76% 14%, rgba(30, 30, 30, 0.4), transparent), radial-gradient(ellipse 26px 3px at 84% 70%, rgba(30, 30, 30, 0.4), transparent), radial-gradient(ellipse 14px 3px at 12% 84%, rgba(30, 30, 30, 0.4), transparent), radial-gradient(ellipse 20px 3px at 52% 92%, rgba(30, 30, 30, 0.35), transparent); pointer-events: none; }
-.cbook-boreal .cb-title { color: #2a5d9f; }
-
-/* ── Riviera: a cellar notebook bound in linen, with a pressed lemon leaf */
-.cbook-riviera { --cb-cover: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 5px), linear-gradient(160deg, #3b4a2a, #1f2a16); --cb-cover-ink: #f1e6cc; --cb-paper: #f6efdc; --cb-ink: #2a2014; --cb-rule: #536026; }
-.cbook-riviera .cb-cover { border-radius: 4px 12px 12px 4px; box-shadow: inset 0 0 0 12px rgba(0, 0, 0, 0.15), inset 0 0 0 13px rgba(227, 179, 65, 0.6), -10px 0 0 -4px #141c0e, 0 50px 90px -40px #000; }
-.cbook-riviera .cb-title { font-family: "Lora", serif; font-style: italic; text-transform: none; letter-spacing: 0.02em; }
-.cbook-riviera .cb-right::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--band) repeat-x left center / auto 8px; opacity: 0.8; }
-.cbook-boreal .cb-cover .btn.ghost { color: #2a5d9f; border-color: #2a5d9f; background: rgba(42, 93, 159, 0.06); box-shadow: none; backdrop-filter: none; }
-.cbook-cosmos .cb-title { font-size: clamp(1.35rem, 5.2vw, 3.3rem); }
 .cb-cover > * { max-width: 100%; }
 
 /* ═════════════════════════════════════════════ GARNISH MENU (opened from the logo)
@@ -4312,16 +3294,6 @@ select.input:focus {
 .gm.open .gm-group:nth-child(2) li { animation-delay: 0.2s; }
 .gm.open .gm-group:nth-child(3) li { animation-delay: 0.28s; }
 @keyframes gmIn { from { opacity: 0; transform: translateX(-12px); } }
-/* a few worlds bind the panel more strongly */
-.gm-maison .gm-panel { box-shadow: inset -1px 0 0 var(--accent), inset -6px 0 0 var(--surface), inset -7px 0 0 var(--line), 30px 0 80px -30px #000; }
-.gm-jazz .gm-panel { background: radial-gradient(120% 60% at 0 0, #1b1710, #070605 70%); }
-.gm-sakura .gm-panel { background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 30%), #f4ece4; color: #2a1a1f; --ink: #2a1a1f; --muted: #6d5a60; --accent: #c8102e; --line: rgba(200, 16, 46, 0.25); }
-.gm-alchemist .gm-panel { background: radial-gradient(120% 90% at 50% 20%, #efe2c3, #d6c39a 80%); color: #2b2014; --ink: #2b2014; --muted: #5c4a30; --accent: #7b3f12; --line: rgba(123, 63, 18, 0.3); }
-.gm-boreal .gm-panel { background: linear-gradient(90deg, #f1efe8, #e2ded2 50%, #f4f2ec); color: #10233a; --ink: #10233a; --muted: #4b5d70; --accent: #2a5d9f; --line: rgba(42, 93, 159, 0.3); }
-.gm-tiki .gm-panel { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 22px), linear-gradient(180deg, #3a2412, #24160a); }
-.gm-riviera .gm-panel { background: radial-gradient(120% 80% at 30% 20%, #2f3a33, #1d2521 70%); }
-.gm-cosmos .gm-panel { background: linear-gradient(160deg, rgba(30, 24, 80, 0.96), rgba(8, 9, 26, 0.98)); box-shadow: 0 0 60px rgba(155, 123, 255, 0.35); }
-.gm-anatolia .gm-panel { background: linear-gradient(180deg, #102a4c, #0a1c36 70%); }
 @media (prefers-reduced-motion: reduce) {
   .gm-panel, .gm-scrim { transition: none; }
   .gm.open .gm-group li { animation: none; }
@@ -4443,7 +3415,8 @@ body.sheet-open { overflow: hidden; }
 .pt-stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .pt-stepper button { width: 40px; border: 0; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); font-size: 1.2rem; cursor: pointer; }
 .pt-stepper button:disabled { opacity: 0.35; cursor: default; }
-.pt-stepper .input { width: 64px; text-align: center; border: 0; border-radius: 0; padding: 8px 4px; font-size: 1.05rem; background: transparent; }
+/* `input` lifts it above `[data-world] .input` (the world files come after this one) */
+.pt-stepper input.input { width: 64px; text-align: center; border: 0; border-radius: 0; padding: 8px 4px; font-size: 1.05rem; background: transparent; }
 .pt-empty { margin: 18px 0; }
 .pt-menu { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 12px; }
 .pt-menu li { position: relative; display: grid; grid-template-columns: 54px 1fr auto 32px; align-items: center; gap: 14px; padding: 10px 14px; }
@@ -4607,51 +3580,6 @@ body.sheet-open { overflow: hidden; }
 [data-time="dusk"] .daylight { background: linear-gradient(0deg, rgba(255, 120, 60, 0.12), transparent 50%); }
 [data-time="night"] .daylight { background: radial-gradient(130% 90% at 50% 40%, transparent 40%, rgba(0, 0, 0, 0.38)); }
 
-[data-world="maison"][data-time="dawn"] .daylight { background: linear-gradient(180deg, rgba(240, 190, 170, 0.12), transparent 50%); }
-[data-world="maison"][data-time="day"] .daylight { background: linear-gradient(115deg, rgba(255, 240, 205, 0.12) 0 18%, transparent 18% 24%, rgba(255, 240, 205, 0.08) 24% 36%, transparent 36%); }
-[data-world="maison"][data-time="dusk"] .daylight { background: radial-gradient(60% 40% at 50% 0%, rgba(255, 196, 110, 0.18), transparent 70%); }
-[data-world="maison"][data-time="night"] .daylight { background: radial-gradient(40% 30% at 50% 0%, rgba(255, 200, 120, 0.12), transparent 70%), radial-gradient(130% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.45)); }
-
-[data-world="anatolia"][data-time="dawn"] .daylight { background: linear-gradient(180deg, rgba(255, 176, 140, 0.16), rgba(255, 210, 160, 0.05) 40%, transparent 60%); }
-[data-world="anatolia"][data-time="day"] .daylight { background: radial-gradient(90% 60% at 80% 0%, rgba(255, 228, 170, 0.14), transparent 65%); }
-[data-world="anatolia"][data-time="dusk"] .daylight { background: linear-gradient(0deg, rgba(200, 50, 60, 0.2), rgba(230, 120, 60, 0.08) 35%, transparent 60%); }
-[data-world="anatolia"][data-time="night"] .daylight { background: radial-gradient(18% 14% at 82% 12%, rgba(240, 236, 210, 0.2), transparent 70%), radial-gradient(130% 90% at 50% 40%, transparent 45%, rgba(4, 10, 30, 0.45)); }
-
-[data-world="cosmos"][data-time="dawn"] .daylight { background: radial-gradient(80% 40% at 0% 100%, rgba(255, 140, 90, 0.18), transparent 70%); }
-[data-world="cosmos"][data-time="day"] .daylight { background: radial-gradient(40% 40% at 90% 8%, rgba(255, 250, 230, 0.18), transparent 65%); }
-[data-world="cosmos"][data-time="dusk"] .daylight { background: linear-gradient(0deg, rgba(155, 123, 255, 0.18), transparent 55%); }
-[data-world="cosmos"][data-time="night"] .daylight { background: radial-gradient(130% 90% at 50% 40%, transparent 50%, rgba(0, 0, 0, 0.5)); }
-
-[data-world="jazz"][data-time="dawn"] .daylight { background: linear-gradient(180deg, rgba(120, 140, 170, 0.12), transparent 50%); }
-[data-world="jazz"][data-time="day"] .daylight { background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.15) 50%, rgba(0, 0, 0, 0.35)); }
-[data-world="jazz"][data-time="dusk"] .daylight { background: radial-gradient(30% 50% at 50% 0%, rgba(217, 178, 95, 0.16), transparent 75%); }
-[data-world="jazz"][data-time="night"] .daylight { background: radial-gradient(22% 45% at 22% 0%, rgba(255, 210, 140, 0.14), transparent 75%), radial-gradient(22% 45% at 78% 0%, rgba(255, 210, 140, 0.14), transparent 75%); }
-
-[data-world="sakura"][data-time="dawn"] .daylight { background: linear-gradient(180deg, rgba(255, 220, 230, 0.16), rgba(255, 255, 255, 0.04) 50%, transparent 70%); }
-[data-world="sakura"][data-time="day"] .daylight { background: linear-gradient(180deg, rgba(255, 250, 240, 0.1), transparent 60%); }
-[data-world="sakura"][data-time="dusk"] .daylight { background: radial-gradient(25% 25% at 12% 70%, rgba(255, 150, 70, 0.16), transparent 70%), radial-gradient(25% 25% at 88% 70%, rgba(255, 150, 70, 0.16), transparent 70%); }
-[data-world="sakura"][data-time="night"] .daylight { background: radial-gradient(20% 16% at 78% 14%, rgba(230, 236, 255, 0.18), transparent 70%), linear-gradient(0deg, rgba(20, 24, 60, 0.3), transparent 70%); }
-
-[data-world="alchemist"][data-time="dawn"] .daylight { background: linear-gradient(180deg, rgba(200, 170, 120, 0.1), transparent 50%); }
-[data-world="alchemist"][data-time="day"] .daylight { background: linear-gradient(120deg, transparent 30%, rgba(255, 230, 170, 0.14) 38%, rgba(255, 230, 170, 0.05) 46%, transparent 52%); }
-[data-world="alchemist"][data-time="dusk"] .daylight { background: radial-gradient(35% 30% at 50% 100%, rgba(255, 170, 70, 0.16), transparent 75%); }
-[data-world="alchemist"][data-time="night"] .daylight { background: radial-gradient(28% 26% at 12% 86%, rgba(255, 170, 70, 0.16), transparent 75%), radial-gradient(130% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.48)); }
-
-[data-world="tiki"][data-time="dawn"] .daylight { background: linear-gradient(180deg, rgba(255, 200, 160, 0.14), transparent 55%); }
-[data-world="tiki"][data-time="day"] .daylight { background: radial-gradient(70% 50% at 50% -10%, rgba(255, 245, 200, 0.16), transparent 65%); }
-[data-world="tiki"][data-time="dusk"] .daylight { background: linear-gradient(0deg, rgba(240, 90, 120, 0.2), rgba(240, 160, 75, 0.12) 35%, transparent 65%); }
-[data-world="tiki"][data-time="night"] .daylight { background: radial-gradient(20% 30% at 6% 100%, rgba(255, 140, 50, 0.2), transparent 75%), radial-gradient(20% 30% at 94% 100%, rgba(255, 140, 50, 0.2), transparent 75%), linear-gradient(0deg, transparent, rgba(0, 10, 20, 0.3)); }
-
-[data-world="boreal"][data-time="dawn"] .daylight { background: linear-gradient(180deg, rgba(80, 120, 200, 0.2), transparent 60%); }
-[data-world="boreal"][data-time="day"] .daylight { background: linear-gradient(0deg, rgba(240, 248, 255, 0.2), rgba(220, 235, 255, 0.1) 55%, rgba(220, 235, 255, 0.04)); }
-[data-world="boreal"][data-time="dusk"] .daylight { background: linear-gradient(180deg, rgba(150, 110, 220, 0.18), transparent 55%); }
-[data-world="boreal"][data-time="night"] .daylight { background: radial-gradient(80% 40% at 40% 0%, rgba(127, 227, 196, 0.16), transparent 70%), radial-gradient(60% 30% at 80% 5%, rgba(160, 120, 255, 0.1), transparent 70%); }
-
-[data-world="riviera"][data-time="dawn"] .daylight { background: linear-gradient(180deg, rgba(255, 225, 180, 0.12), transparent 55%); }
-[data-world="riviera"][data-time="day"] .daylight { background: repeating-linear-gradient(100deg, rgba(255, 220, 140, 0.1) 0 26px, transparent 26px 60px); mask-image: linear-gradient(180deg, #000, transparent 70%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%); }
-[data-world="riviera"][data-time="dusk"] .daylight { background: linear-gradient(0deg, rgba(230, 120, 130, 0.18), rgba(255, 190, 140, 0.08) 40%, transparent 65%); }
-[data-world="riviera"][data-time="night"] .daylight { background: radial-gradient(30% 30% at 50% 100%, rgba(255, 190, 110, 0.14), transparent 75%), radial-gradient(130% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.45)); }
-
 .hero-hour { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; font-family: var(--font-prose, var(--font-display)); font-style: italic; color: var(--muted); }
 .hero-hour b { font-style: normal; font-family: var(--font-display); font-weight: var(--display-weight, 500); color: var(--accent); letter-spacing: var(--display-spacing); }
 .hero-hour i { font-style: normal; color: var(--accent); }
@@ -4694,7 +3622,8 @@ body.sheet-open { overflow: hidden; }
 
 /* ─────────────────────────────── COCKTAIL BOOK · THE LEAF (story, method, variations) */
 .cb-entry { max-width: 1080px; margin: 0 auto 48px; }
-.cb-entry .cb-spread { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+/* `article` lifts it above `.cbook-<world> .cb-spread` (its world.css comes after this file) */
+.cb-entry article.cb-spread { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .cb-leaf {
   position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 56px);
   padding: clamp(26px, 4vw, 48px) clamp(24px, 4vw, 60px) clamp(28px, 4vw, 46px);
@@ -4717,8 +3646,6 @@ body.sheet-open { overflow: hidden; }
 .cb-tip { margin-top: 18px; padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--cb-rule) 55%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--cb-rule) 8%, transparent); }
 .cb-tip span { display: block; font-size: var(--fs-tiny); letter-spacing: 0.26em; text-transform: uppercase; color: var(--cb-rule); margin-bottom: 4px; }
 .cb-tip p { margin: 0; font-style: italic; font-family: var(--font-prose, var(--font-display)); }
-.cbook-cosmos .cb-leaf { border-radius: 0 0 18px 18px; border: 1px solid rgba(155, 123, 255, 0.35); border-top: 1px dashed rgba(127, 230, 255, 0.4); }
-.cbook-sakura .cb-leaf { border-radius: 0; }
 @media (max-width: 760px) {
   .cb-leaf { grid-template-columns: minmax(0, 1fr); }
   .cb-leaf-craft { margin-top: 8px; }
@@ -4913,8 +3840,6 @@ body.sheet-open { overflow: hidden; }
 .back-glyph { display: block; }
 .back-glyph .bk-2 { fill: var(--accent2); }
 .back-glyph .bk-2.line { fill: none; stroke: var(--accent2); }
-[data-world="riviera"] .back-glyph .bk-2.line { stroke: #2f5ba8; }
-[data-world="maison"] .back-glyph .bk-2 { fill: var(--accent); }
 @media (max-width: 760px) { .back-btn.at-tab { display: none; } }
 @media (max-width: 600px) {
   .back-btn { width: 34px; height: 34px; margin: -2px -4px -2px -4px; }
@@ -5102,14 +4027,6 @@ body.sheet-open { overflow: hidden; }
 .wm-guest > .wm-list[hidden] { display: none; }
 @keyframes wmGuest { from { opacity: 0; transform: translateY(-6px); } }
 @media (max-width: 720px) { .wm-guest > .wm-list { padding-left: 0; } }
-/* Sakura: the bars read across with their Japanese name first; their drinks open in the menu's vertical columns */
-.wmenu-sakura .wm-guest-list { flex: 1; min-width: 0; }
-.wmenu-sakura .wm-guests-sub { text-align: right; }
-.wmenu-sakura .wm-guest { border-color: rgba(200, 16, 46, 0.2); }
-.wmenu-sakura .wm-guest-head { grid-template-columns: 26px auto minmax(0, 1fr) auto 14px; grid-template-areas: "glyph ja bar n chev" "glyph ja from n chev"; }
-.wmenu-sakura .wm-guest-ja { display: block; grid-area: ja; font-family: var(--font-display); font-size: 1.05rem; color: #2a1a1f; }
-.wmenu-sakura .wm-guest-bar { font-family: var(--font-body); font-size: 0.95rem; color: #2a1a1f; }
-.wmenu-sakura .wm-guest > .wm-list { padding: 8px 0 18px; }
 @media (prefers-reduced-motion: reduce) { .wm-guest > .wm-list { animation: none; } .wm-guest-chev { transition: none; } }
 
 /* search in the Garnish menu */
@@ -5396,22 +4313,7 @@ html[data-season] .main { padding-top: 72px; }
 .why-points, .detail .choose, .section > p.muted, .journal-empty { max-width: 36em; }
 .wm-guests-sub { max-width: 36em; margin-inline: auto; }
 .pt-host { max-width: 36em; }
-/* Alchemist's Cormorant is narrow: the same line holds more letters */
-[data-world="alchemist"] :is(.page-head p, .pt-host, .why-points, .section > p.muted, .wm-guests-sub, .greeting, .detail .story, .detail .choose, .journal-empty, .wm-foot p) { max-width: 31em; }
-[data-world="boreal"] .pt-host { max-width: 34em; }
-.wmenu-sakura .wm-guests-sub { margin-inline: auto 0; }
 .footer .count-note { max-width: 40em; }
-
-/* Jazz's prose face (Poiret One) comes in one hairline weight: long lines in it faded into the wall.
-   A fine stroke in the text's own colour gives it the weight of a book face and keeps the Deco letters. */
-[data-world="jazz"] :is(.story, .tip, .greeting, .wm-greeting, .cb-sub, .cb-story, .gm-greeting, .hero-invite-line, .share-sub, .shared-banner .muted, .pt-host, .pt-note, .env-clues, .secret-story, .hero-hour, .cb-leaf-story p, .cb-tip p, .season-teaser b, .season-host p, .fal-opt span, .fal-line) {
-  -webkit-text-stroke: 0.45px currentColor;
-}
-[data-world="jazz"] .story { color: var(--ink); }
-
-/* the Atelier's shelf labels sit on the world's wall: Sakura's shoji is pale, so its kit chip (nearly clear) lost its
-   words there; every world's secret line gets the same dark ground the chips have */
-[data-world="sakura"] .shelf-tabs .chip:not(.on) { background: rgba(34, 18, 24, 0.78); color: #f7eef0; border-color: rgba(247, 238, 240, 0.3); }
 .secret-shelf { width: fit-content; max-width: 100%; padding: 6px 12px; background: rgba(0, 0, 0, 0.6); border-radius: var(--radius); backdrop-filter: blur(4px); position: relative; z-index: 2; }
 
 /* ═══════════════════════════════════════════ NEW YEAR'S EVE (src/components/NewYear.tsx, /takvim)
