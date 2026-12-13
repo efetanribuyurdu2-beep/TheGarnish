@@ -206,14 +206,22 @@ function WhyItWorks({ c, a }: { c: Cocktail; a: ReturnType<typeof analyse> }) {
   return (
     <section className="why">
       <h2>{t("whyTitle")}</h2>
-      <div className="why-bar" role="img" aria-label={segments.map((s) => `${pick(ROLE_LABEL[s.role])} ${Math.round((s.ml / total) * 100)}%`).join(", ")}>
+      {/* the bar only shows proportion; the words sit in a legend under it, readable at any width (0.8) */}
+      <div className="why-bar" aria-hidden>
         {segments.map((s) => (
-          <span key={s.role} className={`why-seg r-${s.role}`} style={{ flexGrow: s.ml }} title={s.names.map((id) => pick(ingredientById(id)!.name)).join(", ")}>
-            <b>{pick(ROLE_LABEL[s.role])}</b>
-            <small>{s.names.map((id) => pick(ingredientById(id)!.name)).join(" · ")}</small>
-          </span>
+          <span key={s.role} className={`why-seg r-${s.role}`} style={{ flexGrow: s.ml }} />
         ))}
       </div>
+      <ul className="why-legend">
+        {segments.map((s) => (
+          <li key={s.role}>
+            <i className={`why-dot r-${s.role}`} aria-hidden />
+            <b>{pick(ROLE_LABEL[s.role])}</b>
+            <small>{s.names.map((id) => pick(ingredientById(id)!.name)).join(" · ")}</small>
+            <span>%{Math.round((s.ml / total) * 100)}</span>
+          </li>
+        ))}
+      </ul>
       <ul className="why-points">
         {points.map((p, i) => (
           <li key={i}>{pick(p)}</li>
