@@ -396,6 +396,22 @@ const BANDS: Record<WorldId, Band> = {
   },
 };
 
+// ─────────────────────────────────────────── New Year's Eve: sleigh bells over every band
+/** True while the New Year's season is on (<html data-season>, set before paint by the boot script). */
+const festive = () => typeof document !== "undefined" && document.documentElement.dataset.season === "yilbasi";
+
+/** Sleigh bells on the eighths of every other pair of bars, a high glint at the top of each phrase: unpitched, so they sit over any world's key. */
+function sleighBells(v: Voice, step: number, bar: number, t: number, steps: number) {
+  if (bar % 4 >= 2 && step % 2 === 0) {
+    const accent = step % (steps / 2) === 0 ? 1.6 : 1;
+    for (let i = 0; i < 4; i++) v.noise(t + i * 0.011, 0.05, 0.016 * accent, "bandpass", 6800 + Math.random() * 2600, 7);
+  }
+  if (step === 0 && bar % 4 === 0) {
+    v.osc("sine", 3700 + Math.random() * 500, t, 0.002, 0.01, 1.4);
+    v.osc("sine", 5400 + Math.random() * 600, t + 0.03, 0.002, 0.006, 1);
+  }
+}
+
 // ─────────────────────────────────────────── player
 export class MusicPlayer {
   private ctx: Ctx | null = null;
@@ -462,6 +478,7 @@ export class MusicPlayer {
       while (this.next < ctx.currentTime + 0.25) {
         const swung = band.swing && this.step % 2 === 1 ? sd * band.swing : 0;
         band.play(v, this.step, this.bar, this.next + swung, sd);
+        if (festive()) sleighBells(v, this.step, this.bar, this.next + swung, band.steps);
         this.next += sd;
         this.step++;
         if (this.step >= band.steps) {

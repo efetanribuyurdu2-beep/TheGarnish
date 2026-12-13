@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { CocktailCard } from "@/components/CocktailCard";
+import { NewYearCardSender } from "@/components/NewYear";
 import { Echo } from "@/components/Echo";
 import { Ornament } from "@/components/Ornament";
 import { countdown, SeasonBadge, SeasonPoster } from "@/components/Season";
@@ -75,6 +77,17 @@ export default function SeasonPage() {
           ))}
         </div>
       </section>
+
+      {active?.id === "yilbasi" && (
+        <>
+          <section className="section ny-season-cal">
+            <Link href="/takvim" className="btn">
+              {t("openingCalendar")} →
+            </Link>
+          </section>
+          <NewYearCardSender />
+        </>
+      )}
     </>
   );
 }

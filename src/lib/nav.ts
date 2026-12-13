@@ -25,7 +25,7 @@ const under = (path: string, root: string) => path === root || path.startsWith(r
 
 /** Which tab a page belongs to (every page belongs to one). */
 export function tabOf(path: string): TabId {
-  if (["/cocktails", "/r", "/book", "/lineage", "/season"].some((r) => under(path, r))) return "recipes";
+  if (["/cocktails", "/r", "/book", "/lineage", "/season", "/takvim"].some((r) => under(path, r))) return "recipes";
   if (under(path, "/atelier")) return "atelier";
   if (["/bar", "/party"].some((r) => under(path, r))) return "bar";
   if (["/defter", "/collection", "/passport"].some((r) => under(path, r))) return "journal";

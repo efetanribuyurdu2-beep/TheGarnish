@@ -16,6 +16,9 @@ import { OfflineKit } from "./Offline";
 import { useSeason } from "@/lib/useSeason";
 import { GROUPS, PAGE_ITEMS } from "@/lib/pages";
 
+/** Pages shown in the menu only while their season is on ("/season" for any season). */
+const SEASONAL: Record<string, string> = { "/season": "*", "/takvim": "yilbasi" };
+
 /**
  * Every page of the site in one place, opened from the GARNISH logo (or the menu
  * button) instead of a row of tabs. The panel is drawn in the world's hand: its
@@ -47,7 +50,7 @@ export function GarnishMenu({ open, onClose }: { open: boolean; onClose: () => v
     if (open) countSearch("menu", q, found.length);
   }, [open, q, found.length]);
   const bottles = useMemo(() => (asking ? searchIngredients(q, 4) : []), [asking, q]);
-  const pages = asking ? PAGE_ITEMS.filter(([href, key, sub]) => (href !== "/season" || season) && [t(key), pick(sub)].some((x) => fold(x).includes(fold(q)))).slice(0, 4) : [];
+  const pages = asking ? PAGE_ITEMS.filter(([href, key, sub]) => (!SEASONAL[href] || season?.id === SEASONAL[href] || (href === "/season" && season)) && [t(key), pick(sub)].some((x) => fold(x).includes(fold(q)))).slice(0, 4) : [];
   const everywhere = `/cocktails?q=${encodeURIComponent(q.trim())}#all`;
   const where = (c: (typeof drinks)[number]) =>
     c.author ? t("creations") : c.season ? pick(seasonById(c.season)!.name) : c.world === "all" ? t("classics") : worldById(c.world).name.en;
@@ -180,9 +183,9 @@ export function GarnishMenu({ open, onClose }: { open: boolean; onClose: () => v
               <section key={g.title.en} className="gm-group">
                 <h2 className="gm-group-title">{pick(g.title)}</h2>
                 <ul>
-                  {g.items.filter(([href]) => href !== "/season" || season).map(([href, key, sub]) => (
+                  {g.items.filter(([href]) => !SEASONAL[href] || season?.id === SEASONAL[href] || (href === "/season" && season)).map(([href, key, sub]) => (
                     <li key={href}>
-                      <Link href={href} onClick={onClose} className={`${path.startsWith(href) ? "on" : ""} ${href === "/season" ? "gm-season" : ""}`} aria-current={path.startsWith(href) ? "page" : undefined}>
+                      <Link href={href} onClick={onClose} className={`${path.startsWith(href) ? "on" : ""} ${SEASONAL[href] ? "gm-season" : ""}`} aria-current={path.startsWith(href) ? "page" : undefined}>
                         <span className="gm-name">{href === "/season" && season ? pick(season.name) : t(key)}</span>
                         <span className="gm-sub">{pick(sub)}</span>
                       </Link>

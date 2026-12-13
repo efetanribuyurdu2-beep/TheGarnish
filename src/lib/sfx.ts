@@ -238,3 +238,72 @@ export function playSfxPreview(world: WorldId) {
     /* no audio */
   }
 }
+
+// ─────────────────────────────────────────── New Year's Eve (the season's opening and the midnight fireworks)
+
+/** Sleigh bells: a handful of tiny bright jingles, shaken once. */
+function jingle(t: number, v = 0.03) {
+  for (let i = 0; i < 6; i++) {
+    const s = t + i * 0.018 + rand(0, 0.01);
+    noise(s, 0.001, v, 0.07, "bandpass", rand(6500, 9500), { q: 6 });
+    tone("sine", rand(4200, 5600), s, 0.001, v * 0.35, 0.12);
+  }
+}
+
+/**
+ * The lights coming on one by one (the season's opening): a jingle and a rising bell for each of
+ * `n` lights, `gap` seconds apart, then a chord when the last one is lit. Call from a tap.
+ */
+export function playLightsOn(n: number, gap: number) {
+  try {
+    const c = ensure();
+    if (!c) return;
+    unlockAudio(c);
+    const t0 = c.currentTime + 0.05;
+    const climb = [72, 74, 76, 79, 81, 84, 86, 88];
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * gap;
+      jingle(t, 0.022);
+      bell(mtof(climb[i % climb.length] + (i >= climb.length ? 12 : 0)), t, 0.03, 1.4);
+    }
+    const end = t0 + n * gap + 0.1;
+    for (const [i, m] of [72, 76, 79, 84, 88].entries()) bell(mtof(m), end + i * 0.04, 0.035, 2.6);
+    for (let k = 0; k < 4; k++) jingle(end + 0.25 + k * 0.16, 0.026);
+  } catch {
+    /* no audio: the lights come on in silence */
+  }
+}
+
+/** Fireworks at midnight: whistles up, a thump, a crackle, for about `seconds`. Call from a tap or once allowed. */
+export function playFireworks(seconds = 8) {
+  try {
+    const c = ensure();
+    if (!c) return;
+    unlockAudio(c);
+    const t0 = c.currentTime + 0.05;
+    for (let t = t0; t < t0 + seconds; t += rand(0.45, 1.1)) {
+      const rise = rand(0.6, 1.1);
+      tone("sine", rand(700, 900), t, 0.05, 0.012, rise, { glide: rand(1800, 2600) });
+      noise(t + rise, 0.004, 0.16, 0.5, "lowpass", 600, { to: 90 });
+      for (let k = 0; k < 14; k++) noise(t + rise + 0.12 + k * rand(0.03, 0.07), 0.001, 0.03, 0.03, "highpass", 5000);
+    }
+  } catch {
+    /* no audio */
+  }
+}
+
+/** A calendar door opening: a little hinge, a jingle and two bells. Call from a tap. */
+export function playDoorChime() {
+  try {
+    const c = ensure();
+    if (!c) return;
+    unlockAudio(c);
+    const t = c.currentTime + 0.02;
+    noise(t, 0.003, 0.05, 0.12, "bandpass", 1800, { to: 900, q: 5 });
+    jingle(t + 0.12, 0.024);
+    bell(mtof(84), t + 0.16, 0.035, 1.3);
+    bell(mtof(91), t + 0.3, 0.028, 1.6);
+  } catch {
+    /* no audio */
+  }
+}

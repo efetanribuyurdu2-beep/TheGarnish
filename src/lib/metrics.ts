@@ -73,13 +73,13 @@ export type Batch = {
 
 /* ─────────────── pages */
 
-const PAGES = new Set(["cocktails", "cellar", "atelier", "lineage", "concierge", "bar", "party", "secret", "season", "glass-ice", "passport", "defter", "worlds", "book", "collection", "offline", "fal"]);
+const PAGES = new Set(["cocktails", "cellar", "atelier", "lineage", "concierge", "bar", "party", "secret", "season", "takvim", "glass-ice", "passport", "defter", "worlds", "book", "collection", "offline", "fal"]);
 const ID = /^[a-z0-9-]{1,48}$/;
 
 /**
  * What a page counts as: its template and, for a drink or a bottle, which one. A shared link's code is
  * never kept (a visitor's own creation carries their passport name): `/r/[code]` with the site drink it
- * names, or "own".
+ * names, or "own"; the same for a New Year card (`/kart/[code]`, its sender's name never kept).
  */
 export function pageOf(path: string): { page: string; d?: string } {
   const parts = path.split(/[?#]/)[0].split("/").filter(Boolean);
@@ -87,7 +87,7 @@ export function pageOf(path: string): { page: string; d?: string } {
   const [top, id, more] = parts;
   if (more !== undefined) return { page: "/other" };
   if ((top === "cocktails" || top === "cellar") && id !== undefined) return { page: `/${top}/[id]`, ...(ID.test(id) ? { d: id } : {}) };
-  if (top === "r" && id !== undefined) {
+  if ((top === "r" || top === "kart") && id !== undefined) {
     let code = id;
     try {
       code = decodeURIComponent(id);
@@ -95,7 +95,7 @@ export function pageOf(path: string): { page: string; d?: string } {
       /* keep it as it came */
     }
     const drink = code.split(".")[0];
-    return { page: "/r/[code]", ...(code.startsWith("~") ? { d: "own" } : ID.test(drink) ? { d: drink } : {}) };
+    return { page: `/${top}/[code]`, ...(code.startsWith("~") ? { d: "own" } : ID.test(drink) ? { d: drink } : {}) };
   }
   if (PAGES.has(top) && id === undefined) return { page: `/${top}` };
   return { page: "/other" };

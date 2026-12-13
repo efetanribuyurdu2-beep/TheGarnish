@@ -5413,3 +5413,262 @@ html[data-season] .main { padding-top: 72px; }
    words there; every world's secret line gets the same dark ground the chips have */
 [data-world="sakura"] .shelf-tabs .chip:not(.on) { background: rgba(34, 18, 24, 0.78); color: #f7eef0; border-color: rgba(247, 238, 240, 0.3); }
 .secret-shelf { width: fit-content; max-width: 100%; padding: 6px 12px; background: rgba(0, 0, 0, 0.6); border-radius: var(--radius); backdrop-filter: blur(4px); position: relative; z-index: 2; }
+
+/* ═══════════════════════════════════════════ NEW YEAR'S EVE (src/components/NewYear.tsx, /takvim)
+   Over every world while "yilbasi" is on, coloured only by the world's tokens: snow behind the
+   page, the countdown, the opening ("light the lights") once a season, the fireworks at midnight,
+   and the calendar's 31 doors. Transform and opacity only; no filters. */
+
+/* snow: fixed behind the content (like .daylight), hidden while a world transition plays */
+.ny-snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; transition: opacity 1.2s ease; }
+.ny-snow.off { visibility: hidden; opacity: 0; transition: none; }
+.ny-snow i {
+  position: absolute; top: -12px; border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 70%, #fff);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--ink) 40%, transparent);
+  animation: ny-fall linear infinite;
+  will-change: transform;
+}
+.ny-snow:not(.dense) i { scale: 0.85; }
+@keyframes ny-fall {
+  0% { transform: translate3d(0, -2vh, 0); }
+  25% { transform: translate3d(var(--sway), 26vh, 0); }
+  50% { transform: translate3d(0, 54vh, 0); }
+  75% { transform: translate3d(calc(var(--sway) * -0.6), 80vh, 0); }
+  100% { transform: translate3d(0, 104vh, 0); }
+}
+/* light worlds (Sakura's shoji, Alchemist's parchment, Riviera by day) get a deeper flake */
+:is([data-world="sakura"], [data-world="alchemist"]) .ny-snow i { background: color-mix(in srgb, var(--accent) 45%, #fff); box-shadow: none; }
+@media (max-width: 760px) { .ny-snow i:nth-child(3n) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ny-snow { display: none; } }
+@media print { .ny-snow, .ny-moment { display: none; } }
+
+/* the countdown: four tiles in the world's display face */
+.ny-count { display: grid; justify-items: center; gap: 8px; font-family: var(--font-display); color: var(--ink); }
+.ny-count-to { font-size: var(--fs-label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-family: var(--font-body, inherit); }
+.ny-count-cells { display: flex; gap: 10px; }
+.ny-cell {
+  position: relative; display: grid; justify-items: center; gap: 4px; min-width: 64px; padding: 10px 8px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--radius);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--accent)) 0 50%, var(--surface) 50%);
+}
+.ny-cell::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); border-top: 1px solid color-mix(in srgb, var(--bg) 60%, transparent); }
+.ny-cell b { font-size: 1.9rem; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
+.ny-cell small { font-size: var(--fs-tiny); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-family: var(--font-prose, inherit); }
+.ny-count.big .ny-cell { min-width: 78px; padding: 14px 10px 10px; }
+.ny-count.big .ny-cell b { font-size: 2.6rem; }
+.ny-count.waiting .ny-cell b { color: var(--muted); }
+.ny-count.done { font-size: 1.6rem; color: var(--accent); }
+.ny-count.done span { font-size: 2.6rem; color: var(--ink); }
+/* caps-only display faces: digits read better in the prose face */
+:is([data-world="cosmos"], [data-world="boreal"], [data-world="riviera"]) .ny-cell b { font-family: var(--font-prose); font-weight: 500; }
+@media (max-width: 420px) {
+  .ny-count-cells { gap: 6px; width: min(340px, 92vw); }
+  .ny-cell small { letter-spacing: 0.02em; }
+  .ny-cell, .ny-count.big .ny-cell { min-width: 0; flex: 1; padding: 10px 4px 8px; }
+  .ny-count.big .ny-cell b { font-size: 2rem; }
+}
+
+/* the two moments: a dialog over the page, the world's wall dimmed behind */
+.ny-moment {
+  position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 24px 16px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  animation: ny-in 0.6s ease both;
+}
+@keyframes ny-in { from { opacity: 0; } }
+.ny-moment .ny-snow { position: absolute; }
+.ny-skip {
+  display: block; margin: 14px auto 0; min-height: 44px; padding: 0 18px; cursor: pointer;
+  background: none; border: 0; color: var(--muted); font: inherit; font-size: var(--fs-small); text-decoration: underline; text-underline-offset: 4px;
+}
+.ny-open-card, .ny-fw-card {
+  position: relative; z-index: 2; width: min(520px, 100%); text-align: center;
+  padding: 92px 28px 34px; border-radius: calc(var(--radius) * 2);
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 0 0 6px color-mix(in srgb, var(--surface) 80%, var(--accent));
+}
+.ny-fw-card { padding-top: 34px; background: color-mix(in srgb, var(--surface) 88%, transparent); }
+.ny-kicker { display: block; font-size: var(--fs-label); letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); }
+.ny-open-card h2, .ny-fw-card h2 { margin: 10px 0 6px; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; }
+.ny-open-card p, .ny-fw-card p { margin: 10px auto 0; max-width: 30em; font-family: var(--font-prose, inherit); color: var(--ink); }
+.ny-year { display: block; font-family: var(--font-display); font-size: clamp(3rem, 12vw, 5rem); line-height: 1; color: var(--accent); letter-spacing: 0.06em; }
+:is([data-world="cosmos"], [data-world="boreal"], [data-world="riviera"]) .ny-year { font-family: var(--font-prose); font-weight: 600; }
+.ny-actions { justify-content: center; margin-top: 22px; }
+.ny-light { margin-top: 22px; }
+.ny-after { animation: ny-rise 0.8s ease calc(var(--n) * var(--gap)) both; }
+@keyframes ny-rise { from { opacity: 0; transform: translateY(10px); } }
+
+/* the garland on the card: dark bulbs that light one by one */
+.ny-wire { position: absolute; left: 8%; right: 8%; top: 10px; width: 84%; height: 70px; overflow: visible; }
+.ny-wire path { fill: none; stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 1.4px; }
+.ny-bulbs { position: absolute; left: 8%; right: 8%; top: 10px; height: 70px; }
+.ny-bulbs i {
+  position: absolute; width: 11px; height: 15px; margin-left: -5.5px; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background: color-mix(in srgb, var(--ink) 22%, var(--surface));
+  transition: background 0.25s ease calc(var(--i) * var(--gap)), box-shadow 0.25s ease calc(var(--i) * var(--gap));
+}
+.ny-bulbs i::before { content: ""; position: absolute; left: 3px; top: -4px; width: 5px; height: 5px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 55%, #000); }
+.ny-open.lit .ny-bulbs i { background: var(--accent); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 26px 6px color-mix(in srgb, var(--accent) 30%, transparent); }
+.ny-open.lit .ny-bulbs i[data-c="1"] { background: var(--accent2); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--accent2) 60%, transparent), 0 0 26px 6px color-mix(in srgb, var(--accent2) 24%, transparent); }
+.ny-open.lit .ny-bulbs i[data-c="2"] { background: #fff4d8; box-shadow: 0 0 10px 2px rgba(255, 236, 190, 0.7), 0 0 26px 6px rgba(255, 236, 190, 0.26); }
+.ny-open.lit .ny-open-card { animation: ny-glow 1.4s ease calc(var(--n) * var(--gap)) both; }
+@keyframes ny-glow { 50% { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 90px color-mix(in srgb, var(--accent) 40%, transparent), inset 0 0 0 6px color-mix(in srgb, var(--surface) 80%, var(--accent)); } }
+
+/* the fireworks: one canvas over the wall */
+.ny-fw { background: color-mix(in srgb, var(--bg) 70%, #000 20%); }
+.ny-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ─── the calendar (/takvim) */
+.adv-top { display: grid; justify-items: center; gap: 14px; margin: 8px auto 26px; }
+.adv-state { margin: 0; min-height: 1.5em; text-align: center; color: var(--muted); font-family: var(--font-prose, inherit); }
+.adv {
+  position: relative; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 104px; grid-auto-flow: dense; gap: 10px;
+  max-width: 900px; margin: 0 auto; padding: 18px; border-radius: calc(var(--radius) * 2);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, var(--accent) 8%), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--surface) 75%, var(--accent)), 0 24px 60px rgba(0, 0, 0, 0.35);
+  perspective: 1100px;
+}
+/* a ribbon tied round the cabinet, under the doors */
+.adv-ribbon { position: absolute; z-index: 0; background: color-mix(in srgb, var(--accent2) 70%, var(--accent)); opacity: 0.55; pointer-events: none; }
+.adv-ribbon.v { top: 0; bottom: 0; left: calc(50% - 7px); width: 14px; }
+.adv-ribbon.h { left: 0; right: 0; top: calc(50% - 7px); height: 14px; }
+.adv-door {
+  position: relative; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--ink);
+  transform-style: preserve-3d; min-height: 0;
+}
+.adv-door.wide { grid-column: span 2; }
+.adv-door.big { grid-column: span 2; grid-row: span 2; }
+@media (min-width: 761px) { .adv-door.wide-d { grid-column: span 2; } }
+/* behind the door: a niche with the sign of what waits there */
+.adv-niche {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--radius);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 22%, var(--bg)), var(--bg) 75%);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+.adv-niche svg { width: 34px; height: 34px; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; opacity: 0; transition: opacity 0.4s ease 0.3s; }
+.adv-door.big .adv-niche svg { width: 64px; height: 64px; }
+.adv-door.open .adv-niche svg { opacity: 1; }
+/* the door leaf: hinged on its left */
+.adv-leaf {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2px; border-radius: var(--radius);
+  transform-origin: left center; backface-visibility: hidden;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--surface) 82%, var(--accent)) 0%, var(--surface) 55%, color-mix(in srgb, var(--surface) 88%, var(--accent2)) 100%);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--surface) 70%, transparent), 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.85s cubic-bezier(0.3, 0.7, 0.2, 1), box-shadow 0.3s ease;
+}
+.adv-leaf b { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; line-height: 1; color: var(--ink); }
+:is([data-world="cosmos"], [data-world="boreal"], [data-world="riviera"]) .adv-leaf b { font-family: var(--font-prose); font-weight: 500; }
+.adv-leaf small { font-size: var(--fs-tiny); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+.adv-door.big .adv-leaf b { font-size: 3.6rem; }
+.adv-bow { width: 88px; height: 44px; margin-top: 6px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.adv-door.open .adv-leaf { transform: rotateY(-108deg); box-shadow: none; }
+.adv-door.open .adv-leaf > * { opacity: 0; }
+.adv-door.shut .adv-leaf { cursor: default; }
+.adv-door.shut .adv-leaf b { opacity: 0.55; }
+.adv-door.ready:hover .adv-leaf, .adv-door.ready:focus-visible .adv-leaf { transform: rotateY(-14deg); }
+.adv-door.today:not(.open) .adv-leaf { animation: adv-glow 2.4s ease-in-out infinite; border-color: var(--accent); }
+@keyframes adv-glow {
+  0%, 100% { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--surface) 70%, transparent), 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+  50% { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--surface) 70%, transparent), 0 0 22px 4px color-mix(in srgb, var(--accent) 55%, transparent); }
+}
+.adv-door.on .adv-niche { box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--accent); }
+.adv-door.swing .adv-niche svg { animation: adv-pop 0.7s ease 0.35s both; }
+@keyframes adv-pop { from { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.15); } }
+@media (max-width: 760px) {
+  .adv { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 84px; gap: 8px; padding: 12px; }
+  .adv-leaf b { font-size: 1.5rem; }
+  .adv-door.big .adv-leaf b { font-size: 2.8rem; }
+  .adv-bow { width: 64px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adv-leaf { transition: none; }
+  .adv-door.today:not(.open) .adv-leaf { animation: none; }
+}
+/* what was behind the door */
+.adv-panel {
+  max-width: 760px; margin: 26px auto 0; padding: 26px 24px; text-align: center; scroll-margin-top: 90px;
+  border-radius: calc(var(--radius) * 2); background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  animation: ny-rise 0.5s ease both;
+}
+.adv-panel h2 { margin: 10px 0 8px; font-family: var(--font-display); font-weight: 400; }
+.adv-panel p { margin: 8px auto 16px; max-width: 36em; font-family: var(--font-prose, inherit); }
+.adv-drink { display: grid; justify-items: center; gap: 16px; }
+.adv-drink .cocktail-card { width: min(320px, 100%); text-align: start; }
+.adv-note { font-style: italic; }
+
+/* home: the season takes the stage under the hero */
+.ny-home {
+  position: relative; display: grid; justify-items: center; gap: 14px; text-align: center;
+  margin: 10px auto 34px; padding: 64px 24px 30px; max-width: 980px;
+  border-radius: calc(var(--radius) * 2); background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--surface) 75%, var(--accent)), 0 24px 60px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.ny-home h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 4vw, 2.2rem); line-height: 1.2; max-width: 22em; }
+.ny-home-lights { position: absolute; left: 4%; right: 4%; top: 0; height: 46px; display: flex; justify-content: space-between; }
+.ny-home-lights::before { content: ""; position: absolute; left: -2%; right: -2%; top: -22px; height: 46px; border-bottom: 1.4px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.ny-home-lights i {
+  position: relative; width: 9px; height: 13px; margin-top: calc(10px + 14px * sin(var(--i) * 0.45rad)); border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background: var(--accent); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--accent) 60%, transparent);
+  animation: sl-twinkle 3.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.37s);
+}
+.ny-home-lights i[data-c="1"] { background: var(--accent2); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--accent2) 55%, transparent); }
+.ny-home-lights i[data-c="2"] { background: #fff4d8; box-shadow: 0 0 8px 2px rgba(255, 236, 190, 0.55); }
+.ny-home-ways { display: grid; justify-items: center; gap: 14px; width: 100%; margin-top: 6px; }
+.ny-door-teaser {
+  display: flex; align-items: center; gap: 16px; width: min(560px, 100%); padding: 14px 18px; text-align: start;
+  border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--bg) 40%, var(--surface)); color: var(--ink); text-decoration: none;
+}
+.ny-door-teaser svg { flex: none; width: 42px; height: 50px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linejoin: round; }
+.ny-door-teaser > span:nth-child(2) { display: grid; gap: 2px; flex: 1; }
+.ny-door-teaser b { font-weight: 500; font-family: var(--font-prose, inherit); }
+.ny-door-teaser:not(.done) svg { animation: adv-nudge 3s ease-in-out infinite; }
+@keyframes adv-nudge { 0%, 80%, 100% { transform: none; } 85% { transform: rotate(-4deg); } 90% { transform: rotate(3deg); } }
+.ny-go { color: var(--accent); white-space: nowrap; font-size: var(--fs-small); }
+@media (max-width: 600px) {
+  .ny-home { padding: 56px 14px 24px; margin-inline: -4px; }
+  .ny-home-lights i:nth-child(even) { display: none; }
+  .ny-door-teaser { flex-wrap: wrap; }
+  .ny-go { width: 100%; text-align: end; }
+}
+@media (prefers-reduced-motion: reduce) { .ny-home-lights i, .ny-door-teaser svg { animation: none !important; } }
+
+/* the card: sending one, and the page it opens */
+.ny-send { max-width: 980px; margin: 40px auto 0; padding: 26px 24px; border-radius: calc(var(--radius) * 2); background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); scroll-margin-top: 90px; }
+.ny-send > p { margin: 6px 0 18px; max-width: 32em; font-family: var(--font-prose, inherit); }
+.ny-send-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.ny-send-card { width: 100%; height: auto; border-radius: var(--radius); background: var(--bg); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); aspect-ratio: 1200 / 630; }
+.ny-send-form { display: grid; gap: 12px; }
+.ny-send-form label { display: grid; gap: 6px; }
+.ny-send-form label > span, .ny-send-label { font-size: var(--fs-label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.ny-send-drinks { display: flex; flex-wrap: wrap; gap: 8px; }
+.ny-send-actions { margin-top: 6px; }
+@media (max-width: 760px) { .ny-send-grid { grid-template-columns: 1fr; } .ny-send { padding: 20px 14px; } }
+.ny-season-cal { display: flex; justify-content: center; }
+.ny-letter { display: grid; justify-items: center; gap: 10px; text-align: center; max-width: 640px; margin: 10px auto 0; padding: 30px 20px; }
+.ny-letter h1 { margin: 4px 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 7vw, 3.4rem); }
+.ny-letter h2 { margin: 0; font-family: var(--font-display); font-weight: 400; }
+.ny-letter-glass { width: 200px; }
+
+/* design touches while it is New Year's Eve: snow resting on the header's band, a ribbon down the edge of the season's drinks */
+html[data-season="yilbasi"] .nav::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -13px; height: 7px; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 15px 7px at 50% 0, color-mix(in srgb, var(--ink) 18%, #fff) 96%, transparent) 0 0 / 34px 7px repeat-x,
+    radial-gradient(ellipse 9px 5px at 50% 0, color-mix(in srgb, var(--ink) 18%, #fff) 96%, transparent) 17px 0 / 34px 5px repeat-x;
+  opacity: 0.85;
+}
+html[data-season="yilbasi"] .cocktail-card:has(.badge.season) {
+  box-shadow: inset -6px 0 0 0 color-mix(in srgb, var(--accent2) 55%, var(--accent)), var(--glow);
+}
+@media print { html[data-season="yilbasi"] .nav::before { display: none; } }
+/* the sky needs the room: the card waits low on the screen */
+.ny-fw { align-items: end; padding-bottom: calc(10vh + var(--safe-bottom, 0px)); }
+.ny-fw-card { width: min(460px, 100%); padding: 24px 22px 20px; }
+.ny-fw-card .ny-year { font-size: clamp(2.6rem, 9vw, 3.8rem); }

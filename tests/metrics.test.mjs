@@ -46,6 +46,8 @@ test("a page counts as its template, with the drink or bottle it shows", () => {
   assert.deepEqual(pageOf("/r/negroni.jazz.en"), { page: "/r/[code]", d: "negroni" });
   assert.deepEqual(pageOf("/r/~eyJuIjoiTXkgRHJpbmsiLCJieSI6IkVmZSJ9"), { page: "/r/[code]", d: "own" });
   assert.deepEqual(pageOf("/r/%7EeyJu"), { page: "/r/[code]", d: "own" });
+  assert.deepEqual(pageOf("/kart/geri-sayim.jazz.tr?ad=Efe"), { page: "/kart/[code]", d: "geri-sayim" });
+  assert.deepEqual(pageOf("/takvim"), { page: "/takvim" });
   assert.deepEqual(pageOf("/nowhere"), { page: "/other" });
   assert.deepEqual(pageOf("/cocktails/negroni/extra"), { page: "/other" });
   assert.deepEqual(pageOf("/worlds/x"), { page: "/other" });
