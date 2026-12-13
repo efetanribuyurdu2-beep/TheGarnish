@@ -11,6 +11,7 @@ import { CATEGORY_LABEL, ingredientById } from "@/data/ingredients";
 import { worldById } from "@/data/worlds";
 import { usePrefs } from "@/lib/prefs";
 import { cluesFor, cocktailsWith, daysLeft, secretFor, weekId } from "@/lib/secret";
+import { useToday } from "@/lib/useToday";
 import { nameLang } from "@/lib/ui";
 
 const OPENED = "garnish:secret-open";
@@ -18,7 +19,8 @@ const OPENED = "garnish:secret-open";
 export default function SecretPage() {
   const { t, pick, world, secrets } = usePrefs();
   const uid = useId().replace(/:/g, "");
-  const week = weekId();
+  const today = useToday();
+  const week = weekId(today);
   const ing = secretFor(week);
   const w = worldById(world ?? "maison");
   const sealed = secrets?.[week];
@@ -45,7 +47,7 @@ export default function SecretPage() {
   };
 
   const drinks = cocktailsWith(ing.id).sort((a, b) => Number(b.world === world) - Number(a.world === world));
-  const days = daysLeft();
+  const days = daysLeft(today);
   const past = Object.entries(secrets ?? {}).filter(([k]) => k !== week).sort().reverse();
 
   return (

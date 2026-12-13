@@ -38,6 +38,8 @@ interface Ctx extends Prefs {
   ready: boolean;
   /** the season the server saw from its date (useSeason starts from it, then reads the visitor's own date) */
   serverSeason: SeasonId | undefined;
+  /** the server's clock as it reads it, [year, month 0–11, day, hour, minute]: the first render's date (useToday) */
+  serverNow: number[];
   gate: boolean;
   openGate: (open: boolean) => void;
   set: (patch: Partial<Prefs>) => void;
@@ -80,7 +82,7 @@ function load(first: Prefs): Prefs {
  * `initial` is what the server drew the page for (the `garnish` cookie, see prefsCookie.ts):
  * the first render matches the server's HTML exactly, then localStorage fills in the rest.
  */
-export function PrefsProvider({ children, initial, season }: { children: React.ReactNode; initial: Shown; season?: SeasonId }) {
+export function PrefsProvider({ children, initial, season, now }: { children: React.ReactNode; initial: Shown; season?: SeasonId; now: number[] }) {
   const [prefs, setPrefs] = useState<Prefs>(() => ({ ...DEFAULTS, ...initial }));
   const [ready, setReady] = useState(false);
   const [gate, openGate] = useState(false);
@@ -184,6 +186,7 @@ export function PrefsProvider({ children, initial, season }: { children: React.R
       ...prefs,
       ready,
       serverSeason: season,
+      serverNow: now,
       gate,
       openGate,
       set,
@@ -206,7 +209,7 @@ export function PrefsProvider({ children, initial, season }: { children: React.R
       transit,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [prefs, ready, gate, set, fresh, stamp, travel, transit, sealSecret, freshSecret, earnBadge, freshBadge],
+    [prefs, ready, gate, set, fresh, stamp, travel, transit, sealSecret, freshSecret, earnBadge, freshBadge, season, now],
   );
 
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;

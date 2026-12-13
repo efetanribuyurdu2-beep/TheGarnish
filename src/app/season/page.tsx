@@ -11,6 +11,7 @@ import { seasonDrinks } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { badgeKey, daysToStart, seasonById, SEASONS, seasonYear } from "@/lib/seasons";
 import { useSeason } from "@/lib/useSeason";
+import { useToday } from "@/lib/useToday";
 import { nameLang } from "@/lib/ui";
 import { isZeroCocktail } from "@/lib/zero";
 
@@ -18,9 +19,10 @@ import { isZeroCocktail } from "@/lib/zero";
 export default function SeasonPage() {
   const { t, pick, lang, world, badges, zero } = usePrefs();
   const active = useSeason();
+  const today = useToday();
   const season = active ?? SEASONS[0];
   const w = worldById(world ?? "maison");
-  const key = badgeKey(season);
+  const key = badgeKey(season, today);
   const earned = !!badges?.[key];
   // in 0% mode the alcohol-free originals come first
   const drinks = seasonDrinks(season.id).sort((a, b) => (zero ? Number(isZeroCocktail(b)) - Number(isZeroCocktail(a)) : 0));
@@ -31,12 +33,12 @@ export default function SeasonPage() {
       <header className="page-head">
         <Ornament />
         <span className="eyebrow" lang={lang}>
-          {pick(season.name)} · {active ? countdown(season, t) : t("seasonMenu")}
+          {pick(season.name)} · {active ? countdown(season, t, today) : t("seasonMenu")}
         </span>
         <h1>{pick(season.tagline)}</h1>
         <Echo text={pick(season.tagline)} />
         <p>{pick(season.intro)}</p>
-        {!active && <p className="muted">{t("seasonClosed", { name: pick(season.name), n: daysToStart(season) })}</p>}
+        {!active && <p className="muted">{t("seasonClosed", { name: pick(season.name), n: daysToStart(season, today) })}</p>}
       </header>
 
       <section className="season-hero">
@@ -50,7 +52,7 @@ export default function SeasonPage() {
           </blockquote>
           {active && (
             <div className={`season-task ${earned ? "done" : ""}`}>
-              <SeasonBadge season={season} year={seasonYear(season)} lang={lang} size={96} earned={earned} />
+              <SeasonBadge season={season} year={seasonYear(season, today)} lang={lang} size={96} earned={earned} />
               <div>
                 <span className="eyebrow">{t("seasonTask")}</span>
                 <p>{earned ? t("seasonEarned") : pick(season.task)}</p>

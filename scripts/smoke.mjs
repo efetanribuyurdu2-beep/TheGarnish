@@ -4,6 +4,7 @@
 //  - dotted capital İ inside English names (Turkish uppercase on a name without lang="en")
 //  - a header wider than its row (the back button, logo and signs must fit at 390px)
 //  - the back button: back after an in-site visit, up to the parent page after an outside link
+//  - a visitor on another day than the server (UTC+14, UTC-11): no hydration error, the season kept
 //  - how smoothly each world transition runs (frames per second, worst frame)
 //
 // Usage: npm run build && npx next start -p 3100   (in another terminal)
@@ -109,6 +110,30 @@ for (const vp of VIEWPORTS) {
   const tabs = await p.locator(".tabbar .tab").count();
   const on = await p.locator(".tabbar .tab.on").getAttribute("href");
   if (tabs !== 5 || on !== "/atelier") report("anatolia", "/atelier", 390, "tabbar", `${tabs} tabs, marked ${on}`);
+  await ctx.close();
+}
+
+// Another day than the server's (Dec 2026): the server runs on UTC, and from 00:00 to 03:00 a visitor in
+// Turkey is a day ahead (a week ahead on Monday nights). Anything drawn from the date then differed
+// between the server's HTML and the browser: React threw #418, drew the whole page again and dropped
+// the season the boot script had set. Kiritimati (UTC+14) and Pago Pago (UTC-11) are on another day
+// than UTC at almost any hour.
+for (const tz of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: tz });
+  await ctx.addInitScript(() => document.addEventListener("DOMContentLoaded", () => (window.__bootSeason = document.documentElement.dataset.season ?? "")));
+  const p = await ctx.newPage();
+  await p.goto(BASE + "/");
+  await setPrefs(p, "sakura");
+  for (const page of ["/", "/secret", "/season", "/atelier", "/takvim", "/cocktails"]) {
+    const errs = [];
+    p.removeAllListeners("pageerror");
+    p.on("pageerror", (e) => errs.push(String(e)));
+    await p.goto(BASE + page, { waitUntil: "networkidle" });
+    await p.waitForTimeout(400);
+    const { boot, now } = await p.evaluate(() => ({ boot: window.__bootSeason, now: document.documentElement.dataset.season ?? "" }));
+    for (const e of errs) report("sakura", page, 390, `time zone ${tz}`, e.slice(0, 160));
+    if (boot !== now) report("sakura", page, 390, `time zone ${tz}`, `season "${boot}" from the boot script, "${now}" after hydration`);
+  }
   await ctx.close();
 }
 
