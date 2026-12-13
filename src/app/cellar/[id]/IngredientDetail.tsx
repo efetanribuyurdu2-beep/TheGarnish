@@ -36,8 +36,13 @@ export function IngredientDetail({ id }: { id: string }) {
           <dl className="facts">
             <div><dt>{t("origin")}</dt><dd>{pick(ing.origin)}</dd></div>
             <div><dt>{t("abv")}</dt><dd>{Math.round(ing.abv * 100)}%</dd></div>
-            {ing.premium && <div><dt>{t("premium")}</dt><dd>{ing.premium}</dd></div>}
           </dl>
+          {ing.choose && (
+            <p className="choose">
+              <span className="eyebrow">{t("choose")}</span>
+              {pick(ing.choose)}
+            </p>
+          )}
           {ing.swaps && ing.swaps.length > 0 && (
             <p>
               <span className="eyebrow">{t("swaps")}</span>

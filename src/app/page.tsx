@@ -25,7 +25,7 @@ const FEATURES: [string, UIKey, UIKey, string][] = [
   ["/concierge", "nav_concierge", "conciergeSub", "✧"],
   ["/bar", "nav_bar", "barSub", "◈"],
   ["/glass-ice", "nav_glass", "glassSub", "◇"],
-  ["/games", "nav_games", "gamesSub", "♠"],
+  ["/fal", "nav_fal", "falSub", "☾"],
   ["/passport", "nav_passport", "passportSub", "✈"],
 ];
 

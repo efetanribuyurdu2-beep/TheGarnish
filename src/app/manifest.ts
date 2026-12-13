@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Garnish · Cocktail Worlds",
     short_name: "Garnish",
-    description: "Dokuz dünyada kokteyl atlası: tarifler, mahzen, atölye ve oyunlar. Çevrimdışı da açılır.",
+    description: "Dokuz dünyada kokteyl atlası: tarifler, mahzen, atölye ve içki falı. Çevrimdışı da açılır.",
     start_url: "/",
     scope: "/",
     display: "standalone",

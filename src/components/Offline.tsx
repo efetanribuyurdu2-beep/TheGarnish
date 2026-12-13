@@ -7,7 +7,7 @@ import { usePrefs } from "@/lib/prefs";
 import { useHydrated } from "@/lib/useHydrated";
 
 const READY = "garnish:offline-ready";
-const PAGES = ["/", "/cocktails", "/book", "/cellar", "/atelier", "/lineage", "/concierge", "/bar", "/party", "/secret", "/season", "/glass-ice", "/games", "/passport", "/worlds", "/defter", "/collection", "/offline"];
+const PAGES = ["/", "/cocktails", "/book", "/cellar", "/atelier", "/lineage", "/concierge", "/bar", "/party", "/secret", "/season", "/glass-ice", "/fal", "/passport", "/worlds", "/defter", "/collection", "/offline"];
 
 /** Registers the service worker (production only) and reports whether the network is there. */
 export function useOnline() {

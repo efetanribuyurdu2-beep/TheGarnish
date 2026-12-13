@@ -57,7 +57,7 @@ export interface Ingredient {
   notes: { nose: L; palate: L; finish: L };
   story: L;
   swaps?: string[]; // ingredient ids
-  premium?: string; // a premium bottle to try
+  choose?: L; // what to look for on a bottle's label, never a brand (src/data/bottleGuide.ts)
   world?: WorldId; // highlighted in this world
   kcal?: number; // per 100 ml, non-alcohol, non-sugar extra (cream etc.)
   shape?: BottleShape; // back-bar bottle silhouette (defaults by category)
