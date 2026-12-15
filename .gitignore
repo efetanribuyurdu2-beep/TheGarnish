@@ -4,3 +4,6 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .env*
+
+# Impeccable: this machine only
+.impeccable/config.local.json
