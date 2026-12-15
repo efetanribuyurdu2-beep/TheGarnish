@@ -28,7 +28,7 @@ const JOURNAL = [
   { id: "j0002", drink: "negroni", kind: "had", rating: 2, note: "", place: "Karaköy", date: "2026-12-12" },
   { id: "j0001", drink: "mojito", kind: "made", rating: 4, note: "Nane taze olunca bambaşka.", date: "2026-12-10", servings: 3 },
 ];
-const prefs = (world) => ({ world, palette: "noir", lang: "tr", favourites: ["negroni", "martini"], bar: ["gin", "campari", "sweet-vermouth", "lemon"], creations: [], zero: false, stamps: { [`${world}:arrival`]: "2026-12-01" }, traveller: "Ada", jazzKey: true, party: { guests: 12, hours: 4, drinks: [{ id: "negroni" }, { id: "mojito" }] }, journal: JOURNAL });
+const prefs = (world) => ({ world, palette: "noir", lang: "tr", favourites: ["negroni", "martini"], bar: ["gin", "campari", "sweet-vermouth", "lemon", "lime", "simple", "soda", "bourbon"], shopping: ["dry-vermouth", "cointreau"], creations: [], zero: false, stamps: { [`${world}:arrival`]: "2026-12-01" }, traveller: "Ada", jazzKey: true, party: { guests: 12, hours: 4, drinks: [{ id: "negroni" }, { id: "mojito" }] }, journal: JOURNAL });
 
 // runs in the page: every visible text box, with what is behind it and what is drawn over it
 function measure(phone) {

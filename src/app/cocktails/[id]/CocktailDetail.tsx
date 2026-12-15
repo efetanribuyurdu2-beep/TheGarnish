@@ -22,10 +22,14 @@ import { MasteryLine } from "@/components/Mastery";
 import type { Cocktail } from "@/core/types";
 import { explain, ROLE_LABEL } from "@/lib/why";
 import { seasonById } from "@/lib/seasons";
+import { Servings, UnitSwitch } from "@/components/UnitSwitch";
+import { addToList } from "@/lib/bar";
+import { inUnit } from "@/lib/units";
 
 /** `shared`: a recipe that arrived by link (see /r/[code]); `initialZero`: the version it was shared in. */
 export function CocktailDetail({ id, shared, initialZero }: { id: string; shared?: Cocktail; initialZero?: boolean }) {
-  const { pick, t, lang, creations, favourites, toggleFav, world, zero } = usePrefs();
+  const { pick, t, lang, creations, favourites, toggleFav, world, zero, unit } = usePrefs();
+  const [servings, setServings] = useState(1);
   const [choice, setChoice] = useState<boolean | null>(initialZero ?? null);
   const [sharing, setSharing] = useState(false);
   const closeShare = useCallback(() => setSharing(false), []);
@@ -101,11 +105,18 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           <FlavorRadar profile={a.profile} size={230} />
         </div>
       </aside>
-      {making && <GuidedMaking c={c} a={a} zero={wantZero && !native} onClose={closeMaking} />}
+      {making && <GuidedMaking c={c} a={a} zero={wantZero && !native} servings={servings} onClose={closeMaking} />}
       {writing && <JournalSheet open={{ drink: original, zero: wantZero && !native }} onClose={closeWriting} />}
       {sharing && <SharePanel cocktail={original} zero={wantZero && !native} onClose={closeShare} />}
       <div className="detail-body">
-        <h2 className="recipe-title">{t("ingredients")}</h2>
+        <div className="recipe-head">
+          <h2 className="recipe-title">{t("ingredients")}</h2>
+          {/* Barım 2.0: how many glasses, and ml · oz · cl (remembered) */}
+          <div className="recipe-tools">
+            <Servings n={servings} onChange={setServings} />
+            <UnitSwitch />
+          </div>
+        </div>
         {swapped && <p className="zero-note">{t("zeroNote")}</p>}
         <ul className="recipe">
           {parts.map((p) => {
@@ -118,14 +129,16 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
                   <Link href={`/cellar/${ing.id}`} lang={nameLang(ing.name)}>{pick(ing.name)}</Link>
                   {from && <small className="instead">{t("insteadOf", { name: from })}</small>}
                 </span>
-                <span>{formatAmount(p.ml, lang, p.top, ing.category)}</span>
+                <span>{formatAmount(p.ml, lang, p.top, ing.category, unit, servings)}</span>
               </li>
             );
           })}
         </ul>
         <p className="recipe-meta">
-          {pick(GLASS_LABEL[c.glass])} · {(a.abv * 100).toFixed(1)}% · ≈ {Math.round(a.finalVolume)} ml · ≈ {Math.round(a.kcal)} kcal
+          {servings > 1 && <>{lang === "tr" ? "Kadeh başına" : "Per glass"}: </>}
+          {pick(GLASS_LABEL[c.glass])} · {(a.abv * 100).toFixed(1)}% · ≈ {inUnit(Math.round(a.finalVolume), unit, lang)} · ≈ {Math.round(a.kcal)} kcal
         </p>
+        <InMyBar ids={[...new Set(parts.map((p) => p.id))]} />
         <div className="detail-actions">
           <a href="#yap" className="btn make-btn" onClick={toSteps} aria-haspopup="dialog">
             {t("make")} <span aria-hidden>→</span>
@@ -248,5 +261,36 @@ function WhyItWorks({ c, a }: { c: Cocktail; a: ReturnType<typeof analyse> }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * Barım 2.0 on a drink: how much of it is on the visitor's shelf, and the missing things onto the
+ * shopping list in one tap. Only for a visitor who has started a shelf (and once it is read).
+ */
+function InMyBar({ ids }: { ids: string[] }) {
+  const { ready, bar, shopping, set, lang, pick } = usePrefs();
+  if (!ready || bar.length === 0) return null;
+  const missing = ids.filter((id) => !bar.includes(id));
+  const listed = missing.every((id) => shopping.includes(id));
+  const names = missing.map((id) => pick(ingredientById(id)!.name)).join(", ");
+  const tr = lang === "tr";
+  return (
+    <p className={`in-bar ${missing.length === 0 ? "all" : ""}`}>
+      <Link href="/bar" className="link">{tr ? "Barım" : "My Bar"}</Link>
+      <span>
+        {missing.length === 0
+          ? tr ? "Hepsi rafında: hemen yapabilirsin." : "All on your shelf: you can make it now."
+          : tr ? `${ids.length - missing.length}/${ids.length} rafında · eksik: ${names}` : `${ids.length - missing.length}/${ids.length} on your shelf · missing: ${names}`}
+      </span>
+      {missing.length > 0 &&
+        (listed ? (
+          <Link href="/bar#liste" className="chip on">{tr ? "Listede" : "On the list"} ✓</Link>
+        ) : (
+          <button className="chip" onClick={() => set({ shopping: addToList(shopping, missing, bar) })}>
+            {tr ? "Eksikleri listeye ekle" : "Add what's missing to the list"}
+          </button>
+        ))}
+    </p>
   );
 }

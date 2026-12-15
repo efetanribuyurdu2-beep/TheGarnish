@@ -8,6 +8,7 @@
  * for more than one go into a pan.
  */
 import type { Cocktail, Glass, Ice, L, Method, Part, WorldId } from "@/core/types";
+import { cupLabel, inUnit, type Unit } from "@/lib/units";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 
@@ -99,22 +100,26 @@ export function levelFor(fill: number, rb: number, rt: number): number {
   return (lo + hi) / 2;
 }
 
-/** The words for a jigger measure: "Büyük kabı (60 ml) iki kez doldur, sonra küçük kabı yarıya kadar." */
-export function measureWords(m: Measure): L | null {
-  if (m.kind === "jug") return l(`Ölçü kabıyla ${fmt(m.ml)} ml ölç.`, `Measure ${fmt(m.ml)} ml with a measuring jug.`);
+/**
+ * The words for a jigger measure: "Büyük kabı (60 ml) iki kez doldur, sonra küçük kabı yarıya kadar."
+ * In the visitor's unit (Barım 2.0): the same 30/60 ml jigger reads as 1/2 oz or 3/6 cl.
+ */
+export function measureWords(m: Measure, unit: Unit = "ml"): L | null {
+  const amt = (ml: number) => l(inUnit(ml, unit, "tr"), inUnit(ml, unit, "en"));
+  if (m.kind === "jug") return l(`Ölçü kabıyla ${amt(m.ml).tr} ölç.`, `Measure ${amt(m.ml).en} with a measuring jug.`);
   if (m.kind !== "jigger") return null;
   const parts = m.fills.map((f) => {
-    const cupTr = f.cup === 60 ? "büyük kabı (60 ml)" : "küçük kabı (30 ml)";
-    const cupEn = f.cup === 60 ? "the big cup (60 ml)" : "the small cup (30 ml)";
+    const cupTr = f.cup === 60 ? `büyük kabı (${cupLabel(60, unit)})` : `küçük kabı (${cupLabel(30, unit)})`;
+    const cupEn = f.cup === 60 ? `the big cup (${cupLabel(60, unit)})` : `the small cup (${cupLabel(30, unit)})`;
     const fr = fraction(f.fill);
-    const ml = fmt(f.cup * f.fill);
+    const ml = amt(f.cup * f.fill);
     if (fr === "1") {
       const timesTr = f.times === 1 ? "" : ` ${TIMES_TR[f.times] ?? `${f.times} kez`}`;
       const timesEn = f.times === 1 ? "" : ` ${TIMES_EN[f.times] ?? `${f.times} times`}`;
       return l(`${cupTr}${timesTr} ağzına kadar doldur`, `fill ${cupEn} to the brim${timesEn}`);
     }
-    if (fr) return l(`${cupTr} ${FR_TR[fr]} doldur (${ml} ml)`, `fill ${cupEn} ${FR_EN[fr]} (${ml} ml)`);
-    return l(`${cupTr} ${ml} ml çizgisine kadar doldur`, `fill ${cupEn} to the ${ml} ml line`);
+    if (fr) return l(`${cupTr} ${FR_TR[fr]} doldur (${ml.tr})`, `fill ${cupEn} ${FR_EN[fr]} (${ml.en})`);
+    return l(`${cupTr} ${ml.tr} çizgisine kadar doldur`, `fill ${cupEn} to the ${ml.en} line`);
   });
   const join = (xs: string[], and: string) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")}, ${and} ${xs[xs.length - 1]}` : xs[0]);
   const tr = join(parts.map((p) => p.tr), "sonra");
@@ -137,7 +142,7 @@ const TOOLS: Record<string, L> = {
   mixing: l("Karıştırma bardağı", "Mixing glass"),
   spoon: l("Bar kaşığı", "Bar spoon"),
   julep: l("Julep süzgeci", "Julep strainer"),
-  jigger: l("Jigger (30/60 ml)", "Jigger (30/60 ml)"),
+  jigger: l("Jigger (30/60 ml · 1/2 oz)", "Jigger (30/60 ml · 1/2 oz)"),
   blender: l("Blender", "Blender"),
   swizzle: l("Swizzle çubuğu", "Swizzle stick"),
   kettle: l("Su ısıtıcısı", "Kettle"),

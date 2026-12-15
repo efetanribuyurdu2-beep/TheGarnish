@@ -1,4 +1,5 @@
 import type { L, Lang } from "@/core/types";
+import { inUnit, type Unit } from "@/lib/units";
 
 const dict = {
   brand: { tr: "GARNISH", en: "GARNISH" },
@@ -42,7 +43,7 @@ const dict = {
   atelierSub: { tr: "Kendi imza kokteylini tasarla. Altın terazi dengeyi anlık ölçer.", en: "Design your own signature cocktail. The golden scale measures balance live." },
   lineageSub: { tr: "Her kokteyl altı ana aileden birine aittir. Kökleri, dalları ve senin eklediklerini keşfet.", en: "Every cocktail belongs to one of six families. Explore the roots, branches and your own additions." },
   conciergeSub: { tr: "Ortamı ve damak zevkini söyle, sana özel bir kadeh önerelim.", en: "Tell us the setting and your palate; we'll pour something just for you." },
-  barSub: { tr: "Evindeki şişeleri işaretle; neler yapabileceğini gösterelim.", en: "Tick the bottles you own; we'll show you what you can make." },
+  barSub: { tr: "Evindeki şişeleri işaretle: ne yapabileceğini, sıradaki şişeyi ve alışveriş listeni gösterelim.", en: "Tick the bottles you own: we'll show you what you can make, your next bottle and your shopping list." },
   glassSub: { tr: "Lüks barları evden ayıran detaylar: kristal, buz ve garnitür sanatı.", en: "The details that separate great bars from home: crystal, ice and the art of the garnish." },
   collectionSub: { tr: "Kaydettiğin ve yarattığın kokteyller, kişisel menün olarak.", en: "The cocktails you saved and created, as your personal menu." },
   all: { tr: "Tümü", en: "All" },
@@ -126,10 +127,6 @@ const dict = {
   pour: { tr: "Kadehimi doldur", en: "Pour for me" },
   recommendations: { tr: "Sizin için seçtiklerimiz", en: "Our selection for you" },
   // bar
-  canMake: { tr: "Şu an yapabileceklerin", en: "You can make now" },
-  oneMissing: { tr: "Sadece bir malzeme eksik", en: "Just one ingredient away" },
-  missing: { tr: "Eksik", en: "Missing" },
-  nothingYet: { tr: "Henüz bir şey yok. Şişelerini işaretle.", en: "Nothing yet. Tick your bottles." },
   clear: { tr: "Temizle", en: "Clear" },
   // collection
   favourites: { tr: "Kaydedilenler", en: "Saved" },
@@ -455,12 +452,17 @@ export const ICE_LABEL: Record<string, { tr: string; en: string }> = {
  * Turkish uppercase would otherwise turn its i into İ ("MARTİNİ"). */
 export const nameLang = (l: L): "en" | undefined => (l.tr === l.en ? "en" : undefined);
 
-export function formatAmount(ml: number, lang: Lang, top?: boolean, ingCategory?: string) {
-  if (ml === 0) return lang === "tr" ? "bir avuç" : "a handful";
+/**
+ * A recipe line's amount: "22.5 ml" (or "¾ oz", "2.25 cl" in the visitor's unit), "2 dashes",
+ * "a handful", "top 60 ml". `servings` scales it (the drink page's "how many"): dashes and
+ * handfuls are counted, never measured.
+ */
+export function formatAmount(ml: number, lang: Lang, top?: boolean, ingCategory?: string, unit: Unit = "ml", servings = 1) {
+  if (ml === 0) return servings > 1 ? (lang === "tr" ? `${servings} avuç` : `${servings} handfuls`) : lang === "tr" ? "bir avuç" : "a handful";
   if (ingCategory === "bitters" || (ml <= 3 && ingCategory !== "citrus")) {
-    const d = Math.round(ml);
+    const d = Math.max(1, Math.round(ml * servings));
     return lang === "tr" ? `${d} dash` : `${d} dash${d > 1 ? "es" : ""}`;
   }
-  const s = `${Number.isInteger(ml) ? ml : ml.toFixed(1)} ml`;
+  const s = inUnit(ml * servings, unit, lang);
   return top ? (lang === "tr" ? `${s} (üzerine)` : `top ${s}`) : s;
 }

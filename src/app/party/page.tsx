@@ -12,6 +12,7 @@ import { batchFor, DEFAULT_PARTY, drinksFor, garnishesFor, iceFor, MAX_DRINKS, s
 import { usePrefs } from "@/lib/prefs";
 import type { Cocktail, L, Lang, WorldId } from "@/core/types";
 import { formatAmount, GLASS_LABEL, isHot, nameLang } from "@/lib/ui";
+import { addToList } from "@/lib/bar";
 import { useHydrated } from "@/lib/useHydrated";
 import { SEASONS } from "@/lib/seasons";
 import { useSeason } from "@/lib/useSeason";
@@ -62,6 +63,8 @@ const T = {
   pour: l("Her kadehe {ml} ml karışım", "{ml} ml of the batch per glass"),
   litres: l("toplam {l} l · {b} × 1 l şişe", "{l} l in all · {b} × 1 l bottles"),
   shop: l("Alışveriş listesi", "Shopping list"),
+  toBarList: l("Barım'ın listesine ekle", "Add to My Bar's list"),
+  onBarList: l("Barım'ın listesinde", "On My Bar's list"),
   shopSub: l("%10 payla. Barında işaretli olanlar en altta.", "With a 10% margin. What your bar already holds is at the bottom."),
   have: l("Barında var", "In your bar"),
   ice: l("Buz", "Ice"),
@@ -110,7 +113,7 @@ function stepper(value: number, set: (n: number) => void, min: number, max: numb
 const litres = (ml: number) => (Math.round(ml / 100) / 10).toLocaleString("tr-TR");
 
 export default function PartyPage() {
-  const { pick, lang, world, creations, favourites, bar, zero, set, party: saved } = usePrefs();
+  const { pick, lang, world, creations, favourites, bar, zero, set, party: saved, shopping } = usePrefs();
   const hydrated = useHydrated();
   const plan: PartyPlan = saved ?? DEFAULT_PARTY;
   const p = (x: L, vars?: Record<string, string | number>) => {
@@ -299,6 +302,16 @@ export default function PartyPage() {
               <div className="row-gap">
                 <button className="btn" onClick={copy}>{copied ? "✓ " + p(T.copied) : p(T.copy)}</button>
                 {hydrated && "share" in navigator && <button className="btn ghost" onClick={send}>{p(T.send)}</button>}
+                {/* Barım 2.0: what is not on the shelf goes onto My Bar's list too */}
+                {(() => {
+                  const missing = toBuy.filter((s) => !owned.has(s.ing.id)).map((s) => s.ing.id);
+                  if (!missing.length) return null;
+                  return missing.every((id) => shopping.includes(id)) ? (
+                    <Link className="btn ghost" href="/bar#liste">{p(T.onBarList)} ✓</Link>
+                  ) : (
+                    <button className="btn ghost" onClick={() => set({ shopping: addToList(shopping, missing, bar) })}>{p(T.toBarList)}</button>
+                  );
+                })()}
               </div>
             </div>
           </section>
@@ -327,7 +340,8 @@ const ROLE_ORDER: Role[] = ["batch", "fresh", "serve", "top"];
 
 function BatchCard({ b, lang, p }: { b: Batch; lang: Lang; p: (x: L, v?: Record<string, string | number>) => string }) {
   const name = b.c.name[lang];
-  const amount = (ml: number, cat: string) => formatAmount(Math.round(ml * 2) / 2, lang, false, cat);
+  const { unit } = usePrefs();
+  const amount = (ml: number, cat: string) => formatAmount(Math.round(ml * 2) / 2, lang, false, cat, unit);
   const rows = (role: Role) => b.lines.filter((x) => x.role === role);
   return (
     <article className="family pt-batch">

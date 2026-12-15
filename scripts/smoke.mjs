@@ -7,6 +7,7 @@
 //  - a visitor on another day than the server (UTC+14, UTC-11): no hydration error, the season kept
 //  - Guided Making ("Yap"): opens over the drink, every step fits the screen, back closes it
 //  - the Mastery Path: a lesson's drink made and written down is stamped
+//  - My Bar 2.0: the next bottle onto the list, bought onto the shelf; a recipe in oz, kept after a reload
 //  - the Palate Journal: an entry written on a drink page shows there and in /defter
 //  - how smoothly each world transition runs (frames per second, worst frame)
 //
@@ -212,6 +213,51 @@ for (const world of QUICK ? ["jazz"] : ["jazz", "boreal"]) {
   const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (wide > 1) report(world, "/ustalik (stamped)", 390, "overflow", `${wide}px wider than the screen`);
   for (const e of errs) report(world, "mastery", 390, "console", e.slice(0, 200));
+  await ctx.close();
+}
+
+// My Bar 2.0 (roadmap 1.6): with a shelf, the next bottles show; one goes onto the shopping list and,
+// bought, onto the shelf. A drink page read in ounces stays in ounces after a reload (the cookie
+// carries the unit, so the server draws it: no hydration error), and "3 glasses" triples the pours.
+for (const world of QUICK ? ["riviera"] : ["riviera", "tiki"]) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+  p.on("pageerror", (e) => errs.push(String(e)));
+  await p.goto(BASE + "/");
+  await setPrefs(p, world);
+  const shelf = ["lemon", "lime", "simple", "soda", "egg-white", "gin", "campari", "sweet-vermouth", "bourbon"];
+  await p.evaluate((b) => {
+    const v = JSON.parse(localStorage.getItem("garnish:prefs:v1"));
+    localStorage.setItem("garnish:prefs:v1", JSON.stringify({ ...v, bar: b, shopping: [] }));
+  }, shelf);
+  await p.goto(`${BASE}/bar`, { waitUntil: "networkidle" });
+  const picks = await p.locator(".mb-pick").count();
+  if (picks < 1) report(world, "/bar", 390, "bar", "no next bottle for a shelf of nine");
+  else {
+    await p.locator(".mb-pick").first().locator(".mb-pick-actions button.btn:not(.ghost)").click();
+    const listed = await p.locator(".mb-lines li").count();
+    if (listed !== 1) report(world, "/bar", 390, "bar", `${listed} lines on the list after one "Listeye ekle"`);
+    else {
+      await p.locator(".mb-lines li .chip").click();
+      const after = await p.locator(".mb-lines li").count();
+      const bottles = await p.locator(".mb-stats .stat b").first().textContent();
+      if (after !== 0 || bottles?.trim() !== String(shelf.length + 1)) report(world, "/bar", 390, "bar", `"Aldım" left ${after} lines and ${bottles} on the shelf`);
+    }
+  }
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (wide > 1) report(world, "/bar (a shelf)", 390, "overflow", `${wide}px wider than the screen`);
+  await p.goto(`${BASE}/cocktails/negroni`, { waitUntil: "networkidle" });
+  await p.locator(".recipe-tools .unit-switch button", { hasText: "oz" }).click();
+  const amount = () => p.locator(".recipe li span:last-child").first().textContent();
+  if (!(await amount())?.includes("oz")) report(world, "/cocktails/negroni", 390, "bar", `oz chosen, the pour reads "${await amount()}"`);
+  await p.reload({ waitUntil: "networkidle" });
+  if ((await amount())?.trim() !== "1 oz") report(world, "/cocktails/negroni", 390, "bar", `after a reload the pour reads "${await amount()}", 1 oz expected`);
+  await p.locator(".servings button").last().click();
+  await p.locator(".servings button").last().click();
+  if ((await amount())?.trim() !== "3 oz") report(world, "/cocktails/negroni", 390, "bar", `3 glasses read "${await amount()}", 3 oz expected`);
+  for (const e of errs) report(world, "my bar", 390, "console", e.slice(0, 200));
   await ctx.close();
 }
 

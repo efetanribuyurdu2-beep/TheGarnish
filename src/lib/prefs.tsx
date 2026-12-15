@@ -10,6 +10,8 @@ import { badgeKey, seasonById } from "@/lib/seasons";
 import { COOKIE, cookieLine, encodeShown, type Shown } from "@/lib/prefsCookie";
 import { cleanJournal, upsertEntry, type JournalEntry } from "@/lib/palate";
 import { cleanMastery, stampFor, type Mastery, type NewStamp } from "@/lib/mastery";
+import { isUnit, type Unit } from "@/lib/units";
+import { cleanShopping } from "@/lib/bar";
 
 interface Prefs {
   world: WorldId | null;
@@ -29,12 +31,14 @@ interface Prefs {
   advent: Record<string, number[]>; // the New Year calendar's opened doors, by the year it counts down to: "2027" -> [1, 2, 5]
   journal: JournalEntry[]; // the Palate Journal: drinks made or had, newest first (src/lib/palate.ts)
   mastery: Mastery; // the Mastery Path's stamps: lesson drink -> the day it was made (src/lib/mastery.ts)
+  unit: Unit; // how recipes are measured: ml, oz or cl (in the cookie too: the server draws in it)
+  shopping: string[]; // My Bar's shopping list: ingredient ids, in the order they were added (src/lib/bar.ts)
 }
 
 export type StampKind = "arrival" | "tasting" | "master";
 export const STAMP_KINDS: StampKind[] = ["arrival", "tasting", "master"];
 
-const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {}, badges: {}, advent: {}, journal: [], mastery: {} };
+const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {}, badges: {}, advent: {}, journal: [], mastery: {}, unit: "ml", shopping: [] };
 const KEY = "garnish:prefs:v1";
 
 interface Ctx extends Prefs {
@@ -83,7 +87,7 @@ function load(first: Prefs): Prefs {
     if (!raw) return first;
     const saved = JSON.parse(raw);
     const journal = cleanJournal(saved?.journal);
-    return { ...DEFAULTS, ...saved, journal, mastery: cleanMastery(saved?.mastery, journal) };
+    return { ...DEFAULTS, ...saved, journal, mastery: cleanMastery(saved?.mastery, journal), unit: isUnit(saved?.unit) ? saved.unit : "ml", shopping: cleanShopping(saved?.shopping) };
   } catch {
     return first;
   }
@@ -121,7 +125,7 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
     html.dataset.palette = prefs.palette;
     html.lang = prefs.lang;
     // the server draws the next page in this world and language
-    const shown: Shown = { world: prefs.world, palette: prefs.palette, lang: prefs.lang, zero: prefs.zero };
+    const shown: Shown = { world: prefs.world, palette: prefs.palette, lang: prefs.lang, zero: prefs.zero, unit: prefs.unit };
     if (!document.cookie.split("; ").includes(`${COOKIE}=${encodeShown(shown)}`)) document.cookie = cookieLine(shown);
   }, [prefs, ready]);
 
