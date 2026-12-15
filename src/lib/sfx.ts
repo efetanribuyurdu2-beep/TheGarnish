@@ -307,3 +307,145 @@ export function playDoorChime() {
     /* no audio */
   }
 }
+
+// ─────────────────────────────────────────── Guided Making (roadmap 1.3): the timer's sounds
+
+/** One note on each world's instrument, for the timer's last seconds and its start. */
+const NOTE: Record<WorldId, (f: number, t: number, v: number) => void> = {
+  maison: (f, t, v) => bell(f, t, v, 1.1),
+  anatolia: (f, t, v) => pluck(f / 2, t, v * 1.4, 0.7),
+  cosmos: (f, t, v) => tone("sine", f, t, 0.01, v, 0.6, { glide: f * 1.5 }),
+  jazz: (f, t, v) => tone("triangle", f / 2, t, 0.006, v * 1.3, 0.9, { lp: 2600 }),
+  sakura: (f, t, v) => pluck(f, t, v * 1.2, 1.2),
+  alchemist: (f, t, v) => bell(f / 2, t, v, 1.6),
+  tiki: (f, t, v) => drum(f / 6, t, v * 4, v),
+  boreal: (f, t, v) => bell(f * 2, t, v * 0.8, 1.4),
+  riviera: (f, t, v) => [0, 0.06, 0.12].forEach((d) => pluck(f, t + d, v * 0.9, 0.35)),
+};
+
+/** The end of the timer: a short phrase in each world's voice. */
+const DONE: Record<WorldId, (t: number) => void> = {
+  maison(t) {
+    [79, 83, 86, 91].forEach((m, i) => bell(mtof(m), t + i * 0.08, 0.045, 1.4));
+  },
+  anatolia(t) {
+    drum(80, t, 0.45);
+    drum(180, t + 0.22, 0.2, 0.12);
+    drum(180, t + 0.34, 0.2, 0.12);
+    drum(80, t + 0.5, 0.45);
+    bell(mtof(93), t + 0.5, 0.02, 0.8);
+  },
+  cosmos(t) {
+    [76, 83, 88].forEach((m, i) => tone("sine", mtof(m), t + i * 0.1, 0.01, 0.05, 0.9, { glide: mtof(m + 12) }));
+  },
+  jazz(t) {
+    [62, 65, 69, 72, 76].forEach((m) => tone("triangle", mtof(m), t, 0.008, 0.04, 1.4, { lp: 3000 }));
+    noise(t, 0.002, 0.04, 0.25, "highpass", 6000);
+  },
+  sakura(t) {
+    bell(mtof(96), t, 0.04, 1.8);
+    [69, 72, 76].forEach((m, i) => pluck(mtof(m), t + 0.12 + i * 0.12, 0.06, 1.1));
+  },
+  alchemist(t) {
+    bell(mtof(48), t, 0.09, 2.4);
+    [0, 0.12, 0.2].forEach((d) => tone("sine", rand(500, 900), t + 0.3 + d, 0.005, 0.03, 0.12, { glide: rand(1200, 1800) }));
+  },
+  tiki(t) {
+    drum(110, t, 0.5);
+    drum(165, t + 0.15, 0.4);
+    [67, 71, 74, 79].forEach((m, i) => pluck(mtof(m), t + 0.32 + i * 0.03, 0.05, 0.8));
+  },
+  boreal(t) {
+    [96, 100, 103, 108].forEach((m, i) => bell(mtof(m), t + i * 0.07 + rand(0, 0.02), 0.03, 1.6));
+  },
+  riviera(t) {
+    for (let i = 0; i < 8; i++) pluck(mtof(i < 4 ? 76 : 79), t + i * 0.06, 0.045, 0.25);
+    pluck(mtof(64), t + 0.48, 0.07, 1.2);
+  },
+};
+
+/** A tick in the timer's last seconds (`left` 3, 2, 1) and a note when it starts. Call from a tap or a running timer. */
+export function playGuideTick(world: WorldId, left: number) {
+  try {
+    const c = ensure();
+    if (!c) return;
+    unlockAudio(c);
+    const t = c.currentTime + 0.01;
+    const g = c.createGain();
+    g.gain.value = LEVEL[world];
+    g.connect(room!);
+    bus = g;
+    NOTE[world](mtof(left > 3 ? 76 : 79 + (3 - left) * 2), t, left > 3 ? 0.05 : 0.035);
+    bus = null;
+  } catch {
+    /* no audio */
+  }
+}
+
+/** The timer has run out. */
+export function playGuideDone(world: WorldId) {
+  try {
+    const c = ensure();
+    if (!c) return;
+    unlockAudio(c);
+    const g = c.createGain();
+    g.gain.value = LEVEL[world];
+    g.connect(room!);
+    bus = g;
+    DONE[world](c.currentTime + 0.02);
+    bus = null;
+  } catch {
+    /* no audio */
+  }
+}
+
+/**
+ * The sound of the work while the timer runs: ice rattling in a shaker, a spoon turning in a
+ * mixing glass, a blender's hum, a swizzle stick's clatter, a simmer. Scheduled for `seconds`;
+ * the function it returns stops it at once (pause, next step, closing).
+ */
+export function playWork(method: string, seconds: number): () => void {
+  try {
+    const c = ensure();
+    if (!c) return () => {};
+    unlockAudio(c);
+    const g = c.createGain();
+    g.gain.value = 0.8;
+    g.connect(room!);
+    bus = g;
+    const t0 = c.currentTime + 0.03;
+    const end = t0 + seconds;
+    if (method === "shake" || method === "dryshake") {
+      // a shake is a back-and-forth: ice hits one end, then the other, ~3 times a second
+      const dry = method === "dryshake";
+      for (let t = t0, k = 0; t < end; t += rand(0.15, 0.18), k++) {
+        const v = dry ? 0.05 : 0.11;
+        noise(t, 0.002, v, dry ? 0.12 : 0.07, dry ? "lowpass" : "bandpass", dry ? 700 : k % 2 ? 2600 : 3400, { q: 0.9 });
+        if (!dry) for (let i = 0; i < 3; i++) tone("sine", rand(2400, 4200), t + rand(0, 0.03), 0.001, 0.012, 0.05);
+      }
+    } else if (method === "stir") {
+      // the spoon goes round about twice a second; now and then a cube touches the glass
+      noise(t0, 1, 0.025, seconds, "bandpass", 900, { q: 0.5 });
+      for (let t = t0 + 0.3; t < end; t += rand(0.45, 0.7)) bell(rand(2800, 3600), t, 0.008, 0.25);
+    } else if (method === "blend") {
+      tone("sawtooth", 95, t0, 0.4, 0.03, seconds, { lp: 900 });
+      noise(t0, 0.4, 0.04, seconds, "bandpass", 1500, { q: 0.6 });
+    } else if (method === "swizzle") {
+      for (let t = t0; t < end; t += rand(0.06, 0.09)) noise(t, 0.001, 0.05, 0.04, "bandpass", rand(2500, 4500), { q: 2 });
+    } else if (method === "heat") {
+      for (let t = t0 + 1; t < end; t += rand(0.2, 0.9)) noise(t, 0.003, 0.012, 0.05, "bandpass", rand(600, 1400), { q: 3 });
+    }
+    bus = null;
+    return () => {
+      try {
+        g.gain.cancelScheduledValues(c.currentTime);
+        g.gain.setTargetAtTime(0, c.currentTime, 0.04);
+        setTimeout(() => g.disconnect(), 400);
+      } catch {
+        /* already gone */
+      }
+    };
+  } catch {
+    return () => {};
+  }
+}

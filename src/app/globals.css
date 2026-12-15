@@ -3921,9 +3921,6 @@ body.sheet-open { overflow: hidden; }
 .make-btn span { transition: transform 0.25s; }
 .make-btn:hover span { transform: translateX(3px); }
 .make { scroll-margin-top: calc(84px + var(--safe-top)); border-radius: var(--radius); }
-.make.lit { animation: make-lit 1.6s ease-out; }
-@keyframes make-lit { 0% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 16%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; background: transparent; } }
-@media (prefers-reduced-motion: reduce) { .make.lit { animation: none; } }
 .detail-taste { display: none; }
 @media (max-width: 860px) {
   .detail h1 { font-size: clamp(1.9rem, 7.6vw, 2.6rem); }
@@ -4574,3 +4571,160 @@ html[data-season="yilbasi"] .cocktail-card:has(.badge.season) {
 .ny-fw { align-items: end; padding-bottom: calc(10vh + var(--safe-bottom, 0px)); }
 .ny-fw-card { width: min(460px, 100%); padding: 24px 22px 20px; }
 .ny-fw-card .ny-year { font-size: clamp(2.6rem, 9vw, 3.8rem); }
+
+/* ─────────────────────────────── GUIDED MAKING (roadmap 1.3)
+   "Yap" opens the recipe one step per screen (src/components/GuidedMaking.tsx): the world's wall,
+   its band along the top, the display face large; the timer ring and the jigger drawn in the
+   world's tokens only, so every world gets its own guide without a rule of its own. */
+.guide {
+  position: fixed; inset: 0; z-index: 110;
+  display: grid; grid-template-rows: auto auto 1fr auto;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 82%, transparent), var(--bg) 70%), var(--wall, none) repeat 0 0 / auto, var(--bg);
+  color: var(--ink);
+  outline: none;
+  animation: guide-in 0.35s ease both;
+}
+.guide::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(12px + var(--safe-top, 0px));
+  background: var(--band) repeat-x left bottom / auto 12px;
+  pointer-events: none;
+}
+@keyframes guide-in { from { opacity: 0; transform: translateY(14px); } }
+.guide-top {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px;
+  padding: calc(22px + var(--safe-top, 0px)) 18px 6px 22px;
+  max-width: 860px; width: 100%; margin: 0 auto;
+}
+.guide-name {
+  font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-spacing); text-transform: var(--display-case);
+  font-size: 1.05rem; color: var(--accent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.guide-count { font-size: var(--fs-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+.guide-close {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  background: none; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); cursor: pointer;
+}
+.guide-close:hover { border-color: var(--accent); color: var(--accent); }
+.guide-progress { display: flex; gap: 4px; list-style: none; margin: 0 auto; padding: 0 22px; max-width: 860px; width: 100%; }
+.guide-progress li { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 16%, transparent); transition: background 0.3s; }
+.guide-progress li.done { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.guide-progress li.now { background: var(--accent); }
+
+.guide-stage {
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+  padding: clamp(18px, 4vh, 44px) 22px 24px;
+  width: 100%; max-width: 760px; margin: 0 auto;
+  animation: guide-step 0.32s cubic-bezier(0.2, 0.75, 0.15, 1) both;
+}
+@keyframes guide-step { from { opacity: 0; transform: translateX(22px); } }
+.guide-stage .eyebrow { margin: 0; }
+.guide-stage h2 {
+  margin: 0; max-width: 18ch;
+  font-size: clamp(2.2rem, 9vw, 4rem); line-height: 1.04;
+  overflow-wrap: anywhere;
+}
+.guide-cheers { color: var(--accent); }
+.guide-amount {
+  margin: 0; font-family: var(--font-prose, var(--font-display));
+  font-size: clamp(1.8rem, 7vw, 2.6rem); color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1;
+}
+.guide-text { margin: 0; max-width: 32em; font-size: clamp(1.05rem, 3.6vw, 1.3rem); line-height: 1.5; }
+.guide-note { margin: 0; max-width: 32em; font-family: var(--font-prose, var(--font-display)); font-style: italic; font-size: 1.05rem; color: var(--muted); }
+.guide-label { margin: 10px 0 0; font-size: var(--fs-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.guide-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.guide-tools li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: var(--fs-small); }
+.guide-art { width: 150px; }
+.guide-art.big { width: 190px; }
+.guide-art.small { width: 110px; }
+.guide-art svg { width: 100%; height: auto; display: block; }
+.guide-pic { width: min(150px, 40vw); height: auto; }
+.guide-pic .p-line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; opacity: 0.8; }
+.guide-pic .p-line.thin { stroke-width: 0.8; opacity: 0.5; }
+.guide-pic .p-label { fill: color-mix(in srgb, var(--ink) 80%, transparent); }
+.guide-pic .p-stream { fill: none; stroke-width: 4; stroke-linecap: round; opacity: 0.8; }
+.guide-pic .p-bubble { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.6; }
+.guide-pic .ice-cube, .guide-pic .ice-shard { fill: color-mix(in srgb, var(--ink) 14%, transparent); stroke: color-mix(in srgb, var(--ink) 70%, transparent); stroke-width: 1.4; stroke-linejoin: round; }
+.guide-pic .ice-shine { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: 0.6; }
+
+/* the servings stepper */
+.guide-servings { display: flex; align-items: center; gap: 22px; margin: 6px 0 4px; }
+.guide-step-btn {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 1px solid var(--accent); background: none; color: var(--accent);
+  font-size: 1.8rem; line-height: 1; cursor: pointer;
+}
+.guide-step-btn:disabled { opacity: 0.35; cursor: default; }
+.guide-n { display: grid; justify-items: center; min-width: 3.2ch; }
+.guide-n b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 3.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.guide-n small { font-size: var(--fs-small); color: var(--muted); }
+
+/* the jigger: steel lines in the world's ink, the liquid in the bottle's colour */
+.guide-jiggers { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.guide-jigger { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.guide-jigger svg { width: min(150px, 38vw); height: auto; overflow: visible; }
+.guide-jiggers > :only-child svg { width: min(190px, 48vw); }
+.guide-jigger figcaption { font-size: var(--fs-small); color: var(--muted); }
+.guide-jigger figcaption b { color: var(--accent); font-weight: 600; }
+.guide-jigger .j-cup { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: none; }
+.guide-jigger .j-cup.other { fill: color-mix(in srgb, var(--ink) 5%, transparent); stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.4; stroke-linejoin: round; }
+.guide-jigger .j-liquid { opacity: 0.9; }
+.guide-jigger .j-surface { opacity: 1; stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 0.6; }
+.guide-jigger .j-wall { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.guide-jigger .j-rim { fill: none; stroke: var(--ink); stroke-width: 2; }
+.guide-jigger .j-rim.other { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.4; }
+.guide-jigger .j-shine { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; opacity: 0.16; }
+.guide-jigger .j-mark { stroke: var(--ink); stroke-width: 1.2; opacity: 0.55; }
+.guide-jigger .j-waist { fill: color-mix(in srgb, var(--ink) 60%, var(--bg)); }
+.guide-jigger .j-lead { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.guide-jigger .j-ml { fill: var(--accent); font-size: 15px; font-weight: 600; font-family: var(--font-body); }
+
+/* the timer */
+.guide-timer { display: grid; justify-items: center; gap: 14px; margin: 4px 0; }
+.guide-timer svg { grid-area: 1 / 1; width: min(300px, 62vw, 32vh); height: auto; aspect-ratio: 1; }
+.guide-timer .t-track { fill: none; stroke: color-mix(in srgb, var(--ink) 12%, transparent); stroke-width: 10; }
+.guide-timer .t-ring { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.1s linear; }
+.guide-timer .t-tick { stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 1.4; }
+.guide-timer.done .t-ring { stroke: var(--accent2); }
+.guide-timer .t-face { grid-area: 1 / 1; align-self: center; display: grid; justify-items: center; gap: 2px; }
+.guide-timer .t-face small { font-size: var(--fs-small); color: var(--muted); }
+.guide-timer .t-face b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(3rem, 15vw, 4.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.guide-timer.on .t-face b { color: var(--accent); }
+.guide-timer .t-btn { min-width: 10em; justify-content: center; }
+.guide-jug { width: min(230px, 56vw); overflow: visible; }
+.guide-jug .jug-n { fill: var(--muted); font-size: 12px; font-family: var(--font-body); }
+.guide-jug .j-lead { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.guide-jug .j-ml { fill: var(--accent); font-size: 15px; font-weight: 600; font-family: var(--font-body); }
+
+.guide-list { list-style: none; margin: 0; padding: 0; width: min(420px, 100%); }
+.guide-list li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 1.05rem; text-align: start; }
+.guide-list b { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.guide-again { margin-top: 8px; }
+.guide-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+
+.guide-foot {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  padding: 12px 18px calc(14px + var(--safe-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  max-width: 860px; width: 100%; margin: 0 auto;
+}
+.guide-prev:disabled { visibility: hidden; }
+.guide-next { min-width: 8.5em; justify-content: center; }
+.guide-awake { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-tiny); color: var(--muted); text-align: center; }
+@media (max-width: 420px) {
+  .guide-foot { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .guide-awake span, .guide-awake.hint-only { display: none; }
+  .guide-awake.hint-only { display: none; }
+}
+@media (max-height: 640px) {
+  .guide-art, .guide-art.big { width: 110px; }
+  .guide-art.small { width: 84px; }
+  .guide-jiggers > :only-child svg { width: min(150px, 40vw); }
+  .guide-timer svg { width: min(180px, 50vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide, .guide-stage { animation: none; }
+  .guide-timer .t-ring { transition: none; }
+}

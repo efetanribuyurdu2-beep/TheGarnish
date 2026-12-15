@@ -5,6 +5,7 @@
 //  - a header wider than its row (the back button, logo and signs must fit at 390px)
 //  - the back button: back after an in-site visit, up to the parent page after an outside link
 //  - a visitor on another day than the server (UTC+14, UTC-11): no hydration error, the season kept
+//  - Guided Making ("Yap"): opens over the drink, every step fits the screen, back closes it
 //  - how smoothly each world transition runs (frames per second, worst frame)
 //
 // Usage: npm run build && npx next start -p 3100   (in another terminal)
@@ -111,6 +112,44 @@ for (const vp of VIEWPORTS) {
   const tabs = await p.locator(".tabbar .tab").count();
   const on = await p.locator(".tabbar .tab.on").getAttribute("href");
   if (tabs !== 5 || on !== "/atelier") report("anatolia", "/atelier", 390, "tabbar", `${tabs} tabs, marked ${on}`);
+  await ctx.close();
+}
+
+// Guided Making (roadmap 1.3): "Yap" opens the steps over the drink page; every step fits the screen
+// at 390 px (nothing wider, the buttons on screen), the servings change the steps, back closes it.
+for (const world of QUICK ? ["maison", "tiki"] : WORLDS) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+  p.on("pageerror", (e) => errs.push(String(e)));
+  await p.goto(BASE + "/");
+  await setPrefs(p, world);
+  const drink = { maison: "whiskey-sour", anatolia: "mojito", tiki: "pina-colada", sakura: "sicak-sarap" }[world] ?? "negroni";
+  await p.goto(`${BASE}/cocktails/${drink}`, { waitUntil: "networkidle" });
+  await p.locator(".make-btn").click();
+  const opened = await p.locator(".guide").waitFor({ timeout: 5000 }).then(() => true, () => false);
+  if (!opened) report(world, `guide ${drink}`, 390, "guide", "did not open");
+  else {
+    const one = await p.locator(".guide-progress li").count();
+    await p.locator(".guide-step-btn").last().click();
+    await p.locator(".guide-step-btn").last().click();
+    const three = await p.locator(".guide-progress li").count();
+    if (three < one) report(world, `guide ${drink}`, 390, "guide", `3 servings have ${three} steps, 1 has ${one}`);
+    for (let i = 0; i < three; i++) {
+      const out = await p.evaluate(() => {
+        const next = document.querySelector(".guide-foot .btn:last-child")?.getBoundingClientRect();
+        return { wide: document.documentElement.scrollWidth - innerWidth, stage: document.querySelector(".guide-stage").scrollWidth - document.querySelector(".guide-stage").clientWidth, off: !next || next.bottom > innerHeight || next.right > innerWidth };
+      });
+      if (out.wide > 1 || out.stage > 1) report(world, `guide ${drink} step ${i + 1}`, 390, "overflow", `${Math.max(out.wide, out.stage)}px wider`);
+      if (out.off) report(world, `guide ${drink} step ${i + 1}`, 390, "guide", "the next button is off the screen");
+      if (i < three - 1) await p.keyboard.press("ArrowRight");
+    }
+    await p.goBack();
+    if (await p.locator(".guide").count()) report(world, `guide ${drink}`, 390, "guide", "back did not close it");
+    if (!p.url().endsWith(`/cocktails/${drink}`)) report(world, `guide ${drink}`, 390, "guide", `back left the page for ${p.url()}`);
+  }
+  for (const e of errs) report(world, `guide ${drink}`, 390, "console", e.slice(0, 200));
   await ctx.close();
 }
 
