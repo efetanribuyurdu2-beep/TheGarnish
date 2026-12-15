@@ -28,7 +28,7 @@ export function tabOf(path: string): TabId {
   if (["/cocktails", "/r", "/book", "/lineage", "/season", "/takvim"].some((r) => under(path, r))) return "recipes";
   if (under(path, "/atelier")) return "atelier";
   if (["/bar", "/party"].some((r) => under(path, r))) return "bar";
-  if (["/defter", "/collection", "/passport"].some((r) => under(path, r))) return "journal";
+  if (["/defter", "/collection", "/ustalik"].some((r) => under(path, r))) return "journal";
   return "discover";
 }
 

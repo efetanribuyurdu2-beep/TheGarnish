@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Echo } from "@/components/Echo";
 import { LogoMark } from "@/core/components/Logo";
-import { Ornament } from "@/components/Ornament";
 import { INK, PassportStamp } from "@/components/PassportStamp";
 import { WORLDS } from "@/core/data/worlds";
 import { SecretSeal } from "@/components/SecretSeal";
@@ -18,7 +16,12 @@ const ascii = (s: string) =>
     .replace(/[ÇĞİIÖŞÜ]/g, (c) => ({ Ç: "C", Ğ: "G", İ: "I", I: "I", Ö: "O", Ş: "S", Ü: "U" })[c] ?? c)
     .replace(/[^A-Z]+/g, "<");
 
-export default function PassportPage() {
+/**
+ * The passport of the worlds (before 1.5 its own page, /passport): cover, identity, a visa per
+ * world with its three stamps, the weekly secret's seals and the golden seal. Kept, whole, at the
+ * end of the Mastery Path (/ustalik#pasaport), so nothing a traveller collected is lost.
+ */
+export function PassportBook() {
   const { t, pick, lang, stamps, traveller, set, world, secrets } = usePrefs();
   const book = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
@@ -57,25 +60,15 @@ export default function PassportPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest?.("input")) return;
-      if (e.key === "ArrowRight") go(page + 1);
-      if (e.key === "ArrowLeft") go(page - 1);
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  });
+  // ← → turn the pages while the book has the focus
+  const key = (e: React.KeyboardEvent) => {
+    if ((e.target as HTMLElement)?.closest?.("input")) return;
+    if (e.key === "ArrowRight") go(page + 1);
+    if (e.key === "ArrowLeft") go(page - 1);
+  };
 
   return (
     <>
-      <header className="page-head">
-        <Ornament />
-        <h1>{t("passportTitle")}</h1>
-        <Echo text={t("passportTitle")} />
-        <p>{t("passportSub")}</p>
-      </header>
-
       <div className="pp-stats">
         <div className="stat"><b>{visited}/{WORLDS.length}</b><small>{t("worldsVisited")}</small></div>
         <div className="stat"><b>{earned}/{total}</b><small>{t("stampsCount")}</small></div>
@@ -91,7 +84,7 @@ export default function PassportPage() {
         <button className="btn ghost small" onClick={() => go(page + 1)} disabled={page >= pages - 1} aria-label={t("nextPage")}>→</button>
       </div>
 
-      <div className="pp-book" ref={book}>
+      <div className="pp-book" ref={book} tabIndex={0} onKeyDown={key} aria-label={t("passportTitle")}>
         {/* cover */}
         <section className="pp-page pp-cover">
           <span className="pp-cover-line">GARNISH</span>
@@ -137,7 +130,7 @@ export default function PassportPage() {
           <section key={w.id} className={`pp-page pp-visa wc-${w.id}`}>
             <header className="pp-head">
               <span>{t("visa")} · {String(i + 1).padStart(2, "0")}</span>
-              <span>{pick(w.bar)}</span>
+              <span lang={nameLang(w.bar)}>{pick(w.bar)}</span>
             </header>
             <i className="pp-band" aria-hidden />
             <h3 className="wc-name" lang="en" style={{ color: INK[w.id] }}>{pick(w.name)}</h3>

@@ -18,7 +18,7 @@ const BASE = process.env.BASE || "http://localhost:3100";
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const ALL_WORLDS = ["maison", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"];
 const WORLDS = arg("--world") ? [arg("--world")] : ALL_WORLDS;
-const ALL_PAGES = ["/", "/worlds", "/cocktails", "/cocktails?q=gin#all", "/cocktails/martini", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/bar", "/party", "/secret", "/season", "/takvim", "/glass-ice", "/passport", "/defter", "/collection", "/book"];
+const ALL_PAGES = ["/", "/worlds", "/cocktails", "/cocktails?q=gin#all", "/cocktails/martini", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/bar", "/party", "/secret", "/season", "/takvim", "/glass-ice", "/ustalik", "/defter", "/collection", "/book"];
 const PAGES = arg("--page") ? [arg("--page")] : ALL_PAGES;
 const VIEWPORTS = [{ width: 390, height: 844, phone: true }, { width: 1280, height: 860, phone: false }];
 

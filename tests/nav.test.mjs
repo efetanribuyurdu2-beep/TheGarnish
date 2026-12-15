@@ -19,7 +19,7 @@ test("every page belongs to a tab", () => {
     "/cocktails": "recipes", "/cocktails/negroni": "recipes", "/r/negroni.jazz.en": "recipes", "/book": "recipes", "/lineage": "recipes", "/season": "recipes",
     "/atelier": "atelier",
     "/bar": "bar", "/party": "bar",
-    "/defter": "journal", "/collection": "journal", "/passport": "journal",
+    "/defter": "journal", "/collection": "journal", "/ustalik": "journal",
   };
   for (const [path, tab] of Object.entries(cases)) assert.equal(tabOf(path), tab, path);
   assert.equal(tabOf("/barista"), "discover", "a prefix is not a section");

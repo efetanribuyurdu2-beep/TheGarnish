@@ -6,6 +6,7 @@
 //  - the back button: back after an in-site visit, up to the parent page after an outside link
 //  - a visitor on another day than the server (UTC+14, UTC-11): no hydration error, the season kept
 //  - Guided Making ("Yap"): opens over the drink, every step fits the screen, back closes it
+//  - the Mastery Path: a lesson's drink made and written down is stamped
 //  - the Palate Journal: an entry written on a drink page shows there and in /defter
 //  - how smoothly each world transition runs (frames per second, worst frame)
 //
@@ -22,8 +23,8 @@ const BASE = process.env.BASE || "http://localhost:3100";
 const QUICK = process.argv.includes("--quick");
 const WORLDS = ["maison", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"];
 const PAGES = QUICK
-  ? ["/", "/worlds", "/cocktails", "/cocktails/martini", "/atelier", "/passport", "/season", "/takvim", "/defter"]
-  : ["/", "/worlds", "/cocktails", "/cocktails/martini", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/bar", "/party", "/secret", "/season", "/takvim", "/offline", "/glass-ice", "/passport", "/defter", "/collection"];
+  ? ["/", "/worlds", "/cocktails", "/cocktails/martini", "/atelier", "/ustalik", "/season", "/takvim", "/defter"]
+  : ["/", "/worlds", "/cocktails", "/cocktails/martini", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/bar", "/party", "/secret", "/season", "/takvim", "/offline", "/glass-ice", "/ustalik", "/defter", "/collection"];
 const VIEWPORTS = QUICK ? [{ width: 1440, height: 900 }] : [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
 
 // English names that must never show a dotted İ: world names and cocktail names written with n("…")
@@ -170,7 +171,7 @@ for (const world of QUICK ? ["riviera"] : ["riviera", "sakura"]) {
     await p.locator(`.j-rate button:nth-child(${stars})`).click();
     await p.locator(".j-panel textarea").fill(`${drink}: bir dahakine daha soğuk`);
     await p.locator(".j-actions .btn:not(.ghost)").click();
-    const line = await p.locator(".j-line").waitFor({ timeout: 4000 }).then(() => true, () => false);
+    const line = await p.locator(".j-line:not(.mp-line)").waitFor({ timeout: 4000 }).then(() => true, () => false);
     if (!line) report(world, `/cocktails/${drink}`, 390, "journal", "no journal line after writing");
   }
   await p.goto(`${BASE}/defter`, { waitUntil: "networkidle" });
@@ -180,6 +181,37 @@ for (const world of QUICK ? ["riviera"] : ["riviera", "sakura"]) {
   const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if (wide > 1) report(world, "/defter (journal)", 390, "overflow", `${wide}px wider than the screen`);
   for (const e of errs) report(world, "journal", 390, "console", e.slice(0, 200));
+  await ctx.close();
+}
+
+// The Mastery Path (roadmap 1.5): a lesson's "Yap" opens the guide on the drink, "Deftere yaz" on
+// its last screen saves it as made, the stamp's toast shows, and the drink is stamped on /ustalik.
+for (const world of QUICK ? ["jazz"] : ["jazz", "boreal"]) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+  p.on("pageerror", (e) => errs.push(String(e)));
+  await p.goto(BASE + "/");
+  await setPrefs(p, world);
+  await p.goto(`${BASE}/ustalik`, { waitUntil: "networkidle" });
+  await p.locator("#ders-1 .mp-drink .btn").first().click();
+  const opened = await p.locator(".guide").waitFor({ timeout: 6000 }).then(() => true, () => false);
+  if (!opened) report(world, "/ustalik → Yap", 390, "mastery", "the guide did not open");
+  else {
+    const steps = await p.locator(".guide-progress li").count();
+    for (let i = 1; i < steps; i++) await p.keyboard.press("ArrowRight");
+    await p.locator(".guide-end .btn").first().click();
+    await p.locator(".j-actions .btn:not(.ghost)").click();
+    const toast = await p.locator(".mp-toast").waitFor({ timeout: 4000 }).then(() => true, () => false);
+    if (!toast) report(world, "/ustalik → Yap", 390, "mastery", "no stamp after saving the drink as made");
+  }
+  await p.goto(`${BASE}/ustalik`, { waitUntil: "networkidle" });
+  const got = await p.locator(".mp-drink.got").count();
+  if (got !== 1) report(world, "/ustalik", 390, "mastery", `${got} drinks stamped, 1 expected`);
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (wide > 1) report(world, "/ustalik (stamped)", 390, "overflow", `${wide}px wider than the screen`);
+  for (const e of errs) report(world, "mastery", 390, "console", e.slice(0, 200));
   await ctx.close();
 }
 

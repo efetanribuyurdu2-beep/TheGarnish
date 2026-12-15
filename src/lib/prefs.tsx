@@ -9,6 +9,7 @@ import { tr as translate, type UIKey } from "@/lib/ui";
 import { badgeKey, seasonById } from "@/lib/seasons";
 import { COOKIE, cookieLine, encodeShown, type Shown } from "@/lib/prefsCookie";
 import { cleanJournal, upsertEntry, type JournalEntry } from "@/lib/palate";
+import { cleanMastery, stampFor, type Mastery, type NewStamp } from "@/lib/mastery";
 
 interface Prefs {
   world: WorldId | null;
@@ -27,12 +28,13 @@ interface Prefs {
   badges: Record<string, string>; // season badges for the Journal: "yilbasi-2027" -> ISO date earned
   advent: Record<string, number[]>; // the New Year calendar's opened doors, by the year it counts down to: "2027" -> [1, 2, 5]
   journal: JournalEntry[]; // the Palate Journal: drinks made or had, newest first (src/lib/palate.ts)
+  mastery: Mastery; // the Mastery Path's stamps: lesson drink -> the day it was made (src/lib/mastery.ts)
 }
 
 export type StampKind = "arrival" | "tasting" | "master";
 export const STAMP_KINDS: StampKind[] = ["arrival", "tasting", "master"];
 
-const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {}, badges: {}, advent: {}, journal: [] };
+const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {}, badges: {}, advent: {}, journal: [], mastery: {} };
 const KEY = "garnish:prefs:v1";
 
 interface Ctx extends Prefs {
@@ -58,6 +60,7 @@ interface Ctx extends Prefs {
   /** Earn a season's badge (saving one of its drinks while it is on). */
   earnBadge: (key: string) => void;
   freshBadge: string | null; // the badge just earned (for the toast)
+  freshMastery: NewStamp | null; // the Mastery Path stamp just earned (for the toast)
   /** Write an entry in the Palate Journal, or rewrite the one with its id. */
   saveEntry: (e: JournalEntry) => void;
   /** Take an entry out of the journal (its photo is dropped by the caller). */
@@ -79,7 +82,8 @@ function load(first: Prefs): Prefs {
     const raw = localStorage.getItem(KEY);
     if (!raw) return first;
     const saved = JSON.parse(raw);
-    return { ...DEFAULTS, ...saved, journal: cleanJournal(saved?.journal) };
+    const journal = cleanJournal(saved?.journal);
+    return { ...DEFAULTS, ...saved, journal, mastery: cleanMastery(saved?.mastery, journal) };
   } catch {
     return first;
   }
@@ -178,7 +182,19 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
     setTimeout(() => setTransit(null), TRANSIT_IN + TRANSIT_OUT);
   }, []);
 
-  const saveEntry = useCallback((e: JournalEntry) => setPrefs((p) => ({ ...p, journal: upsertEntry(p.journal ?? [], e) })), []);
+  // a lesson drink written in the journal as made stamps the Mastery Path
+  const [freshMastery, setFreshMastery] = useState<NewStamp | null>(null);
+  const saveEntry = useCallback(
+    (e: JournalEntry) =>
+      setPrefs((p) => {
+        const journal = upsertEntry(p.journal ?? [], e);
+        const got = stampFor(p.mastery ?? {}, e);
+        if (!got) return { ...p, journal };
+        setTimeout(() => setFreshMastery(got), 0);
+        return { ...p, journal, mastery: { ...p.mastery, [e.drink]: e.date } };
+      }),
+    [],
+  );
   const removeEntry = useCallback((id: string) => setPrefs((p) => ({ ...p, journal: (p.journal ?? []).filter((x) => x.id !== id) })), []);
 
   const toggleFav = (id: string) => {
@@ -210,18 +226,20 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
         setFresh(null);
         setFreshSecret(null);
         setFreshBadge(null);
+        setFreshMastery(null);
       },
       sealSecret,
       freshSecret,
       earnBadge,
       freshBadge,
+      freshMastery,
       saveEntry,
       removeEntry,
       travel,
       transit,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [prefs, ready, gate, set, fresh, stamp, travel, transit, sealSecret, freshSecret, earnBadge, freshBadge, season, now],
+    [prefs, ready, gate, set, fresh, stamp, travel, transit, sealSecret, freshSecret, earnBadge, freshBadge, freshMastery, season, now],
   );
 
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;

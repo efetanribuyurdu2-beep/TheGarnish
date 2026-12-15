@@ -7,6 +7,8 @@
  * and each pour drawn on a 30/60 ml jigger. The steps come from src/lib/guide.ts (tested in Node).
  * Opened only by a tap, so nothing here is drawn on the server.
  */
+import { MW } from "@/components/Mastery";
+import { lessonOf } from "@/lib/mastery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GlassArt } from "@/components/GlassArt";
@@ -101,7 +103,7 @@ type A = ReturnType<typeof analyse>;
 
 /** The guide over the page. `c` is the drink as the visitor chose it (the 0% version if so). */
 export function GuidedMaking({ c, a, zero = false, onClose }: { c: Cocktail; a: A; zero?: boolean; onClose: () => void }) {
-  const { pick, lang, world, favourites, toggleFav, sfx } = usePrefs();
+  const { pick, lang, world, favourites, toggleFav, sfx, mastery } = usePrefs();
   const w = world ?? "maison";
   const [n, setN] = useState(1);
   const [i, setI] = useState(0);
@@ -212,6 +214,7 @@ export function GuidedMaking({ c, a, zero = false, onClose }: { c: Cocktail; a: 
               </button>
             )}
             <button className="btn ghost" onClick={() => setI(0)}>{pick(W.again)}</button>
+            {!written && lessonOf(c.id) && !mastery[c.id] && <p className="guide-mastery">{pick(MW.guideHint)}</p>}
           </div>
         )}
       </div>
