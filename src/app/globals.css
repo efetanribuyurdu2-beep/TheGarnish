@@ -4728,3 +4728,92 @@ html[data-season="yilbasi"] .cocktail-card:has(.badge.season) {
   .guide, .guide-stage { animation: none; }
   .guide-timer .t-ring { transition: none; }
 }
+
+/* ─────────────────────────────── PALATE JOURNAL (roadmap 1.4)
+   Damak Defteri (src/components/Journal.tsx): the sheet that writes an entry, the entries in
+   /defter, the palate map and the line on a drink page. World tokens only, like the guide. */
+.j-sheet { z-index: 115; }
+.j-panel { width: min(560px, 100%); display: grid; gap: 14px; }
+.j-panel > h2 { margin: 0 44px 0 0; }
+.j-panel .eyebrow { margin: 0; }
+.j-drink { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.j-drink svg { flex: none; }
+.j-drink b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.35rem; margin-right: 8px; }
+.j-change { margin-left: auto; padding: 0; color: var(--accent); font-size: var(--fs-small); background: none; border: 0; cursor: pointer; }
+.j-pick { display: grid; gap: 8px; }
+.j-pick ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.j-pick ul button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: var(--fs-small); cursor: pointer; }
+.j-pick ul button:hover { border-color: var(--accent); color: var(--accent); }
+.j-kind { margin: 0; justify-self: start; }
+.j-field { display: grid; gap: 6px; min-width: 0; position: relative; }
+.j-label { font-size: var(--fs-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.j-field textarea { resize: vertical; min-height: 84px; font: inherit; line-height: 1.5; color: var(--ink); }
+.j-field textarea::placeholder, .j-field input::placeholder { color: var(--muted); opacity: 1; }
+.j-count { justify-self: end; font-size: var(--fs-tiny); color: var(--muted); }
+.j-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.j-rate { display: flex; gap: 2px; }
+.j-rate button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; background: none; border: 0; cursor: pointer; color: var(--accent); border-radius: 50%; }
+.j-rate button:focus-visible { outline: 2px solid var(--accent); }
+.j-stars { display: inline-flex; gap: 1px; color: var(--accent); vertical-align: -2px; }
+.j-stars svg path, .j-rate svg path { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.j-stars svg.on path, .j-rate svg.on path { fill: currentColor; }
+.j-stars svg:not(.on) path { opacity: 0.55; }
+.j-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.j-photo img { width: 88px; height: 88px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
+.j-file { position: relative; overflow: hidden; cursor: pointer; }
+.j-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.j-photo .link, .j-del { padding: 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: var(--fs-small); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.j-panel .hint { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.j-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+.j-gap { flex: 1; }
+
+/* in /defter */
+.palate-sub { max-width: 36em; color: var(--muted); margin: 6px 0 18px; }
+.palate-ledger { margin: 0 0 22px; max-width: none; }
+.palate-fav { font-size: 1.2rem !important; line-height: 1.2 !important; overflow-wrap: anywhere; }
+.palate-map { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 28px; margin-bottom: 18px; }
+.palate-radar { display: grid; place-items: center; }
+.palate-ghost { color: var(--muted); }
+.palate-words h3 { margin: 0 0 6px; }
+.palate-lean { margin: 0 0 6px; font-family: var(--font-prose, var(--font-display)); font-style: italic; font-size: 1.25rem; line-height: 1.45; max-width: 30em; }
+.palate-words .hint { margin: 0; color: var(--muted); font-size: var(--fs-small); }
+.palate-progress { display: flex; gap: 8px; margin-top: 10px; }
+.palate-progress i { width: 28px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.palate-progress i.on { background: var(--accent); }
+.palate-next { margin: 26px 0 12px; }
+.j-list { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 12px; }
+.j-entry {
+  display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 14px; align-items: start;
+  padding: 14px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.j-pic { position: relative; width: 88px; height: 88px; display: grid; place-items: center; }
+.j-pic svg { max-width: 100%; max-height: 100%; }
+.j-pic:has(.j-img) svg { visibility: hidden; }
+.j-pic .j-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); z-index: 1; }
+.j-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.j-name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.2rem; color: var(--ink); text-decoration: none; }
+a.j-name:hover { color: var(--accent); }
+.j-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; font-size: var(--fs-small); color: var(--muted); }
+.j-tag { padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: var(--fs-tiny); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.j-note { margin: 8px 0 0; white-space: pre-line; overflow-wrap: anywhere; max-width: 36em; }
+.j-edit { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; background: none; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); cursor: pointer; }
+.j-edit:hover { color: var(--accent); border-color: var(--accent); }
+@media (max-width: 600px) {
+  .palate-map { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .palate-progress { justify-content: center; }
+  .j-entry { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; padding: 12px; }
+  .j-pic { width: 64px; height: 64px; }
+}
+
+/* on a drink page, under its actions */
+.j-line {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px;
+  margin: 14px auto 0; padding: 10px 14px; max-width: 36em;
+  border: 1px dashed var(--line); border-radius: var(--radius);
+  color: var(--muted); font-size: var(--fs-small); text-decoration: none;
+}
+.j-line .eyebrow { margin: 0; }
+.j-line q { flex-basis: 100%; text-align: center; font-family: var(--font-prose, var(--font-display)); font-style: italic; color: var(--ink); }
+.j-line:hover { border-color: var(--accent); }
+.guide-written { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-size: var(--fs-small); }
