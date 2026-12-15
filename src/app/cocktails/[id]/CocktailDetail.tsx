@@ -17,6 +17,7 @@ import { isZeroCocktail, pour } from "@/core/zero";
 import { Echo } from "@/components/Echo";
 import { SharePanel } from "@/components/SharePanel";
 import { GuidedMaking } from "@/components/GuidedMaking";
+import { DrinkJournalLine, JW, JournalSheet, PenIcon } from "@/components/Journal";
 import type { Cocktail } from "@/core/types";
 import { explain, ROLE_LABEL } from "@/lib/why";
 import { seasonById } from "@/lib/seasons";
@@ -29,6 +30,8 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
   const closeShare = useCallback(() => setSharing(false), []);
   const [making, setMaking] = useState(false);
   const closeMaking = useCallback(() => setMaking(false), []);
+  const [writing, setWriting] = useState(false);
+  const closeWriting = useCallback(() => setWriting(false), []);
   const original = shared ?? findCocktail(id, creations);
   if (!original) {
     return (
@@ -88,7 +91,8 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           <FlavorRadar profile={a.profile} size={230} />
         </div>
       </aside>
-      {making && <GuidedMaking c={c} a={a} onClose={closeMaking} />}
+      {making && <GuidedMaking c={c} a={a} zero={wantZero && !native} onClose={closeMaking} />}
+      {writing && <JournalSheet open={{ drink: original, zero: wantZero && !native }} onClose={closeWriting} />}
       {sharing && <SharePanel cocktail={original} zero={wantZero && !native} onClose={closeShare} />}
       <div className="detail-body">
         <h2 className="recipe-title">{t("ingredients")}</h2>
@@ -122,10 +126,16 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
               <span className="lbl">{fav ? t("saved") : t("save")}</span>
             </button>
           )}
+          {!shared?.author && (
+            <button className="btn ghost icon-btn j-write" onClick={() => setWriting(true)} aria-haspopup="dialog" aria-label={pick(JW.write)} title={pick(JW.write)}>
+              <PenIcon /> <span className="lbl">{pick(JW.write)}</span>
+            </button>
+          )}
           <button className="btn ghost share-btn icon-btn" onClick={() => setSharing(true)} aria-haspopup="dialog" aria-label={t("share")} title={t("share")}>
             <ShareIcon /> <span className="lbl">{t("share")}</span>
           </button>
         </div>
+        {!shared?.author && <DrinkJournalLine id={c.id} />}
 
         <p className="story">{pick(c.story)}</p>
 

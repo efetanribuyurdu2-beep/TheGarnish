@@ -6,6 +6,7 @@
 //  - the back button: back after an in-site visit, up to the parent page after an outside link
 //  - a visitor on another day than the server (UTC+14, UTC-11): no hydration error, the season kept
 //  - Guided Making ("Yap"): opens over the drink, every step fits the screen, back closes it
+//  - the Palate Journal: an entry written on a drink page shows there and in /defter
 //  - how smoothly each world transition runs (frames per second, worst frame)
 //
 // Usage: npm run build && npx next start -p 3100   (in another terminal)
@@ -150,6 +151,35 @@ for (const world of QUICK ? ["maison", "tiki"] : WORLDS) {
     if (!p.url().endsWith(`/cocktails/${drink}`)) report(world, `guide ${drink}`, 390, "guide", `back left the page for ${p.url()}`);
   }
   for (const e of errs) report(world, `guide ${drink}`, 390, "console", e.slice(0, 200));
+  await ctx.close();
+}
+
+// The Palate Journal (roadmap 1.4): written from a drink page (stars, a note), it shows under the
+// drink's actions and in /defter, where three entries draw the palate map.
+for (const world of QUICK ? ["riviera"] : ["riviera", "sakura"]) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+  p.on("pageerror", (e) => errs.push(String(e)));
+  await p.goto(BASE + "/");
+  await setPrefs(p, world);
+  for (const [drink, stars] of [["daiquiri", 5], ["negroni", 2], ["mojito", 4]]) {
+    await p.goto(`${BASE}/cocktails/${drink}`, { waitUntil: "networkidle" });
+    await p.locator(".j-write").click();
+    await p.locator(`.j-rate button:nth-child(${stars})`).click();
+    await p.locator(".j-panel textarea").fill(`${drink}: bir dahakine daha soğuk`);
+    await p.locator(".j-actions .btn:not(.ghost)").click();
+    const line = await p.locator(".j-line").waitFor({ timeout: 4000 }).then(() => true, () => false);
+    if (!line) report(world, `/cocktails/${drink}`, 390, "journal", "no journal line after writing");
+  }
+  await p.goto(`${BASE}/defter`, { waitUntil: "networkidle" });
+  const entries = await p.locator(".j-entry").count();
+  const lean = await p.locator(".palate-lean").count();
+  if (entries !== 3 || !lean) report(world, "/defter", 390, "journal", `${entries} entries, palate map ${lean ? "drawn" : "missing"}`);
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (wide > 1) report(world, "/defter (journal)", 390, "overflow", `${wide}px wider than the screen`);
+  for (const e of errs) report(world, "journal", 390, "console", e.slice(0, 200));
   await ctx.close();
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CocktailCard } from "@/components/CocktailCard";
 import { Echo } from "@/components/Echo";
+import { PalateJournal } from "@/components/Journal";
 import { Ornament } from "@/components/Ornament";
 import { PassportStamp } from "@/components/PassportStamp";
 import { SeasonBadge } from "@/components/Season";
@@ -16,8 +17,9 @@ import type { Cocktail, WorldId } from "@/core/types";
 /**
  * Defter (the Journal), the fifth tab: what the visitor has kept, in one place. The
  * drinks they saved, the signatures they made, and what they earned along the way
- * (season badges, passport stamps, the weekly secret's seals). The Palate Journal
- * (roadmap 1.4) will write its entries here: drinks made or had, ratings, notes.
+ * (season badges, passport stamps, the weekly secret's seals). First comes the Palate
+ * Journal (roadmap 1.4, src/components/Journal.tsx): drinks made or had, stars, notes, photos,
+ * and the palate map they draw.
  */
 export default function JournalPage() {
   const { favourites, creations, stamps, secrets, badges, world, lang, t, traveller } = usePrefs();
@@ -46,6 +48,8 @@ export default function JournalPage() {
         <div><dt>{t("stampsCount")}</dt><dd>{stampList.length}<small>/{total}</small></dd></div>
         <div><dt>{t("journalBadges")}</dt><dd>{earned.length + seals.length}</dd></div>
       </dl>
+
+      <PalateJournal />
 
       <section className="section">
         <div className="journal-head">

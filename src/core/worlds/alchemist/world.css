@@ -107,4 +107,4 @@
 [data-world="alchemist"][data-time="dusk"] .daylight { background: radial-gradient(35% 30% at 50% 100%, rgba(255, 170, 70, 0.16), transparent 75%); }
 [data-world="alchemist"][data-time="night"] .daylight { background: radial-gradient(28% 26% at 12% 86%, rgba(255, 170, 70, 0.16), transparent 75%), radial-gradient(130% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.48)); }
 /* Alchemist's Cormorant is narrow: the same line holds more letters */
-[data-world="alchemist"] :is(.page-head p, .pt-host, .why-points, .section > p.muted, .wm-guests-sub, .greeting, .detail .story, .detail .choose, .journal-empty, .wm-foot p) { max-width: 31em; }
+[data-world="alchemist"] :is(.page-head p, .pt-host, .why-points, .section > p.muted, .wm-guests-sub, .greeting, .detail .story, .detail .choose, .journal-empty, .wm-foot p, .palate-sub, .j-note, .palate-lean) { max-width: 31em; }

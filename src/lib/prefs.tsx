@@ -8,6 +8,7 @@ import { DEFAULT_PARTY, type PartyPlan } from "@/lib/party";
 import { tr as translate, type UIKey } from "@/lib/ui";
 import { badgeKey, seasonById } from "@/lib/seasons";
 import { COOKIE, cookieLine, encodeShown, type Shown } from "@/lib/prefsCookie";
+import { cleanJournal, upsertEntry, type JournalEntry } from "@/lib/palate";
 
 interface Prefs {
   world: WorldId | null;
@@ -25,12 +26,13 @@ interface Prefs {
   secrets: Record<string, { ing: string; date: string }>; // weekly secret ingredient seals: "2026-W45" -> earned
   badges: Record<string, string>; // season badges for the Journal: "yilbasi-2027" -> ISO date earned
   advent: Record<string, number[]>; // the New Year calendar's opened doors, by the year it counts down to: "2027" -> [1, 2, 5]
+  journal: JournalEntry[]; // the Palate Journal: drinks made or had, newest first (src/lib/palate.ts)
 }
 
 export type StampKind = "arrival" | "tasting" | "master";
 export const STAMP_KINDS: StampKind[] = ["arrival", "tasting", "master"];
 
-const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {}, badges: {}, advent: {} };
+const DEFAULTS: Prefs = { world: null, palette: "noir", lang: "tr", favourites: [], bar: [], creations: [], zero: false, stamps: {}, traveller: "", jazzKey: false, sfx: true, party: DEFAULT_PARTY, secrets: {}, badges: {}, advent: {}, journal: [] };
 const KEY = "garnish:prefs:v1";
 
 interface Ctx extends Prefs {
@@ -56,6 +58,10 @@ interface Ctx extends Prefs {
   /** Earn a season's badge (saving one of its drinks while it is on). */
   earnBadge: (key: string) => void;
   freshBadge: string | null; // the badge just earned (for the toast)
+  /** Write an entry in the Palate Journal, or rewrite the one with its id. */
+  saveEntry: (e: JournalEntry) => void;
+  /** Take an entry out of the journal (its photo is dropped by the caller). */
+  removeEntry: (id: string) => void;
   /** Travel to a world with its themed transition (the world swaps while the screen is covered). */
   travel: (to: WorldId, patch?: Partial<Prefs>) => void;
   transit: { to: WorldId; from: WorldId | null; phase: "in" | "out" } | null;
@@ -72,7 +78,8 @@ function load(first: Prefs): Prefs {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return first;
-    return { ...DEFAULTS, ...JSON.parse(raw) };
+    const saved = JSON.parse(raw);
+    return { ...DEFAULTS, ...saved, journal: cleanJournal(saved?.journal) };
   } catch {
     return first;
   }
@@ -171,6 +178,9 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
     setTimeout(() => setTransit(null), TRANSIT_IN + TRANSIT_OUT);
   }, []);
 
+  const saveEntry = useCallback((e: JournalEntry) => setPrefs((p) => ({ ...p, journal: upsertEntry(p.journal ?? [], e) })), []);
+  const removeEntry = useCallback((id: string) => setPrefs((p) => ({ ...p, journal: (p.journal ?? []).filter((x) => x.id !== id) })), []);
+
   const toggleFav = (id: string) => {
     const adding = !prefs.favourites.includes(id);
     toggle("favourites")(id);
@@ -205,6 +215,8 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
       freshSecret,
       earnBadge,
       freshBadge,
+      saveEntry,
+      removeEntry,
       travel,
       transit,
     }),

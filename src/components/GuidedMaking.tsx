@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GlassArt } from "@/components/GlassArt";
+import { JW, JournalSheet, PenIcon } from "@/components/Journal";
 import { GARNISHES } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import type { Cocktail, L } from "@/core/types";
@@ -39,8 +40,9 @@ const W = {
   start: l("Başla", "Start"),
   again: l("Bir tane daha", "Make another"),
   recipe: l("Tarife dön", "Back to the recipe"),
-  save: l("Deftere kaydet", "Save to the journal"),
-  saved: l("Defterde", "In the journal"),
+  save: l("Kaydet", "Save"),
+  saved: l("Kaydedildi", "Saved"),
+  written: l("Deftere yazıldı", "In your journal"),
   awake: l("Ekran açık kalıyor", "Screen stays on"),
   prep: l("Hazırlık", "Get ready"),
   servings: l("Kaç kadeh?", "How many?"),
@@ -98,11 +100,17 @@ const W = {
 type A = ReturnType<typeof analyse>;
 
 /** The guide over the page. `c` is the drink as the visitor chose it (the 0% version if so). */
-export function GuidedMaking({ c, a, onClose }: { c: Cocktail; a: A; onClose: () => void }) {
+export function GuidedMaking({ c, a, zero = false, onClose }: { c: Cocktail; a: A; zero?: boolean; onClose: () => void }) {
   const { pick, lang, world, favourites, toggleFav, sfx } = usePrefs();
   const w = world ?? "maison";
   const [n, setN] = useState(1);
   const [i, setI] = useState(0);
+  const [writing, setWriting] = useState(false);
+  const [written, setWritten] = useState(false);
+  const closeWriting = useCallback((e?: unknown) => {
+    setWriting(false);
+    if (e) setWritten(true);
+  }, []);
   const steps = useMemo(() => guideSteps(c, n, category), [c, n]);
   const step = steps[Math.min(i, steps.length - 1)];
   const box = useRef<HTMLDivElement>(null);
@@ -137,6 +145,8 @@ export function GuidedMaking({ c, a, onClose }: { c: Cocktail; a: A; onClose: ()
   const go = useCallback((d: number) => setI((x) => Math.max(0, Math.min(steps.length - 1, x + d))), [steps.length]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // the journal's sheet over the guide, or typing in a field: the keys are theirs
+      if (document.querySelector(".j-sheet") || (e.target as HTMLElement | null)?.closest?.("input, textarea")) return;
       if (e.key === "Escape") close();
       else if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
@@ -186,6 +196,16 @@ export function GuidedMaking({ c, a, onClose }: { c: Cocktail; a: A; onClose: ()
         <StepView step={step} c={c} a={a} n={n} setN={setN} say={say} world={w} sfx={sfx} goTo={setI} />
         {last && (
           <div className="guide-end">
+            {c.author !== "shared" &&
+              (written ? (
+                <span className="guide-written">
+                  <PenIcon /> {pick(W.written)}
+                </span>
+              ) : (
+                <button className="btn" onClick={() => setWriting(true)} aria-haspopup="dialog">
+                  <PenIcon /> {pick(JW.write)}
+                </button>
+              ))}
             {!c.author && (
               <button className={`btn ${fav ? "" : "ghost"}`} onClick={() => toggleFav(c.id)} aria-pressed={fav}>
                 <span aria-hidden>{fav ? "♥" : "♡"}</span> {pick(fav ? W.saved : W.save)}
@@ -219,6 +239,7 @@ export function GuidedMaking({ c, a, onClose }: { c: Cocktail; a: A; onClose: ()
           </button>
         )}
       </div>
+      {writing && <JournalSheet open={{ drink: c, zero, kind: "made", servings: n }} onClose={closeWriting} />}
     </div>,
     document.body,
   );
