@@ -8,11 +8,13 @@ import type { Cocktail } from "@/core/types";
 import { ingredientById } from "@/core/data/ingredients";
 import { GlassArt } from "@/components/GlassArt";
 import { nameLang } from "@/lib/ui";
+import { inUnit } from "@/lib/units";
 import { seasonById } from "@/lib/seasons";
 import { worldById } from "@/core/data/worlds";
 
-export function CocktailCard({ c: original, note }: { c: Cocktail; note?: React.ReactNode }) {
-  const { pick, favourites, toggleFav, t, zero, world } = usePrefs();
+/** `note` sits inside the card's link; `action` under it, outside (a button must not be inside a link). */
+export function CocktailCard({ c: original, note, action }: { c: Cocktail; note?: React.ReactNode; action?: React.ReactNode }) {
+  const { pick, favourites, toggleFav, t, zero, world, unit, lang } = usePrefs();
   const native = isZeroCocktail(original);
   const { c, swapped } = pour(original, zero);
   const a = analyse(c.parts, c.method);
@@ -50,10 +52,11 @@ export function CocktailCard({ c: original, note }: { c: Cocktail; note?: React.
             .join(" · ")}
         </p>
         <p className="card-meta">
-          {(a.abv * 100).toFixed(0)}% · {Math.round(a.finalVolume)} ml
+          {(a.abv * 100).toFixed(0)}% · {inUnit(Math.round(a.finalVolume), unit, lang)}
         </p>
         {note}
       </Link>
+      {action}
     </article>
   );
 }

@@ -1,11 +1,13 @@
 import type { Lang, PaletteId, WorldId } from "@/core/types";
+import { isUnit, type Unit } from "@/lib/units";
 
 /**
  * What the server needs to draw a page in the visitor's world: the world, Maison's palette,
  * the language and the alcohol-free switch. The rest of the preferences (favourites, My Bar,
  * creations, stamps…) stay in localStorage and fill in after the page has loaded.
  *
- * The cookie is one short value, `world.palette.lang.zero`, e.g. `riviera.noir.en.0`;
+ * The cookie is one short value, `world.palette.lang.zero[.unit]`, e.g. `riviera.noir.en.0`, or
+ * `riviera.noir.en.0.oz` for a visitor who reads recipes in ounces (ml, the default, is left out);
  * `-` stands for "no world chosen yet" (the gate). PrefsProvider writes it on every change,
  * the boot script writes it for visitors who only have localStorage (and reloads once).
  */
@@ -17,23 +19,24 @@ export interface Shown {
   palette: PaletteId;
   lang: Lang;
   zero: boolean;
+  unit?: Unit; // how recipes are measured: ml (left out), oz or cl (Barım 2.0)
 }
 
 export const WORLD_IDS: WorldId[] = ["maison", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"];
 const PALETTE_IDS: PaletteId[] = ["noir", "midnight", "bordeaux"];
 
 export function encodeShown(s: Shown): string {
-  return `${s.world ?? "-"}.${s.palette}.${s.lang}.${s.zero ? 1 : 0}`;
+  return `${s.world ?? "-"}.${s.palette}.${s.lang}.${s.zero ? 1 : 0}${s.unit && s.unit !== "ml" ? `.${s.unit}` : ""}`;
 }
 
 /** The cookie's value read back; anything malformed counts as no cookie. */
 export function decodeShown(v: string | undefined | null): Shown | null {
-  const m = v?.match(/^([a-z-]+)\.([a-z]+)\.(tr|en)\.([01])$/);
+  const m = v?.match(/^([a-z-]+)\.([a-z]+)\.(tr|en)\.([01])(?:\.(oz|cl))?$/);
   if (!m) return null;
   const world = m[1] === "-" ? null : (WORLD_IDS as string[]).includes(m[1]) ? (m[1] as WorldId) : undefined;
   const palette = (PALETTE_IDS as string[]).includes(m[2]) ? (m[2] as PaletteId) : undefined;
   if (world === undefined || !palette) return null;
-  return { world, palette, lang: m[3] as Lang, zero: m[4] === "1" };
+  return { world, palette, lang: m[3] as Lang, zero: m[4] === "1", ...(isUnit(m[5]) ? { unit: m[5] } : {}) };
 }
 
 /**
@@ -61,4 +64,4 @@ export const cookieLine = (s: Shown) => `${COOKIE}=${encodeShown(s)}; Path=/; Ma
  * (NAV_KEY), so the back button's trail treats it as the visit it replaced, not as a reload.
  */
 export const NAV_KEY = "garnish:nav";
-export const COOKIE_BOOT = `if(p.world||p.lang){var v=(p.world||"-")+"."+(p.palette||"noir")+"."+(p.lang||"tr")+"."+(p.zero?1:0),m=document.cookie.match(/(?:^|; )${COOKIE}=([^;]*)/),c=m?m[1]:"";if(c!==v){document.cookie="${COOKIE}="+v+"; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax";var s=h.dataset.shown||"";if(s!==v&&document.cookie.indexOf("${COOKIE}="+v)>=0&&sessionStorage.getItem("garnish:synced")!==v){var e=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];sessionStorage.setItem("garnish:synced",v);sessionStorage.setItem("${NAV_KEY}",e?e.type:"navigate");location.reload();}}}`;
+export const COOKIE_BOOT = `if(p.world||p.lang){var v=(p.world||"-")+"."+(p.palette||"noir")+"."+(p.lang||"tr")+"."+(p.zero?1:0)+(p.unit==="oz"||p.unit==="cl"?"."+p.unit:""),m=document.cookie.match(/(?:^|; )${COOKIE}=([^;]*)/),c=m?m[1]:"";if(c!==v){document.cookie="${COOKIE}="+v+"; Path=/; Max-Age=${COOKIE_MAX_AGE}; SameSite=Lax";var s=h.dataset.shown||"";if(s!==v&&document.cookie.indexOf("${COOKIE}="+v)>=0&&sessionStorage.getItem("garnish:synced")!==v){var e=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];sessionStorage.setItem("garnish:synced",v);sessionStorage.setItem("${NAV_KEY}",e?e.type:"navigate");location.reload();}}}`;

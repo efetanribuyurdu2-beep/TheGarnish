@@ -16,7 +16,7 @@ import { Echo } from "@/components/Echo";
 import { nameLang } from "@/lib/ui";
 
 export default function CollectionPage() {
-  const { favourites, creations, pick, t, lang, set, world, palette, zero, traveller } = usePrefs();
+  const { favourites, creations, pick, t, lang, set, world, palette, zero, traveller, unit } = usePrefs();
   const [pdf, setPdf] = useState<"idle" | "busy" | "error">("idle");
   const saved = favourites.map((id) => findCocktail(id, creations)).filter(Boolean) as Cocktail[];
   const menu = [...creations, ...saved.filter((s) => !s.author)];
@@ -30,7 +30,7 @@ export default function CollectionPage() {
       const res = await fetch("/api/menu", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ codes: menu.map((c) => shareCode(c, o)), by: traveller.trim() || undefined }),
+        body: JSON.stringify({ codes: menu.map((c) => shareCode(c, o)), by: traveller.trim() || undefined, unit }),
       });
       if (!res.ok) throw new Error(String(res.status));
       const file = new File([await res.blob()], `garnish-menu-${o.world}.pdf`, { type: "application/pdf" });
@@ -105,7 +105,7 @@ export default function CollectionPage() {
                     {c.parts
                       .map((p) => {
                         const i = ingredientById(p.id);
-                        return i ? `${pick(i.name)} ${p.ml > 0 ? formatAmount(p.ml, lang, false, i.category) : ""}`.trim() : "";
+                        return i ? `${pick(i.name)} ${p.ml > 0 ? formatAmount(p.ml, lang, false, i.category, unit) : ""}`.trim() : "";
                       })
                       .join(" · ")}
                   </p>

@@ -14,6 +14,7 @@ import { svgDataUri, svgString } from "@/lib/svgString";
 import { KITS } from "@/core/themeKit";
 import type { Cocktail, Lang, PaletteId, WorldId } from "@/core/types";
 import { formatAmount } from "@/lib/ui";
+import type { Unit } from "@/lib/units";
 import { pour } from "@/core/zero";
 
 const W = 1240;
@@ -21,7 +22,7 @@ const H = 1754; // A4 at 150 dpi
 const FIRST = 6; // drinks on the first page (under the header)
 const PER = 8; // on the following pages
 
-export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lang: Lang; zero: boolean; by?: string; drinks: Cocktail[] }) {
+export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lang: Lang; zero: boolean; by?: string; unit?: Unit; drinks: Cocktail[] }) {
   const { world, lang } = o;
   const t: Theme = { ...THEMES[world], ...(world === "maison" ? MAISON_PALETTE[o.palette] : {}) };
   const w = worldById(world);
@@ -31,7 +32,7 @@ export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lan
     const line = parts
       .map((p) => {
         const i = ingredientById(p.id);
-        return i ? `${i.name[lang]} ${p.ml > 0 ? formatAmount(p.ml, lang, false, i.category) : ""}`.trim() : "";
+        return i ? `${i.name[lang]} ${p.ml > 0 ? formatAmount(p.ml, lang, false, i.category, o.unit) : ""}`.trim() : "";
       })
       .filter(Boolean)
       .join("  ·  ");
