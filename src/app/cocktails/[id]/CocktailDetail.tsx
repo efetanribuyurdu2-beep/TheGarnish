@@ -16,6 +16,7 @@ import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor } from "@/li
 import { isZeroCocktail, pour } from "@/core/zero";
 import { Echo } from "@/components/Echo";
 import { SharePanel } from "@/components/SharePanel";
+import { GuidedMaking } from "@/components/GuidedMaking";
 import type { Cocktail } from "@/core/types";
 import { explain, ROLE_LABEL } from "@/lib/why";
 import { seasonById } from "@/lib/seasons";
@@ -26,6 +27,8 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
   const [choice, setChoice] = useState<boolean | null>(initialZero ?? null);
   const [sharing, setSharing] = useState(false);
   const closeShare = useCallback(() => setSharing(false), []);
+  const [making, setMaking] = useState(false);
+  const closeMaking = useCallback(() => setMaking(false), []);
   const original = shared ?? findCocktail(id, creations);
   if (!original) {
     return (
@@ -45,16 +48,11 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
   const root = ROOTS.find((r) => r.id === c.root)!;
   const otherWorld = c.world !== "all" && c.world !== world && !c.author;
 
-  // "Yap": to the steps (Guided Making, roadmap 1.3, will open from here)
+  // "Yap": the guided making (roadmap 1.3), one step per screen; the link to the steps stays for no script
   const toSteps = (e: React.MouseEvent) => {
     count("make", { d: c.author ? "own" : c.id });
-    const el = document.getElementById("yap");
-    if (!el) return;
     e.preventDefault();
-    el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    el.classList.remove("lit");
-    void el.offsetWidth;
-    el.classList.add("lit");
+    setMaking(true);
   };
 
   // name, ingredients and "Yap" come first; on a phone the glass sits beside the name
@@ -90,6 +88,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           <FlavorRadar profile={a.profile} size={230} />
         </div>
       </aside>
+      {making && <GuidedMaking c={c} a={a} onClose={closeMaking} />}
       {sharing && <SharePanel cocktail={original} zero={wantZero && !native} onClose={closeShare} />}
       <div className="detail-body">
         <h2 className="recipe-title">{t("ingredients")}</h2>
@@ -114,7 +113,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           {pick(GLASS_LABEL[c.glass])} · {(a.abv * 100).toFixed(1)}% · ≈ {Math.round(a.finalVolume)} ml · ≈ {Math.round(a.kcal)} kcal
         </p>
         <div className="detail-actions">
-          <a href="#yap" className="btn make-btn" onClick={toSteps}>
+          <a href="#yap" className="btn make-btn" onClick={toSteps} aria-haspopup="dialog">
             {t("make")} <span aria-hidden>→</span>
           </a>
           {!shared?.author && (
