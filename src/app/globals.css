@@ -2619,7 +2619,7 @@ input[type="range"].themed:active::-webkit-slider-thumb {
   position: fixed;
   right: 18px;
   bottom: 18px;
-  z-index: 60;
+  z-index: 120; /* over the guide (110) and the journal sheet (115): a stamp is earned from there */
   display: flex;
   align-items: center;
   gap: 12px;
@@ -4817,3 +4817,131 @@ a.j-name:hover { color: var(--accent); }
 .j-line q { flex-basis: 100%; text-align: center; font-family: var(--font-prose, var(--font-display)); font-style: italic; color: var(--ink); }
 .j-line:hover { border-color: var(--accent); }
 .guide-written { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-size: var(--fs-small); }
+
+/* ─────────────────────────────── MASTERY PATH (roadmap 1.5)
+   Ustalık Yolu (/ustalik, src/components/Mastery.tsx): the seven stations, the next drink, the
+   lessons with their three drinks, the Usta card. World tokens only; the stamps (dark ink) always
+   sit on paper, as in the passport, so they read on every world's wall. */
+.mp-path {
+  list-style: none; margin: 6px auto 10px; padding: 0; max-width: 640px;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); position: relative;
+}
+.mp-path::before {
+  content: ""; position: absolute; left: 7%; right: 7%; top: 24px; height: 1px;
+  background: linear-gradient(90deg, var(--line), var(--accent), var(--line));
+}
+.mp-station { position: relative; display: grid; justify-items: center; gap: 6px; }
+.mp-station a { display: block; border-radius: 50%; }
+.mp-station a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mp-station svg { display: block; overflow: visible; }
+.mp-station svg path { stroke: color-mix(in srgb, var(--ink) 22%, transparent); }
+.mp-station svg path.on { stroke: var(--accent); }
+.mp-station .mp-core { fill: var(--surface, var(--bg)); stroke: var(--line); stroke-width: 1; }
+.mp-station text { fill: var(--ink); font-family: var(--font-brand); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+.mp-station.open .mp-core { stroke: var(--accent); stroke-width: 1.6; }
+.mp-station.done .mp-core { fill: var(--accent); stroke: var(--accent); }
+.mp-station.done text { fill: var(--bg); }
+.mp-station small { font-size: var(--fs-tiny); color: var(--muted); text-align: center; line-height: 1.2; overflow-wrap: normal; hyphens: none; }
+.mp-crown svg path { stroke: var(--accent); fill: none; }
+.mp-crown.done svg path { stroke: var(--bg); }
+.mp-next {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px;
+  margin: 22px auto 6px; padding: 14px 18px; max-width: 560px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.mp-next .eyebrow { margin: 0; flex-basis: 100%; text-align: center; }
+.mp-next b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.5rem; color: var(--ink); }
+.mp-how { max-width: 36em; margin: 10px auto 0; text-align: center; color: var(--muted); font-size: var(--fs-small); }
+.mp-lesson { scroll-margin-top: 90px; }
+.mp-lesson-head h2 { margin: 2px 0 4px; }
+.mp-lesson-head .eyebrow { margin: 0; }
+.mp-family { margin: 0; color: var(--ink); }
+.mp-family b { font-weight: 600; }
+.mp-skill { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-small); }
+.mp-text { max-width: 36em; margin: 14px 0 0; line-height: 1.6; }
+.mp-rule {
+  display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+  margin: 14px 0 0; padding: 8px 14px; border: 1px dashed var(--accent); border-radius: var(--radius);
+}
+.mp-rule small { font-size: var(--fs-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.mp-rule b { font-family: var(--font-prose, var(--font-display)); font-weight: 400; font-size: 1.1rem; color: var(--ink); }
+.mp-drinks { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mp-drink {
+  position: relative; display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px; align-items: start;
+  padding: 14px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+.mp-drink.got { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.mp-num {
+  position: absolute; top: -10px; left: 12px; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: var(--fs-tiny);
+}
+.mp-drink.got .mp-num { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.mp-glass { display: grid; place-items: center; width: 100px; height: 100px; }
+.mp-drink.got .mp-glass, .journal-stamp, .usta-seals span {
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #f8f2e4, #efe5cf 70%, #e2d5b8);
+  box-shadow: inset 0 0 0 1px rgba(80, 60, 30, 0.18), 0 6px 14px -8px rgba(0, 0, 0, 0.7);
+}
+.journal-stamp { padding: 6px; }
+.mp-name { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.25rem; color: var(--ink); text-decoration: none; }
+a.mp-name:hover { color: var(--accent); }
+.mp-drink-text p { margin: 4px 0 10px; font-size: var(--fs-small); line-height: 1.5; }
+.mp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: var(--fs-small); }
+.mp-day { color: var(--accent); }
+/* the Usta card: a certificate on paper, the world's ink */
+.mp-usta { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 28px; align-items: center; scroll-margin-top: 90px; }
+.usta-card {
+  --stamp-ink: #2a2218;
+  position: relative; display: grid; justify-items: center; gap: 6px; padding: 30px 24px 26px; text-align: center;
+  color: #2a2218; border-radius: 8px;
+  background:
+    repeating-radial-gradient(circle at 50% 120%, transparent 0 10px, rgba(120, 100, 70, 0.07) 10px 11px),
+    #f3ecdc;
+  box-shadow: 0 24px 40px -22px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(80, 60, 30, 0.2), inset 0 0 0 7px #f3ecdc, inset 0 0 0 8px var(--stamp-ink);
+}
+.usta-card::before, .usta-card::after {
+  content: ""; position: absolute; left: 8px; right: 8px; height: 10px; background: var(--band) repeat-x left center / auto 10px; opacity: 0.9;
+}
+.usta-card::before { top: -14px; }
+.usta-card::after { bottom: -14px; }
+.usta-kicker { font-size: var(--fs-tiny); letter-spacing: 0.24em; text-transform: uppercase; color: #66573f; }
+.usta-crest { color: var(--stamp-ink); }
+.usta-title { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 3.6rem; line-height: 1; color: var(--stamp-ink); }
+.usta-name { margin: 2px 0 0; min-height: 1.5em; font-family: var(--font-prose, var(--font-display)); font-size: 1.5rem; color: #2a2218; border-bottom: 1px solid color-mix(in srgb, var(--stamp-ink) 45%, transparent); padding: 0 18px 4px; }
+.usta-line { margin: 8px 0 4px; font-family: var(--font-prose, var(--font-display)); font-style: italic; color: #4a3e2c; }
+.usta-seals { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 10px; justify-content: center; margin-top: 4px; }
+.usta-seals span { display: grid; place-items: center; width: 84px; height: 84px; background: none; box-shadow: none; }
+.usta-seals span:not(.on) svg { opacity: 0.18; filter: grayscale(1); }
+.usta-date { font-size: var(--fs-small); letter-spacing: 0.14em; color: #4a3e2c; }
+.usta-card:not(.done) .usta-title { color: #7a6a50; } /* not earned yet: the paper's own brown, still 4.5:1 */
+.usta-side { display: grid; gap: 14px; }
+.usta-say { margin: 0; font-family: var(--font-prose, var(--font-display)); font-size: 1.2rem; line-height: 1.5; max-width: 30em; }
+.mp-progress { margin: 0; max-width: 320px; background: color-mix(in srgb, var(--ink) 15%, transparent); }
+.usta-field { display: grid; gap: 6px; max-width: 320px; }
+.usta-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.mp-passport { scroll-margin-top: 90px; }
+.mp-passport > h2 { text-align: center; }
+.mp-passport > .mp-how { margin-bottom: 26px; }
+.mp-passport .pp-book:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.mp-line small { flex-basis: 100%; text-align: center; font-size: var(--fs-tiny); }
+.mp-line.got { border-style: solid; }
+.guide-mastery { flex-basis: 100%; margin: 4px 0 0; font-size: var(--fs-small); color: var(--muted); text-align: center; }
+@media (max-width: 900px) {
+  .mp-drinks { grid-template-columns: 1fr; }
+  .mp-usta { grid-template-columns: 1fr; justify-items: center; }
+  .usta-side { justify-items: center; text-align: center; }
+  .usta-card { width: min(440px, 100%); }
+}
+@media (max-width: 600px) {
+  .mp-path { margin-inline: -6px; }
+  .mp-station svg { width: 40px; height: 40px; }
+  .mp-path::before { top: 20px; }
+  .mp-drink { grid-template-columns: 76px minmax(0, 1fr); }
+  .mp-glass { width: 76px; height: 76px; }
+  .mp-glass .pp-stamp { width: 72px; height: 72px; }
+  .usta-title { font-size: 2.8rem; }
+  .usta-seals span { width: 76px; height: 76px; }
+  .usta-seals span svg { width: 70px; height: 70px; }
+}

@@ -25,9 +25,9 @@ import { WorldAssets } from "@/components/WorldAssets";
 import { CountNote, Counter } from "@/components/Counter";
 
 /** pages that show every world at once: they load every theme and each world's name face */
-const EVERY = (path: string) => path === "/worlds" || path.startsWith("/passport");
+const EVERY = (path: string) => path === "/worlds" || path === "/ustalik";
 /** pages made of the visitor's own data (localStorage): below the title they wait for it, rather than say "nothing saved yet" for a moment */
-const MINE = new Set(["/defter", "/bar", "/collection", "/passport", "/party"]);
+const MINE = new Set(["/defter", "/bar", "/collection", "/ustalik", "/party"]);
 
 export function Shell({ children, themeV }: { children: React.ReactNode; themeV: string }) {
   const { ready, world, gate, t, pick, palette, set, zero, transit } = usePrefs();

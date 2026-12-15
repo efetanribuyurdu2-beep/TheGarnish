@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { formatAmount } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
 import { GlassArt } from "@/components/GlassArt";
@@ -18,6 +18,7 @@ import { Echo } from "@/components/Echo";
 import { SharePanel } from "@/components/SharePanel";
 import { GuidedMaking } from "@/components/GuidedMaking";
 import { DrinkJournalLine, JW, JournalSheet, PenIcon } from "@/components/Journal";
+import { MasteryLine } from "@/components/Mastery";
 import type { Cocktail } from "@/core/types";
 import { explain, ROLE_LABEL } from "@/lib/why";
 import { seasonById } from "@/lib/seasons";
@@ -32,6 +33,15 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
   const closeMaking = useCallback(() => setMaking(false), []);
   const [writing, setWriting] = useState(false);
   const closeWriting = useCallback(() => setWriting(false), []);
+  // ?yap=1 (from the Mastery Path's lessons) opens the guide at once; the address loses it
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("yap") !== "1") return;
+    url.searchParams.delete("yap");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    count("make", { d: id });
+    setMaking(true);
+  }, [id]);
   const original = shared ?? findCocktail(id, creations);
   if (!original) {
     return (
@@ -136,6 +146,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           </button>
         </div>
         {!shared?.author && <DrinkJournalLine id={c.id} />}
+        {!shared && <MasteryLine id={c.id} />}
 
         <p className="story">{pick(c.story)}</p>
 

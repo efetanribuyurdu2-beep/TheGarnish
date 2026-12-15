@@ -5,6 +5,7 @@ import { CocktailCard } from "@/components/CocktailCard";
 import { Echo } from "@/components/Echo";
 import { PalateJournal } from "@/components/Journal";
 import { Ornament } from "@/components/Ornament";
+import { MasteryStamp } from "@/components/MasteryStamp";
 import { PassportStamp } from "@/components/PassportStamp";
 import { SeasonBadge } from "@/components/Season";
 import { SecretSeal } from "@/components/SecretSeal";
@@ -12,6 +13,7 @@ import { WORLDS } from "@/core/data/worlds";
 import { findCocktail } from "@/lib/catalog";
 import { usePrefs, type StampKind } from "@/lib/prefs";
 import { seasonById } from "@/lib/seasons";
+import { LESSONS, TOTAL, lessonOf } from "@/lib/mastery";
 import type { Cocktail, WorldId } from "@/core/types";
 
 /**
@@ -22,7 +24,7 @@ import type { Cocktail, WorldId } from "@/core/types";
  * and the palate map they draw.
  */
 export default function JournalPage() {
-  const { favourites, creations, stamps, secrets, badges, world, lang, t, traveller } = usePrefs();
+  const { favourites, creations, stamps, secrets, badges, world, lang, t, traveller, mastery } = usePrefs();
   const saved = favourites.map((id) => findCocktail(id, creations)).filter((c): c is Cocktail => !!c && !c.author);
   const stampList = Object.entries(stamps)
     .map(([k, date]) => ({ w: k.split(":")[0] as WorldId, kind: k.split(":")[1] as StampKind, date }))
@@ -30,7 +32,11 @@ export default function JournalPage() {
     .sort((a, b) => b.date.localeCompare(a.date));
   const seals = Object.keys(secrets ?? {}).sort().reverse();
   const earned = Object.keys(badges ?? {}).sort().reverse();
-  const total = WORLDS.length * 3;
+  // the Mastery Path's stamps, newest first (roadmap 1.5)
+  const masteryList = Object.entries(mastery ?? {})
+    .map(([id, day]) => ({ id, day, at: lessonOf(id) }))
+    .filter((x) => x.at)
+    .sort((a, b) => b.day.localeCompare(a.day));
 
   return (
     <>
@@ -45,7 +51,7 @@ export default function JournalPage() {
       <dl className="journal-ledger">
         <div><dt>{t("favourites")}</dt><dd>{saved.length}</dd></div>
         <div><dt>{t("creations")}</dt><dd>{creations.length}</dd></div>
-        <div><dt>{t("stampsCount")}</dt><dd>{stampList.length}<small>/{total}</small></dd></div>
+        <div><dt>{t("nav_mastery")}</dt><dd>{masteryList.length}<small>/{TOTAL}</small></dd></div>
         <div><dt>{t("journalBadges")}</dt><dd>{earned.length + seals.length}</dd></div>
       </dl>
 
@@ -79,9 +85,9 @@ export default function JournalPage() {
       <section className="section">
         <div className="journal-head">
           <h2>{t("journalMarks")}</h2>
-          <Link href="/passport" className="link">{t("nav_passport")} →</Link>
+          <Link href="/ustalik" className="link">{t("nav_mastery")} →</Link>
         </div>
-        {earned.length + stampList.length + seals.length === 0 ? (
+        {earned.length + stampList.length + seals.length + masteryList.length === 0 ? (
           <p className="journal-empty">{t("journalNoMarks")}</p>
         ) : (
           <div className="journal-marks">
@@ -90,13 +96,18 @@ export default function JournalPage() {
               const s = seasonById(id);
               return s ? <SeasonBadge key={k} season={s} year={Number(year)} lang={lang} size={84} /> : null;
             })}
+            {masteryList.slice(0, 6).map((x) => (
+              <Link key={x.id} href={`/ustalik#ders-${x.at!.lesson + 1}`} className="journal-stamp">
+                <MasteryStamp world={world ?? "maison"} root={LESSONS[x.at!.lesson].root} lesson={x.at!.lesson} day={x.day} lang={lang} size={92} uid={`d${x.id}`} />
+              </Link>
+            ))}
             {seals.slice(0, 4).map((k) => (
-              <Link key={k} href="/passport#seals" className="journal-seal" aria-label={t("secretSeals")}>
+              <Link key={k} href="/ustalik#seals" className="journal-seal" aria-label={t("secretSeals")}>
                 <SecretSeal week={k} world={world ?? "maison"} size={76} uid={`j${k}`} />
               </Link>
             ))}
             {stampList.slice(0, 6).map((s) => (
-              <Link key={`${s.w}:${s.kind}`} href="/passport" className="journal-stamp">
+              <Link key={`${s.w}:${s.kind}`} href="/ustalik#pasaport" className="journal-stamp">
                 <PassportStamp world={s.w} kind={s.kind} date={s.date} lang={lang} size={92} />
               </Link>
             ))}

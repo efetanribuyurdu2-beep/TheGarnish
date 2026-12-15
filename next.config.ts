@@ -12,7 +12,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // the games went in 0.7: an old link to them lands on the drink fortune, the play that stayed
   async redirects() {
-    return [{ source: "/games", destination: "/fal", permanent: true }];
+    return [
+      { source: "/games", destination: "/fal", permanent: true },
+      // the passport became the Mastery Path (1.5); it is kept whole at the end of it (#pasaport)
+      { source: "/passport", destination: "/ustalik", permanent: true },
+    ];
   },
   env: {
     // which build an error came from (src/lib/count.ts, src/instrumentation.ts): the commit on Vercel

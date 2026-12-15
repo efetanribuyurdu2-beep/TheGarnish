@@ -20,7 +20,7 @@ const arg = (name, dflt) => {
 const A = arg("a", "http://localhost:3100");
 const B = arg("b", "http://localhost:3300");
 const WORLDS = ["maison", "maison-midnight", "maison-bordeaux", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"];
-const PAGES = ["/", "/worlds", "/cocktails", "/cocktails?q=gin#all", "/cocktails/martini", "/cocktails/glogg", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/bar", "/party", "/secret", "/season", "/takvim", "/kart/geri-sayim.jazz.tr?ad=Ada", "/offline", "/glass-ice", "/passport", "/defter", "/collection", "#menu", "#gate"];
+const PAGES = ["/", "/worlds", "/cocktails", "/cocktails?q=gin#all", "/cocktails/martini", "/cocktails/glogg", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/bar", "/party", "/secret", "/season", "/takvim", "/kart/geri-sayim.jazz.tr?ad=Ada", "/offline", "/glass-ice", "/ustalik", "/defter", "/collection", "#menu", "#gate"];
 const worlds = arg("world") ? arg("world").split(",") : WORLDS;
 const pages = arg("page") ? arg("page").split(",") : PAGES;
 const widths = arg("width") ? arg("width").split(",").map(Number) : [390, 1280];

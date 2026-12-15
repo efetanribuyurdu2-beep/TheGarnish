@@ -169,6 +169,9 @@ const dict = {
   zeroShelf: { tr: "Alkolsüz 0%", en: "Zero-proof 0%" },
   // passport
   nav_passport: { tr: "Pasaport", en: "Passport" },
+  nav_mastery: { tr: "Ustalık Yolu", en: "Mastery Path" },
+  masterySub: { tr: "Altı aile, her biri bir ders, her derste üç içki. Yapıp defterine yazdıkça damgalar basılır; on sekizinin sonunda Usta kartı seni bekler.", en: "Six families, a lesson each, three drinks to a lesson. Make them and write them in your journal to earn the stamps; after all eighteen, the Master's card is yours." },
+  passportKept: { tr: "Dünyaları gezerken topladığın vizeler, damgalar ve mühürler burada saklı.", en: "The visas, stamps and seals you collected travelling the worlds are kept here." },
   nav_book: { tr: "Kokteyl Kitabı", en: "The Cocktail Book" },
   nav_party: { tr: "Parti Planlayıcı", en: "Party Planner" },
   nav_secret: { tr: "Haftanın Gizli Malzemesi", en: "The Secret of the Week" },

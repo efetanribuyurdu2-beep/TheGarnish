@@ -28,7 +28,7 @@ const FEATURES: [string, UIKey, UIKey, string][] = [
   ["/bar", "nav_bar", "barSub", "◈"],
   ["/glass-ice", "nav_glass", "glassSub", "◇"],
   ["/fal", "nav_fal", "falSub", "☾"],
-  ["/passport", "nav_passport", "passportSub", "✈"],
+  ["/ustalik", "nav_mastery", "masterySub", "✪"],
 ];
 
 /** The first thing a visitor hears on arriving: the host inviting them to open the menu. */
