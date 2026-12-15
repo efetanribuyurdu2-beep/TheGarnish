@@ -8,6 +8,11 @@ Read this first. It is the hand-off for any new session.
 - Workflow: develop on a branch, push, open a PR; the owner merges on GitHub and **Vercel** auto-deploys `main`.
 - Always verify: `npm run lint`, `npm test`, `npm run build`, `npx next start -p 3100`, then `npm run smoke` (every page × every world × phone and desktop: console errors, overflow, dotted İ in names, transition fps; `-- --quick` for a short pass), `npm run design` after any visual change (see "Design rules") and Playwright screenshots (Chromium is preinstalled).
 
+## Design & frontend tooling (Dec 2026)
+- Skills in `.claude/skills/`: Impeccable (`/impeccable …`), Emil Kowalski's design engineering (`emil-design-eng`, `animate`, `review-animations`…), Unslop (`/audit`), Hairline, and Taste and Hallmark (not committed, 47 MB: `bash scripts/fetch-skills.sh`). Project commands: `/design-review`, `/polish-ui`, `/premium-ui`, `/design-direction`, `/motion-review`, `/mobile-review`, `/quality-check`. MCP (`.mcp.json`): 21st.dev (key through the environment, never in the repo) and Unslop's canon.
+- **Pick one skill for the job** from the table in `docs/FRONTEND-WORKFLOW.md`; never all at once. When advice conflicts: the owner's request → this file's constraints → accessibility and working behaviour → the identity (`DESIGN.md`, `PRODUCT.md`, each `world.css`) → a skill. Skills' "AI tells" (caps labels, eyebrows, ornament, `·`) are the worlds' typography here.
+- No animation, 3D or UI library is installed; GSAP, Motion, Three.js and Astryx were evaluated in `docs/TOOLING.md` (add one only for a named feature, one animation engine at most).
+
 ## Stack
 Next.js 16 (App Router) + React 19 + TypeScript. No UI library, no image files: **every visual is hand-written inline SVG**.
 Preferences (world, palette, lang, favourites, bar, creations, unit, shopping list…) live in `localStorage` (`garnish:prefs:v1`); world, palette, lang, 0% and the unit (ml/oz/cl) also in the `garnish` cookie, so **every page is drawn on the server** in the visitor's world and language (see "Server drawing" below).

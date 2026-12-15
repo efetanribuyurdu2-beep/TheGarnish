@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "21st": {
+      "type": "http",
+      "url": "https://21st.dev/api/mcp",
+      "headers": {
+        "x-api-key": "${API_KEY_21ST:-proxy-injected}"
+      }
+    },
+    "unslop": {
+      "type": "http",
+      "url": "https://oleg.design/unslop/mcp"
+    }
+  }
+}

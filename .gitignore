@@ -7,3 +7,10 @@ next-env.d.ts
 
 # Impeccable: this machine only
 .impeccable/config.local.json
+
+# Large design skills, fetched by scripts/fetch-skills.sh (not committed, see docs/TOOLING.md)
+.claude/skills/design-taste-frontend/
+.claude/skills/hallmark/
+.impeccable/live/sessions/
+.impeccable/live/annotations/
+.impeccable/live/server.json
