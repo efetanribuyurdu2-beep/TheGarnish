@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { CocktailDetail } from "@/app/cocktails/[id]/CocktailDetail";
-import { worldById } from "@/data/worlds";
+import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
 import { readShare } from "@/lib/share";
 

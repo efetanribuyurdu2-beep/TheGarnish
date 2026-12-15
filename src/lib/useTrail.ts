@@ -2,8 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef } from "react";
-import { canGoBack, parentOf, step } from "./nav";
-import { NAV_KEY } from "./prefsCookie";
+import { canGoBack, parentOf, step } from "@/lib/nav";
+import { NAV_KEY } from "@/lib/prefsCookie";
 
 /**
  * The tab's trail of pages (see nav.ts) and the back button's action: back when the

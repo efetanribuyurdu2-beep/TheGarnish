@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePrefs } from "./prefs";
-import { seasonById, seasonHere, type Season } from "./seasons";
+import { usePrefs } from "@/lib/prefs";
+import { seasonById, seasonHere, type Season } from "@/lib/seasons";
 
 /**
  * The season on now. The first render uses the server's date (so the season's menu is in the

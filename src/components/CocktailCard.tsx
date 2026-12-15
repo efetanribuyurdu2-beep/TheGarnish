@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { analyse } from "@/lib/balance";
+import { analyse } from "@/core/balance";
 import { usePrefs } from "@/lib/prefs";
-import { isZeroCocktail, pour } from "@/lib/zero";
-import type { Cocktail } from "@/lib/types";
-import { ingredientById } from "@/data/ingredients";
-import { GlassArt } from "./GlassArt";
+import { isZeroCocktail, pour } from "@/core/zero";
+import type { Cocktail } from "@/core/types";
+import { ingredientById } from "@/core/data/ingredients";
+import { GlassArt } from "@/components/GlassArt";
 import { nameLang } from "@/lib/ui";
 import { seasonById } from "@/lib/seasons";
-import { worldById } from "@/data/worlds";
+import { worldById } from "@/core/data/worlds";
 
 export function CocktailCard({ c: original, note }: { c: Cocktail; note?: React.ReactNode }) {
   const { pick, favourites, toggleFav, t, zero, world } = usePrefs();

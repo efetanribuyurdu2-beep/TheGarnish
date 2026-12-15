@@ -6,14 +6,14 @@ import { NewYearCardSender } from "@/components/NewYear";
 import { Echo } from "@/components/Echo";
 import { Ornament } from "@/components/Ornament";
 import { countdown, SeasonBadge, SeasonPoster } from "@/components/Season";
-import { worldById } from "@/data/worlds";
+import { worldById } from "@/core/data/worlds";
 import { seasonDrinks } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { badgeKey, daysToStart, seasonById, SEASONS, seasonYear } from "@/lib/seasons";
 import { useSeason } from "@/lib/useSeason";
 import { useToday } from "@/lib/useToday";
 import { nameLang } from "@/lib/ui";
-import { isZeroCocktail } from "@/lib/zero";
+import { isZeroCocktail } from "@/core/zero";
 
 /** The season's page: its poster, the host's line in this world, its menu and its badge. */
 export default function SeasonPage() {

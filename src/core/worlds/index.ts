@@ -1,4 +1,4 @@
-import type { WorldId } from "@/lib/types";
+import type { WorldId } from "../types";
 import type { WorldDef } from "./types";
 import { maison } from "./maison";
 import { anatolia } from "./anatolia";

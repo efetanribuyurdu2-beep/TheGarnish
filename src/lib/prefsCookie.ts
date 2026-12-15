@@ -1,4 +1,4 @@
-import type { Lang, PaletteId, WorldId } from "./types";
+import type { Lang, PaletteId, WorldId } from "@/core/types";
 
 /**
  * What the server needs to draw a page in the visitor's world: the world, Maison's palette,

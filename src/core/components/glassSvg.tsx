@@ -1,4 +1,4 @@
-import type { Glass, Ice, Method, WorldId } from "@/lib/types";
+import type { Glass, Ice, Method, WorldId } from "../types";
 
 /**
  * Realistic glassware. Each world has its own glass craft:

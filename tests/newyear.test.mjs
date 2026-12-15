@@ -2,10 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DOORS, FLAKES, adventKey, cardPath, cleanName, daysToDoor, doorOpen, isNewYearDay, newYearMoment, todaysDoor, untilNewYear } from "@/lib/newyear";
-import { COCKTAILS } from "@/data/cocktails";
+import { COCKTAILS } from "@/core/data/cocktails";
 import { pageOf } from "@/lib/metrics";
 import { readShare } from "@/lib/share";
-import { isZeroCocktail } from "@/lib/zero";
+import { isZeroCocktail } from "@/core/zero";
 
 const d = (m, day, h = 12, min = 0, s = 0) => new Date(2026, m - 1, day, h, min, s);
 

@@ -1,5 +1,5 @@
 /** The Cocktail Book in depth: the core canon. */
-import { l, v, type BookDetail } from "./bookDetailTypes";
+import { l, v, type BookDetail } from "@/data/bookDetailTypes";
 
 export const CANON: Record<string, BookDetail> = {
   martini: {

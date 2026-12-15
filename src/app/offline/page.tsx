@@ -1,4 +1,4 @@
-import { OfflinePage } from "./OfflinePage";
+import { OfflinePage } from "@/app/offline/OfflinePage";
 
 export const metadata = { title: "Çevrimdışı · Garnish" };
 

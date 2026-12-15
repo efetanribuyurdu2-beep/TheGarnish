@@ -2,11 +2,11 @@ import type { NextConfig } from "next";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 
-// every world's own rules (src/worlds/<id>/world.css), hashed: the theme files' addresses carry it
-// (themeVersion() in src/lib/themeKit.ts), so a changed rule reaches browsers that cached the old file
+// every world's own rules (src/core/worlds/<id>/world.css), hashed: the theme files' addresses carry it
+// (themeVersion() in src/lib/themeVersion.ts), so a changed rule reaches browsers that cached the old file
 const worldCss = createHash("sha1");
-for (const id of readdirSync("src/worlds", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort())
-  worldCss.update(readFileSync(`src/worlds/${id}/world.css`));
+for (const id of readdirSync("src/core/worlds", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort())
+  worldCss.update(readFileSync(`src/core/worlds/${id}/world.css`));
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

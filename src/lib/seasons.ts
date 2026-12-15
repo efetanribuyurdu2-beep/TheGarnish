@@ -1,14 +1,14 @@
 /**
  * Seasons: a layer laid over every world for a few weeks, not a world of its own.
  * A season brings its decoration (SeasonLayer, "SEASONS" in globals.css), a menu of
- * 8–12 drinks (src/data/seasonDrinks.ts, `season` on the cocktail), the host's line
+ * 8–12 drinks (src/core/data/seasonDrinks.ts, `season` on the cocktail), the host's line
  * in each world, a poster and a badge kept for the Journal (prefs.badges).
  *
  * The visitor's local date picks the season, written to <html data-season> before
  * first paint. `?mevsim=<id>` (or `?season=<id>`) previews a season out of its dates
  * for this tab; `?mevsim=yok` turns it off.
  */
-import type { L, SeasonId, WorldId } from "./types";
+import type { L, SeasonId, WorldId } from "@/core/types";
 
 export interface Season {
   id: SeasonId;

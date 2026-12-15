@@ -1,5 +1,5 @@
 /** The Cocktail Book in depth: tiki, wine and highball, alcohol-free classics. */
-import { l, v, type BookDetail } from "./bookDetailTypes";
+import { l, v, type BookDetail } from "@/data/bookDetailTypes";
 
 export const ISLANDS: Record<string, BookDetail> = {
   "mai-tai": {

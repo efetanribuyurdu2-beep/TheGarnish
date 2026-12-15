@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { usePrefs } from "@/lib/prefs";
-import type { WorldId } from "@/lib/types";
+import type { WorldId } from "@/core/types";
 import { cos, sin } from "@/lib/trig";
 
 /**

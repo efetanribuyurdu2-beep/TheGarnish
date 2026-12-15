@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { worldById } from "@/data/worlds";
+import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import { PassportStamp } from "./PassportStamp";
-import { SecretSeal } from "./SecretSeal";
-import { ingredientById } from "@/data/ingredients";
+import { PassportStamp } from "@/components/PassportStamp";
+import { SecretSeal } from "@/components/SecretSeal";
+import { ingredientById } from "@/core/data/ingredients";
 import { seasonById } from "@/lib/seasons";
-import { SeasonBadge } from "./Season";
+import { SeasonBadge } from "@/components/Season";
 
 /** "Your passport has been stamped": a stamp slams down in the corner for a few seconds. */
 export function StampToast() {

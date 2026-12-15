@@ -2,8 +2,8 @@
  * Generative background music, synthesised live with the Web Audio API.
  * No audio files and no licensing: every world has its own little band.
  */
-import type { WorldId } from "./types";
-import { unlockAudio } from "./audio";
+import type { WorldId } from "@/core/types";
+import { unlockAudio } from "@/lib/audio";
 
 type Ctx = AudioContext;
 const mtof = (m: number) => 440 * 2 ** ((m - 69) / 12);

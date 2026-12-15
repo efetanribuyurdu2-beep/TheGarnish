@@ -1,6 +1,6 @@
-import { COCKTAILS } from "@/data/cocktails";
-import { WORLDS } from "@/data/worlds";
-import type { Cocktail, WorldId } from "./types";
+import { COCKTAILS } from "@/core/data/cocktails";
+import { WORLDS } from "@/core/data/worlds";
+import type { Cocktail, WorldId } from "@/core/types";
 
 /** A classic: on every world's menu all year (a season's drinks are world "all" too, but only for their season). */
 export const isClassic = (c: Cocktail) => c.world === "all" && !c.season;

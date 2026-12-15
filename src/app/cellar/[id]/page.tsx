@@ -1,8 +1,8 @@
-import { INGREDIENTS } from "@/data/ingredients";
+import { INGREDIENTS } from "@/core/data/ingredients";
 import type { Metadata } from "next";
 import { firstSentence } from "@/lib/recipeData";
 import { shownNow } from "@/lib/serverPrefs";
-import { IngredientDetail } from "./IngredientDetail";
+import { IngredientDetail } from "@/app/cellar/[id]/IngredientDetail";
 
 /** The ingredient's name and the first line of its story, in the visitor's language. */
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {

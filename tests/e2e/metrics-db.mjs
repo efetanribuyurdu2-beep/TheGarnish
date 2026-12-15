@@ -8,7 +8,7 @@
 // It also sends batches made by the app's own code (readBatch, errorRecord), so the two checks agree.
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { errorRecord, readBatch } from "../../src/lib/metrics.ts";
+import { errorRecord, readBatch } from "@/lib/metrics.ts";
 
 const { PGlite } = await import(process.env.PGLITE_MODULE ?? "@electric-sql/pglite");
 const sql = readFileSync(new URL("../../supabase/migrations/0001_site_metrics.sql", import.meta.url), "utf8");

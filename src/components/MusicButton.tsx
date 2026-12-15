@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { worldById } from "@/data/worlds";
+import { worldById } from "@/core/data/worlds";
 import { getPlayer } from "@/lib/music";
 import { nameLang } from "@/lib/ui";
 import { loadSpotify, playlistUri, playlistUrl, type SpotifyController } from "@/lib/spotify";
 import { usePrefs } from "@/lib/prefs";
 import { count } from "@/lib/count";
-import type { WorldId } from "@/lib/types";
+import type { WorldId } from "@/core/types";
 
 /** A tiny instrument per world. Parts with class names animate while music plays. */
 function Instrument({ world }: { world: WorldId }) {

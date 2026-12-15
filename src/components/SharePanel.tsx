@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePrefs } from "@/lib/prefs";
 import { count } from "@/lib/count";
 import { shareCode, sharePath } from "@/lib/share";
-import type { Cocktail } from "@/lib/types";
+import type { Cocktail } from "@/core/types";
 import { nameLang } from "@/lib/ui";
 
 type Format = "wide" | "tall";

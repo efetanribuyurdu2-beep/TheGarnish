@@ -11,8 +11,8 @@
  * then nothing at all leaves it), a browser asking not to be tracked (Global Privacy Control or Do Not
  * Track: errors only), and automated browsers (unless a test says otherwise, `window.__garnishCount`).
  */
-import { MAX_EVENTS, MAX_ERRORS, UNCOUNTED, cleanQuery, daysBetween, deviceOf, errorRecord, FIRST_KEPT, isDay, localDay, pageOf, refOf, type ErrorIn, type ErrorKind, type EventIn, type Kind } from "./metrics";
-import type { WorldId } from "./types";
+import { MAX_EVENTS, MAX_ERRORS, UNCOUNTED, cleanQuery, daysBetween, deviceOf, errorRecord, FIRST_KEPT, isDay, localDay, pageOf, refOf, type ErrorIn, type ErrorKind, type EventIn, type Kind } from "@/lib/metrics";
+import type { WorldId } from "@/core/types";
 
 const OFF = "garnish:count"; // "off": this device sends nothing
 const FIRST = "garnish:first"; // the day this device first came

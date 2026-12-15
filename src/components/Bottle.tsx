@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { usePrefs } from "@/lib/prefs";
-import type { BottleShape, Ingredient, WorldId } from "@/lib/types";
+import type { BottleShape, Ingredient, WorldId } from "@/core/types";
 
 /**
  * A back-bar bottle. The silhouette follows the real product (gin, whisky decanter,

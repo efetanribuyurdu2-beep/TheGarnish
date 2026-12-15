@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { PrefsProvider } from "@/lib/prefs";
 import { Shell } from "@/components/Shell";
-import { themeVersion } from "@/lib/themeKit";
+import { themeVersion } from "@/lib/themeVersion";
 import { PHASE_BOOT } from "@/lib/daytime";
 import { SEASON_BOOT, seasonOn } from "@/lib/seasons";
 import { COOKIE_BOOT, encodeShown } from "@/lib/prefsCookie";
 import { shownNow } from "@/lib/serverPrefs";
 import { ERROR_BOOT } from "@/lib/count";
 import { siteUrl } from "@/lib/siteUrl";
-import "./globals.css";
+import "@/app/globals.css";
 
 const BASE_META: Metadata = {
   // absolute URLs for social previews (og:image) and recipe data

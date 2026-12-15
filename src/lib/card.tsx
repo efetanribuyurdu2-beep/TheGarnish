@@ -5,19 +5,19 @@
  * the glass is the same hand-drawn SVG as on the site.
  */
 import { ImageResponse } from "next/og";
-import { GlassSvg } from "@/components/glassSvg";
-import { LogoMark } from "@/components/Logo";
-import { GARNISHES } from "@/data/cocktails";
-import { ingredientById } from "@/data/ingredients";
-import { worldById } from "@/data/worlds";
-import { analyse } from "./balance";
-import type { Shared } from "./share";
-import { KITS } from "./themeKit";
-import type { L, Lang, PaletteId, WorldId } from "./types";
-import { formatAmount, GLASS_LABEL, tr } from "./ui";
-import { svgDataUri, svgString } from "./svgString";
-import { pour } from "./zero";
-import { seasonById } from "./seasons";
+import { GlassSvg } from "@/core/components/glassSvg";
+import { LogoMark } from "@/core/components/Logo";
+import { GARNISHES } from "@/core/data/cocktails";
+import { ingredientById } from "@/core/data/ingredients";
+import { worldById } from "@/core/data/worlds";
+import { analyse } from "@/core/balance";
+import type { Shared } from "@/lib/share";
+import { KITS } from "@/core/themeKit";
+import type { L, Lang, PaletteId, WorldId } from "@/core/types";
+import { formatAmount, GLASS_LABEL, tr } from "@/lib/ui";
+import { svgDataUri, svgString } from "@/lib/svgString";
+import { pour } from "@/core/zero";
+import { seasonById } from "@/lib/seasons";
 
 export type CardFormat = "wide" | "tall";
 export const CARD_SIZE: Record<CardFormat, [number, number]> = { wide: [1200, 630], tall: [1080, 1350] };

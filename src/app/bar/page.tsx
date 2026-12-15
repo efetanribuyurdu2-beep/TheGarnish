@@ -1,12 +1,12 @@
 "use client";
 
 import { CocktailCard } from "@/components/CocktailCard";
-import { CATEGORY_LABEL, INGREDIENTS, ingredientById } from "@/data/ingredients";
+import { CATEGORY_LABEL, INGREDIENTS, ingredientById } from "@/core/data/ingredients";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
-import type { IngredientCategory } from "@/lib/types";
+import type { IngredientCategory } from "@/core/types";
 import { Ornament } from "@/components/Ornament";
-import { pour } from "@/lib/zero";
+import { pour } from "@/core/zero";
 import { Echo } from "@/components/Echo";
 
 export default function BarPage() {

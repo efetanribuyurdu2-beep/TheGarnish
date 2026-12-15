@@ -1,13 +1,13 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { COCKTAILS } from "@/data/cocktails";
-import { INGREDIENTS } from "@/data/ingredients";
-import { WORLDS } from "@/data/worlds";
+import { COCKTAILS } from "@/core/data/cocktails";
+import { INGREDIENTS } from "@/core/data/ingredients";
+import { WORLDS } from "@/core/data/worlds";
 import { canRead, canWrite, readStats, type Ret, type SiteStats } from "@/lib/metricsStore";
 import { keyReady, MIN_KEY, OLCUM_COOKIE, signedIn } from "@/lib/olcumKey";
 import { PAGE_ITEMS } from "@/lib/pages";
 import { tr as translate } from "@/lib/ui";
-import { Daily, ThisDevice, type DayCol } from "./parts";
+import { Daily, ThisDevice, type DayCol } from "@/app/olcum/parts";
 
 /**
  * Ölçüm: the owner's numbers (roadmap 0.6). How the site is used, counted without knowing anyone

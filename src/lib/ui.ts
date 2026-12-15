@@ -1,4 +1,4 @@
-import type { L, Lang } from "./types";
+import type { L, Lang } from "@/core/types";
 
 const dict = {
   brand: { tr: "GARNISH", en: "GARNISH" },

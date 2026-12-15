@@ -1,7 +1,7 @@
-import { analyse } from "./balance";
-import type { Cocktail, Flavor, L, Mood, SeasonId, WorldId } from "./types";
-import { isHot } from "./ui";
-import { isZeroCocktail } from "./zero";
+import { analyse } from "@/core/balance";
+import type { Cocktail, Flavor, L, Mood, SeasonId, WorldId } from "@/core/types";
+import { isHot } from "@/lib/ui";
+import { isZeroCocktail } from "@/core/zero";
 
 /**
  * İçki Falı (/fal): three questions that say nothing about drinks (an evening, a taste, a moment),

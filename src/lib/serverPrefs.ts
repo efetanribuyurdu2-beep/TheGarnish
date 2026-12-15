@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
-import { COOKIE, shownFor, type Shown } from "./prefsCookie";
-import { PAGE_ITEMS } from "./pages";
-import { tr as translate } from "./ui";
+import { COOKIE, shownFor, type Shown } from "@/lib/prefsCookie";
+import { PAGE_ITEMS } from "@/lib/pages";
+import { tr as translate } from "@/lib/ui";
 
 /** On the server: the visitor's world, palette, language and 0% switch (the `garnish` cookie, or a first visit). */
 export async function shownNow(): Promise<Shown> {

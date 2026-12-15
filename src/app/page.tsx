@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { CocktailCard } from "@/components/CocktailCard";
-import { LogoFull } from "@/components/Logo";
-import { COCKTAILS } from "@/data/cocktails";
-import { worldById } from "@/data/worlds";
+import { LogoFull } from "@/core/components/Logo";
+import { COCKTAILS } from "@/core/data/cocktails";
+import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import type { L, WorldId } from "@/lib/types";
+import type { L, WorldId } from "@/core/types";
 import type { UIKey } from "@/lib/ui";
 import { nameLang } from "@/lib/ui";
 import { Ornament } from "@/components/Ornament";

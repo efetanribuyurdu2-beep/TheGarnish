@@ -7,11 +7,12 @@ import { readFileSync } from "node:fs";
 import { COOKIE, COOKIE_BOOT, NAV_KEY, WORLD_IDS, cookieLine, decodeShown, encodeShown, langFrom, shownFor } from "@/lib/prefsCookie";
 import { BASE, DISPLAY, FAMILY_NAMES, WORLD_FONTS, fontsHref, namesHref } from "@/lib/fonts";
 import { recipeLd, ldJson, cardWorld } from "@/lib/recipeData";
-import { themeCSS, themeVersion } from "@/lib/themeKit";
+import { themeCSS } from "@/core/themeKit";
+import { themeVersion } from "@/lib/themeVersion";
 import { themeFile } from "@/lib/themeFile";
-import { WORLD_DEFS } from "@/worlds";
-import { WORLDS } from "@/data/worlds";
-import { COCKTAILS } from "@/data/cocktails";
+import { WORLD_DEFS } from "@/core/worlds";
+import { WORLDS } from "@/core/data/worlds";
+import { COCKTAILS } from "@/core/data/cocktails";
 import { PAGE_ITEMS } from "@/lib/pages";
 
 test("the cookie carries world, palette, language and 0%, and refuses anything else", () => {
@@ -70,7 +71,7 @@ test("the boot script writes the cookie for a visitor from before it and reloads
 });
 
 test("every font the stylesheet names is loaded by its world, or by every page", () => {
-  const own = Object.fromEntries(WORLD_IDS.map((w) => [w, readFileSync(new URL(`../src/worlds/${w}/world.css`, import.meta.url), "utf8")]));
+  const own = Object.fromEntries(WORLD_IDS.map((w) => [w, readFileSync(new URL(`../src/core/worlds/${w}/world.css`, import.meta.url), "utf8")]));
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8") + Object.values(own).join("\n");
   const faces = (decls) => [...decls.matchAll(/(?:font-family|--font-[a-z]+):\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Courier New");
   for (const f of new Set(faces(css))) assert.ok(FAMILY_NAMES.includes(f), `${f} is in fonts.ts`);
@@ -98,7 +99,7 @@ test("the theme splits into one file per world, and the version follows the cont
   for (const w of WORLD_IDS) {
     const file = themeFile([w]);
     assert.ok(file.startsWith(`[data-world="${w}"],.wc-${w}{`), `${w}: its motifs first`);
-    assert.ok(file.includes(readFileSync(new URL(`../src/worlds/${w}/world.css`, import.meta.url), "utf8")), `${w}: then its own rules`);
+    assert.ok(file.includes(readFileSync(new URL(`../src/core/worlds/${w}/world.css`, import.meta.url), "utf8")), `${w}: then its own rules`);
   }
   const v = themeVersion();
   assert.match(v, /^[0-9a-z]+$/);
@@ -126,7 +127,7 @@ test("each world lives in its folder: its definition, its motifs and only its ow
   };
   const rules = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").matchAll(/([^{}@;]+)\{[^{}]*\}/g)].map((m) => m[1].trim());
   for (const w of WORLD_IDS) {
-    const css = readFileSync(new URL(`../src/worlds/${w}/world.css`, import.meta.url), "utf8");
+    const css = readFileSync(new URL(`../src/core/worlds/${w}/world.css`, import.meta.url), "utf8");
     for (const sel of rules(css)) for (const one of parts(sel)) assert.deepEqual([...named(one)], [w], `${w}/world.css: ${one.trim()} is about ${w} alone`);
   }
   // a rule about one world alone belongs in that world's file, not in the stylesheet every page loads;
@@ -136,7 +137,7 @@ test("each world lives in its folder: its definition, its motifs and only its ow
     if (/\.(wt|wc)-/.test(sel)) continue;
     const each = parts(sel).map(named);
     const only = each.every((p) => p.size === 1) && new Set(each.map((p) => [...p][0])).size === 1;
-    assert.ok(!only, `${sel.replace(/\s+/g, " ")} names only ${[...each[0]][0]}: move it to src/worlds/${[...each[0]][0]}/world.css`);
+    assert.ok(!only, `${sel.replace(/\s+/g, " ")} names only ${[...each[0]][0]}: move it to src/core/worlds/${[...each[0]][0]}/world.css`);
   }
 });
 

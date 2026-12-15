@@ -2,7 +2,7 @@
 
 import { GlassArt } from "@/components/GlassArt";
 import { usePrefs } from "@/lib/prefs";
-import type { Glass, L } from "@/lib/types";
+import type { Glass, L } from "@/core/types";
 import { GLASS_LABEL, nameLang } from "@/lib/ui";
 import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";

@@ -1,5 +1,5 @@
-import type { WorldId } from "./types";
-import { WORLD_DEFS } from "@/worlds";
+import type { WorldId } from "@/core/types";
+import { WORLD_DEFS } from "@/core/worlds";
 
 /**
  * Google Fonts, per world. The single stylesheet with all 22 families was 755 KB
@@ -39,7 +39,7 @@ export const BASE = ["Cormorant Garamond", "Jost"];
 /**
  * The families each world names in globals.css (its `[data-world]` tokens, `--font-prose`,
  * `.echo` script echoes, `.wmenu-`/`.cbook-` skins, Sakura's tategaki) and in its drawings
- * (the Jazz VU meter, the Riviera sundial, Kintsugi): `fonts` in src/worlds/<id>/index.ts.
+ * (the Jazz VU meter, the Riviera sundial, Kintsugi): `fonts` in src/core/worlds/<id>/index.ts.
  * tests/serverDraw.test.mjs checks the names against globals.css and each world.css.
  */
 export const WORLD_FONTS = Object.fromEntries(Object.values(WORLD_DEFS).map((d) => [d.world.id, d.fonts])) as Record<WorldId, string[]>;

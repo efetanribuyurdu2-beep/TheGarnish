@@ -4,9 +4,9 @@
  * challenge: make a signature with it at the Atelier and earn that week's wax seal
  * (prefs.secrets, shown in the passport).
  */
-import { COCKTAILS } from "@/data/cocktails";
-import { ingredientById } from "@/data/ingredients";
-import type { Cocktail, Ingredient, IngredientCategory, L } from "./types";
+import { COCKTAILS } from "@/core/data/cocktails";
+import { ingredientById } from "@/core/data/ingredients";
+import type { Cocktail, Ingredient, IngredientCategory, L } from "@/core/types";
 
 // a year of characterful bottles (only ids that exist are used)
 const POOL = [

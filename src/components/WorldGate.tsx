@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { PALETTES, WORLDS, type World } from "@/data/worlds";
+import { PALETTES, WORLDS, type World } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import type { PaletteId } from "@/lib/types";
-import { LogoFull } from "./Logo";
-import { Nazar } from "./WorldBackdrop";
-import { SfxToggle } from "./SfxToggle";
+import type { PaletteId } from "@/core/types";
+import { LogoFull } from "@/core/components/Logo";
+import { Nazar } from "@/components/WorldBackdrop";
+import { SfxToggle } from "@/components/SfxToggle";
 import { nameLang } from "@/lib/ui";
-import { DoorLine, useDoor } from "./JazzDoor";
+import { DoorLine, useDoor } from "@/components/JazzDoor";
 
 const ICON: Record<string, string> = {
   maison: "◆",

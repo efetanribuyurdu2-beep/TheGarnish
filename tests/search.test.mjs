@@ -3,12 +3,12 @@
 // speakeasy's password.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COCKTAILS } from "../src/data/cocktails.ts";
-import { JA, JA_WORLD } from "../src/data/ja.ts";
-import { WORLDS } from "../src/data/worlds.ts";
-import { allCocktails, isClassic, otherWorlds, signaturesOf } from "../src/lib/catalog.ts";
-import { fold, scoreCocktail, searchCocktails, searchIngredients } from "../src/lib/search.ts";
-import { rightPassword } from "../src/lib/door.ts";
+import { COCKTAILS } from "@/core/data/cocktails.ts";
+import { JA, JA_WORLD } from "@/data/ja.ts";
+import { WORLDS } from "@/core/data/worlds.ts";
+import { allCocktails, isClassic, otherWorlds, signaturesOf } from "@/lib/catalog.ts";
+import { fold, scoreCocktail, searchCocktails, searchIngredients } from "@/lib/search.ts";
+import { rightPassword } from "@/lib/door.ts";
 
 const ids = (list) => list.map((c) => c.id);
 

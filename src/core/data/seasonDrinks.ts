@@ -5,7 +5,7 @@
  *
  * Yılbaşı: ten drinks for the last night of the year, three of them alcohol-free.
  */
-import type { Cocktail, L } from "@/lib/types";
+import type { Cocktail, L } from "../types";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 const YB = { world: "all", season: "yilbasi" } as const;

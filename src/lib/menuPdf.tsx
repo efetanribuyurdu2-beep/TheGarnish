@@ -5,16 +5,16 @@
  * phones and in-app browsers where window.print() does nothing.
  */
 import { ImageResponse } from "next/og";
-import { LogoMark } from "@/components/Logo";
-import { ingredientById } from "@/data/ingredients";
-import { worldById } from "@/data/worlds";
-import { brand, frameSvg, loadFont, MAISON_PALETTE, THEMES, upper, type Font, type Theme } from "./card";
-import { decodePng, imagesToPdf } from "./pdf";
-import { svgDataUri, svgString } from "./svgString";
-import { KITS } from "./themeKit";
-import type { Cocktail, Lang, PaletteId, WorldId } from "./types";
-import { formatAmount } from "./ui";
-import { pour } from "./zero";
+import { LogoMark } from "@/core/components/Logo";
+import { ingredientById } from "@/core/data/ingredients";
+import { worldById } from "@/core/data/worlds";
+import { brand, frameSvg, loadFont, MAISON_PALETTE, THEMES, upper, type Font, type Theme } from "@/lib/card";
+import { decodePng, imagesToPdf } from "@/lib/pdf";
+import { svgDataUri, svgString } from "@/lib/svgString";
+import { KITS } from "@/core/themeKit";
+import type { Cocktail, Lang, PaletteId, WorldId } from "@/core/types";
+import { formatAmount } from "@/lib/ui";
+import { pour } from "@/core/zero";
 
 const W = 1240;
 const H = 1754; // A4 at 150 dpi

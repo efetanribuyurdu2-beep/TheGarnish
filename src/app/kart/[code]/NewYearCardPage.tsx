@@ -5,12 +5,12 @@ import { useMemo } from "react";
 import { GlassArt } from "@/components/GlassArt";
 import { Countdown, NewYearCardSender } from "@/components/NewYear";
 import { Ornament } from "@/components/Ornament";
-import { worldById } from "@/data/worlds";
-import { analyse } from "@/lib/balance";
+import { worldById } from "@/core/data/worlds";
+import { analyse } from "@/core/balance";
 import { usePrefs } from "@/lib/prefs";
 import { readShare } from "@/lib/share";
 import { nameLang } from "@/lib/ui";
-import { pour } from "@/lib/zero";
+import { pour } from "@/core/zero";
 
 /** A New Year card that arrived by link: who sent it, the glass in the sender's world, the way to its recipe. */
 export function NewYearCardPage({ code, from }: { code: string; from: string }) {

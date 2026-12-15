@@ -1,9 +1,9 @@
-import { GARNISHES, ROOTS } from "@/data/cocktails";
-import { ingredientById } from "@/data/ingredients";
-import { analyse } from "./balance";
-import type { Cocktail, Lang, WorldId } from "./types";
-import { formatAmount, GLASS_LABEL, isHot, stepsFor } from "./ui";
-import { isZeroCocktail } from "./zero";
+import { GARNISHES, ROOTS } from "@/core/data/cocktails";
+import { ingredientById } from "@/core/data/ingredients";
+import { analyse } from "@/core/balance";
+import type { Cocktail, Lang, WorldId } from "@/core/types";
+import { formatAmount, GLASS_LABEL, isHot, stepsFor } from "@/lib/ui";
+import { isZeroCocktail } from "@/core/zero";
 
 /** The first sentence of a story: the page's description. */
 export const firstSentence = (text: string) => text.split(/(?<=[.!?])\s/)[0];

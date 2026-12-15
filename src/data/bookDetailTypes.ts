@@ -1,4 +1,4 @@
-import type { L } from "@/lib/types";
+import type { L } from "@/core/types";
 
 export interface BookDetail {
   history: L[]; // paragraphs

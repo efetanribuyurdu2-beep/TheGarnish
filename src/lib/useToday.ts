@@ -1,7 +1,7 @@
 "use client";
 
-import { usePrefs } from "./prefs";
-import { useHydrated } from "./useHydrated";
+import { usePrefs } from "@/lib/prefs";
+import { useHydrated } from "@/lib/useHydrated";
 
 /**
  * Today, for anything drawn from the date (the season's countdown, the week's secret, the

@@ -8,10 +8,10 @@
  * Creations live only in the visitor's browser, so their link holds the recipe itself.
  * Everything here runs on the server (social previews, card images) and in the browser.
  */
-import { COCKTAILS, GARNISHES } from "@/data/cocktails";
-import { ingredientById } from "@/data/ingredients";
-import { worldById, WORLDS } from "@/data/worlds";
-import type { Cocktail, Glass, Ice, Lang, Method, PaletteId, Part, Root, WorldId } from "./types";
+import { COCKTAILS, GARNISHES } from "@/core/data/cocktails";
+import { ingredientById } from "@/core/data/ingredients";
+import { worldById, WORLDS } from "@/core/data/worlds";
+import type { Cocktail, Glass, Ice, Lang, Method, PaletteId, Part, Root, WorldId } from "@/core/types";
 
 export interface Shared {
   cocktail: Cocktail;

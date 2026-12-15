@@ -11,8 +11,8 @@
  *   wall    – back-bar wall tile
  */
 import type { WorldId } from "./types";
-import type { Art, Kit } from "@/worlds/types";
-import { WORLD_DEFS } from "@/worlds";
+import type { Art, Kit } from "./worlds/types";
+import { WORLD_DEFS } from "./worlds";
 
 const svg = (a: Art, wrap = (b: string) => b) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${a.w}" height="${a.h}" viewBox="0 0 ${a.w} ${a.h}">${wrap(a.body)}</svg>`;
@@ -53,15 +53,4 @@ export function themeCSS(worlds?: WorldId[]): string {
   return (worlds ?? (Object.keys(KITS) as WorldId[]))
     .map((id) => `[data-world="${id}"],.wc-${id}{${kitVars(KITS[id])}}`)
     .join("\n");
-}
-
-/**
- * A short hash of every theme file: the motifs above and each world's own rules (hashed by
- * next.config.ts into GARNISH_WORLD_CSS at build time: a server component cannot import the
- * CSS text itself). The files' addresses carry it, so browsers keep them until it changes.
- */
-export function themeVersion(): string {
-  let h = 2166136261;
-  for (const ch of themeCSS() + (process.env.GARNISH_WORLD_CSS ?? "")) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  return (h >>> 0).toString(36);
 }

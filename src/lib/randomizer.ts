@@ -4,11 +4,11 @@
  * fills it from the cellar (leaning on this world's own bottles and on the
  * visitor's bar), corrects sugar/acid once with the balance maths, then names it.
  */
-import { INGREDIENTS } from "@/data/ingredients";
-import { analyse } from "./balance";
-import type { Glass, Ice, Ingredient, IngredientCategory, L, Method, Part, Root, WorldId } from "./types";
-import { WORLD_VESSELS } from "./ui";
-import { toZero } from "./zero";
+import { INGREDIENTS } from "@/core/data/ingredients";
+import { analyse } from "@/core/balance";
+import type { Glass, Ice, Ingredient, IngredientCategory, L, Method, Part, Root, WorldId } from "@/core/types";
+import { WORLD_VESSELS } from "@/lib/ui";
+import { toZero } from "@/core/zero";
 
 export interface Draw {
   parts: Part[];

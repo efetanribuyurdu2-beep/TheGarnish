@@ -2,13 +2,13 @@
 // share links and the weekly secret ingredient.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COCKTAILS } from "../src/data/cocktails.ts";
-import { INGREDIENTS, ingredientById } from "../src/data/ingredients.ts";
-import { WORLDS } from "../src/data/worlds.ts";
-import { analyse } from "../src/lib/balance.ts";
-import { isAlcoholic, isZeroCocktail, pour, toZero, zeroSwap } from "../src/lib/zero.ts";
-import { readShare, shareCode } from "../src/lib/share.ts";
-import { secretFor, weekId } from "../src/lib/secret.ts";
+import { COCKTAILS } from "@/core/data/cocktails.ts";
+import { INGREDIENTS, ingredientById } from "@/core/data/ingredients.ts";
+import { WORLDS } from "@/core/data/worlds.ts";
+import { analyse } from "@/core/balance.ts";
+import { isAlcoholic, isZeroCocktail, pour, toZero, zeroSwap } from "@/core/zero.ts";
+import { readShare, shareCode } from "@/lib/share.ts";
+import { secretFor, weekId } from "@/lib/secret.ts";
 
 const finite = (a, what) => {
   for (const k of ["volume", "finalVolume", "dilution", "abv", "sugar", "acid", "balance", "kcal"]) {

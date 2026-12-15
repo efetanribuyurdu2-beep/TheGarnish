@@ -3,7 +3,7 @@
  * and the moment the fireworks go up. Pure: the clock is always passed in, so the server never
  * guesses the visitor's date and the tests can stand on any day of the year.
  */
-import type { L } from "./types";
+import type { L } from "@/core/types";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 

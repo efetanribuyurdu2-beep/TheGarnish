@@ -1,4 +1,4 @@
-import type { Cocktail, Glass, Ice, L, Method, Mood, Part, Root, WorldId } from "@/lib/types";
+import type { Cocktail, Glass, Ice, L, Method, Mood, Part, Root, WorldId } from "../types";
 import { SEASON_DRINKS } from "./seasonDrinks";
 
 const l = (tr: string, en: string): L => ({ tr, en });
@@ -514,7 +514,7 @@ export const COCKTAILS: Cocktail[] = [
     l("Ligurya'nın acı turunç gazozu, biberiye ve portakalla. Alkolsüz bir amaro kadar derin.", "Liguria's bitter-orange soda with rosemary and orange, as deep as an amaro without the alcohol."),
     ["sunset", "party"]),
 
-  // ───────────────────────── Seasons (src/data/seasonDrinks.ts): on the menus while their season is on
+  // ───────────────────────── Seasons (seasonDrinks.ts): on the menus while their season is on
   ...SEASON_DRINKS,
 ];
 

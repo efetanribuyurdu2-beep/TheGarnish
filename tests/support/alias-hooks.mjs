@@ -10,9 +10,10 @@ function withExt(url) {
 }
 
 export async function resolve(spec, ctx, next) {
-  // a world's CSS imported `with { type: "text" }` (src/worlds/css.ts): load() hands it over as a string
+  // a world's CSS imported `with { type: "text" }` (src/lib/worldCss.ts): load() hands it over as a string
   if (spec.endsWith(".css") && ctx.importAttributes?.type === "text") {
-    const r = await next(spec, { ...ctx, importAttributes: {} });
+    const url = spec.startsWith("@/") ? new URL(spec.slice(2), SRC).href : spec;
+    const r = await next(url, { ...ctx, importAttributes: {} });
     return { ...r, importAttributes: {}, format: "css-text", shortCircuit: true };
   }
   if (spec.startsWith("@/")) {

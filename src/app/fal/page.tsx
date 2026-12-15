@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Echo } from "@/components/Echo";
 import { GlassArt } from "@/components/GlassArt";
 import { Ornament } from "@/components/Ornament";
-import { analyse } from "@/lib/balance";
+import { analyse } from "@/core/balance";
 import { allCocktails } from "@/lib/catalog";
 import { count } from "@/lib/count";
 import { leading, optionOf, QUESTIONS, readFortune } from "@/lib/fortune";
@@ -13,7 +13,7 @@ import { usePrefs } from "@/lib/prefs";
 import { playTransitionSfx } from "@/lib/sfx";
 import { nameLang } from "@/lib/ui";
 import { useSeason } from "@/lib/useSeason";
-import { pour } from "@/lib/zero";
+import { pour } from "@/core/zero";
 
 /**
  * İçki Falı: three questions, three cards face down, one chosen. It flips to the world's own

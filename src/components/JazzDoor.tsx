@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { World } from "@/data/worlds";
+import type { World } from "@/core/data/worlds";
 import { rightPassword } from "@/lib/door";
 import { usePrefs } from "@/lib/prefs";
 

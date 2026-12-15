@@ -3,7 +3,7 @@
  * <html data-time> (before first paint, then every few minutes). globals.css
  * ("TIME OF DAY") lights each world for it, and the host greets accordingly.
  */
-import type { L, WorldId } from "./types";
+import type { L, WorldId } from "@/core/types";
 
 export type Phase = "dawn" | "day" | "dusk" | "night";
 

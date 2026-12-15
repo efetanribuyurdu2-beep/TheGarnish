@@ -5,15 +5,15 @@ import { useEffect, useRef, useState } from "react";
 import { BOOK_EXTRAS, BOOK_FROM_SITE, type BookExtra } from "@/data/book";
 import { BOOK_PHOTOS } from "@/data/bookPhotos";
 import { BOOK_DETAIL, type BookDetail } from "@/data/bookDetail";
-import { COCKTAILS, GARNISHES, ROOTS } from "@/data/cocktails";
-import { ingredientById } from "@/data/ingredients";
-import { worldById } from "@/data/worlds";
-import { analyse } from "@/lib/balance";
+import { COCKTAILS, GARNISHES, ROOTS } from "@/core/data/cocktails";
+import { ingredientById } from "@/core/data/ingredients";
+import { worldById } from "@/core/data/worlds";
+import { analyse } from "@/core/balance";
 import { usePrefs } from "@/lib/prefs";
-import type { Glass, Ice, L, Method, WorldId } from "@/lib/types";
+import type { Glass, Ice, L, Method, WorldId } from "@/core/types";
 import { GLASS_LABEL } from "@/lib/ui";
-import { formatAmount } from "./CocktailCard";
-import { GlassArt } from "./GlassArt";
+import { formatAmount } from "@/components/CocktailCard";
+import { GlassArt } from "@/components/GlassArt";
 
 /**
  * The Cocktail Book. Each drink is a two-page spread: its photograph on the left,

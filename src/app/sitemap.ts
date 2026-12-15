@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { COCKTAILS } from "@/data/cocktails";
-import { INGREDIENTS } from "@/data/ingredients";
+import { COCKTAILS } from "@/core/data/cocktails";
+import { INGREDIENTS } from "@/core/data/ingredients";
 import { PAGE_ITEMS } from "@/lib/pages";
 import { siteUrl } from "@/lib/siteUrl";
 

@@ -10,12 +10,12 @@
  *  SeasonTeaser – the home page's invitation to the season's menu
  */
 import Link from "next/link";
-import { worldById } from "@/data/worlds";
+import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
 import { badgeKey, daysToEnd, seasonYear, type Season } from "@/lib/seasons";
 import { useSeason } from "@/lib/useSeason";
 import { useToday } from "@/lib/useToday";
-import type { Lang, WorldId } from "@/lib/types";
+import type { Lang, WorldId } from "@/core/types";
 import { nameLang } from "@/lib/ui";
 import { cos, sin } from "@/lib/trig";
 

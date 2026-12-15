@@ -1,4 +1,4 @@
-import type { WorldId } from "@/lib/types";
+import type { WorldId } from "@/core/types";
 
 /**
  * Sakura's oshinagaki writes every drink in Japanese, top to bottom (the Latin

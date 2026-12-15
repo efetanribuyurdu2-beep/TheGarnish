@@ -1,4 +1,4 @@
-import type { L, WorldId } from "@/lib/types";
+import type { L, WorldId } from "../types";
 
 /** Who a world is: its name, the bar the Atelier becomes, its host's welcome. */
 export interface World {
@@ -32,7 +32,7 @@ export interface Kit {
 }
 
 /**
- * A world, in one folder (src/worlds/<id>/): who it is, the Google Fonts families its rules and
+ * A world, in one folder (src/core/worlds/<id>/): who it is, the Google Fonts families its rules and
  * drawings name (`display` first: its name on the cards that show every world), the motifs of
  * its theme kit; its CSS is world.css beside it, served in /theme/<id>.css.
  */

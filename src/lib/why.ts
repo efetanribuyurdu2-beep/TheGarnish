@@ -3,10 +3,10 @@
  * Each ingredient gets a role (base, modifier, sweet, sour, accent, length),
  * then the balance, dilution and texture are explained in plain words.
  */
-import { ingredientById } from "@/data/ingredients";
-import { ROOTS } from "@/data/cocktails";
-import type { Analysis } from "./balance";
-import type { Cocktail, Ingredient, L } from "./types";
+import { ingredientById } from "@/core/data/ingredients";
+import { ROOTS } from "@/core/data/cocktails";
+import type { Analysis } from "@/core/balance";
+import type { Cocktail, Ingredient, L } from "@/core/types";
 
 export type RoleId = "base" | "modifier" | "sweet" | "sour" | "accent" | "length" | "texture";
 

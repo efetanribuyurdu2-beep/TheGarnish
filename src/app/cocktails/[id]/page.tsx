@@ -1,9 +1,9 @@
-import { COCKTAILS } from "@/data/cocktails";
+import { COCKTAILS } from "@/core/data/cocktails";
 import type { Metadata } from "next";
 import { cardWorld, firstSentence, ldJson, recipeLd } from "@/lib/recipeData";
 import { shownNow } from "@/lib/serverPrefs";
 import { siteUrl } from "@/lib/siteUrl";
-import { CocktailDetail } from "./CocktailDetail";
+import { CocktailDetail } from "@/app/cocktails/[id]/CocktailDetail";
 
 // user creations live in the browser, so unknown ids are drawn there (the page asks for them)
 export const dynamicParams = true;

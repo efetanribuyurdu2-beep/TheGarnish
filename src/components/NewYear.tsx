@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { worldById } from "@/data/worlds";
+import { worldById } from "@/core/data/worlds";
 import { seasonDrinks } from "@/lib/catalog";
 import { count } from "@/lib/count";
 import { shareCode } from "@/lib/share";

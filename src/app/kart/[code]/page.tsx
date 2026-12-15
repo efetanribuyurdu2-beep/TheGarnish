@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cleanName } from "@/lib/newyear";
 import { readShare } from "@/lib/share";
-import { NewYearCardPage } from "./NewYearCardPage";
+import { NewYearCardPage } from "@/app/kart/[code]/NewYearCardPage";
 
 type Props = { params: Promise<{ code: string }>; searchParams: Promise<{ ad?: string }> };
 
