@@ -12,7 +12,8 @@
     "smoke": "node scripts/smoke.mjs",
     "design": "node scripts/design-audit.mjs",
     "style-diff": "node scripts/style-diff.mjs",
-    "core": "node scripts/core-copy.mjs"
+    "core": "node scripts/core-copy.mjs",
+    "check-drinks": "node --no-warnings --import ./tests/support/alias.mjs scripts/check-drinks.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

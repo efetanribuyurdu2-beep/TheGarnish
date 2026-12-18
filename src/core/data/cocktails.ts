@@ -1,4 +1,5 @@
 import type { Cocktail, Glass, Ice, L, Method, Mood, Part, Root, WorldId } from "../types";
+import { CLASSICS_MORE } from "./classicsMore";
 import { SEASON_DRINKS } from "./seasonDrinks";
 
 const l = (tr: string, en: string): L => ({ tr, en });
@@ -31,6 +32,8 @@ export const GARNISHES: Record<string, L> = {
   rosemary: l("biberiye dalı", "rosemary sprig"),
   basil: l("fesleğen yaprağı", "basil leaf"),
   grapes: l("üzüm salkımı", "a small bunch of grapes"),
+  blackberry: l("böğürtlen", "blackberries"),
+  "sugar-rim": l("şekerli kenar", "sugared rim"),
   none: l("süssüz", "no garnish"),
 };
 
@@ -148,6 +151,8 @@ export const COCKTAILS: Cocktail[] = [
     l("Kendi uzun bardağına adını veren köpüklü limonata.", "The sparkling lemonade that gave its name to a tall glass."),
     ["brunch", "sunset"], { parent: "gimlet" }),
 
+  // ───────────────────────── More classics (content wave 1.7, classicsMore.ts)
+  ...CLASSICS_MORE,
   // ───────────────────────── Maison: Legends of the Bar
   c("vesper", n("Vesper"), "maison", "martini", "martini", "none", "shake", "lemon-twist",
     [["gin", 60], ["vodka", 15], ["lillet", 7.5]],
@@ -348,7 +353,7 @@ export const COCKTAILS: Cocktail[] = [
     ["party", "tropical"], { year: "1934", parent: "daiquiri" }),
   // ───────────────────────── Zero-proof classics (every world)
   c("shirley-temple", n("Shirley Temple"), "all", "highball", "highball", "cube", "build", "cherry",
-    [["ginger-ale", 150, true], ["grenadine", 15], ["lime", 20]],
+    [["grenadine", 15], ["lime", 20], ["ginger-ale", 150, true]],
     l("Hollywood, 1930'lar", "Hollywood, 1930s"),
     l("Çocuk yıldız Shirley Temple, büyüklerin kokteyllerine eşlik edebilsin diye icat edildi. Kendisi bu içkiyi hiç sevmediğini söylerdi.", "Invented so child star Shirley Temple could join the grown-ups' cocktail hour. She always claimed she never liked it."),
     ["party", "brunch"], { year: "1930s" }),

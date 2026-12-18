@@ -121,7 +121,18 @@ export function drawCocktail(world: WorldId, bar: string[], zero: boolean): Draw
     const want = a.tip.kind === "add-acid" ? parts.find((p) => SOUR.includes(p.id)) : parts.find((p) => p.id === syrup.id);
     if (want) want.ml = Math.min(want.ml + Math.min(a.tip.ml, 15), 40);
   }
-  if (zero) parts = toZero(parts).map(({ id, ml, top }) => (top ? { id, ml, top } : { id, ml }));
+  if (zero) {
+    // two bottles can share a stand-in (matcha liqueur → matcha, topped with matcha): pour it once
+    const merged: Part[] = [];
+    for (const { id, ml, top } of toZero(parts)) {
+      const same = merged.find((m) => m.id === id);
+      if (same) {
+        same.ml += ml;
+        if (top) same.top = true;
+      } else merged.push(top ? { id, ml, top } : { id, ml });
+    }
+    parts = merged;
+  }
 
   const word = pickOne(WORDS[world]);
   return {
