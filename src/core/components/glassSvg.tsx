@@ -372,6 +372,23 @@ export function GarnishIcon({ kind, x, y }: { kind: string; x: number; y: number
         ))}
       </g>
     );
+  if (kind === "blackberry")
+    // two berries, each a cluster of drupelets catching the light
+    return (
+      <g transform={g}>
+        <path d="M0 -9 C-5 -15 -10 -14 -12 -10 C-8 -8 -4 -8 0 -9Z" fill="#3f7f2e" />
+        {[[-4, -1], [4, 2]].map(([bx, by], b) => (
+          <g key={b} transform={`translate(${bx} ${by})`}>
+            {[[0, -4], [-3, -1.5], [3, -1.5], [-3, 2], [3, 2], [0, 4.5], [0, 0.2]].map(([x, y], i) => (
+              <g key={i}>
+                <circle cx={x} cy={y} r="2.5" fill="#1f0a1e" />
+                <circle cx={x - 0.7} cy={y - 0.8} r=".75" fill="#c9a0d0" opacity=".55" />
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+    );
   if (kind === "basil")
     return (
       <g transform={g}>

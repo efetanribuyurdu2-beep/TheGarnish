@@ -24,11 +24,11 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
           <p style={{ color: "#a69d8a", margin: "0 0 28px" }}>Something went wrong. The bar is being tidied; try again in a moment.</p>
           <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <button type="button" onClick={() => retry()} style={{ ...button, background: "#c9a961", color: "#0b0b0b" }}>
-              Tekrar dene · Try again
+              Tekrar dene · <span lang="en">Try again</span>
             </button>
             {/* a full reload: the frame that failed is rebuilt from scratch */}
             <a href="/" style={{ ...button, color: "#c9a961" }}>
-              Ana sayfa · Home
+              Ana sayfa · <span lang="en">Home</span>
             </a>
           </div>
         </main>

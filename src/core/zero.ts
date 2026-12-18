@@ -13,9 +13,9 @@ const ONE = (id: string): Sub => [[id, 1]];
 const MAP: Record<string, Sub> = {
   // gin & white spirits
   gin: ONE("zero-gin"), "pink-gin": [["zero-gin", 0.85], ["raspberry-syrup", 0.15]], "old-tom": ONE("zero-gin"), "navy-gin": ONE("zero-gin"),
-  "japanese-gin": ONE("zero-gin"), vodka: ONE("zero-gin"), "bison-grass-vodka": ONE("zero-gin"), aquavit: ONE("zero-gin"), shochu: ONE("zero-gin"),
+  "japanese-gin": ONE("zero-gin"), vodka: ONE("zero-gin"), "bison-grass-vodka": ONE("zero-gin"), "citrus-vodka": ONE("zero-gin"), aquavit: ONE("zero-gin"), shochu: ONE("zero-gin"),
   // rum
-  "white-rum": ONE("zero-rum"), "aged-rum": ONE("zero-rum"), "dark-rum": ONE("zero-rum"), "spiced-rum": ONE("zero-rum"), "overproof-rum": ONE("zero-rum"),
+  "white-rum": ONE("zero-rum"), "aged-rum": ONE("zero-rum"), "dark-rum": ONE("zero-rum"), "spiced-rum": ONE("zero-rum"), "overproof-rum": ONE("zero-rum"), cachaca: ONE("zero-rum"),
   "coconut-rum": [["zero-rum", 0.5], ["coconut-syrup", 0.5]],
   // whiskey
   bourbon: ONE("zero-whisky"), rye: ONE("zero-whisky"), scotch: ONE("zero-whisky"), "japanese-whisky": ONE("zero-whisky"), "irish-whiskey": ONE("zero-whisky"), islay: ONE("zero-whisky"),
@@ -27,7 +27,7 @@ const MAP: Record<string, Sub> = {
   raki: ONE("zero-anise"), "mastika-raki": ONE("zero-anise"), absinthe: ONE("zero-anise"), pastis: ONE("zero-anise"), ouzo: ONE("zero-anise"),
   // aperitifs & amari
   campari: ONE("zero-aperitivo"), aperol: ONE("zero-aperitivo"), suze: ONE("zero-amaro"), fernet: ONE("zero-amaro"), cynar: ONE("zero-amaro"),
-  montenegro: ONE("zero-amaro"), jagermeister: ONE("zero-amaro"), pimms: ONE("zero-rosso"),
+  montenegro: ONE("zero-amaro"), "light-amaro": ONE("zero-amaro"), jagermeister: ONE("zero-amaro"), pimms: ONE("zero-rosso"),
   // liqueurs
   cointreau: ONE("zero-orange"), "blue-curacao": [["zero-orange", 0.8], ["butterfly-pea", 0.2]], maraschino: ONE("cherry"), "cherry-heering": ONE("cherry"),
   violette: ONE("lavender-syrup"), chartreuse: ONE("zero-herbal"), "yellow-chartreuse": ONE("zero-herbal"), benedictine: ONE("zero-herbal"),
@@ -35,7 +35,7 @@ const MAP: Record<string, Sub> = {
   drambuie: [["zero-whisky", 0.5], ["honey", 0.5]], "coffee-liqueur": ONE("zero-coffee"), "kahve-likoru-turk": ONE("zero-coffee"),
   elderflower: ONE("elder-cordial"), "pistachio-liqueur": ONE("pistachio-syrup"), umeshu: [["white-grape", 0.6], ["verjus", 0.4]],
   falernum: [["orgeat", 0.6], ["ginger-syrup", 0.4]], "sloe-gin": [["zero-gin", 0.5], ["cherry", 0.5]], "creme-de-menthe": [["simple", 0.8], ["mint", 0]],
-  "creme-de-cassis": ONE("blueberry-syrup"), chambord: ONE("raspberry-syrup"), midori: ONE("watermelon-syrup"), limoncello: [["simple", 0.6], ["lemon", 0.4]],
+  "creme-de-cassis": ONE("blueberry-syrup"), chambord: ONE("raspberry-syrup"), "creme-de-mure": ONE("blueberry-syrup"), midori: ONE("watermelon-syrup"), limoncello: [["simple", 0.6], ["lemon", 0.4]],
   baileys: [["cream", 0.6], ["caramel-syrup", 0.2], ["zero-whisky", 0.2]], amaretto: ONE("zero-amaretto"), frangelico: ONE("hazelnut-syrup"),
   "cacao-blanc": ONE("chocolate-syrup"), "cacao-dark": ONE("chocolate-syrup"), "apricot-liqueur": [["peach-puree", 0.5], ["simple", 0.5]],
   "peach-schnapps": [["peach-puree", 0.6], ["simple", 0.4]], "yuzu-liqueur": [["yuzu", 0.4], ["simple", 0.6]], "sakura-liqueur": ONE("sakura"),
