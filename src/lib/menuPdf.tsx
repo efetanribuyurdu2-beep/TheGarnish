@@ -5,10 +5,11 @@
  * phones and in-app browsers where window.print() does nothing.
  */
 import { ImageResponse } from "next/og";
+import { cardFonts, fallbackLabel } from "@/lib/cardFonts";
 import { LogoMark } from "@/core/components/Logo";
 import { ingredientById } from "@/core/data/ingredients";
 import { worldById } from "@/core/data/worlds";
-import { brand, frameSvg, loadFont, MAISON_PALETTE, THEMES, upper, type Font, type Theme } from "@/lib/card";
+import { frameSvg, MAISON_PALETTE, THEMES, upper, type Theme } from "@/lib/card";
 import { decodePng, imagesToPdf } from "@/lib/pdf";
 import { svgDataUri, svgString } from "@/lib/svgString";
 import { KITS } from "@/core/themeKit";
@@ -45,15 +46,11 @@ export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lan
   const bar = w.bar[lang];
   const sign = o.by ? (lang === "tr" ? `Ev sahibi: ${o.by}` : `Your host: ${o.by}`) : w.greeting[lang].split(/(?<=[.!?;])\s/)[0];
   const digits = "0123456789/ ";
-  const wanted: [Font, string][] = [
-    [t.display, bar + items.map((i) => i.name).join("")],
-    [t.body, eyebrow + items.map((i) => i.line).join("") + digits],
-    [t.prose, sign],
-    [brand, "GARNISHCOCKTAILWORLDS"],
-  ];
-  const loaded = await Promise.all(wanted.map(([f, text]) => loadFont(f, text)));
-  const roles = ["display", "body", "prose", "brand"];
-  const fonts = loaded.flatMap((data, i) => (data ? [{ name: roles[i], data, weight: 400 as const, style: "normal" as const }] : []));
+  const fonts = await cardFonts(t, {
+    display: bar + items.map((i) => i.name).join(""),
+    body: eyebrow + items.map((i) => i.line).join("") + digits,
+    prose: sign,
+  });
 
   const frame = svgDataUri(frameSvg(world, t, W, H));
   const logo = svgDataUri(svgString(<LogoMark size={120} />).replace(/currentColor/g, t.accent).replace(/var\(--bg\)/g, t.bg));
@@ -79,8 +76,8 @@ export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lan
               <span style={{ fontFamily: "brand", fontSize: 46, letterSpacing: 16, color: t.ink, marginTop: 14 }}>GARNISH</span>
               <span style={{ fontFamily: "brand", fontSize: 17, letterSpacing: 7, color: t.muted }}>COCKTAIL WORLDS</span>
               <span style={{ fontFamily: "body", fontSize: 22, letterSpacing: 5, color: t.accent, marginTop: 40 }}>{eyebrow}</span>
-              <span style={{ fontFamily: "display", fontSize: 76, color: t.ink, marginTop: 8, textAlign: "center" }}>{bar}</span>
-              <span style={{ fontFamily: "prose", fontSize: 27, color: t.muted, marginTop: 10, textAlign: "center", maxWidth: 860 }}>{sign}</span>
+              <span style={{ fontFamily: "display", fontSize: 76, color: t.ink, marginTop: 8, textAlign: "center" }}>{fonts ? bar : fallbackLabel(bar)}</span>
+              <span style={{ fontFamily: "prose", fontSize: 27, color: t.muted, marginTop: 10, textAlign: "center", maxWidth: 860 }}>{fonts || o.by ? sign : fallbackLabel(sign)}</span>
               {rule(640, 34)}
             </div>
           )}

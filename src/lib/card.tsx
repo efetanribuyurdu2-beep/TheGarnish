@@ -5,6 +5,7 @@
  * the glass is the same hand-drawn SVG as on the site.
  */
 import { ImageResponse } from "next/og";
+import { cardFonts, fallbackLabel, type Font } from "@/lib/cardFonts";
 import { GlassSvg } from "@/core/components/glassSvg";
 import { LogoMark } from "@/core/components/Logo";
 import { GARNISHES } from "@/core/data/cocktails";
@@ -22,10 +23,6 @@ import { seasonById } from "@/lib/seasons";
 export type CardFormat = "wide" | "tall";
 export const CARD_SIZE: Record<CardFormat, [number, number]> = { wide: [1200, 630], tall: [1080, 1350] };
 
-export interface Font {
-  family: string;
-  weight?: number;
-}
 export interface Theme {
   bg: string;
   ink: string;
@@ -37,7 +34,6 @@ export interface Theme {
   wall: number; // opacity of the world's wall pattern
 }
 
-export const brand: Font = { family: "Cormorant Garamond", weight: 500 };
 export const THEMES: Record<WorldId, Theme> = {
   maison: { bg: "#0b0b0b", ink: "#efe6d2", muted: "#a69d8a", accent: "#c9a961", display: { family: "Bodoni Moda", weight: 500 }, body: { family: "Jost", weight: 400 }, prose: { family: "Bodoni Moda", weight: 400 }, wall: 0.22 },
   anatolia: { bg: "#0a1c36", ink: "#f5ecd9", muted: "#a9b9cf", accent: "#d4a94a", display: { family: "Aref Ruqaa", weight: 700 }, body: { family: "Jost", weight: 400 }, prose: { family: "Aref Ruqaa", weight: 400 }, wall: 0.2 },
@@ -54,28 +50,6 @@ export const MAISON_PALETTE: Record<PaletteId, Partial<Theme>> = {
   midnight: { bg: "#0a1226", accent: "#d4b56a" },
   bordeaux: { bg: "#26080f", ink: "#f1e3c6", muted: "#c3a98d", accent: "#e3c48e" },
 };
-
-// ── fonts: Google Fonts, subset to the card's own text (truetype for satori)
-const fontCache = new Map<string, Promise<ArrayBuffer | null>>();
-export function loadFont(f: Font, text: string): Promise<ArrayBuffer | null> {
-  const chars = [...new Set(text)].sort().join("");
-  const key = `${f.family}:${f.weight ?? 400}:${chars}`;
-  if (!fontCache.has(key)) {
-    const url = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(f.family)}${f.weight ? `:wght@${f.weight}` : ""}&text=${encodeURIComponent(chars)}`;
-    fontCache.set(
-      key,
-      fetch(url)
-        .then((r) => r.text())
-        .then((css) => {
-          const src = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/)?.[1];
-          return src ? fetch(src).then((r) => r.arrayBuffer()) : null;
-        })
-        .catch(() => null),
-    );
-    if (fontCache.size > 400) fontCache.delete(fontCache.keys().next().value!);
-  }
-  return fontCache.get(key)!;
-}
 
 export const upper = (l: L, lang: Lang) => (l.tr === l.en ? l[lang].toUpperCase() : l[lang].toLocaleUpperCase(lang));
 const repeat = (id: string, w: number, h: number, body: string) =>
@@ -148,15 +122,11 @@ export async function renderCard(s: Shared, format: CardFormat) {
   const emblem = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 ${KITS[world].emblem.w} ${KITS[world].emblem.h}">${KITS[world].emblem.body}</svg>`);
   const frame = svgDataUri(frameSvg(world, t, W, H));
 
-  const fontsWanted: [Font, string][] = [
-    [t.display, name],
-    [t.body, eyebrow + rows.map((r) => r.name + r.amount).join("") + facts + byLine + zeroTag + "+0123456789" + (lang === "tr" ? "malzeme daha" : "more"), ],
-    [t.prose, story],
-    [brand, "GARNISHCOCKTAILWORLDS"],
-  ];
-  const loaded = await Promise.all(fontsWanted.map(([f, text]) => loadFont(f, text)));
-  const roles = ["display", "body", "prose", "brand"];
-  const fonts = loaded.flatMap((data, i) => (data ? [{ name: roles[i], data, weight: 400 as const, style: "normal" as const }] : []));
+  const fonts = await cardFonts(t, {
+    display: name,
+    body: eyebrow + rows.map((r) => r.name + r.amount).join("") + facts + byLine + zeroTag + "+0123456789" + (lang === "tr" ? "malzeme daha" : "more"),
+    prose: story,
+  });
 
   const rule = (
     <div style={{ display: "flex", alignItems: "center", width: wide ? 520 : 760, margin: wide ? "14px 0 18px" : "22px 0 26px" }}>
@@ -186,7 +156,7 @@ export async function renderCard(s: Shared, format: CardFormat) {
         <span style={{ fontFamily: "brand", fontSize: wide ? 28 : 36, letterSpacing: 8, color: t.ink }}>GARNISH</span>
         <span style={{ fontFamily: "brand", fontSize: wide ? 12 : 15, letterSpacing: 5, color: t.muted }}>COCKTAIL WORLDS</span>
       </div>
-      <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: wide ? 20 : 26, color: t.muted }}>{byLine}</span>
+      <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: wide ? 20 : 26, color: t.muted }}>{fonts || s.by ? byLine : fallbackLabel(byLine)}</span>
     </div>
   );
 
@@ -231,6 +201,6 @@ export async function renderCard(s: Shared, format: CardFormat) {
         {body}
       </div>
     ),
-    { width: W, height: H, fonts, headers: { "cache-control": "public, max-age=86400, s-maxage=31536000, immutable" } },
+    { width: W, height: H, fonts, headers: { "cache-control": fonts ? "public, max-age=86400, s-maxage=31536000, immutable" : "no-store" } },
   );
 }
