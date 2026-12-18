@@ -239,15 +239,21 @@ From the plan deck "Siteden satılan bir uygulamaya" (Dec 2026). Verdict: the de
 - 1.8 Kadehler 2.0 (Venue's realistic glasses as the base, ~30 vessels: shot, snifter, Glencairn, hurricane, julep, wine, beer; "why this glass" on each), shot bar (~25 brand-free shots) and a layer calculator (density from sugar and alcohol: pour order, will the layers hold). No drinking games or counters (App Store 1.4.3)
 - 1.9 The book's content onto the cocktail pages (+ reading mode); photos go
 
-**Faz 2 · Mar – May · store: iOS first, Android 2–4 weeks later**
-- 2.1 Capacitor shell (offline bundle, haptics, share, swipe back). Not React Native: the world system is CSS and SVG
-- 2.2 Garnish Pro: RevenueCat and store payments; a paywall in each world's style
-- 2.3 Privacy, KVKK/GDPR, terms; age gate (18, US 21); responsible drinking
-- 2.4 Store images, transition video, App Store featuring request; English first, DE/ES/FR
-- 2.5 TestFlight with 50–100 people. Targets: day-7 retention ≥ 20%, trial → paid ≥ 4%
+**Faz 2 · after Faz 1 · growth, still on the web** (owner, Dec 2026: Faz 2 and 3 swapped; everything here is finished before the store release)
+- 2.1 Garnish'e sor: chat with the world's host; knows My Bar and the palate; every invented recipe goes through the balance engine (Concierge merges into it). The palate and personalisation are Codex's (Garnish DNA): coordinate with the owner before touching them
+- 2.2 Ev partisi menüsü: guests choose on their own phones (Venue's technology)
+- 2.3 Content waves to 450–600 recipes; wine, beer and coffee guide (Venue's cellar library: Turkish grapes, serving temperature; Kir, sangria, mulled wine, Michelada, Shandy, Irish coffee, Hot Toddy; food pairing)
+- 2.4 Season calendar: Yılbaşı · Sıfır Ocak · Sevgililer · Bahar · Yaz spritz · Bağ bozumu · Cadılar Bayramı · Kış ve sıcak şarap (decoration, 8–12 drinks, the host's line, a poster, a Journal badge; not a full world)
+- 2.5 My Bar from a shelf photo
+- 2.6 Venue bridge: a real stamp in the Journal for a drink had at a bar
+- 2.7 Merges: Cellar + Glass & Ice + techniques → Akademi · Collection and print → Party and Favourites · Lineage → a view in Recipes
 
-**Faz 3 · June → · growth**: Garnish'e sor (chat with the world's host; knows My Bar and the palate; every invented recipe goes through the balance engine) · Ev partisi menüsü (guests choose on their own phones, Venue's technology) · content waves to 450–600 recipes, wine, beer and coffee guide (Venue's cellar library: Turkish grapes, serving temperature; Kir, sangria, mulled wine, Michelada, Shandy, Irish coffee, Hot Toddy; food pairing) · season calendar (Yılbaşı · Sıfır Ocak · Sevgililer · Bahar · Yaz spritz · Bağ bozumu · Cadılar Bayramı · Kış ve sıcak şarap: decoration, 8–12 drinks, the host's line, a poster, a Journal badge; not a full world) · widget and My Bar from a shelf photo · Venue bridge: a real stamp in the Journal for a drink had at a bar.
-- Cut if time runs short: shelf photo, widget, Android at launch, 7 languages (TR/EN instead). Cut already: Spotify.
-- Merged: Cellar + Glass & Ice + techniques → Akademi · Concierge → Garnish'e sor · Collection and print → Party and Favourites · Lineage → a view in Recipes.
+**Faz 3 · when Faz 2 is done · store: iOS first, Android 2–4 weeks later**
+- 3.1 Capacitor shell (offline bundle, haptics, share, swipe back). Not React Native: the world system is CSS and SVG. The home-screen widget comes with it (it needs the native shell)
+- 3.2 Garnish Pro: RevenueCat and store payments; a paywall in each world's style
+- 3.3 Privacy, KVKK/GDPR, terms; age gate (18, US 21); responsible drinking
+- 3.4 Store images, transition video, App Store featuring request; English first, DE/ES/FR
+- 3.5 TestFlight with 50–100 people. Targets: day-7 retention ≥ 20%, trial → paid ≥ 4%
+- Nothing is cut for time: the release waits for Faz 2. Cut already: Spotify.
 
-**Costs and timing**: Google Play 25 $ once (before Android) · trademark search (before the domain) · Apple Developer 99 $/yr (start of Faz 2, ~March; a company account takes 2–3 weeks) · Supabase Pro ~25 $/mo (free is enough while developing; required before TestFlight) · a Garnish domain (before 1.2). Sign in with Apple once the Apple account exists.
+**Costs and timing**: Google Play 25 $ once (before Android) · trademark search (before the domain) · Apple Developer 99 $/yr (start of Faz 3; a company account takes 2–3 weeks, so open it before Faz 2 ends) · Supabase Pro ~25 $/mo (free is enough while developing; required before TestFlight) · a Garnish domain (before 1.2). Sign in with Apple once the Apple account exists.
