@@ -1,6 +1,7 @@
 import type { Cocktail, Glass, Ice, L, Method, Mood, Part, Root, WorldId } from "../types";
 import { CLASSICS_MORE } from "./classicsMore";
 import { SEASON_DRINKS } from "./seasonDrinks";
+import { SIGNATURES_MORE } from "./signaturesMore";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 
@@ -518,6 +519,9 @@ export const COCKTAILS: Cocktail[] = [
     l("La Cave Riviera", "La Cave Riviera"),
     l("Ligurya'nın acı turunç gazozu, biberiye ve portakalla. Alkolsüz bir amaro kadar derin.", "Liguria's bitter-orange soda with rosemary and orange, as deep as an amaro without the alcohol."),
     ["sunset", "party"]),
+
+  // ───────────────────────── More signatures, every world (content wave 1.7, signaturesMore.ts)
+  ...SIGNATURES_MORE,
 
   // ───────────────────────── Seasons (seasonDrinks.ts): on the menus while their season is on
   ...SEASON_DRINKS,
