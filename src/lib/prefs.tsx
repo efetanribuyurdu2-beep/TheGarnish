@@ -12,6 +12,7 @@ import { cleanJournal, upsertEntry, type JournalEntry } from "@/lib/palate";
 import { cleanMastery, stampFor, type Mastery, type NewStamp } from "@/lib/mastery";
 import { isUnit, type Unit } from "@/lib/units";
 import { cleanShopping } from "@/lib/bar";
+import { cleanPrefs } from "@/lib/prefsClean";
 
 interface Prefs {
   world: WorldId | null;
@@ -85,9 +86,19 @@ function load(first: Prefs): Prefs {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return first;
-    const saved = JSON.parse(raw);
-    const journal = cleanJournal(saved?.journal);
-    return { ...DEFAULTS, ...saved, journal, mastery: cleanMastery(saved?.mastery, journal), unit: isUnit(saved?.unit) ? saved.unit : "ml", shopping: cleanShopping(saved?.shopping) };
+    const parsed: unknown = JSON.parse(raw);
+    const saved = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
+    const journal = cleanJournal(saved.journal);
+    // fields this file does not know (a newer feature's) pass through untouched; known ones are checked
+    return {
+      ...DEFAULTS,
+      ...saved,
+      ...cleanPrefs(saved, first),
+      journal,
+      mastery: cleanMastery(saved.mastery, journal),
+      unit: isUnit(saved.unit) ? saved.unit : "ml",
+      shopping: cleanShopping(saved.shopping),
+    };
   } catch {
     return first;
   }
