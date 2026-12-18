@@ -12,6 +12,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CocktailCard } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
+import { GarnishDna } from "@/components/GarnishDna";
+import { garnishDna } from "@/lib/garnishDna";
 import { GlassArt } from "@/components/GlassArt";
 import { analyse } from "@/core/balance";
 import { COCKTAILS } from "@/core/data/cocktails";
@@ -66,6 +68,7 @@ export const JW = {
   once: l("1 kayıt", "1 entry"),
   lastNote: l("Son notun", "Your last note"),
   map: l("Damak haritan", "Your palate map"),
+  dnaWait: l("Garnish DNA için üç farklı içkiyi puanla. En az birine dört ya da beş yıldız verdiğinde kartın hazır.", "Rate three different drinks, giving at least one four or five stars, to reveal your Garnish DNA card."),
   mapWait: l("Haritan {n} kayıttan sonra çizilir: şimdilik {k}.", "Your map is drawn after {n} entries: {k} so far."),
   mapFrom: l("{n} kayıttan, {d} içkiden.", "From {n} entries, {d} drinks."),
   next: l("Damağına göre sıradakiler", "Next, for your palate"),
@@ -432,6 +435,7 @@ export function PalateJournal() {
   const find = (id: string) => findCocktail(id, creations);
   const palate = useMemo(() => palateOf(journal, (id) => findCocktail(id, creations)), [journal, creations]);
   const base = useMemo(() => baseOf(COCKTAILS), []);
+  const dna = garnishDna(palate, base);
   const stats = useMemo(() => statsOf(journal), [journal]);
   const next = useMemo(() => {
     if (!palate) return [];
@@ -476,7 +480,7 @@ export function PalateJournal() {
           )}
         </div>
         <div className="palate-words">
-          <h3>{say(JW.map)}</h3>
+          {dna ? <GarnishDna dna={dna} /> : <h3>{say(JW.map)}</h3>}
           {palate ? (
             <>
               <p className="palate-lean">{pick(leaningWords(leaningOf(palate, base)))}</p>
@@ -492,6 +496,7 @@ export function PalateJournal() {
               </div>
             </>
           )}
+          {!dna && <p className="hint">{say(JW.dnaWait)}</p>}
         </div>
       </div>
 
