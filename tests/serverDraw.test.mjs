@@ -68,6 +68,10 @@ test("the boot script writes the cookie for a visitor from before it and reloads
   assert.equal(boot({ saved, shown: "-.noir.en.0", type: "back_forward" }).nav, "back_forward", "the reload remembers how the visitor came");
   assert.deepEqual(boot({ saved: {}, shown: "-.noir.en.0" }), { cookie: "", reloaded: false, nav: null }, "a first visit leaves it to the page");
   assert.equal(boot({ saved: { ...saved, zero: true }, shown: "anatolia.noir.tr.0", cookie: "anatolia.noir.tr.0" }).cookie, "anatolia.noir.tr.1");
+  // a saved world that is not one of ours is no world yet, as the page reads it (prefsClean.ts)
+  assert.equal(boot({ saved: { ...saved, world: "" }, shown: "-.noir.tr.0" }).cookie, "-.noir.tr.0");
+  assert.equal(boot({ saved: { ...saved, world: "atlantis" }, shown: "-.noir.tr.0" }).cookie, "-.noir.tr.0", "never an unknown world in the cookie");
+  assert.equal(boot({ saved: { ...saved, world: "atlantis" }, shown: "-.noir.tr.0" }).reloaded, false);
 });
 
 test("every font the stylesheet names is loaded by its world, or by every page", () => {
