@@ -100,6 +100,8 @@ export interface Palate {
   entries: number; // the entries it was drawn from
   drinks: number; // how many different drinks
   rated: number;
+  ratedDrinks: number; // distinct, resolved drinks with stars
+  liked: boolean; // at least one rating of four or five
   avoid: Profile | null; // the drinks rated 1 or 2, if any
 }
 
@@ -118,6 +120,8 @@ export function palateOf(entries: JournalEntry[], find: (id: string) => Cocktail
   let n = 0;
   let nBad = 0;
   let rated = 0;
+  const ratedDrinks = new Set<string>();
+  let liked = false;
   const drinks = new Set<string>();
   const cache = new Map<string, Profile>();
   for (const e of entries) {
@@ -128,7 +132,11 @@ export function palateOf(entries: JournalEntry[], find: (id: string) => Cocktail
     if (!p) cache.set(key, (p = drinkProfile(c, e.zero)));
     n++;
     drinks.add(e.drink);
-    if (e.rating) rated++;
+    if (e.rating) {
+      rated++;
+      ratedDrinks.add(e.drink);
+      if (e.rating >= 4) liked = true;
+    }
     const wt = WEIGHT[e.rating] ?? 0;
     for (const k of AXES) sum[k] += p[k] * wt;
     w += wt;
@@ -140,7 +148,7 @@ export function palateOf(entries: JournalEntry[], find: (id: string) => Cocktail
   if (n < PALATE_MIN || w === 0) return null;
   const profile = Object.fromEntries(AXES.map((k) => [k, Math.round((sum[k] / w) * 100) / 100])) as Profile;
   const avoid = nBad ? (Object.fromEntries(AXES.map((k) => [k, Math.round((bad[k] / nBad) * 100) / 100])) as Profile) : null;
-  return { profile, entries: n, drinks: drinks.size, rated, avoid };
+  return { profile, entries: n, drinks: drinks.size, rated, ratedDrinks: ratedDrinks.size, liked, avoid };
 }
 
 /**

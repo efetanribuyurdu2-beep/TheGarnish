@@ -1,0 +1,24 @@
+.identity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 14px;
+}
+.identity h3 {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+.identity button {
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .identity {
+    justify-content: center;
+    gap: 10px;
+  }
+  .identity svg {
+    width: 88px;
+    height: 88px;
+  }
+}
