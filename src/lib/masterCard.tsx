@@ -6,12 +6,13 @@
  * name is cleaned like the New Year card's (letters only, 32).
  */
 import { ImageResponse } from "next/og";
+import { cardFonts, fallbackLabel } from "@/lib/cardFonts";
 import { InkStamp, INK } from "@/components/inkStamp";
 import { FAMILY_SHORT, FamilyMotif, dotted } from "@/components/MasteryStamp";
 import { LogoMark } from "@/core/components/Logo";
 import { worldById } from "@/core/data/worlds";
 import type { Lang, PaletteId, WorldId } from "@/core/types";
-import { brand, CARD_SIZE, frameSvg, loadFont, MAISON_PALETTE, THEMES, upper, type Font, type Theme } from "@/lib/card";
+import { CARD_SIZE, frameSvg, MAISON_PALETTE, THEMES, upper, type Theme } from "@/lib/card";
 import { LESSONS, ROMAN } from "@/lib/mastery";
 import { cleanName } from "@/lib/newyear";
 import { svgDataUri, svgString } from "@/lib/svgString";
@@ -53,15 +54,11 @@ export async function renderMasterCard(m: MasterCard) {
     ),
   );
 
-  const fontsWanted: [Font, string][] = [
-    [t.display, title],
-    [t.prose, name + words.line + day],
-    [t.body, words.kicker + bar + day + "0123456789."],
-    [brand, "GARNISHCOCKTAILWORLDS"],
-  ];
-  const loaded = await Promise.all(fontsWanted.map(([f, text]) => loadFont(f, text)));
-  const roles = ["display", "prose", "body", "brand"];
-  const fonts = loaded.flatMap((data, i) => (data ? [{ name: roles[i], data, weight: 400 as const, style: "normal" as const }] : []));
+  const fonts = await cardFonts(t, {
+    display: title,
+    prose: name + words.line + day,
+    body: words.kicker + bar + day + "0123456789.",
+  });
 
   return new ImageResponse(
     (
@@ -101,11 +98,11 @@ export async function renderMasterCard(m: MasterCard) {
               <span style={{ fontFamily: "brand", fontSize: 34, letterSpacing: 8, color: t.ink }}>GARNISH</span>
               <span style={{ fontFamily: "brand", fontSize: 14, letterSpacing: 5, color: t.muted }}>COCKTAIL WORLDS</span>
             </div>
-            <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: 24, letterSpacing: 2, color: t.muted }}>{bar}</span>
+            <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: 24, letterSpacing: 2, color: t.muted }}>{fonts ? bar : fallbackLabel(bar)}</span>
           </div>
         </div>
       </div>
     ),
-    { width: W, height: H, fonts, headers: { "cache-control": "public, max-age=3600, s-maxage=86400" } },
+    { width: W, height: H, fonts, headers: { "cache-control": fonts ? "public, max-age=3600, s-maxage=86400" : "no-store" } },
   );
 }

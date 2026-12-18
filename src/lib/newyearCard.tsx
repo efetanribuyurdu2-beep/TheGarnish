@@ -5,11 +5,12 @@
  * the glass, its name and who sent it. Served by /api/card?c=<code>&ny=<name>.
  */
 import { ImageResponse } from "next/og";
+import { cardFonts, fallbackLabel } from "@/lib/cardFonts";
 import { GlassSvg } from "@/core/components/glassSvg";
 import { LogoMark } from "@/core/components/Logo";
 import { worldById } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
-import { brand, CARD_SIZE, frameSvg, loadFont, MAISON_PALETTE, THEMES, upper, type CardFormat, type Font, type Theme } from "@/lib/card";
+import { CARD_SIZE, frameSvg, MAISON_PALETTE, THEMES, upper, type CardFormat, type Theme } from "@/lib/card";
 import { cleanName, newYearMoment } from "@/lib/newyear";
 import type { Shared } from "@/lib/share";
 import { svgDataUri, svgString } from "@/lib/svgString";
@@ -79,15 +80,11 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
 
   // numbers read best in the prose face where the display face is caps-only
   const yearFont = caps ? "prose" : "display";
-  const fontsWanted: [Font, string][] = [
-    [t.display, title + name + year],
-    [t.body, line + bar + year],
-    [t.prose, year + line],
-    [brand, "GARNISHCOCKTAILWORLDS"],
-  ];
-  const loaded = await Promise.all(fontsWanted.map(([f, text]) => loadFont(f, text)));
-  const roles = ["display", "body", "prose", "brand"];
-  const fonts = loaded.flatMap((data, i) => (data ? [{ name: roles[i], data, weight: 400 as const, style: "normal" as const }] : []));
+  const fonts = await cardFonts(t, {
+    display: title + name + year,
+    body: line + bar + year,
+    prose: year + line,
+  });
 
   const footer = (
     <div style={{ display: "flex", alignItems: "center", width: "100%", marginTop: "auto" }}>
@@ -96,7 +93,7 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
         <span style={{ fontFamily: "brand", fontSize: wide ? 24 : 34, letterSpacing: 8, color: t.ink }}>GARNISH</span>
         <span style={{ fontFamily: "brand", fontSize: wide ? 11 : 14, letterSpacing: 5, color: t.muted }}>COCKTAIL WORLDS</span>
       </div>
-      <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: wide ? 20 : 26, color: t.muted }}>{bar}</span>
+      <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: wide ? 20 : 26, color: t.muted }}>{fonts ? bar : fallbackLabel(bar)}</span>
     </div>
   );
 
@@ -143,6 +140,6 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
         {body}
       </div>
     ),
-    { width: W, height: H, fonts, headers: { "cache-control": "public, max-age=3600, s-maxage=86400" } },
+    { width: W, height: H, fonts, headers: { "cache-control": fonts ? "public, max-age=3600, s-maxage=86400" : "no-store" } },
   );
 }
