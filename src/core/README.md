@@ -17,7 +17,7 @@ the drink maths, the alcohol-free stand-ins, the glass drawings and the logo.
 | Path | What |
 | --- | --- |
 | `types.ts` | Shared types: `Lang`, `L`, `WorldId`, `Ingredient`, `Cocktail`, `Glass`, `Method`, `Ice`, `Root`, `Mood`, `BottleShape`, `SeasonId` |
-| `data/cocktails.ts`, `classicsMore.ts`, `seasonDrinks.ts` | Every drink, garnishes, the six families, moods; content wave 1.7's classics; the season's drinks |
+| `data/cocktails.ts`, `classicsMore.ts`, `signaturesMore.ts`, `seasonDrinks.ts` | Every drink, garnishes, the six families, moods; content wave 1.7's classics and signatures; the season's drinks |
 | `data/ingredients.ts`, `ingredientsMore.ts`, `bottleGuide.ts` | Every bottle, with what to look for on its label (never a brand) |
 | `data/worlds.ts`, `worlds/` | The nine worlds: one folder each (`index.ts` who it is, `kit.ts` its motifs, `world.css` its rules) |
 | `balance.ts` | Dilution, strength, sugar and acid, calories, colour |

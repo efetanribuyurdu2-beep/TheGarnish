@@ -54,6 +54,23 @@ export const JA: Record<string, string> = {
   // Riviera
   "limoncello-spritz": "リモンチェッロ・スプリッツ", "kir-royal": "キール・ロワイヤル", mauresque: "モレスク", hugo: "ヒューゴ", "basilico-smash": "バジリコ・スマッシュ",
   "aegean-garden": "エーゲの庭", "verjus-spritz": "ヴェルジュ・スプリッツ", "chinotto-rosmarino": "キノット＆ローズマリー",
+  // more signatures (content wave 1.7)
+  "champs-elysees": "シャンゼリゼ", chrysanthemum: "菊", "twentieth-century": "トゥエンティース・センチュリー", "bobby-burns": "ボビー・バーンズ",
+  "pegu-club": "ペグー・クラブ", "old-pal": "オールド・パル", "salon-rose": "ばら色のサロン",
+  kapadokya: "カッパドキアの葡萄畑", "misir-carsisi": "スパイス・バザール", "kasim-ayvasi": "十一月のマルメロ", bozcaada: "ボズジャアダ",
+  lokum: "ロクム", rize: "リゼ", "dut-bahcesi": "桑の果樹園",
+  comet: "彗星", moondust: "月の塵", saturn: "サターン", pulsar: "パルサー", venus: "金星", "red-planet": "赤い惑星", "light-year": "光年",
+  scofflaw: "スコフロー", bronx: "ブロンクス", "satans-whiskers": "サタンズ・ウィスカーズ", "hotel-nacional": "ホテル・ナシオナル・スペシャル",
+  "twelve-mile-limit": "十二マイル・リミット", seelbach: "シールバック", bathtub: "ドライ・バスタブ",
+  aoba: "青葉", "yuzu-chuhai": "柚子酎ハイ", tsuki: "月", kintsugi: "金継ぎ", momiji: "紅葉", yozakura: "夜桜", natsu: "夏",
+  "widows-kiss": "ウィドウズ・キス", alaska: "アラスカ", "white-negroni": "ホワイト・ネグローニ", "philosophers-stone": "賢者の石",
+  nigredo: "ニグレド", albedo: "アルベド", "rosemary-still": "ローズマリーの蒸留器",
+  "navy-grog": "ネイビー・グロッグ", "fog-cutter": "フォグ・カッター", scorpion: "スコーピオン", "three-dots": "スリー・ドッツ・アンド・ア・ダッシュ",
+  "missionarys-downfall": "ミッショナリーズ・ダウンフォール", "test-pilot": "テスト・パイロット", "tapa-punch": "タパ・パンチ",
+  "rye-field": "ライ麦畑", "polar-night": "極夜", fjord: "フィヨルド", "amber-coast": "琥珀の海岸", gzhel: "グジェリ", szarlotka: "シャルロトカ",
+  oblepikha: "シーバックソーン・ティー",
+  bicicletta: "ビチクレッタ", "lavender-field": "ラベンダー畑", calabria: "カラブリア", cardinale: "カルディナーレ", rossini: "ロッシーニ",
+  tomate: "トマト", "fig-leaf": "無花果の葉",
   // Yılbaşı (正月)
   "nar-royale": "ザクロ・ロワイヤル", "champagne-cocktail": "シャンパン・カクテル", "sicak-sarap": "ホットワイン", "cayli-toddy": "紅茶トディ",
   "buyuk-ikramiye": "大当たり", "geri-sayim": "カウントダウン", "kar-tanesi": "雪の結晶", "mandalina-gazozu": "みかんソーダ",
