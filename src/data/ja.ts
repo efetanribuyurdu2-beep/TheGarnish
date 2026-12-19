@@ -84,10 +84,17 @@ export const JA: Record<string, string> = {
   "nar-royale": "ザクロ・ロワイヤル", "champagne-cocktail": "シャンパン・カクテル", "sicak-sarap": "ホットワイン", "cayli-toddy": "紅茶トディ",
   "buyuk-ikramiye": "大当たり", "geri-sayim": "カウントダウン", "kar-tanesi": "雪の結晶", "mandalina-gazozu": "みかんソーダ",
   "tarcinli-elma": "シナモン林檎", "kis-isiltisi": "冬の輝き",
+  // the shot bar (ショット)
+  "b-52": "B-52", "baby-guinness": "ベビー・ギネス", "irish-flag": "アイルランドの旗", "mexican-flag": "メキシコの旗",
+  "pousse-cafe": "プース・カフェ", "angels-tip": "エンジェル・ティップ", "mini-beer": "ミニ・ビール", boyarsky: "ボヤルスキー",
+  kamikaze: "カミカゼ", "lemon-drop-shot": "レモン・ドロップ・ショット", "purple-hooter": "パープル・フーター", "woo-woo": "ウー・ウー",
+  "melon-ball": "メロン・ボール", "alabama-slammer": "アラバマ・スラマー", "green-tea-shot": "緑茶ショット", "chocolate-cake-shot": "チョコレートケーキ",
+  "apple-pie-shot": "アップルパイ", "scooby-snack": "スクービー・スナック", "oatmeal-cookie": "オートミール・クッキー", "caffe-corretto": "カフェ・コレット",
+  "mavi-saat": "青の時間", "tiramisu-shot": "ティラミス", "zencefil-shot": "生姜ショット", "kizilcik-shot": "山茱萸ショット",
 };
 
 /** Section titles on Sakura's menu. */
-export const JA_SECTION = { signature: "花見の品", own: "私の一杯", classics: "定番", guests: "客の品" };
+export const JA_SECTION = { signature: "花見の品", own: "私の一杯", classics: "定番", shots: "ショット", guests: "客の品" };
 
 /** The other worlds, as Sakura's menu names them under "客の品" (from the guest bars). */
 export const JA_WORLD: Record<WorldId, string> = {

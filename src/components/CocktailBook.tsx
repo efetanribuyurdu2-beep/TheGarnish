@@ -48,6 +48,7 @@ const METHOD_WORD: Record<Method, L> = {
   build: { tr: "Doğrudan bardakta, buzun üstüne hazırla.", en: "Build in the glass over ice." },
   blend: { tr: "Kırık buzla blenderdan geçir.", en: "Blend with crushed ice." },
   swizzle: { tr: "Kırık buzla swizzle çubuğuyla çevir.", en: "Swizzle with crushed ice." },
+  layer: { tr: "Ağırdan hafife, kaşığın sırtından katman katman dök.", en: "Layer heaviest first over the back of a spoon." },
 };
 
 function pagesFor(lang: "tr" | "en"): Page[] {

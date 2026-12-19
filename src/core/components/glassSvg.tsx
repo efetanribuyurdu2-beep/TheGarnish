@@ -1,4 +1,5 @@
 import type { Glass, Ice, Method, WorldId } from "../types";
+import { layerBands } from "../layers";
 
 /**
  * Realistic glassware. Each world has its own glass craft:
@@ -47,6 +48,8 @@ const SHAPES: Record<Glass, Shape> = {
   kuksa: { bowl: "M28 84 H92 C92 112 80 130 60 130 C40 130 28 112 28 84 Z", liquid: "M28 84 H92 C92 112 80 130 60 130 C40 130 28 112 28 84 Z", top: 85, bottom: 128, rim: [60, 84, 32], band: [92, 98] },
   kylix: { bowl: "M14 100 H106 C104 116 84 124 60 124 C36 124 16 116 14 100 Z", liquid: "M14 100 H106 C104 116 84 124 60 124 C36 124 16 116 14 100 Z", top: 101, bottom: 122, rim: [60, 100, 46], band: [106, 112] },
   terracotta: { bowl: "M34 72 H86 L82 140 Q82 145 77 145 H43 Q38 145 38 140 Z", liquid: "M34 72 H86 L82 140 Q82 145 77 145 H43 Q38 145 38 140 Z", top: 73, bottom: 143, rim: [60, 72, 26], band: [90, 98] },
+  // ── shots (1.8): a heavy-based tumbler, the drink a third of its height
+  shot: { bowl: "M38 70 H82 L78 146 H42 Z", liquid: "M40.4 82 H79.6 L77.6 128 H42.4 Z", base: [42, 128, 36, 18], top: 82, bottom: 128, rim: [60, 70, 22], band: [74, 80] },
   // ── hot drinks: a footed glass mug with a handle (Irish coffee glass)
   toddy: { bowl: "M35 34 C34 72 37 100 45 109 Q60 117 75 109 C83 100 86 72 85 34 Z", liquid: "M36.2 48 H83.8 C83.6 76 81 99 74 106 Q60 113 46 106 C39 99 36.4 76 36.2 48 Z", stem: "M55.5 113 C56.5 121 56.5 127 53.5 136 H66.5 C63.5 127 63.5 121 64.5 113 Z", foot: [60, 138, 22], top: 48, bottom: 110, rim: [60, 34, 25], band: [58, 66] },
 };
@@ -427,6 +430,8 @@ export interface GlassProps {
   garnish?: string;
   size?: number;
   animate?: boolean;
+  /** A layered drink's bands, the bottom first (layersOf in layers.ts): drawn instead of one colour. */
+  layers?: { color: string; ml: number }[];
 }
 
 /** The glass itself, with no hooks: drawn by GlassArt in the page and rendered to a string for share cards. */
@@ -441,6 +446,7 @@ export function GlassSvg({
   animate = true,
   world,
   uid,
+  layers,
 }: GlassProps & { world: WorldId; uid: string }) {
   const s = SHAPES[glass];
   const foam = method === "dryshake";
@@ -452,6 +458,7 @@ export function GlassSvg({
   const gy = s.rim[1] - 2;
   const tumbler = glass === "rocks" || glass === "highball";
   const rimGold = RIM_GOLD[world];
+  // a shot glass keeps its layers in sight: a world's wrap or cut sits in its heavy base (the "shot" cases below)
 
   return (
     <svg width={size} height={(size * 160) / 120} viewBox="0 0 120 160" className={`glass-art gw-${world} ${animate ? "pour" : ""}`} aria-hidden>
@@ -585,7 +592,20 @@ export function GlassSvg({
           {/* liquid */}
           {!empty && (
             <g clipPath={`url(#liq${uid})`}>
-              <rect className="liquid" x="0" y="0" width="120" height="160" fill={`url(#lq${uid})`} />
+              {layers && layers.length > 1 ? (
+                <g className="liquid">
+                  {layerBands(layers, s.top, s.bottom).map((b, i) => (
+                    <g key={i}>
+                      <rect x="0" y={b.y} width="120" height={b.h + 0.4} fill={b.color} />
+                      {/* light on each layer's surface, the band's own sheen down its side */}
+                      <rect x="0" y={b.y} width="120" height=".8" fill="#fff" opacity=".28" />
+                      <rect x="0" y={b.y} width="120" height={b.h} fill={`url(#gl${uid})`} opacity=".35" />
+                    </g>
+                  ))}
+                </g>
+              ) : (
+                <rect className="liquid" x="0" y="0" width="120" height="160" fill={`url(#lq${uid})`} />
+              )}
               {foam && <rect x="0" y={s.top - 1} width="120" height="8" fill="#fbf7ec" />}
               {foam && <rect x="0" y={s.top + 6} width="120" height="2" fill="#fff" opacity=".5" />}
               {fizz &&
@@ -630,8 +650,9 @@ export function GlassSvg({
           {/* world craft */}
           {world === "sakura" && (
             <g clipPath={`url(#bowl${uid})`}>
-              <rect x="0" y={tumbler ? s.top + (s.bottom - s.top) * 0.35 : s.band[0]} width="120" height="160" fill={glass === "highball" || glass === "flute" ? "#c8102e" : "#1f4fa8"} opacity=".55" />
-              <rect x="0" y={tumbler ? s.top + (s.bottom - s.top) * 0.35 : s.band[0]} width="120" height="160" fill={`url(#kiriko${uid})`} />
+              {/* a shot glass keeps its layers in sight: the cut glass only in its heavy base */}
+              <rect x="0" y={glass === "shot" ? s.bottom : tumbler ? s.top + (s.bottom - s.top) * 0.35 : s.band[0]} width="120" height="160" fill={glass === "highball" || glass === "flute" ? "#c8102e" : "#1f4fa8"} opacity=".55" />
+              <rect x="0" y={glass === "shot" ? s.bottom : tumbler ? s.top + (s.bottom - s.top) * 0.35 : s.band[0]} width="120" height="160" fill={`url(#kiriko${uid})`} />
             </g>
           )}
           {world === "anatolia" && (
@@ -681,22 +702,22 @@ export function GlassSvg({
           )}
           {world === "tiki" && (
             <g clipPath={`url(#bowl${uid})`}>
-              <rect x="0" y={s.bottom - (s.bottom - s.top) * 0.42} width="120" height="160" fill="#c9a25a" />
+              <rect x="0" y={(glass === "shot" ? s.bottom + 2 : s.bottom - (s.bottom - s.top) * 0.42)} width="120" height="160" fill="#c9a25a" />
               {Array.from({ length: 10 }).map((_, i) => (
-                <rect key={i} x={i * 12} y={s.bottom - (s.bottom - s.top) * 0.42} width="10" height="160" rx="4" fill={i % 2 ? "#b8914c" : "#d9b56a"} />
+                <rect key={i} x={i * 12} y={(glass === "shot" ? s.bottom + 2 : s.bottom - (s.bottom - s.top) * 0.42)} width="10" height="160" rx="4" fill={i % 2 ? "#b8914c" : "#d9b56a"} />
               ))}
-              <rect x="0" y={s.bottom - (s.bottom - s.top) * 0.42} width="120" height="2.4" fill="#6b4a1f" />
-              <rect x="0" y={s.bottom - (s.bottom - s.top) * 0.22} width="120" height="2" fill="#6b4a1f" />
+              <rect x="0" y={(glass === "shot" ? s.bottom + 2 : s.bottom - (s.bottom - s.top) * 0.42)} width="120" height="2.4" fill="#6b4a1f" />
+              <rect x="0" y={(glass === "shot" ? s.bottom + 10 : s.bottom - (s.bottom - s.top) * 0.22)} width="120" height="2" fill="#6b4a1f" />
             </g>
           )}
 
           {world === "boreal" && (
             <g clipPath={`url(#bowl${uid})`}>
-              <rect x="0" y={s.bottom - (s.bottom - s.top) * 0.38} width="120" height="160" fill="#fff" opacity=".18" />
+              <rect x="0" y={(glass === "shot" ? s.bottom + 4 : s.bottom - (s.bottom - s.top) * 0.38)} width="120" height="160" fill="#fff" opacity=".18" />
               <g stroke="#fff" strokeOpacity=".55" strokeWidth=".6" fill="none">
                 {Array.from({ length: 7 }).map((_, i) => {
                   const x = s.rim[0] - s.rim[2] + 6 + i * ((s.rim[2] * 2 - 12) / 6);
-                  const y = s.bottom - (s.bottom - s.top) * 0.38;
+                  const y = (glass === "shot" ? s.bottom + 4 : s.bottom - (s.bottom - s.top) * 0.38);
                   return <path key={i} d={`M${x} ${y + 4} v-6 m-2.4 1.4 l4.8 2.8 m0 -2.8 l-4.8 2.8`} />;
                 })}
               </g>

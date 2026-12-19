@@ -9,7 +9,7 @@ import { analyse } from "@/core/balance";
 import { usePrefs } from "@/lib/prefs";
 import type { Cocktail, L, Root, WorldId } from "@/core/types";
 import { isZeroCocktail, pour } from "@/core/zero";
-import { isClassic, otherWorlds } from "@/lib/catalog";
+import { isClassic, isShot, otherWorlds } from "@/lib/catalog";
 import { useSeason } from "@/lib/useSeason";
 
 /**
@@ -49,7 +49,7 @@ const MARK: Record<WorldId, Mark> = {
   anatolia: (_c, i) => arabic(i + 1),
   cosmos: (c) => {
     const h = hash(c.id);
-    return `${String(h % 24).padStart(2, "0")}h ${String((h >> 5) % 60).padStart(2, "0")}m · ${(h >> 11) % 2 ? "+" : "−"}${(h >> 12) % 89}°`;
+    return `${String(h % 24).padStart(2, "0")}h ${String((h >>> 5) % 60).padStart(2, "0")}m · ${(h >>> 11) % 2 ? "+" : "−"}${(h >>> 12) % 89}°`;
   },
   jazz: (_c, _i, abv) => `${abv > 0.24 ? 50 : abv > 0.14 ? 35 : abv > 0.01 ? 25 : 15}¢`,
   sakura: (_c, i) => kanji(i + 1),
@@ -173,14 +173,15 @@ export function WorldMenu({ list, onShowAll }: { list: Cocktail[]; onShowAll: ()
   const head = HEAD[id];
   const signatures = list.filter((c) => c.world === id && !c.author);
   const own = list.filter((c) => c.author);
-  const classics = list.filter(isClassic);
+  const classics = list.filter((c) => isClassic(c) && !isShot(c));
+  const shots = list.filter((c) => isClassic(c) && isShot(c));
   const season = useSeason();
   const seasonal = season ? list.filter((c) => c.season === season.id) : [];
   const n = seasonal.length;
   const guests = otherWorlds(id).map((o) => ({ o, list: list.filter((c) => c.world === o.id && !c.author) }));
   const [opened, setOpened] = useState<WorldId[]>([]);
   const toggle = (o: WorldId) => setOpened((now) => (now.includes(o) ? now.filter((x) => x !== o) : [...now, o]));
-  let at = n + signatures.length + own.length + classics.length;
+  let at = n + signatures.length + own.length + classics.length + shots.length;
 
   return (
     <div className={`wmenu wmenu-${id}`}>
@@ -204,6 +205,7 @@ export function WorldMenu({ list, onShowAll }: { list: Cocktail[]; onShowAll: ()
           <Section title={pick(w.collection)} ja={JA_SECTION.signature} list={signatures} world={id} offset={n} />
           {own.length > 0 && <Section title={t("creations")} ja={JA_SECTION.own} list={own} world={id} offset={n + signatures.length} />}
           <Section title={t("classics")} ja={JA_SECTION.classics} list={classics} world={id} offset={n + signatures.length + own.length} />
+          {shots.length > 0 && <Section title={t("shots")} ja={JA_SECTION.shots} list={shots} world={id} offset={n + signatures.length + own.length + classics.length} />}
           <section className="wm-section wm-guests">
             <h2 className="wm-section-title">
               {id === "sakura" && (

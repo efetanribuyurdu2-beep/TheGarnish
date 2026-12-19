@@ -10,6 +10,7 @@
  *      build   the base batched and kept cold; topped with the bubbles in the glass
  *      blend   the base batched; blended with ice a few rounds at a time
  *      swizzle the whole batch poured over crushed ice
+ *      layer   never batched: each layer poured into every glass in turn
  *  - Shopping: totals with a 10% margin, in bottles, fruit and packs.
  */
 import { GARNISHES } from "@/core/data/cocktails";

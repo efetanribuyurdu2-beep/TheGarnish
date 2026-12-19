@@ -6,6 +6,7 @@
 // A finding is an "error" (the test refuses it) or a "warn" (printed by `npm run check-drinks`).
 import { analyse, type Analysis } from "./balance";
 import { ingredientById } from "./data/ingredients";
+import { planLayers } from "./layers";
 import type { Cocktail, Glass } from "./types";
 import { isZeroCocktail, pour } from "./zero";
 
@@ -17,15 +18,16 @@ export const ROOM: Record<Glass, number> = {
   coupe: 200, martini: 200, nicknora: 150, rocks: 240, highball: 320, flute: 190, mug: 380,
   tiki: 420, wine: 380, fincan: 160, istikan: 200, raki: 240, ochoko: 140, masu: 180,
   teacup: 200, orb: 240, beaker: 220, flask: 220, coconut: 420, pineapple: 450, ryumka: 140,
-  kuksa: 240, iceglass: 200, kylix: 200, terracotta: 280, toddy: 300,
+  kuksa: 240, iceglass: 200, kylix: 200, terracotta: 280, toddy: 300, shot: 90,
 };
 
 /** A drink's kind, as the windows know it. */
-export type Kind = "short-sour" | "long-sour" | "spirit" | "long" | "creamy" | "zero";
+export type Kind = "short-sour" | "long-sour" | "spirit" | "long" | "creamy" | "zero" | "shot";
 
 const TALL: Glass[] = ["highball", "mug", "tiki", "wine", "coconut", "pineapple", "toddy", "raki", "terracotta"];
 
 export function kindOf(c: Cocktail, a: Analysis): Kind {
+  if (c.glass === "shot") return "shot";
   if (isZeroCocktail(c)) return "zero";
   const topped = c.parts.some((p) => p.top);
   // stirred and built spirit drinks: their acid comes from wine, not citrus (Bamboo, Adonis)
@@ -49,6 +51,8 @@ export const WINDOWS: Record<Kind, Window> = {
   long: { abv: [4, 16], sugar: [0, 13] },
   creamy: { abv: [5, 22], sugar: [3, 18] },
   zero: { abv: [0, 0.5], sugar: [0, 19], acid: [0, 1.6] },
+  // a small glass sipped slowly: liqueurs make it sweeter than a cocktail, never stronger than a spirit drink
+  shot: { abv: [0, 30], sugar: [0, 42], acid: [0, 1.8] },
 };
 
 /** Above this a spirit drink is flagged (warn): built ones are sipped as the ice melts. */
@@ -104,14 +108,25 @@ export function checkCocktail(c: Cocktail, ids: Set<string>, garnishes: Record<s
   if (kind === "spirit" && a.abv * 100 > STRONG) warn("strong", `${fmt(a.abv * 100)}% ABV: strong even for a spirit drink`);
   const room = ROOM[c.glass];
   if (a.finalVolume > room) err("glass", `${Math.round(a.finalVolume)} ml does not fit a ${c.glass} (${room} ml)`);
-  if (a.finalVolume < 55) err("glass", `only ${Math.round(a.finalVolume)} ml`);
+  if (a.finalVolume < (kind === "shot" ? 25 : 55)) err("glass", `only ${Math.round(a.finalVolume)} ml`);
+  if (kind !== "shot" && c.method === "layer") err("glass", "a layered drink outside a shot glass");
+
+  // a layered drink: written in the order it is poured, and every layer holds on the one below
+  if (c.method === "layer") {
+    const plan = planLayers(c.parts);
+    if (plan.reordered) err("layer", `pour order should be ${plan.order.map((x) => x.id).join(" → ")}`);
+    for (const b of plan.boundaries) if (b.hold === "mixes") err("layer", `${b.upper} will not hold on ${b.lower} (${b.difference} g/ml)`);
+    if (plan.warnings.includes("curdle")) err("layer", "cream meets something sour: it curdles");
+    if (plan.warnings.includes("fizz") || plan.warnings.includes("not-a-layer")) err("layer", "bubbles, a foam or a leaf cannot be a layer");
+  }
 
   // the 0% version: alcohol-free and still a drink (a warning: stand-ins are approximate)
   if (!isZeroCocktail(c)) {
     const z = pour(c, true);
     const az = analyse(z.parts, c.method);
     if (az.abv >= 0.005) err("zero", `0% version is ${fmt(az.abv * 100)}% ABV`);
-    out.push(...windowFindings("zero", az, "warn", "0%: ").filter((f) => f.rule !== "zero.abv"));
+    if (kind !== "shot") out.push(...windowFindings("zero", az, "warn", "0%: ").filter((f) => f.rule !== "zero.abv"));
+    else if (c.method === "layer" && planLayers(z.parts).hold === "mixes") warn("layer", "0%: the stand-ins will not hold as layers");
   }
   return out;
 }

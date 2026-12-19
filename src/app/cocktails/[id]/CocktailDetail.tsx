@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { formatAmount } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
 import { GlassArt } from "@/components/GlassArt";
+import { layersOf } from "@/core/layers";
 import { GARNISHES, ROOTS } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import { worldById } from "@/core/data/worlds";
@@ -100,7 +101,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
         )}
       </header>
       <aside className="detail-art">
-        <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={200} />
+        <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={200} />
         <div className="detail-radar">
           <FlavorRadar profile={a.profile} size={230} />
         </div>

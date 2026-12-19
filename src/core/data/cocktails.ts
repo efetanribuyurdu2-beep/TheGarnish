@@ -1,6 +1,7 @@
 import type { Cocktail, Glass, Ice, L, Method, Mood, Part, Root, WorldId } from "../types";
 import { CLASSICS_MORE } from "./classicsMore";
 import { SEASON_DRINKS } from "./seasonDrinks";
+import { SHOTS } from "./shots";
 import { SIGNATURES_MORE } from "./signaturesMore";
 
 const l = (tr: string, en: string): L => ({ tr, en });
@@ -154,6 +155,8 @@ export const COCKTAILS: Cocktail[] = [
 
   // ───────────────────────── More classics (content wave 1.7, classicsMore.ts)
   ...CLASSICS_MORE,
+  // the shot bar (roadmap 1.8, shots.ts)
+  ...SHOTS,
   // ───────────────────────── Maison: Legends of the Bar
   c("vesper", n("Vesper"), "maison", "martini", "martini", "none", "shake", "lemon-twist",
     [["gin", 60], ["vodka", 15], ["lillet", 7.5]],

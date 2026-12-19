@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Echo } from "@/components/Echo";
 import { GlassArt } from "@/components/GlassArt";
+import { layersOf } from "@/core/layers";
 import { Ornament } from "@/components/Ornament";
 import { worldById, type World } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
@@ -86,6 +87,7 @@ const METHOD_NOTE: Record<string, L> = {
   build: l("Tabanı önceden karıştır, soğuk tut. Bardağı buzla doldur, karışımı dök, köpüklüyü en son ekle.", "Mix the base ahead and keep it cold. Fill the glass with ice, pour the base, add the bubbles last."),
   blend: l("Tabanı önceden karıştır; blender'da dörder kadehlik turlarla buzla çek.", "Mix the base ahead; blend with ice four glasses at a time."),
   swizzle: l("Hepsini önceden karıştır; kırık buzla dolu bardağa dök ve swizzle çubuğuyla buğulanana kadar çevir.", "Batch everything; pour over crushed ice and swizzle until the glass frosts."),
+  layer: l("Önceden karıştırılmaz: her katmanın şişesini soğuk tut, bardakları sıraya diz ve her katmanı tüm bardaklara sırayla, kaşığın sırtından dök.", "Never batched: keep each layer's bottle cold, line up the glasses and pour each layer into every glass in turn, over the back of a spoon."),
 };
 const HOT_NOTE = l("Hepsini bir tencerede karıştır; misafirler gelmeden kısık ateşte buğusu çıkana kadar ısıt, kaynatma. Isıtılmış kadehe kepçeyle dök.", "Mix it all in a pan; before the guests arrive warm it on a low flame until it steams, never to a boil. Ladle into warmed glasses.");
 const NEAT_NOTE = l("Tabanı önceden karıştır, soğuk tut. Buz yok: soğutulmuş kadehe dök, köpüklüyü en son ekle.", "Mix the base ahead and keep it cold. No ice: pour into a chilled glass, add the bubbles last.");
@@ -217,7 +219,7 @@ export default function PartyPage() {
               const a = analyse(batches[i].c.parts, c.method);
               return (
                 <li key={c.id} className="family">
-                  <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={54} animate={false} />
+                  <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={54} animate={false} />
                   <div className="pt-menu-name">
                     <Link href={`/cocktails/${c.id}`} lang={nameLang(c.name)}>{pick(c.name)}</Link>
                     <small className="muted">{pick(GLASS_LABEL[c.glass])}{d.n === undefined ? ` · ${p(T.auto)}` : ""}</small>

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CocktailCard } from "@/components/CocktailCard";
 import { MOODS, ROOTS } from "@/core/data/cocktails";
 import { WORLDS } from "@/core/data/worlds";
-import { allCocktails, isClassic } from "@/lib/catalog";
+import { allCocktails, isClassic, isShot } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { countSearch } from "@/lib/count";
 import { searchCocktails, searchIngredients } from "@/lib/search";
@@ -29,7 +29,7 @@ export default function CocktailsPage() {
   const asked = params.get("q") ?? "";
   const [q, setQ] = useState(asked);
   // "all", "classics" or one world's signatures
-  const [scope, setScope] = useState<"all" | "classics" | WorldId>("all");
+  const [scope, setScope] = useState<"all" | "classics" | "shots" | WorldId>("all");
   const [root, setRoot] = useState<Root | null>(null);
   const [mood, setMood] = useState<Mood | null>(null);
   // the world's menu comes first; "#all" (or a query) opens the full list
@@ -85,8 +85,9 @@ export default function CocktailsPage() {
   const everything = useMemo(() => allCocktails(world, creations), [world, creations]);
   const list = useMemo(() => {
     const kept = everything.filter((c) => {
-      if (scope === "classics" && !isClassic(c)) return false;
-      if (scope !== "all" && scope !== "classics" && (c.world !== scope || c.author)) return false;
+      if (scope === "classics" && (!isClassic(c) || isShot(c))) return false;
+      if (scope === "shots" && !isShot(c)) return false;
+      if (scope !== "all" && scope !== "classics" && scope !== "shots" && (c.world !== scope || c.author)) return false;
       if (root && c.root !== root) return false;
       if (mood && !c.moods.includes(mood)) return false;
       return true;
@@ -136,6 +137,7 @@ export default function CocktailsPage() {
             <div className="chips">
               <button className={`chip ${scope === "all" ? "on" : ""}`} onClick={() => setScope("all")}>{t("all")}</button>
               <button className={`chip ${scope === "classics" ? "on" : ""}`} onClick={() => setScope("classics")}>{t("classics")}</button>
+              <button className={`chip ${scope === "shots" ? "on" : ""}`} onClick={() => setScope("shots")}>{t("shots")}</button>
               <button className={`chip ${zero ? "on" : ""}`} onClick={() => set({ zero: !zero })} aria-pressed={zero}>0% · {t("zeroMode")}</button>
             </div>
             {zero && <p className="zero-banner">{t("zeroModeOn")}</p>}

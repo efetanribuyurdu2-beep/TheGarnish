@@ -7,6 +7,7 @@
 import { ImageResponse } from "next/og";
 import { cardFonts, fallbackLabel } from "@/lib/cardFonts";
 import { GlassSvg } from "@/core/components/glassSvg";
+import { layersOf } from "@/core/layers";
 import { LogoMark } from "@/core/components/Logo";
 import { worldById } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
@@ -71,7 +72,7 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
   const bar = w.bar[lang];
 
   const glassW = wide ? 300 : 440;
-  const glass = svgDataUri(svgString(<GlassSvg glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={glassW} animate={false} world={world} uid="nycard" />));
+  const glass = svgDataUri(svgString(<GlassSvg glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={glassW} animate={false} world={world} uid="nycard" />));
   const logo = svgDataUri(svgString(<LogoMark size={64} />).replace(/currentColor/g, t.accent).replace(/var\(--bg\)/g, t.bg));
   const frame = svgDataUri(frameSvg(world, t, W, H));
   const lights = svgDataUri(garland(W, t.accent, t.ink, t.muted));

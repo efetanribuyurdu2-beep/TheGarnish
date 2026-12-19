@@ -11,6 +11,7 @@ import { nameLang } from "@/lib/ui";
 import { inUnit } from "@/lib/units";
 import { seasonById } from "@/lib/seasons";
 import { worldById } from "@/core/data/worlds";
+import { layersOf } from "@/core/layers";
 
 /** `note` sits inside the card's link; `action` under it, outside (a button must not be inside a link). */
 export function CocktailCard({ c: original, note, action }: { c: Cocktail; note?: React.ReactNode; action?: React.ReactNode }) {
@@ -26,7 +27,7 @@ export function CocktailCard({ c: original, note, action }: { c: Cocktail; note?
       </button>
       <Link href={`/cocktails/${c.id}`} className="card-link">
         <div className="card-glass">
-          <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={84} animate={false} />
+          <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={84} animate={false} />
         </div>
         {c.world !== "all" &&
           (c.author ? (

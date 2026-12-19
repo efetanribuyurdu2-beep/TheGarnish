@@ -7,6 +7,7 @@
 import { ImageResponse } from "next/og";
 import { cardFonts, fallbackLabel, type Font } from "@/lib/cardFonts";
 import { GlassSvg } from "@/core/components/glassSvg";
+import { layersOf } from "@/core/layers";
 import { LogoMark } from "@/core/components/Logo";
 import { GARNISHES } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
@@ -117,7 +118,7 @@ export async function renderCard(s: Shared, format: CardFormat) {
 
   const glassW = wide ? 330 : 420;
   const tallScale = shown.length > 5 ? 0.62 : shown.length > 3 ? 0.76 : 0.9;
-  const glass = svgDataUri(svgString(<GlassSvg glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={glassW} animate={false} world={world} uid="card" />));
+  const glass = svgDataUri(svgString(<GlassSvg glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={glassW} animate={false} world={world} uid="card" />));
   const logo = svgDataUri(svgString(<LogoMark size={64} />).replace(/currentColor/g, t.accent).replace(/var\(--bg\)/g, t.bg));
   const emblem = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 ${KITS[world].emblem.w} ${KITS[world].emblem.h}">${KITS[world].emblem.body}</svg>`);
   const frame = svgDataUri(frameSvg(world, t, W, H));

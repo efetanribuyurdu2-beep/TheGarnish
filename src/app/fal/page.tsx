@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Echo } from "@/components/Echo";
 import { GlassArt } from "@/components/GlassArt";
+import { layersOf } from "@/core/layers";
 import { Ornament } from "@/components/Ornament";
 import { analyse } from "@/core/balance";
 import { allCocktails } from "@/lib/catalog";
@@ -132,7 +133,7 @@ export default function FalPage() {
                       {chosen === i && look && (
                         <>
                           <span className="fal-glass">
-                            <GlassArt glass={drink!.glass} color={look.color} opaque={look.opaque} ice={drink!.ice} method={drink!.method} garnish={drink!.garnish} size={92} />
+                            <GlassArt glass={drink!.glass} color={look.color} opaque={look.opaque} ice={drink!.ice} method={drink!.method} garnish={drink!.garnish} layers={layersOf(drink!)} size={92} />
                           </span>
                           <span className="fal-name" lang={nameLang(drink!.name)}>
                             {pick(drink!.name)}

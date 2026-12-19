@@ -33,6 +33,7 @@ const METHOD_LABEL: Record<Method, { tr: string; en: string }> = {
   build: { tr: "Bardakta", en: "Build" },
   swizzle: { tr: "Swizzle", en: "Swizzle" },
   blend: { tr: "Blender", en: "Blend" },
+  layer: { tr: "Katmanlı", en: "Layered" },
 };
 const CATS = Object.keys(CATEGORY_LABEL) as IngredientCategory[];
 const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));

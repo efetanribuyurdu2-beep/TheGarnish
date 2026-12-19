@@ -4313,6 +4313,46 @@ html[data-season] .main { padding-top: 72px; }
 .footer .count-note { max-width: 40em; }
 .secret-shelf { width: fit-content; max-width: 100%; padding: 6px 12px; background: rgba(0, 0, 0, 0.6); border-radius: var(--radius); backdrop-filter: blur(4px); position: relative; z-index: 2; }
 
+/* ═══════════════════════════════════════════ SHOT BAR (/shot, roadmap 1.8)
+   The shots by kind and the layer calculator (src/core/layers.ts): the bottles on the left,
+   the glass with its bands and the verdict of every boundary on the right. World tokens only. */
+.shot-slow { max-width: 32em; margin: 18px 0 0; padding: 12px 16px; border-left: 2px solid var(--accent); background: color-mix(in srgb, var(--surface) 70%, transparent); font-family: var(--font-prose, var(--font-display)); font-style: italic; }
+.lc { display: grid; gap: 22px; margin-top: 18px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--glow); }
+.lc-build, .lc-result { min-width: 0; }
+.lc-label { display: block; font-size: var(--fs-label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin: 14px 0 6px; }
+.lc-presets { align-items: center; margin-bottom: 4px; }
+.lc-presets .lc-label { margin: 0 6px 0 0; }
+.lc .input[type="search"] { width: 100%; }
+.lc-found, .lc-lines, .lc-order { list-style: none; margin: 8px 0 0; padding: 0; }
+.lc-found li + li { border-top: 1px solid var(--line); }
+.lc-pick { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 6px; background: none; border: 0; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.lc-pick:hover, .lc-pick:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.lc-plus { margin-inline-start: auto; color: var(--accent); font-size: 1.2rem; }
+.lc-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+.lc-lines { margin-top: 16px; display: grid; gap: 8px; }
+.lc-lines li { display: flex; align-items: center; gap: 10px; }
+.lc-name { flex: 1; min-width: 0; }
+.lc-stepper button { width: 34px; }
+.lc-ml { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; padding: 6px 4px; font-variant-numeric: tabular-nums; }
+.lc-x { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+.lc-x:hover { color: var(--accent); border-color: var(--accent); }
+.lc-glass { display: flex; justify-content: center; }
+.lc-verdict { font-family: var(--font-display); font-size: 1.15rem; text-align: center; margin: 6px 0 14px; }
+.lc-h { font-size: var(--fs-label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin: 0 0 4px; }
+.lc-order li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.lc-layer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lc-dens { color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+.lc-hold { margin: 8px 0 0 24px; font-size: var(--fs-small); color: var(--muted); }
+.lc-hold b { color: var(--ink); font-weight: 600; }
+.lc-mark { letter-spacing: 0.1em; margin-inline-end: 6px; color: var(--accent); }
+.lc-hold.hold-mixes .lc-mark, .lc-hold.hold-risky .lc-mark { color: color-mix(in srgb, var(--accent2) 55%, var(--ink)); }
+.lc-diff { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lc-total { margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+.lc-model { grid-column: 1 / -1; max-width: 34em; margin: 0; }
+@media (min-width: 861px) {
+  .lc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; padding: 28px; }
+}
+
 /* ═══════════════════════════════════════════ NEW YEAR'S EVE (src/components/NewYear.tsx, /takvim)
    Over every world while "yilbasi" is on, coloured only by the world's tokens: snow behind the
    page, the countdown, the opening ("light the lights") once a season, the fireworks at midnight,
