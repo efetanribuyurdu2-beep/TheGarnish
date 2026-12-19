@@ -7,6 +7,7 @@
  * Built, swizzled and neat drinks are made in their own glass, one glass at a time; hot drinks
  * for more than one go into a pan.
  */
+import { planLayers } from "@/core/layers";
 import type { Cocktail, Glass, Ice, L, Method, Part, WorldId } from "@/core/types";
 import { cupLabel, inUnit, type Unit } from "@/lib/units";
 
@@ -31,7 +32,7 @@ export type Measure =
 export type Step =
   | { kind: "prep"; tools: L[]; glass: Glass; ice: Ice; glassPrep: "chill" | "warm" | "ice" | "none"; rounds: number; perRound: number }
   | { kind: "ice"; into: Vessel; ice: Ice }
-  | { kind: "pour"; id: string; into: Vessel; measure: Measure; perGlass: boolean }
+  | { kind: "pour"; id: string; into: Vessel; measure: Measure; perGlass: boolean; layer?: number } // layer: the layer's place, 1 = the bottom
   | { kind: "work"; method: Method | "heat"; dry?: boolean; seconds: number; what: L; how: L }
   | { kind: "strain"; double: boolean; over: Ice; into: number; blend?: boolean }
   | { kind: "repeat"; rounds: number; last?: { servings: number; pours: { id: string; measure: Measure }[] } }
@@ -159,6 +160,7 @@ function toolsFor(method: Method, hot: boolean, pan: boolean): L[] {
     build: ["jigger", "spoon"],
     blend: ["blender", "jigger"],
     swizzle: ["jigger", "swizzle"],
+    layer: ["jigger", "spoon"],
   };
   return k[method].map((x) => TOOLS[x]);
 }
@@ -175,7 +177,7 @@ export function guideSteps(c: Pick<Cocktail, "method" | "ice" | "glass" | "garni
   const hot = isHotDrink(c);
   const pan = hot && n > 1;
   const neat = !hot && c.method === "build" && c.ice === "none";
-  const inGlass = !pan && (hot || c.method === "build" || c.method === "swizzle");
+  const inGlass = !pan && (hot || c.method === "build" || c.method === "swizzle" || c.method === "layer");
   const vessel: Vessel = pan ? "pan" : inGlass ? "glass" : c.method === "stir" ? "mixing" : c.method === "blend" ? "blender" : "shaker";
   const cap = vessel === "shaker" || vessel === "mixing" || vessel === "blender" ? CAPACITY[vessel] : inGlass ? 1 : n;
   // rounds of whole drinks: a full shaker each time, the rest in the last (3 sours: 2, then 1)
@@ -185,7 +187,7 @@ export function guideSteps(c: Pick<Cocktail, "method" | "ice" | "glass" | "garni
   const up = c.ice === "none";
   // the glass: warmed for a hot drink, chilled for one served up, filled with ice for one served on the rocks
   // (a built or swizzled drink gets its ice as a step of its own, a frozen one needs none)
-  const glassPrep = hot ? "warm" : neat ? "chill" : inGlass || c.method === "blend" ? "none" : up ? "chill" : "ice";
+  const glassPrep = hot ? "warm" : neat || c.method === "layer" ? "chill" : inGlass || c.method === "blend" ? "none" : up ? "chill" : "ice";
 
   const steps: Step[] = [{ kind: "prep", tools: toolsFor(c.method, hot, pan), glass: c.glass, ice: c.ice, glassPrep, rounds, perRound }];
   const measureOf = (p: Part, k: number): Measure => {
@@ -211,6 +213,14 @@ export function guideSteps(c: Pick<Cocktail, "method" | "ice" | "glass" | "garni
     else steps.push(...ice, ...pours(body, "glass"));
     steps.push(...pours(tops, "glass"));
     steps.push({ kind: "work", method: "build", seconds: 0, what: l("Nazikçe karıştır", "A gentle stir"), how: neat ? l("Gerekiyorsa bar kaşığıyla bir kez, nazikçe; köpüğü kaçırma.", "If it needs it, one gentle turn of the bar spoon; keep the bubbles.") : l("Bar kaşığıyla bir kez, dipten yukarı.", "One turn of the bar spoon, from the bottom up.") });
+  } else if (c.method === "layer") {
+    // the heaviest first, in the order layers.ts gives (a 0% version's stand-ins settle in their own),
+    // a handful pressed at the bottom first, drops and anything that cannot be a layer last; no ice, no stir
+    const order = planLayers(c.parts).order.map((x) => x.id);
+    const layered = order.map((id) => c.parts.find((p) => p.id === id)!);
+    const rest = c.parts.filter((p) => !order.includes(p.id) && !handful.includes(p));
+    steps.push(...pours(handful, "glass"), ...pours(layered, "glass").map((s, i) => ({ ...s, layer: i + 1 }) as Step), ...pours(rest, "glass"));
+    steps.push({ kind: "work", method: "layer", seconds: 0, what: l("Karıştırma", "Do not stir"), how: l("Katmanlar bir an otursun; bardağı sallamadan hemen servis et.", "Let the layers settle for a moment; serve at once without tipping the glass.") });
   } else if (c.method === "swizzle") {
     steps.push(...pours([...handful, ...body], "glass"), { kind: "ice", into: "glass", ice: "crushed" });
     steps.push({ kind: "work", method: "swizzle", seconds: SECONDS.swizzle, what: l("Swizzle", "Swizzle"), how: l("Çubuğu avuçlarının arasında hızla döndür; bardak buğulanana kadar. Üstüne biraz daha kırık buz.", "Spin the stick fast between your palms until the glass frosts. Crown with more crushed ice.") });

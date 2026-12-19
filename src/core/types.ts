@@ -100,12 +100,14 @@ export type Glass =
   | "kylix"
   | "terracotta"
   // hot drinks
-  | "toddy";
+  | "toddy"
+  // shots (1.8)
+  | "shot";
 
 /** A season laid over every world (src/lib/seasons.ts). */
 export type SeasonId = "yilbasi";
 
-export type Method = "shake" | "dryshake" | "stir" | "build" | "blend" | "swizzle";
+export type Method = "shake" | "dryshake" | "stir" | "build" | "blend" | "swizzle" | "layer"; // layer: poured one on another, heaviest first (layers.ts)
 export type Ice = "none" | "cube" | "sphere" | "crushed" | "collins";
 export type Root = "oldfashioned" | "martini" | "daiquiri" | "sidecar" | "highball" | "flip";
 export type Mood =

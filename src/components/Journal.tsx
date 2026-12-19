@@ -15,6 +15,7 @@ import { FlavorRadar } from "@/components/FlavorRadar";
 import { GarnishDna } from "@/components/GarnishDna";
 import { garnishDna } from "@/lib/garnishDna";
 import { GlassArt } from "@/components/GlassArt";
+import { layersOf } from "@/core/layers";
 import { analyse } from "@/core/balance";
 import { COCKTAILS } from "@/core/data/cocktails";
 import { pour } from "@/core/zero";
@@ -243,7 +244,7 @@ export function JournalSheet({ open, onClose }: { open: SheetOpen; onClose: (sav
 
         {drink && shown && a ? (
           <div className="j-drink">
-            <GlassArt glass={shown.glass} color={a.color} opaque={a.opaque} ice={shown.ice} method={shown.method} garnish={shown.garnish} size={64} />
+            <GlassArt glass={shown.glass} color={a.color} opaque={a.opaque} ice={shown.ice} method={shown.method} garnish={shown.garnish} layers={layersOf(shown)} size={64} />
             <div>
               <b lang={nameLang(drink.name)}>{pick(drink.name)}</b>
               {zero && <span className="badge zero">{say(JW.zero)}</span>}
@@ -361,7 +362,7 @@ export function EntryCard({ e, onEdit }: { e: JournalEntry; onEdit: (e: JournalE
     <li className="j-entry">
       <div className="j-pic">
         {e.photo && <JournalPhoto id={e.id} alt={name} className="j-img" />}
-        {shown && a && <GlassArt glass={shown.glass} color={a.color} opaque={a.opaque} ice={shown.ice} method={shown.method} garnish={shown.garnish} size={72} />}
+        {shown && a && <GlassArt glass={shown.glass} color={a.color} opaque={a.opaque} ice={shown.ice} method={shown.method} garnish={shown.garnish} layers={layersOf(shown)} size={72} />}
       </div>
       <div className="j-body">
         <div className="j-top">

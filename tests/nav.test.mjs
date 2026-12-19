@@ -16,7 +16,7 @@ test("five tabs in the plan's order, each a real page", () => {
 test("every page belongs to a tab", () => {
   const cases = {
     "/": "discover", "/worlds": "discover", "/cellar/gin": "discover", "/secret": "discover", "/fal": "discover",
-    "/cocktails": "recipes", "/cocktails/negroni": "recipes", "/r/negroni.jazz.en": "recipes", "/book": "recipes", "/lineage": "recipes", "/season": "recipes",
+    "/cocktails": "recipes", "/cocktails/negroni": "recipes", "/r/negroni.jazz.en": "recipes", "/book": "recipes", "/lineage": "recipes", "/season": "recipes", "/shot": "recipes",
     "/atelier": "atelier",
     "/bar": "bar", "/party": "bar",
     "/defter": "journal", "/collection": "journal", "/ustalik": "journal",

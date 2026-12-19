@@ -5,6 +5,9 @@ import type { Cocktail, WorldId } from "@/core/types";
 /** A classic: on every world's menu all year (a season's drinks are world "all" too, but only for their season). */
 export const isClassic = (c: Cocktail) => c.world === "all" && !c.season;
 
+/** A shot (roadmap 1.8): a classic too, listed in its own section of the menus. */
+export const isShot = (c: Cocktail) => c.glass === "shot";
+
 /** A season's drinks. */
 export const seasonDrinks = (season: string | undefined) => (season ? COCKTAILS.filter((c) => c.season === season) : []);
 

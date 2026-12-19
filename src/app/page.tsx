@@ -28,6 +28,7 @@ const FEATURES: [string, UIKey, UIKey, string][] = [
   ["/bar", "nav_bar", "barSub", "◈"],
   ["/glass-ice", "nav_glass", "glassSub", "◇"],
   ["/fal", "nav_fal", "falSub", "☾"],
+  ["/shot", "nav_shot", "shotSub", "▼"],
   ["/ustalik", "nav_mastery", "masterySub", "✪"],
 ];
 

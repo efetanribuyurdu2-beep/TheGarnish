@@ -31,6 +31,9 @@ function dilutionFor(method: Method, abv: number): number {
       return 0.6;
     case "swizzle":
       return 0.35;
+    case "layer":
+      return 0; // poured straight into the glass, no ice
+
     default:
       return 0.2; // built over ice
   }

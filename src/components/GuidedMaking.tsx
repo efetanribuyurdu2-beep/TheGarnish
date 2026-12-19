@@ -12,6 +12,7 @@ import { lessonOf } from "@/lib/mastery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GlassArt } from "@/components/GlassArt";
+import { layersOf } from "@/core/layers";
 import { JW, JournalSheet, PenIcon } from "@/components/Journal";
 import { GARNISHES } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
@@ -68,6 +69,8 @@ const W = {
   glassesWord: l("kadeh", "glasses"),
   pourHand: l("Hafifçe bastır: yapraklar ezilmesin, kokusu çıksın.", "Press gently: bruise the leaves, never shred them."),
   pourDash: l("Şişeyi ters çevirip kısa ve kararlı sallayışlarla.", "Turn the bottle over and give it short, firm shakes."),
+  pourFirst: l("İlk katman: doğrudan bardağın dibine.", "The first layer: straight into the bottom of the glass."),
+  pourLayer: l("{n}. katman: bar kaşığını ters çevir, ucunu bardağın iç duvarına, bir önceki katmanın hemen üstüne daya ve kaşığın sırtından ince bir iple, yavaşça dök.", "Layer {n}: turn a bar spoon over, rest its tip against the inside of the glass just above the last layer and pour slowly over its back in a thin thread."),
   pourTop: l("Yavaşça, en sonda: köpüğü kaçmasın. Yaklaşık {ml}.", "Slowly, last of all, to keep the bubbles. About {ml}."),
   perGlass: l("Her bardağa", "Into each glass"),
   handful: l("Bir avuç", "A handful"),
@@ -254,7 +257,7 @@ type Say = (x: L, vars?: Record<string, string | number>) => string;
 
 function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; c: Cocktail; a: A; n: number; setN: (n: number) => void; say: Say; world: NonNullable<ReturnType<typeof usePrefs>["world"]>; sfx: boolean; goTo: (i: number) => void }) {
   const { pick, unit, lang } = usePrefs();
-  const glass = <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={150} />;
+  const glass = <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={150} />;
 
   switch (step.kind) {
     case "prep": {
@@ -311,6 +314,8 @@ function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; 
           {words && <p className="guide-text">{pick(words)}</p>}
           {m.kind === "handful" && <p className="guide-text">{say(W.pourHand)}</p>}
           {m.kind === "dash" && <p className="guide-text">{say(W.pourDash)}</p>}
+          {step.layer === 1 && <p className="guide-text">{say(W.pourFirst)}</p>}
+          {step.layer && step.layer > 1 && <p className="guide-text">{say(W.pourLayer, { n: step.layer })}</p>}
           {m.kind === "top" && <p className="guide-text">{say(W.pourTop, { ml: inUnit(m.ml, unit, lang) })}</p>}
         </>
       );

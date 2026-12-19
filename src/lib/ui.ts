@@ -48,6 +48,7 @@ const dict = {
   collectionSub: { tr: "Kaydettiğin ve yarattığın kokteyller, kişisel menün olarak.", en: "The cocktails you saved and created, as your personal menu." },
   all: { tr: "Tümü", en: "All" },
   classics: { tr: "Klasikler", en: "Classics" },
+  shots: { tr: "Shotlar", en: "Shots" },
   allRecipes: { tr: "Tüm tarifler, arama ve filtreler", en: "All recipes, search and filters" },
   backToMenu: { tr: "Menüye dön", en: "Back to the menu" },
   search: { tr: "Ara…", en: "Search…" },
@@ -173,6 +174,8 @@ const dict = {
   nav_party: { tr: "Parti Planlayıcı", en: "Party Planner" },
   nav_secret: { tr: "Haftanın Gizli Malzemesi", en: "The Secret of the Week" },
   nav_fal: { tr: "İçki Falı", en: "Drink Fortune" },
+  nav_shot: { tr: "Shot Barı", en: "Shot Bar" },
+  shotSub: { tr: "Küçük kadehler ve katman hesaplayıcı", en: "Small glasses and the layer calculator" },
   bookSub: { tr: "Herkesin bildiği {n} kokteyl: hikâyeleri, tarifleri, kadehleri.", en: "{n} cocktails everyone knows: their stories, recipes and glasses." },
   openBook: { tr: "Kitabı aç", en: "Open the book" },
   contents: { tr: "İçindekiler", en: "Contents" },
@@ -375,6 +378,10 @@ export const METHOD_STEPS: Record<string, { tr: string[]; en: string[] }> = {
     tr: ["Malzemeleri bardağa koy ve kırık buzla doldur.", "Swizzle çubuğunu avuçlarının arasında hızla döndürerek bardak buğulanana kadar karıştır.", "Üzerine biraz daha kırık buz ekle."],
     en: ["Add the ingredients to the glass and fill with crushed ice.", "Spin a swizzle stick between your palms until the glass frosts.", "Top with more crushed ice."],
   },
+  layer: {
+    tr: ["Buz yok, bardak soğuk olsun; malzemeleri yazıldığı sırayla dök, en ağırı en altta.", "İlkini doğrudan dök; sonrakileri bar kaşığının sırtından, bardağın iç duvarına yaslayıp ince bir iple yavaşça akıt.", "Karıştırma; katmanlar otursun ve hemen servis et."],
+    en: ["No ice, a cold glass; pour in the order written, the heaviest at the bottom.", "Pour the first straight in; run each next one slowly over the back of a bar spoon held against the inside of the glass, in a thin thread.", "Do not stir; let the layers settle and serve at once."],
+  },
 };
 
 /** Built drinks served without ice (Kir Royal, Champagne Cocktail): the glass is chilled, not filled with ice. */
@@ -424,6 +431,7 @@ export const GLASS_LABEL: Record<string, { tr: string; en: string }> = {
   kylix: { tr: "Kylix (Yunan kadehi)", en: "Kylix (Greek cup)" },
   terracotta: { tr: "Terakota kupa", en: "Terracotta cup" },
   toddy: { tr: "Sıcak içki kadehi", en: "Toddy glass" },
+  shot: { tr: "Shot bardağı", en: "Shot glass" },
 };
 
 /** Vessels that belong to a world: shown first in that world's bar. */

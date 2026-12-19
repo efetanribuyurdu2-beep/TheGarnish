@@ -25,7 +25,7 @@ const QUICK = process.argv.includes("--quick");
 const WORLDS = ["maison", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"];
 const PAGES = QUICK
   ? ["/", "/worlds", "/cocktails", "/cocktails/martini", "/atelier", "/ustalik", "/season", "/takvim", "/defter"]
-  : ["/", "/worlds", "/cocktails", "/cocktails/martini", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/bar", "/party", "/secret", "/season", "/takvim", "/offline", "/glass-ice", "/ustalik", "/defter", "/collection"];
+  : ["/", "/worlds", "/cocktails", "/cocktails/martini", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/shot", "/bar", "/party", "/secret", "/season", "/takvim", "/offline", "/glass-ice", "/ustalik", "/defter", "/collection"];
 const VIEWPORTS = QUICK ? [{ width: 1440, height: 900 }] : [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
 
 // English names that must never show a dotted İ: world names and cocktail names written with n("…")
