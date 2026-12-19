@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { worldById } from "@/core/data/worlds";
-import { getPlayer } from "@/lib/music";
+import { getPlayer, TRACKS } from "@/lib/music";
 import { nameLang } from "@/lib/ui";
 import { loadSpotify, playlistUri, playlistUrl, type SpotifyController } from "@/lib/spotify";
 import { usePrefs } from "@/lib/prefs";
@@ -202,14 +202,18 @@ export function MusicButton() {
   }, []);
 
   // where the music comes from: the owner's Spotify playlist, or the world's own generated music
-  const [source, setSource] = useState<"spotify" | "synth">("spotify");
+  // only a choice the visitor made is kept; until then a world with its own recorded piece (Maison) plays it
+  const [chosen, setSource] = useState<"spotify" | "synth" | null>(null);
   useEffect(() => {
     try {
-      if (localStorage.getItem(SOURCE_KEY) === "synth") setSource("synth");
+      const v = localStorage.getItem(SOURCE_KEY);
+      if (v === "synth" || v === "spotify") setSource(v);
     } catch {
       /* ignore */
     }
   }, []);
+  const track = TRACKS[w];
+  const source = chosen ?? (track ? "synth" : "spotify");
 
   const startSpotify = async () => {
     if (ctrl.current) {
@@ -290,7 +294,7 @@ export function MusicButton() {
     else stop();
   };
 
-  const label = !on ? (tr ? "Dünyanın çalma listesini aç" : "Play this world's playlist") : open ? (tr ? "Müziği durdur" : "Stop music") : tr ? "Çalanı göster" : "Show what's playing";
+  const label = !on ? (source === "synth" ? (tr ? "Dünyanın müziğini çal" : "Play this world's music") : tr ? "Dünyanın çalma listesini aç" : "Play this world's playlist") : open ? (tr ? "Müziği durdur" : "Stop music") : tr ? "Çalanı göster" : "Show what's playing";
   const name = pick(worldById(w).bar);
 
   return (
@@ -301,7 +305,7 @@ export function MusicButton() {
       {/* kept mounted once created, so the music goes on while the panel is closed */}
       <div className={`music-pop ${open && on ? "shown" : ""} ${mode ?? ""} src-${source}`} aria-hidden={!(open && on)}>
         <div className="music-head">
-          <span className="eyebrow">{tr ? "Çalma listesi" : "Playlist"}</span>
+          <span className="eyebrow">{source === "synth" ? (tr ? "Müzik" : "Music") : tr ? "Çalma listesi" : "Playlist"}</span>
           <b lang={nameLang(worldById(w).bar)}>{name}</b>
         </div>
         <div className="version-toggle music-source" role="group" aria-label={tr ? "Müzik kaynağı" : "Music source"}>
@@ -310,7 +314,8 @@ export function MusicButton() {
         </div>
         <div className="spotify-host" ref={host} />
         {mode === "spotify" && !playing && <p className="music-hint">{tr ? "Çalmadıysa oynatıcıdaki ▶ düğmesine dokun." : "If it hasn't started, tap ▶ in the player."}</p>}
-        {source === "synth" && <p className="music-note">{tr ? "Bu dünya için burada bestelenen müzik: sınırsız, telifsiz, internetsiz de çalar." : "Music composed here for this world: endless, royalty-free, and it plays offline."}</p>}
+        {source === "synth" && !track && <p className="music-note">{tr ? "Bu dünya için burada bestelenen müzik: sınırsız, telifsiz, internetsiz de çalar." : "Music composed here for this world: endless, royalty-free, and it plays offline."}</p>}
+        {source === "synth" && track && <p className="music-note">{tr ? `${track.title} için yapılmış parça, döngüde çalar. İnternet yoksa dünyanın bestelenen müziği çalar.` : `A piece made for ${track.title}, played on a loop. Offline, the world's composed music plays instead.`}</p>}
         {mode === "spotify" && (
           <p className="music-note">
             {tr ? "Spotify'a giriş yaptıysan şarkıların tamamı çalar, yoksa önizlemeler." : "Signed in to Spotify you hear full tracks, otherwise previews."}{" "}

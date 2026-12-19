@@ -412,6 +412,120 @@ function sleighBells(v: Voice, step: number, bar: number, t: number, steps: numb
   }
 }
 
+// ─────────────────────────────────────────── recorded tracks
+/**
+ * A world whose music is a recorded piece instead of its generated band (public/music).
+ * Maison: "Maison (Sleek downtempo lounge)", made by the owner in Google Flow Music (Dec 2026).
+ * `gain` brings it to the generated bands' level (≈ −25 LUFS at the default volume: the file is
+ * −14); `fade` = the seconds its end fades out, crossfaded into its start so the loop has no gap.
+ */
+export const TRACKS: Partial<Record<WorldId, { src: string; gain: number; fade: number; title: string }>> = {
+  maison: { src: "/music/maison.m4a", gain: 0.5, fade: 7, title: "Maison" },
+};
+
+/** Two copies of the track, crossfaded at the end, through the player's master volume. */
+class TrackLoop {
+  private els: HTMLAudioElement[] = [];
+  private gains: GainNode[] = [];
+  private cur = 0;
+  private crossing = false;
+  private watch: ReturnType<typeof setInterval> | null = null;
+  /** The second copy could not start on its own (a phone's autoplay rule): loop by seeking instead. */
+  private single = false;
+  /** Bumped by start and stop, so a pause timed by an earlier stop or crossing never hits a later start. */
+  private gen = 0;
+  /** What to do when the file cannot play; set by each start. */
+  onFail = () => {};
+
+  constructor(
+    private ctx: Ctx,
+    out: AudioNode,
+    private t: { src: string; gain: number; fade: number },
+  ) {
+    for (let i = 0; i < 2; i++) {
+      const a = new Audio(t.src);
+      a.preload = "auto";
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      ctx.createMediaElementSource(a).connect(g).connect(out);
+      a.addEventListener("error", () => i === 0 && this.onFail());
+      this.els.push(a);
+      this.gains.push(g);
+    }
+  }
+
+  /** Called from the tap itself: both copies are started there, so a phone lets either play later. */
+  start(onFail: () => void) {
+    this.onFail = onFail;
+    if (this.watch) clearInterval(this.watch);
+    const gen = ++this.gen;
+    this.crossing = false;
+    const [a, b] = this.els;
+    // a copy that failed earlier (offline then) tries the file again
+    for (const e of this.els) if (e.error) e.load();
+    a.currentTime = 0;
+    a.play().catch(() => this.onFail());
+    b.muted = true;
+    b.play()
+      .then(() => {
+        if (gen !== this.gen) return;
+        b.pause();
+        b.muted = false;
+        b.currentTime = 0;
+      })
+      .catch(() => (this.single = true));
+    const now = this.ctx.currentTime;
+    this.gains[0].gain.cancelScheduledValues(now);
+    this.gains[0].gain.setValueAtTime(0, now);
+    this.gains[0].gain.linearRampToValueAtTime(this.t.gain, now + 1.5);
+    this.cur = 0;
+    this.watch = setInterval(() => this.tick(), 250);
+  }
+
+  private tick() {
+    const a = this.els[this.cur];
+    if (!a.duration || this.crossing || a.currentTime < a.duration - this.t.fade) return;
+    if (this.single) {
+      a.currentTime = 0;
+      return;
+    }
+    // the end fades out: start the other copy from the top, fading in over the same seconds
+    this.crossing = true;
+    const next = 1 - this.cur;
+    const b = this.els[next];
+    const now = this.ctx.currentTime;
+    b.currentTime = 0;
+    b.play().catch(() => {
+      this.single = true;
+      a.currentTime = 0;
+    });
+    this.gains[next].gain.cancelScheduledValues(now);
+    this.gains[next].gain.setValueAtTime(0, now);
+    this.gains[next].gain.linearRampToValueAtTime(this.t.gain, now + this.t.fade);
+    this.gains[this.cur].gain.setTargetAtTime(0, now, this.t.fade / 4);
+    const was = this.cur;
+    this.cur = next;
+    const gen = this.gen;
+    setTimeout(() => {
+      if (gen !== this.gen) return;
+      this.els[was].pause();
+      this.crossing = false;
+    }, this.t.fade * 1000 + 200);
+  }
+
+  stop() {
+    if (this.watch) clearInterval(this.watch);
+    this.watch = null;
+    const now = this.ctx.currentTime;
+    for (const g of this.gains) {
+      g.gain.cancelScheduledValues(now);
+      g.gain.setTargetAtTime(0, now, 0.15);
+    }
+    const gen = ++this.gen;
+    setTimeout(() => gen === this.gen && this.els.forEach((e) => e.pause()), 700);
+  }
+}
+
 // ─────────────────────────────────────────── player
 export class MusicPlayer {
   private ctx: Ctx | null = null;
@@ -420,6 +534,8 @@ export class MusicPlayer {
   private timer: ReturnType<typeof setInterval> | null = null;
   private teardown: (() => void) | void = undefined;
   private world: WorldId | null = null;
+  private track: TrackLoop | null = null;
+  private loops = new Map<WorldId, TrackLoop>();
   private next = 0;
   private step = 0;
   private bar = 0;
@@ -454,12 +570,38 @@ export class MusicPlayer {
   }
 
   get playing() {
-    return this.timer !== null;
+    return this.timer !== null || this.track !== null;
   }
 
   async play(world: WorldId) {
     const ctx = this.ensure();
     unlockAudio(ctx);
+    const rec = TRACKS[world];
+    if (rec) {
+      // a recorded piece: started at once, still inside the tap (a phone allows a file to play only then)
+      this.stopBand();
+      this.world = world;
+      // kept per world: copies a phone has let play once can play again without a tap
+      const track = this.loops.get(world) ?? new TrackLoop(ctx, this.master!, rec);
+      this.loops.set(world, track);
+      this.track = track;
+      track.start(() => {
+        // the file cannot play (offline, an old browser): the world's generated band instead
+        if (this.track !== track) return;
+        track.stop();
+        this.track = null;
+        void this.playBand(world);
+      });
+      this.master!.gain.cancelScheduledValues(ctx.currentTime);
+      this.master!.gain.setTargetAtTime(this.volume, ctx.currentTime, 0.4);
+      if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 600))]);
+      return;
+    }
+    return this.playBand(world);
+  }
+
+  private async playBand(world: WorldId) {
+    const ctx = this.ensure();
     // iOS can leave a context "interrupted"; never wait on it for more than a moment
     if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 600))]);
     this.stopBand();
@@ -490,6 +632,8 @@ export class MusicPlayer {
   }
 
   private stopBand() {
+    this.track?.stop();
+    this.track = null;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
     this.teardown?.();
