@@ -109,3 +109,20 @@
 /* Alchemist's Cormorant is narrow: the same line holds more letters */
 [data-world="alchemist"] :is(.page-head p, .pt-host, .why-points, .section > p.muted, .wm-guests-sub, .greeting, .detail .story, .detail .choose, .journal-empty, .wm-foot p, .palate-sub, .j-note, .palate-lean, .mp-text, .mp-how) { max-width: 31em; }
 [data-world="alchemist"] :is(.shot-slow, .lc-model) { max-width: 29em; }
+
+/* ── tab bar: worn leather under a brass rail; the tab you are in on a riveted brass disc with an engraved ring */
+[data-world="alchemist"] {
+  --tb-bg: radial-gradient(120% 140% at 50% 0, rgba(195, 146, 69, 0.08), transparent 60%), linear-gradient(180deg, #2a2218, #13100b 72%);
+  --tb-edge: rgba(195, 146, 69, 0.7);
+  --plate: 48px;
+  --plate-face: radial-gradient(circle at 38% 30%, #f0d49a, #c39245 45%, #6f4f1e);
+  --plate-ink: #1d150a;
+}
+[data-world="alchemist"] .tab-plate > i::before { background: radial-gradient(circle, transparent 17px, rgba(60, 40, 10, 0.75) 17.5px, rgba(60, 40, 10, 0.75) 18.5px, rgba(255, 230, 170, 0.35) 19px, transparent 19.5px); }
+[data-world="alchemist"] .tab-plate > i::after {
+  background:
+    radial-gradient(circle at 50% 8%, #fff2c8 0 0.7px, #b88a3e 1.5px, #4a3210 2.1px, transparent 2.6px),
+    radial-gradient(circle at 92% 50%, #fff2c8 0 0.7px, #b88a3e 1.5px, #4a3210 2.1px, transparent 2.6px),
+    radial-gradient(circle at 50% 92%, #fff2c8 0 0.7px, #b88a3e 1.5px, #4a3210 2.1px, transparent 2.6px),
+    radial-gradient(circle at 8% 50%, #fff2c8 0 0.7px, #b88a3e 1.5px, #4a3210 2.1px, transparent 2.6px);
+}

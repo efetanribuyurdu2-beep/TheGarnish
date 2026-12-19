@@ -90,3 +90,16 @@
 [data-world="tiki"][data-time="day"] .daylight { background: radial-gradient(70% 50% at 50% -10%, rgba(255, 245, 200, 0.16), transparent 65%); }
 [data-world="tiki"][data-time="dusk"] .daylight { background: linear-gradient(0deg, rgba(240, 90, 120, 0.2), rgba(240, 160, 75, 0.12) 35%, transparent 65%); }
 [data-world="tiki"][data-time="night"] .daylight { background: radial-gradient(20% 30% at 6% 100%, rgba(255, 140, 50, 0.2), transparent 75%), radial-gradient(20% 30% at 94% 100%, rgba(255, 140, 50, 0.2), transparent 75%), linear-gradient(0deg, transparent, rgba(0, 10, 20, 0.3)); }
+
+/* ── tab bar: dark carved wood under a bamboo pole; the tab you are in on a carved shield bound with rope */
+[data-world="tiki"] {
+  --tb-bg: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 6px), linear-gradient(180deg, #3b2412, #1e1209 72%);
+  --tb-edge: #d9b56a;
+  --tb-ink: #c9bc98;
+  --plate: 50px;
+  --plate-r: 46% 46% 50% 50% / 38% 38% 62% 62%;
+  --plate-face: repeating-linear-gradient(0deg, rgba(90, 40, 10, 0.16) 0 1px, transparent 1px 5px), linear-gradient(180deg, #f8bb6a, #f0a04b 35%, #a35a1c);
+  --plate-ink: #2a1608;
+}
+[data-world="tiki"] .tabbar { box-shadow: inset 0 2px 0 #d9b56a, inset 0 4px 0 #7d5a24, inset 0 5px 0 rgba(0, 0, 0, 0.5), 0 -12px 26px -10px rgba(0, 0, 0, 0.7); }
+[data-world="tiki"] .tab-plate > i::before { inset: 3px; border: 2px dashed rgba(244, 234, 210, 0.75); }

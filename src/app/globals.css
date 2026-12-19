@@ -3865,45 +3865,78 @@ body.sheet-open { overflow: hidden; }
   transform: translateX(calc((var(--pull) - 1) * 100%));
 }
 
-/* the phone's bottom bar */
+/* ─────────────────────────────── TAB BAR
+   The phone's bottom bar. The bar is made of the world's material (--tb-bg, --tb-edge), the tab you are in sits on
+   the world's plate (.tab-plate), raised over the bar's top edge, and the plate slides from tab to tab. The plate:
+   ::before its face (--plate-face, cut by --plate-clip or rounded by --plate-r), ::after its shadow, the same shape
+   a little lower and dark (box-shadow cannot follow a clip-path), <i> its ornament (a rim, bulbs, rivets, an orbit).
+   Each world.css sets these and draws its <i>. No filter: everything is gradients, as the transitions are. */
 .tabbar { display: none; }
 @media (max-width: 760px) {
-  :root { --tabbar-h: 62px; }
+  :root { --tabbar-h: 64px; }
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     height: calc(var(--tabbar-h) + var(--safe-bottom));
     padding: 0 max(4px, env(safe-area-inset-left, 0px)) var(--safe-bottom) max(4px, env(safe-area-inset-right, 0px));
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: var(--tb-bg, linear-gradient(180deg, var(--surface2), var(--bg) 70%));
     border-top: 1px solid var(--line);
+    /* a bevel along the top, and the bar's shadow cast up onto the page */
+    box-shadow: inset 0 1px 0 var(--tb-edge, rgba(255, 255, 255, 0.08)), inset 0 -12px 18px -12px rgba(0, 0, 0, 0.5), 0 -12px 26px -10px rgba(0, 0, 0, 0.65);
   }
   /* the world's band, as under the header */
   .tabbar::before {
     content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 8px;
     background: var(--band) repeat-x left center / auto 8px; pointer-events: none;
   }
+  /* the plate's track: the same columns as the tabs */
+  .tab-rail {
+    position: absolute; top: 0; height: var(--tabbar-h);
+    left: max(4px, env(safe-area-inset-left, 0px)); right: max(4px, env(safe-area-inset-right, 0px));
+    pointer-events: none;
+  }
+  .tab-plate {
+    --plate: 46px;
+    position: absolute; top: 0; left: 0; width: 20%; height: 100%;
+    transform: translateX(calc(var(--i, 0) * 100%));
+    transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+  .tab-plate::before, .tab-plate::after, .tab-plate > i {
+    content: ""; position: absolute; left: 50%; top: calc(var(--plate-y, 13px) - var(--plate) / 2);
+    width: var(--plate); height: var(--plate); margin-left: calc(var(--plate) / -2);
+    border-radius: var(--plate-r, 50%); clip-path: var(--plate-clip, none);
+  }
+  .tab-plate::before {
+    background: var(--plate-face, radial-gradient(circle at 38% 30%, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent) 55%, color-mix(in srgb, var(--accent) 55%, #000)));
+    box-shadow: var(--plate-shadow, inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(0, 0, 0, 0.35));
+    transform: var(--plate-turn, rotate(0deg));
+  }
+  .tab-plate::after {
+    z-index: -1; background: rgba(0, 0, 0, 0.55); transform: translateY(4px) var(--plate-turn, rotate(0deg));
+    box-shadow: none;
+  }
+  .tab-plate > i { transform: var(--plate-turn, rotate(0deg)); }
+  .tab-plate > i::before, .tab-plate > i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; clip-path: inherit; }
   .tab {
-    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    min-width: 0; color: var(--muted); text-decoration: none;
+    position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    min-width: 0; color: var(--tb-ink, var(--muted)); text-decoration: none;
     font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
     transition: color 0.25s;
   }
   .tab span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .tab svg { flex: none; transition: transform 0.25s; }
-  .tab.on { color: var(--accent); }
-  .tab.on svg { transform: translateY(-1px); }
-  /* the world's own nav mark over the tab you are in */
-  .tab.on::before {
-    content: ""; position: absolute; top: 3px; left: 28%; right: 28%; height: 4px;
-    background: var(--ui-nav, linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat);
-    border-radius: 2px;
-  }
-  .tab:active svg { transform: scale(0.92); }
+  .tab svg { flex: none; transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1), color 0.25s; }
+  .tab.on { color: var(--tab-on, var(--accent)); font-weight: 600; }
+  /* the icon rises onto the plate and takes its ink */
+  .tab.on svg { transform: translateY(-10px); color: var(--plate-ink, var(--bg)); transition-delay: 0.12s; }
+  .tab.on span { transform: translateY(2px); }
+  .tab:active svg { transform: scale(0.9); }
+  .tab.on:active svg { transform: translateY(-9px) scale(0.92); }
   .footer { padding-bottom: calc(28px + var(--tabbar-h) + var(--safe-bottom)); }
   .stamp-toast { bottom: calc(14px + var(--tabbar-h) + var(--safe-bottom)); }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .tab-plate, .tab svg { transition: none; }
 }
 @media print { .tabbar, .back-btn, .edge-back { display: none !important; } }
 

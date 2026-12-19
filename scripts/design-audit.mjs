@@ -162,7 +162,10 @@ function measure(phone) {
     const r = el.getBoundingClientRect();
     if (r.width < 6 || r.height < 6 || r.width * r.height > innerWidth * innerHeight * 0.6) continue;
     if (opacityOf(el) < 0.08) continue;
-    out.ornaments.push({ sel: sel(el), fixed: cs.position === "fixed" || cs.position === "sticky", box: [r.left, r.top + (cs.position === "fixed" ? 0 : scrollY), r.width, r.height] });
+    // inside a fixed bar (the phone's tab bar) it moves with the bar: fixed too
+    let fixed = cs.position === "fixed" || cs.position === "sticky";
+    for (let a = el.parentElement; a && !fixed; a = a.parentElement) fixed = getComputedStyle(a).position === "fixed";
+    out.ornaments.push({ sel: sel(el), fixed, box: [r.left, r.top + (fixed ? 0 : scrollY), r.width, r.height] });
   }
   return out;
 }

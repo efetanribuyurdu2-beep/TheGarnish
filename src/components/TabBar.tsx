@@ -7,16 +7,26 @@ import { usePrefs } from "@/lib/prefs";
 
 /**
  * The phone's bottom bar (≤760px): Keşfet · Tarifler · Atölye · Barım · Defter. It
- * wears the world's band along its top edge, like the header along its bottom; the
- * tab you are in takes the world's accent and its nav mark (--ui-nav). Every other
- * page still lives in the Garnish menu.
+ * wears the world's band along its top edge, like the header along its bottom, and is
+ * made of the world's material (lacquer, kilim, glass, mahogany, hinoki, leather,
+ * carved wood, frost, cellar stone). The tab you are in sits on the world's plate,
+ * raised above the bar (a gilded octagon, a kilim lozenge, an orb in its orbit, a
+ * brass marquee, a hanko, a riveted disc, a carved shield, an ice hexagon, a majolica
+ * tile: "TAB BAR" in globals.css and each world.css), and the plate slides to the next
+ * tab. Every other page still lives in the Garnish menu.
  */
 export function TabBar() {
   const path = usePathname();
   const { pick, lang, t } = usePrefs();
   const on = tabOf(path);
+  const i = Math.max(0, TABS.findIndex((tab) => tab.id === on));
   return (
     <nav className="tabbar" aria-label={t("menu")}>
+      <span className="tab-rail" aria-hidden style={{ "--i": i } as React.CSSProperties}>
+        <span className="tab-plate">
+          <i />
+        </span>
+      </span>
       {TABS.map((tab) => (
         <Link
           key={tab.id}

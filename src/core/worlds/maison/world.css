@@ -85,3 +85,18 @@
 [data-world="maison"][data-time="dusk"] .daylight { background: radial-gradient(60% 40% at 50% 0%, rgba(255, 196, 110, 0.18), transparent 70%); }
 [data-world="maison"][data-time="night"] .daylight { background: radial-gradient(40% 30% at 50% 0%, rgba(255, 200, 120, 0.12), transparent 70%), radial-gradient(130% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.45)); }
 [data-world="maison"] .back-glyph .bk-2 { fill: var(--accent); }
+
+/* ── tab bar: black lacquer under a gilt double rule; the tab you are in on a gilded octagon with an inner rule */
+[data-world="maison"] {
+  --tb-bg: linear-gradient(180deg, color-mix(in srgb, var(--surface2) 75%, #000), var(--bg) 75%);
+  --tb-edge: color-mix(in srgb, var(--accent) 60%, transparent);
+  --plate-clip: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+  --plate-r: 0;
+  --plate-face: linear-gradient(160deg, #f6e7b8 0%, #d8b86a 38%, #a8823a 72%, #6e521f 100%);
+  --plate-ink: #120e06;
+}
+[data-world="maison"] .tabbar {
+  box-shadow: inset 0 1px 0 var(--tb-edge), inset 0 3px 0 var(--bg), inset 0 4px 0 color-mix(in srgb, var(--accent) 32%, transparent), 0 -12px 26px -10px rgba(0, 0, 0, 0.65);
+}
+[data-world="maison"] .tab-plate > i::before { inset: 3px; background: #2a1f0c; }
+[data-world="maison"] .tab-plate > i::after { inset: 4px; background: linear-gradient(160deg, #f1dc9f, #cfad5e 45%, #97732f); }

@@ -129,3 +129,18 @@
 [data-world="boreal"][data-time="dusk"] .daylight { background: linear-gradient(180deg, rgba(150, 110, 220, 0.18), transparent 55%); }
 [data-world="boreal"][data-time="night"] .daylight { background: radial-gradient(80% 40% at 40% 0%, rgba(127, 227, 196, 0.16), transparent 70%), radial-gradient(60% 30% at 80% 5%, rgba(160, 120, 255, 0.1), transparent 70%); }
 [data-world="boreal"] .pt-host { max-width: 34em; }
+
+/* ── tab bar: frosted ice with the aurora along its edge; the tab you are in on an ice hexagon rimmed with aurora */
+[data-world="boreal"] {
+  --tb-bg: linear-gradient(180deg, #223c58, #07121f 80%);
+  --tb-edge: rgba(215, 235, 255, 0.3);
+  --plate: 48px;
+  --plate-clip: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  --plate-r: 0;
+  --plate-face: linear-gradient(160deg, #ffffff, #d5ecf7 35%, #93bcd6 75%, #5e8fb0);
+  --plate-ink: #07121f;
+}
+/* the aurora along the bar's top edge */
+[data-world="boreal"] .tabbar::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, #7fe3c4, #b7d4ff, #c9a6ff); pointer-events: none; }
+[data-world="boreal"] .tab-plate > i::before { inset: 3px; background: linear-gradient(120deg, #7fe3c4, #b7d4ff 50%, #c9a6ff); }
+[data-world="boreal"] .tab-plate > i::after { inset: 4.5px; background: linear-gradient(160deg, #ffffff, #dcf0f9 40%, #a6c9df 80%, #7ea9c4); }
