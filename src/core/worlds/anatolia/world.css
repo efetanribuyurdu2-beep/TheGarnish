@@ -165,3 +165,18 @@
 [data-world="anatolia"][data-time="day"] .daylight { background: radial-gradient(90% 60% at 80% 0%, rgba(255, 228, 170, 0.14), transparent 65%); }
 [data-world="anatolia"][data-time="dusk"] .daylight { background: linear-gradient(0deg, rgba(200, 50, 60, 0.2), rgba(230, 120, 60, 0.08) 35%, transparent 60%); }
 [data-world="anatolia"][data-time="night"] .daylight { background: radial-gradient(18% 14% at 82% 12%, rgba(240, 236, 210, 0.2), transparent 70%), radial-gradient(130% 90% at 50% 40%, transparent 45%, rgba(4, 10, 30, 0.45)); }
+
+/* ── tab bar: a madder-red kilim, woven; the tab you are in on a red lozenge with a gold thread */
+[data-world="anatolia"] {
+  --tb-bg: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px), linear-gradient(180deg, #6a161b, #3b0b0f 80%);
+  --tb-edge: rgba(212, 169, 74, 0.65);
+  --tb-ink: #e6cdb5;
+  --tab-on: #ecc86f;
+  --plate: 54px;
+  --plate-clip: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  --plate-r: 0;
+  --plate-face: linear-gradient(135deg, #e0525a, #c8323c 40%, #7d1a20);
+  --plate-ink: #f5ecd9;
+}
+[data-world="anatolia"] .tab-plate > i::before { inset: 4px; background: linear-gradient(135deg, #f0d189, #d4a94a 50%, #9a7424); }
+[data-world="anatolia"] .tab-plate > i::after { inset: 6px; background: linear-gradient(135deg, #d8434b, #b02a33 45%, #6e161c); }

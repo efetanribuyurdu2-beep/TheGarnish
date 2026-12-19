@@ -145,3 +145,15 @@
 /* the Atelier's shelf labels sit on the world's wall: Sakura's shoji is pale, so its kit chip (nearly clear) lost its
    words there; every world's secret line gets the same dark ground the chips have */
 [data-world="sakura"] .shelf-tabs .chip:not(.on) { background: rgba(34, 18, 24, 0.78); color: #f7eef0; border-color: rgba(247, 238, 240, 0.3); }
+
+/* ── tab bar: a kumiko lattice in dark plum wood; the tab you are in on a vermilion hanko */
+[data-world="sakura"] {
+  --tb-bg: repeating-linear-gradient(90deg, rgba(242, 167, 187, 0.05) 0 1px, transparent 1px 26px), linear-gradient(180deg, #2c1c23, #170f13 75%);
+  --tb-edge: rgba(200, 16, 46, 0.65);
+  --plate: 42px;
+  --plate-r: 7px;
+  --plate-turn: rotate(-5deg);
+  --plate-face: linear-gradient(150deg, #e3304a, #c8102e 45%, #8c0a1f);
+  --plate-shadow: inset 0 0 0 3px #b50e2a, inset 0 0 0 4.5px rgba(247, 238, 240, 0.85), inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+  --plate-ink: #f7eef0;
+}

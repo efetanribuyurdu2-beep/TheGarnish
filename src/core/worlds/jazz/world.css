@@ -124,3 +124,30 @@
   -webkit-text-stroke: 0.45px currentColor;
 }
 [data-world="jazz"] .story { color: var(--ink); }
+
+/* ── tab bar: mahogany under a brass rail; the tab you are in on a brass marquee ringed with bulbs */
+[data-world="jazz"] {
+  --tb-bg: repeating-linear-gradient(90deg, rgba(255, 200, 150, 0.035) 0 2px, transparent 2px 7px), linear-gradient(180deg, #44200f, #26110a 55%, #150904);
+  --tb-edge: #c9a050;
+  --tb-ink: #c9b48a;
+  --plate: 50px;
+  --plate-face: radial-gradient(circle at 40% 32%, #fbe7a8, #d9b25f 45%, #8a6424 100%);
+  --plate-ink: #1c0e07;
+}
+[data-world="jazz"] .tabbar { box-shadow: inset 0 2px 0 #c9a050, inset 0 3px 0 rgba(0, 0, 0, 0.55), 0 -12px 26px -10px rgba(0, 0, 0, 0.7); }
+[data-world="jazz"] .tab-plate > i::before { background: radial-gradient(circle, transparent 15.5px, #2a140a 16px, #2a140a 23px, #b08a3e 23.5px, transparent 25px); }
+[data-world="jazz"] .tab-plate > i::after {
+  background:
+    radial-gradient(circle at 50.0% 11.0%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 69.5% 16.2%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 83.8% 30.5%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 89.0% 50.0%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 83.8% 69.5%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 69.5% 83.8%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 50.0% 89.0%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 30.5% 83.8%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 16.2% 69.5%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 11.0% 50.0%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 16.2% 30.5%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px),
+    radial-gradient(circle at 30.5% 16.2%, #fffbe6 0 1.2px, #ffd56e 1.7px, transparent 2.5px);
+}
