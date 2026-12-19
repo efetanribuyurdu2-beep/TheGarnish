@@ -20,6 +20,10 @@ import { NewYearHome } from "@/components/NewYear";
 import { SeasonTeaser } from "@/components/Season";
 import { isClassic } from "@/lib/catalog";
 import { FlashlightButton } from "@/components/atmos/Flashlight";
+import { HeroA, ProtoHome, useProto } from "@/proto/ProtoHome";
+import { Icon, type IconId } from "@/proto/icons";
+
+const PROTO_ICON: Record<string, IconId> = { "/cellar": "cellar", "/atelier": "atelier", "/lineage": "lineage", "/concierge": "concierge", "/bar": "bar", "/glass-ice": "glass", "/fal": "fal", "/shot": "shot", "/ustalik": "mastery" };
 
 const FEATURES: [string, UIKey, UIKey, string][] = [
   ["/cellar", "nav_cellar", "cellarSub", "❦"],
@@ -57,10 +61,12 @@ export default function Home() {
   // by the calendar day, not the moment: the same moment is another day on the server (UTC) and in Istanbul
   const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86_400_000);
   const featured = pool[day % pool.length];
+  const proto = useProto();
+  if (proto === "B" || proto === "C") return <ProtoHome v={proto} invite={INVITE} />;
 
   return (
     <>
-      <section className="hero">
+      {proto === "A" ? <HeroA id={w.id} invite={INVITE[w.id]} /> : <section className="hero">
         <div>
           <span className="eyebrow" lang={nameLang(w.name)}>{pick(w.name)}</span>
           <h1>{pick(w.tagline)}</h1>
@@ -86,7 +92,7 @@ export default function Home() {
         <div className="hero-art">
           <LogoFull />
         </div>
-      </section>
+      </section>}
 
       <NewYearHome />
       <SeasonTeaser />
@@ -124,17 +130,17 @@ export default function Home() {
 
       <section className="section">
         <div className="grid wide">
-          <div>
+          {proto !== "A" && <div>
             <span className="eyebrow">{t("featured")}</span>
             <CocktailCard c={featured} note={<p className="muted" style={{ marginTop: 8 }}>{pick(featured.story)}</p>} />
-          </div>
+          </div>}
           {FEATURES.slice(0, 2).map(([href, title, sub, icon]) => (
-            <Feature key={href} href={href} title={t(title)} sub={t(sub)} icon={icon} />
+            <Feature key={href} href={href} title={t(title)} sub={t(sub)} icon={proto === "A" ? <Icon id={PROTO_ICON[href]} size={30} /> : icon} />
           ))}
         </div>
         <div className="grid wide" style={{ marginTop: 18 }}>
           {FEATURES.slice(2).map(([href, title, sub, icon]) => (
-            <Feature key={href} href={href} title={t(title)} sub={t(sub)} icon={icon} />
+            <Feature key={href} href={href} title={t(title)} sub={t(sub)} icon={proto === "A" ? <Icon id={PROTO_ICON[href]} size={30} /> : icon} />
           ))}
         </div>
       </section>
@@ -142,7 +148,7 @@ export default function Home() {
   );
 }
 
-function Feature({ href, title, sub, icon }: { href: string; title: string; sub: string; icon: string }) {
+function Feature({ href, title, sub, icon }: { href: string; title: string; sub: string; icon: React.ReactNode }) {
   return (
     <Link href={href} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
       <span style={{ fontSize: "2rem", color: "var(--accent)" }}>{icon}</span>

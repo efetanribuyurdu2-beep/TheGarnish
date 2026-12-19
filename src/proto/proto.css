@@ -1,0 +1,396 @@
+/* PROTOTYPE ONLY: three home pages per world (src/proto/ProtoHome.tsx), html[data-proto="A|B|C"].
+   Shared rules first, then each variant, then each world inside each variant. */
+
+/* ─────────────────────────────── shared */
+html[data-proto] h1, html[data-proto] h2 { text-wrap: balance; }
+html[data-proto] main p { text-wrap: pretty; }
+html[data-proto] .ph-icon { flex: none; color: var(--accent); }
+.ph-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 22px 0 14px; }
+.ph-actions .btn { min-height: 48px; display: inline-flex; align-items: center; gap: 10px; }
+.ph-go { padding-inline: 30px; }
+.ph-hour { margin: 0; font-size: var(--fs-small); color: var(--muted); }
+.ph-hour b { color: var(--accent); font-weight: 500; }
+.ph-h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); margin: 0 0 18px; }
+
+/* below the first screen (B and C): the week as two quiet rows, the tools as an index */
+.ph-week { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 40px 0 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.ph-week-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 4px; color: var(--ink); }
+.ph-week-row b { display: block; font-family: var(--font-display); font-weight: var(--display-weight, 500); letter-spacing: var(--display-spacing); font-size: 1.05rem; }
+.ph-week-row small { display: block; color: var(--muted); font-size: var(--fs-small); margin-top: 2px; }
+.ph-week-row > span[aria-hidden] { color: var(--accent); transition: transform 0.25s; }
+.ph-week-row:hover > span[aria-hidden] { transform: translateX(4px); }
+.ph-week-row .ph-icon { width: 48px; height: 48px; padding: 4px; }
+.ph-features { margin: 56px 0 24px; }
+.ph-features ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.ph-features li { border-top: 1px solid var(--line); }
+.ph-features a { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding: 16px 2px 18px; color: var(--ink); }
+.ph-features a b { display: block; font-family: var(--font-display); font-weight: var(--display-weight, 500); letter-spacing: var(--display-spacing); font-size: 1.05rem; }
+.ph-features a small { display: block; color: var(--muted); font-size: var(--fs-small); margin-top: 3px; line-height: 1.45; }
+.ph-features a:hover b { color: var(--accent); }
+@media (max-width: 760px) {
+  .ph-week { grid-template-columns: 1fr; }
+  .ph-week-row + .ph-week-row { border-top: 1px solid var(--line); }
+  .ph-features ul { grid-template-columns: 1fr; }
+  .ph-features { margin-top: 40px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) { .ph-features ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ═══════════════════════════════ A · koruyucu iyileştirme */
+html[data-proto="A"] .ph-a { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 48px; min-height: 0; padding: 20px 0 12px; align-items: center; }
+.ph-a-eyebrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; font-size: var(--fs-label); letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+.ph-seal { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: var(--emblem) center / 62% no-repeat; }
+html[data-proto="A"] .ph-a h1 { font-size: clamp(2.1rem, 4.4vw, 3.5rem); line-height: 1.06; margin: 0 0 16px; }
+.ph-a-intro { color: var(--muted); max-width: 34em; margin: 0 0 10px; font-size: 1.05rem; }
+.ph-a-invite { font-family: var(--font-prose, var(--font-display)); font-style: italic; color: var(--ink); max-width: 30em; margin: 0; font-size: 1.12rem; }
+.ph-a-art { display: grid; justify-items: center; gap: 14px; text-align: center; color: var(--ink); }
+.ph-a-glass { position: relative; display: grid; place-items: end center; width: 260px; height: 270px; }
+.ph-a-glass .glass-art { width: 220px; height: auto; position: relative; z-index: 1; }
+.ph-a-glass::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 170px; height: 20px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent); }
+.ph-a-label { display: grid; gap: 4px; }
+.ph-a-label small { font-size: var(--fs-label); letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+.ph-a-label b { font-family: var(--font-display); font-weight: var(--display-weight, 500); letter-spacing: var(--display-spacing); font-size: 1.6rem; }
+.ph-a-label span { color: var(--muted); font-size: var(--fs-small); }
+/* the capital faces set a tagline in fewer, smaller lines */
+html[data-proto="A"][data-world="cosmos"] .ph-a h1,
+html[data-proto="A"][data-world="riviera"] .ph-a h1,
+html[data-proto="A"][data-world="boreal"] .ph-a h1,
+html[data-proto="A"][data-world="jazz"] .ph-a h1 { font-size: clamp(1.7rem, 3.2vw, 2.6rem); letter-spacing: 0.04em; line-height: 1.12; }
+/* the backdrop's figures step back behind the words */
+html[data-proto="A"] .backdrop { opacity: 0.7; }
+html[data-proto="A"][data-world="alchemist"] .backdrop { opacity: 0.45; }
+/* only the featured card keeps the drawn corners; the grid's cards get a plain edge */
+html[data-proto="A"] .grid .card::before { opacity: 0.25; }
+html[data-proto="A"] .grid.wide .card { box-shadow: none; }
+html[data-proto="A"] .grid.wide .card > span:first-child { display: block; height: 30px; }
+@media (max-width: 760px) {
+  html[data-proto="A"] .ph-a { grid-template-columns: minmax(0, 1fr); gap: 22px; text-align: center; padding-top: 6px; }
+  .ph-a-eyebrow { justify-content: center; }
+  html[data-proto="A"] .ph-a h1 { font-size: clamp(1.9rem, 8vw, 2.4rem); }
+  html[data-proto="A"][data-world="cosmos"] .ph-a h1,
+  html[data-proto="A"][data-world="riviera"] .ph-a h1,
+  html[data-proto="A"][data-world="boreal"] .ph-a h1,
+  html[data-proto="A"][data-world="jazz"] .ph-a h1 { font-size: clamp(1.4rem, 6.2vw, 1.8rem); }
+  .ph-a-intro { font-size: 1rem; margin-inline: auto; }
+  .ph-a-invite { margin-inline: auto; font-size: 1.02rem; }
+  html[data-proto="A"] .ph-actions { justify-content: center; margin: 18px 0 12px; }
+  .ph-a-art { grid-template-columns: 112px minmax(0, 1fr); justify-items: start; text-align: left; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 70%, transparent); }
+  .ph-a-glass { width: 112px; height: 120px; }
+  .ph-a-glass .glass-art { width: 100px; }
+  .ph-a-glass::after { width: 80px; height: 12px; }
+  .ph-a-label b { font-size: 1.3rem; }
+}
+
+/* ═══════════════════════════════ B · editoryal: the world's printed menu is the home page */
+.ph-b { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 24px 48px; align-items: center; padding: 18px 0 8px; }
+.ph-b-glass { margin: 0; justify-self: center; position: relative; }
+.ph-b-glass .glass-art { width: min(340px, 30vw); height: auto; position: relative; z-index: 1; }
+.ph-b-glass::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 70%; height: 26px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent); }
+.ph-b-menu { padding: 0; }
+.ph-b .wm-card { max-width: 640px; animation: none; }
+.ph-b .wm-head { margin-bottom: 26px; }
+.ph-b .wm-title { font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.02; }
+.ph-b .wm-list { grid-template-columns: minmax(0, 1fr); }
+.ph-b .wm-name { font-size: 1.45rem; }
+.ph-b-inglass { display: none; margin: 0; }
+.ph-b-story { margin: 10px 0 0; font-family: var(--font-prose, var(--font-display)); font-style: italic; color: var(--wm-soft); font-size: 1rem; }
+.ph-b .ph-actions { justify-content: center; margin: 28px 0 0; }
+/* on the menu's own paper the second action is ink on paper, whatever the world's ghost button is */
+html[data-proto="B"][data-world] .ph-b .wm-card .btn.ghost { color: var(--wm-ink); background: transparent; border: 1px solid color-mix(in srgb, var(--wm-ink) 45%, transparent); box-shadow: none; text-shadow: none; }
+html[data-proto="B"][data-world] .ph-b .wm-card .btn.ghost::before, html[data-proto="B"][data-world] .ph-b .wm-card .btn.ghost::after { display: none; }
+.ph-b .wm-foot { margin-top: 26px; }
+.ph-b > .ph-hour { grid-column: 1 / -1; text-align: center; }
+.ph-b-list { padding-top: 32px; }
+.ph-b-list .wm-card { max-width: 860px; animation: none; }
+.ph-b-list > .btn { display: flex; width: max-content; margin: 18px auto 0; }
+
+/* each world sets its menu on the table its own way */
+html[data-proto="B"][data-world="maison"] .ph-b { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+html[data-proto="B"][data-world="maison"] .ph-b-glass { margin-bottom: -60px; z-index: 2; }
+html[data-proto="B"][data-world="maison"] .ph-b-glass .glass-art { width: 156px; }
+html[data-proto="B"][data-world="maison"] .ph-b .wm-card { padding-top: 70px; width: 100%; }
+html[data-proto="B"][data-world="maison"] .ph-b .ph-actions { margin-top: 18px; }
+html[data-proto="B"][data-world="maison"] .ph-b .wm-head { margin-bottom: 16px; }
+html[data-proto="B"][data-world="maison"] .ph-b .wm-title { font-size: clamp(2.2rem, 4vw, 3.1rem); }
+html[data-proto="B"][data-world="maison"] .ph-b .wm-emblem { display: none; }
+html[data-proto="B"][data-world="maison"] .ph-b .wm-title { font-style: italic; }
+
+html[data-proto="B"][data-world="anatolia"] .ph-b-glass { order: 2; }
+
+html[data-proto="B"][data-world="cosmos"] .ph-b { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+html[data-proto="B"][data-world="cosmos"] .ph-b-glass { order: 2; margin-left: -120px; }
+html[data-proto="B"][data-world="cosmos"] .ph-b-glass .glass-art { width: min(420px, 34vw); }
+html[data-proto="B"][data-world="cosmos"] .ph-b .wm-head { text-align: left; }
+html[data-proto="B"][data-world="cosmos"] .ph-b .wm-emblem { margin-left: 0; }
+
+html[data-proto="B"][data-world="jazz"] .ph-b { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+html[data-proto="B"][data-world="jazz"] .ph-b-menu { transform: rotate(-1.2deg); }
+html[data-proto="B"][data-world="jazz"] .ph-b-glass { order: 2; margin-left: -90px; align-self: end; }
+html[data-proto="B"][data-world="jazz"] .ph-b .wm-head { text-align: left; }
+html[data-proto="B"][data-world="jazz"] .ph-b .wm-emblem { margin-left: 0; }
+html[data-proto="B"][data-world="jazz"] .ph-b .ph-actions { justify-content: flex-start; }
+
+html[data-proto="B"][data-world="sakura"] .ph-b { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); }
+html[data-proto="B"][data-world="sakura"] .ph-b-glass { align-self: end; justify-self: start; }
+html[data-proto="B"][data-world="sakura"] .ph-b-glass .glass-art { width: min(220px, 22vw); }
+html[data-proto="B"][data-world="sakura"] .ph-b .wm-list { display: flex; }
+html[data-proto="B"][data-world="sakura"] .ph-b-story { writing-mode: horizontal-tb; flex: 1; align-self: center; color: #6d5a60; }
+html[data-proto="B"][data-world="sakura"] .ph-b-tonight { flex-wrap: wrap; }
+
+html[data-proto="B"][data-world="alchemist"] .ph-b-glass { width: min(340px, 30vw); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: repeating-conic-gradient(from 0deg, var(--accent) 0 0.4deg, transparent 0.4deg 10deg) center / 100% 100% no-repeat; -webkit-mask: radial-gradient(circle, #000 64%, transparent 64.2%, transparent 66%, #000 66.2%); }
+html[data-proto="B"][data-world="alchemist"] .ph-b-glass { -webkit-mask: none; background: radial-gradient(circle, color-mix(in srgb, var(--surface) 80%, transparent) 62%, transparent 62.5%), repeating-conic-gradient(var(--accent) 0 0.5deg, transparent 0.5deg 6deg); }
+html[data-proto="B"][data-world="alchemist"] .ph-b-glass .glass-art { width: 62%; }
+html[data-proto="B"][data-world="alchemist"] .ph-b-glass::after { bottom: 18%; }
+
+html[data-proto="B"][data-world="tiki"] .ph-b { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+html[data-proto="B"][data-world="tiki"] .ph-b-glass { order: 2; margin-top: -120px; z-index: 2; }
+html[data-proto="B"][data-world="tiki"] .ph-b-glass .glass-art { width: 250px; }
+html[data-proto="B"][data-world="tiki"] .ph-b .wm-card { padding-bottom: 140px; width: 100%; }
+
+html[data-proto="B"][data-world="boreal"] .ph-b-glass { align-self: end; }
+html[data-proto="B"][data-world="boreal"] .ph-b-glass::before { content: ""; position: absolute; left: -40%; right: -40%; bottom: 10px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+
+html[data-proto="B"][data-world="riviera"] .ph-b-glass { order: 2; }
+html[data-proto="B"][data-world="riviera"] .ph-b-glass::before { content: ""; position: absolute; inset: -20% -30% 10% -10%; background: radial-gradient(closest-side at 30% 40%, rgba(255, 214, 140, 0.28), transparent); }
+
+@media (max-width: 760px) {
+  .ph-b, html[data-proto="B"][data-world] .ph-b { grid-template-columns: minmax(0, 1fr); padding-top: 4px; gap: 12px; }
+  html[data-proto="B"][data-world] .ph-b-glass { display: none; }
+  .ph-b .wm-card, html[data-proto="B"][data-world] .ph-b .wm-card { padding: 26px 20px 24px; transform: none; }
+  html[data-proto="B"] .ph-b-menu { transform: none; }
+  .ph-b .wm-head { margin-bottom: 14px; }
+  .ph-b .wm-emblem { width: 38px; height: 38px; margin-bottom: 8px; }
+  .ph-b .wm-title { font-size: clamp(2rem, 9vw, 2.5rem); margin-bottom: 6px; }
+  .ph-b .wm-greeting { font-size: 0.98rem; }
+  .ph-b-tonight { position: relative; }
+  .ph-b-inglass { display: block; float: right; width: 104px; margin: -4px -4px 0 8px; }
+  .ph-b-inglass .glass-art { width: 104px; height: auto; }
+  .ph-b .wm-section-title { margin-bottom: 8px; font-size: 0.85rem; }
+  .ph-b .wm-name { font-size: 1.25rem; }
+  .ph-b-story { font-size: 0.95rem; }
+  .ph-b .ph-actions { margin-top: 16px; }
+  .ph-b .ph-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .ph-b .wm-foot { margin-top: 14px; }
+  html[data-proto="B"][data-world="sakura"] .ph-b-inglass { float: none; order: 3; width: 90px; }
+  html[data-proto="B"][data-world="sakura"] .ph-b-story { display: none; }
+  html[data-proto="B"][data-world="sakura"] .ph-b .wm-item .wm-ja { min-height: 5.5em; }
+  html[data-proto="B"][data-world="sakura"] .ph-b .wm-greeting { margin-bottom: 0; }
+}
+
+/* ═══════════════════════════════ C · mekân: the bar, its wall, tonight's bottles, the glass on the counter */
+.ph-c { --ph-light: rgba(255, 214, 150, 0.32); --ph-sign-ink: var(--ink); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 0 44px; align-items: center; padding: 10px 0 0; }
+.ph-c-stage { position: relative; isolation: isolate; min-height: 600px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; overflow: hidden; border-radius: var(--radius);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 25%, transparent), color-mix(in srgb, var(--bg) 60%, transparent)), var(--wall) repeat 0 0 / auto, var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line), 0 40px 80px -40px rgba(0, 0, 0, 0.9); }
+.ph-c-stage::before { content: ""; position: absolute; inset: -10% 10% 35%; z-index: -1; background: radial-gradient(closest-side at 50% 30%, var(--ph-light), transparent 75%); }
+.ph-c-stage::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: radial-gradient(120% 90% at 50% 35%, transparent 55%, rgba(0, 0, 0, 0.55)); }
+.ph-c-sign { position: relative; z-index: 4; justify-self: center; margin-top: 34px; padding: 14px 34px 16px; text-align: center; color: var(--ph-sign-ink); }
+.ph-c-kicker { display: block; font-size: var(--fs-label); letter-spacing: 0.32em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.ph-c-sign h1 { margin: 0; font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1; }
+.ph-c-shelf { position: relative; z-index: 1; align-self: end; margin: 0 12% 18px; }
+.ph-c-bottles { display: flex; justify-content: center; align-items: flex-end; gap: 18px; position: relative; z-index: 2; margin-bottom: -16px; }
+.ph-c-bottles svg { filter: none; opacity: 0.9; }
+.ph-c-counter { position: relative; z-index: 2; height: 150px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 14%, rgba(0, 0, 0, 0.45)), var(--counter) repeat 0 0 / 160px, var(--surface2); border-top: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.ph-c-counter::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 42px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0)); }
+.ph-c-glass { position: absolute; left: 50%; bottom: 104px; transform: translateX(-50%); z-index: 2; display: block; }
+.ph-c-glass .glass-art { width: 230px; height: auto; display: block; }
+.ph-c-contact { position: absolute; left: 50%; bottom: 96px; width: 190px; height: 22px; transform: translateX(-50%); z-index: 1; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.25) 55%, transparent); }
+.ph-c-copy { display: flex; flex-direction: column; gap: 0; }
+.ph-c-tag { margin: 0 0 18px; font-family: var(--font-prose, var(--font-display)); font-style: italic; font-size: 1.2rem; color: var(--ink); max-width: 24em; }
+.ph-c-tonight { display: grid; gap: 4px; margin: 0 0 14px; }
+.ph-c-tonight small { font-size: var(--fs-label); letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
+.ph-c-tonight a { font-family: var(--font-display); font-weight: var(--display-weight, 500); letter-spacing: var(--display-spacing); font-size: clamp(1.6rem, 2.6vw, 2.2rem); color: var(--ink); }
+.ph-c-tonight span { color: var(--muted); font-size: var(--fs-small); }
+.ph-c-invite { margin: 0; color: var(--muted); max-width: 30em; }
+/* the shelf of signatures under the first screen */
+.ph-c-list { margin-top: 48px; }
+.ph-c-rail { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 2% 0; scrollbar-width: none; }
+.ph-c-rail::-webkit-scrollbar { display: none; }
+.ph-c-item { flex: none; width: 124px; scroll-snap-align: start; display: grid; justify-items: center; gap: 8px; text-align: center; color: var(--ink); position: relative; z-index: 2; padding-top: 6px; }
+.ph-c-item-glass { height: 108px; display: grid; place-items: end center; }
+.ph-c-item-glass .glass-art { width: 92px; height: auto; }
+.ph-c-item b { font-family: var(--font-display); font-weight: var(--display-weight, 500); letter-spacing: var(--display-spacing); font-size: 0.95rem; line-height: 1.2; order: 3; }
+.ph-c-item:hover b { color: var(--accent); }
+.ph-c-railplank { margin-top: -54px; margin-bottom: 30px; }
+
+/* the sign over each bar */
+html[data-proto="C"][data-world="maison"] .ph-c-sign { border: 1px solid var(--accent); outline: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 5px; background: linear-gradient(180deg, #17140f, #0b0a08); }
+html[data-proto="C"][data-world="maison"] .ph-c-sign h1 { font-style: italic; }
+html[data-proto="C"][data-world="anatolia"] .ph-c { --ph-light: rgba(255, 190, 120, 0.3); }
+html[data-proto="C"][data-world="anatolia"] .ph-c-sign { padding: 34px 40px 18px; border-radius: 50% 50% 6px 6px / 46% 46% 6px 6px; border: 2px solid var(--accent); background: color-mix(in srgb, var(--bg) 88%, transparent); }
+html[data-proto="C"][data-world="cosmos"] .ph-c { --ph-light: rgba(150, 170, 255, 0.22); }
+html[data-proto="C"][data-world="cosmos"] .ph-c-stage { background: radial-gradient(140% 70% at 50% 118%, color-mix(in srgb, var(--accent) 30%, #0a0f24) 0 40%, transparent 40.4%), radial-gradient(ellipse at 70% 20%, rgba(120, 90, 255, 0.18), transparent 50%), var(--bg); }
+html[data-proto="C"][data-world="cosmos"] .ph-c-sign { border-bottom: 1px solid var(--line); padding-inline: 8px; }
+html[data-proto="C"][data-world="cosmos"] .ph-c-sign h1 { letter-spacing: 0.18em; font-size: clamp(1.7rem, 3.4vw, 2.6rem); }
+html[data-proto="C"][data-world="jazz"] .ph-c { --ph-light: rgba(255, 170, 90, 0.34); }
+html[data-proto="C"][data-world="jazz"] .ph-c-sign { justify-self: start; margin-left: 9%; background: #1a0c07; border: 2px solid #b8863b; padding: 16px 28px; box-shadow: 0 0 0 6px #1a0c07, 0 0 0 7px #b8863b; transform: rotate(-2deg);
+  background-image: radial-gradient(circle, #ffd27a 0 2.2px, transparent 2.6px); background-size: 18px 18px; background-position: -2px -2px; }
+html[data-proto="C"][data-world="jazz"] .ph-c-sign h1, html[data-proto="C"][data-world="jazz"] .ph-c-kicker { background: #1a0c07; padding: 0 8px; }
+html[data-proto="C"][data-world="sakura"] .ph-c { --ph-light: rgba(255, 228, 200, 0.26); }
+html[data-proto="C"][data-world="sakura"] .ph-c-sign { justify-self: end; margin: 0 12% 0 0; padding: 26px 16px 30px; writing-mode: vertical-rl; background: #2a1a1f; color: #f4e9dc; border-radius: 0 0 4px 4px; box-shadow: -22px 0 0 -12px #2a1a1f, 22px 0 0 -12px #2a1a1f; }
+html[data-proto="C"][data-world="sakura"] .ph-c-sign h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: 0.18em; }
+html[data-proto="C"][data-world="sakura"] .ph-c-kicker { color: #e8a0b0; letter-spacing: 0.2em; margin: 0 0 0 8px; }
+html[data-proto="C"][data-world="sakura"] .ph-c-glass { left: 36%; }
+html[data-proto="C"][data-world="sakura"] .ph-c-contact { left: 36%; }
+html[data-proto="C"][data-world="sakura"] .ph-c-shelf { margin-right: 40%; }
+html[data-proto="C"][data-world="alchemist"] .ph-c { --ph-light: rgba(255, 196, 110, 0.3); }
+html[data-proto="C"][data-world="alchemist"] .ph-c-sign { background: linear-gradient(180deg, #c9a45c, #8a6a2c); color: #2b1d0c; border-radius: 4px; padding: 12px 34px 14px; box-shadow: inset 0 0 0 2px #5a3d1f, 0 6px 14px rgba(0, 0, 0, 0.45); }
+html[data-proto="C"][data-world="alchemist"] .ph-c-sign .ph-c-kicker { color: #4a3214; }
+html[data-proto="C"][data-world="tiki"] .ph-c { --ph-light: rgba(255, 170, 80, 0.32); }
+html[data-proto="C"][data-world="tiki"] .ph-c-sign { background: linear-gradient(180deg, #6a3e1c, #4a2a12); border-radius: 46% 54% 40% 60% / 22% 26% 18% 24%; padding: 18px 40px 20px; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35), 0 10px 18px rgba(0, 0, 0, 0.45); transform: rotate(1.5deg); }
+html[data-proto="C"][data-world="boreal"] .ph-c { --ph-light: rgba(150, 255, 214, 0.16); }
+html[data-proto="C"][data-world="boreal"] .ph-c-sign { background: linear-gradient(180deg, rgba(235, 248, 255, 0.16), rgba(235, 248, 255, 0.06)); border: 1px solid rgba(220, 240, 255, 0.4); border-radius: 6px; }
+html[data-proto="C"][data-world="boreal"] .ph-c-sign h1 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); letter-spacing: 0.08em; }
+html[data-proto="C"][data-world="riviera"] .ph-c { --ph-light: rgba(255, 210, 140, 0.34); }
+html[data-proto="C"][data-world="riviera"] .ph-c-stage::before { inset: -20% -10% 30% 30%; background: radial-gradient(closest-side at 70% 30%, var(--ph-light), transparent 75%); }
+html[data-proto="C"][data-world="riviera"] .ph-c-sign { justify-self: start; margin-left: 8%; background: #f4ecd8; color: #2b3a67; padding: 14px 26px; border: 3px solid #2b5aa6; box-shadow: inset 0 0 0 3px #f4ecd8, inset 0 0 0 4px #2b5aa6; }
+html[data-proto="C"][data-world="riviera"] .ph-c-sign .ph-c-kicker { color: #8a5a30; }
+html[data-proto="C"][data-world="riviera"] .ph-c-sign h1 { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+html[data-proto="C"][data-world="riviera"] .ph-c-glass, html[data-proto="C"][data-world="riviera"] .ph-c-contact { left: 62%; }
+
+@media (max-width: 760px) {
+  .ph-c { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 0; margin-inline: calc(-1 * var(--page-pad, 16px)); }
+  .ph-c-stage { min-height: 400px; border-radius: 0; box-shadow: none; }
+  .ph-c-sign { margin-top: 18px; padding: 10px 22px 12px; }
+  .ph-c-sign h1 { font-size: clamp(1.8rem, 8vw, 2.3rem); }
+  .ph-c-shelf { margin: 0 6% 10px; }
+  .ph-c-bottles { gap: 8px; }
+  .ph-c-bottles svg { width: 44px; height: auto; }
+  .ph-c-counter { height: 104px; }
+  .ph-c-glass { bottom: 74px; }
+  .ph-c-glass .glass-art { width: 168px; }
+  .ph-c-contact { bottom: 68px; width: 140px; }
+  .ph-c-copy { padding: 16px 16px 0; }
+  .ph-c-tag { order: 4; font-size: 1rem; margin: 14px 0 0; }
+  .ph-c-tonight { order: 1; margin-bottom: 4px; }
+  .ph-c-tonight a { font-size: 1.5rem; }
+  .ph-c .ph-actions { order: 2; margin: 12px 0 10px; }
+  .ph-c .ph-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .ph-c-invite { order: 5; margin-top: 10px; font-size: var(--fs-small); }
+  .ph-c .ph-hour { order: 3; }
+  html[data-proto="C"][data-world="sakura"] .ph-c-sign { margin-right: 8%; padding: 12px 8px 14px; }
+  html[data-proto="C"][data-world="sakura"] .ph-c-sign h1 { font-size: 1.45rem; letter-spacing: 0.1em; }
+  html[data-proto="C"][data-world="sakura"] .ph-c-stage { min-height: 360px; }
+  html[data-proto="C"][data-world="jazz"] .ph-c-sign, html[data-proto="C"][data-world="riviera"] .ph-c-sign { margin-left: 6%; }
+  .ph-c-list { margin-top: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .ph-week-row > span[aria-hidden] { transition: none; } }
+
+/* ═══════════════════════════════ SECOND PAGES (one per world, in its recommended direction)
+   Shared lessons first: one row of chips that swipes instead of a wall of chips; repeated cards lose their corner ornaments. */
+@media (max-width: 760px) {
+  html[data-proto][data-world] .filters .chips,
+  html[data-proto][data-world] .bar-scene .shelf-tabs.chips { align-self: stretch; box-sizing: border-box; width: calc(100% + 2 * var(--page-pad, 16px)); max-width: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--page-pad, 16px)); padding: 2px var(--page-pad, 16px) 6px; scroll-padding-inline: var(--page-pad, 16px); }
+  html[data-proto] .filters .chips::-webkit-scrollbar, html[data-proto] .bar-scene .shelf-tabs.chips::-webkit-scrollbar { display: none; }
+  html[data-proto] .filters .chips .chip, html[data-proto] .bar-scene .shelf-tabs .chip { flex: none; }
+}
+
+/* Alchemist · Atölye: the shelves swipe one at a time, so the bottles and the glass on the counter share the first screen */
+@media (max-width: 760px) {
+  html[data-proto] .bar-sign .greeting { font-size: 0.95rem; margin: 6px auto 0; }
+  html[data-proto] .bar-sign { padding-bottom: 0; }
+  html[data-proto] .bar-scene .secret-shelf { margin: 6px 0; padding: 6px 10px; font-size: var(--fs-small); }
+  html[data-proto] .bar-scene .shelves { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 0; }
+  html[data-proto] .bar-scene .shelves::-webkit-scrollbar { display: none; }
+  html[data-proto] .bar-scene .shelf-row { flex: 0 0 100%; scroll-snap-align: start; margin: 0; }
+  html[data-proto] .bar-scene .counter { margin-top: -6px; }
+}
+html[data-proto][data-world="alchemist"] .bar-scene .shelves { position: relative; }
+
+/* Sakura · Defter: the ledger is one quiet line; the entries are written on washi with a vermilion margin */
+html[data-proto][data-world="sakura"] dl.journal-ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 0; border-block: 1px solid rgba(200, 16, 46, 0.35); background: none; box-shadow: none; padding: 10px 0; }
+html[data-proto][data-world="sakura"] dl.journal-ledger > div { border: 0; padding: 4px 6px; text-align: center; background: none; }
+html[data-proto][data-world="sakura"] dl.journal-ledger > div + div { border-left: 1px solid rgba(200, 16, 46, 0.2); }
+html[data-proto][data-world="sakura"] dl.journal-ledger dt { font-size: var(--fs-tiny); letter-spacing: 0.04em; line-height: 1.25; }
+html[data-proto][data-world="sakura"] dl.journal-ledger dd { font-size: 1.35rem; margin: 2px 0 0; }
+html[data-proto][data-world="sakura"] dl.journal-ledger dd small { font-size: var(--fs-tiny); }
+@media (max-width: 760px) {
+  html[data-proto][data-world="sakura"] dl.journal-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
+  html[data-proto][data-world="sakura"] dl.journal-ledger > div:nth-child(3) { border-left: 0; }
+  html[data-proto][data-world="sakura"] dl.journal-ledger > div { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+  html[data-proto][data-world="sakura"] dl.journal-ledger dd { order: -1; font-size: 1.2rem; margin: 0; }
+}
+html[data-proto][data-world="sakura"] .j-list { gap: 0; }
+html[data-proto][data-world="sakura"] .j-entry { background: #f4ece4; color: #2a1a1f; border: 0; border-radius: 2px; box-shadow: inset 3px 0 0 #c8102e, 0 18px 30px -24px #000; margin-bottom: 10px; }
+html[data-proto][data-world="sakura"] .j-entry::before, html[data-proto][data-world="sakura"] .j-entry::after { display: none; }
+html[data-proto][data-world="sakura"] .j-entry * { color: inherit; }
+html[data-proto][data-world="sakura"] .j-entry .muted, html[data-proto][data-world="sakura"] .j-entry small, html[data-proto][data-world="sakura"] .j-entry time { color: #6d5a60; }
+html[data-proto][data-world="sakura"] .j-entry .badge { color: #c8102e; border-color: #c8102e; background: none; }
+html[data-proto][data-world="sakura"] .j-entry .j-edit { color: #c8102e; }
+
+/* Maison · Kitap: the cover no longer fills the phone; the contents set in two columns, so the first drinks are one thumb away */
+@media (max-width: 760px) {
+  html[data-proto][data-world="maison"] .cb-cover { min-height: 0; padding: 28px 22px 26px; }
+  html[data-proto][data-world="maison"] .cb-cover .cb-emblem { width: 46px; height: 46px; }
+  html[data-proto][data-world="maison"] .cb-cover .cb-title { font-size: 1.9rem; }
+  html[data-proto][data-world="maison"] .cb-contents ol { columns: 2; column-gap: 18px; }
+  html[data-proto][data-world="maison"] .cb-contents li { break-inside: avoid; font-size: var(--fs-small); padding-block: 3px; }
+}
+
+/* Anatolia · Mahzen: the cellar as a ledger, not 217 framed cards; the kilim stays on the page's head only */
+html[data-proto] .grid.wide:has(> .ing-card) { gap: 0 28px; }
+html[data-proto] .ing-card { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; min-height: 0; }
+html[data-proto][data-world] .ing-card::before, html[data-proto][data-world] .ing-card::after { display: none; }
+html[data-proto] .ing-card .bottle-svg { width: 34px; height: 60px; margin: 0; }
+html[data-proto] .ing-card h3 { font-size: 1.02rem; margin: 0; }
+html[data-proto] .ing-card p { margin: 2px 0 0; font-size: var(--fs-small); }
+html[data-proto] .ing-card .badge { position: static; }
+html[data-proto][data-world="anatolia"] .ing-card { border-bottom: 1px solid rgba(201, 150, 70, 0.28); }
+html[data-proto][data-world="anatolia"] .ing-card:hover { box-shadow: inset 3px 0 0 #b3261e; background: rgba(179, 38, 30, 0.08); }
+
+/* Cosmos · tat haritası: the taste comes right after the story and reads as a star chart: dotted rings, a lit shape */
+@media (max-width: 860px) {
+  html[data-proto][data-world="cosmos"] .detail-body { display: flex; flex-direction: column; }
+  html[data-proto][data-world="cosmos"] .detail-body > * { order: 0; }
+  html[data-proto][data-world="cosmos"] .detail-body > .detail-taste { order: 1; display: grid; justify-items: center; padding: 18px 0 8px; margin: 18px 0 0; border-top: 1px solid var(--line); }
+  html[data-proto][data-world="cosmos"] .detail-body > .detail-taste ~ *, html[data-proto][data-world="cosmos"] .detail-body > .make, html[data-proto][data-world="cosmos"] .detail-body > .why { order: 2; }
+  html[data-proto][data-world="cosmos"] .detail-taste h2 { justify-self: start; }
+  html[data-proto][data-world="cosmos"] .detail-taste .radar { width: min(320px, 86vw); height: auto; }
+}
+html[data-proto][data-world="cosmos"] .radar polygon:not(.radar-shape) { stroke-dasharray: 0.6 4; stroke-linecap: round; stroke-opacity: 0.55; stroke-width: 1.2; }
+html[data-proto][data-world="cosmos"] .radar line { stroke-dasharray: 0.6 4; stroke-linecap: round; stroke-opacity: 0.4; }
+html[data-proto][data-world="cosmos"] .radar .radar-shape { fill: rgba(140, 92, 255, 0.22); stroke: #b9a4ff; stroke-width: 1.4; stroke-linejoin: round; paint-order: stroke; }
+html[data-proto][data-world="cosmos"] .radar text { letter-spacing: 0.16em; text-transform: uppercase; font-size: 8px; fill: #cfc4ff; }
+
+/* Jazz · giriş: the password is asked at a door — mahogany, a brass slot the words go through */
+html[data-proto][data-world="jazz"] .wc-jazz .portal-step.door { position: relative; margin: 0 10px 12px; padding: 22px 18px 20px; border-radius: 8px 8px 2px 2px; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 9px), linear-gradient(180deg, #4a2414, #2c140b); box-shadow: inset 0 0 0 1px #8a5a2b, inset 0 0 0 7px #2a120a, inset 0 0 0 8px #c9a35a; color: #f2dfb0; }
+html[data-proto][data-world="jazz"] .wc-jazz .portal-step.door .input { height: 40px; border-radius: 3px; background: #0c0603; border: 2px solid #c9a35a; box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 220, 150, 0.35); color: #f2c76b; letter-spacing: 0.32em; text-transform: uppercase; font-family: var(--font-display); }
+html[data-proto][data-world="jazz"] .wc-jazz .portal-step.door .input::placeholder { color: rgba(242, 199, 107, 0.4); }
+html[data-proto][data-world="jazz"] .wc-jazz .portal-step.door .hint { color: #e9d3a3; font-style: italic; }
+html[data-proto][data-world="jazz"] .wc-jazz .portal-step.door .eyebrow { color: #c9a35a; }
+
+/* Tiki · rehberli yapım: the glass is the hero of each step; the tools are carved tags */
+html[data-proto][data-world="tiki"] .guide-art { width: 190px; }
+html[data-proto][data-world="tiki"] .guide-art.big { width: 230px; }
+@media (max-width: 760px) {
+  html[data-proto][data-world="tiki"] .guide-art, html[data-proto][data-world="tiki"] .guide-art.big { width: 156px; }
+  html[data-proto][data-world="tiki"] .guide-art.small { width: 120px; }
+}
+html[data-proto][data-world="tiki"] .guide-tools li { border: 0; border-radius: 4px; background: linear-gradient(180deg, #7a4a24, #5a3216); color: #fbe7c4; box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.35), 0 2px 0 #2e1a0c; }
+
+/* Boreal · kadeh ve buz: glasses stand two by two in frosted panes, no corner ornaments */
+html[data-proto][data-world="boreal"] .guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+html[data-proto][data-world="boreal"] .guide-grid > .card { padding: 14px 12px 16px; border-radius: 10px; border: 1px solid rgba(200, 230, 255, 0.22); background: linear-gradient(180deg, rgba(220, 240, 255, 0.1), rgba(160, 200, 240, 0.04)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); text-align: center; }
+html[data-proto][data-world="boreal"] .guide-grid > .card::before, html[data-proto][data-world="boreal"] .guide-grid > .card::after { display: none; }
+html[data-proto][data-world="boreal"] .guide-grid > .card .glass-art { width: 76px; height: auto; margin: 0 auto 6px; }
+html[data-proto][data-world="boreal"] .guide-grid > .card h3 { font-size: 0.95rem; margin: 0 0 4px; }
+html[data-proto][data-world="boreal"] .guide-grid > .card p { font-size: var(--fs-small); margin: 0; }
+
+/* Riviera · parti: the picker's drinks swipe in three rows per group instead of a page of chips */
+html[data-proto] .pt-picker .pt-group .chips.left { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: max-content; justify-content: start; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
+html[data-proto] .pt-picker .pt-group .chips.left::-webkit-scrollbar { display: none; }
+html[data-proto][data-world="riviera"] .pt-guests { border: 0; border-radius: 6px; background: linear-gradient(180deg, #f6efe2, #ece2cf); color: #3a2a1c; box-shadow: inset 0 6px 0 #1f4e8c, inset 0 8px 0 #f6efe2, inset 0 9px 0 #e2a63a, 0 30px 50px -34px #000; }
+html[data-proto][data-world="riviera"] .pt-guests::before, html[data-proto][data-world="riviera"] .pt-guests::after { display: none; }
+html[data-proto][data-world="riviera"] .pt-guests * { color: inherit; }
+html[data-proto][data-world="riviera"] .pt-guests .eyebrow { color: #1f4e8c; }
+html[data-proto][data-world="riviera"] .pt-guests .muted { color: #6a5640; }
+html[data-proto][data-world="riviera"] .pt-guests .input { background: #fffaf0; color: #3a2a1c; border-color: #c9b796; }
+html[data-proto][data-world="riviera"] .pt-guests .pt-stepper button { color: #1f4e8c; }
+
+/* After a soft navigation Next.js scrolls the new page "into view": from a scrolled menu the drink opened 134 px down,
+   its name under the header. A tall scroll margin makes that scroll land at the very top. */
+html[data-proto] main, html[data-proto] main > :first-child { scroll-margin-top: 600px; }
+
+/* Search: while words are typed, the title and the family/mood rows step aside, so the first result is on the first screen
+   (measured today: the first result begins at y ≈ 740 on a 390×844 phone). */
+html[data-proto] main:has(.find-field input:not(:placeholder-shown)) .page-head,
+html[data-proto] main:has(.find-field input:not(:placeholder-shown)) .filters > .chips:not(:first-child):not(.world-chips) { display: none; }

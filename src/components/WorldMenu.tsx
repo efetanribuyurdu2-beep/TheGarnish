@@ -44,7 +44,7 @@ const hash = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0))
 /** classical planet signs for the six families (present in ordinary fonts, unlike the alchemical block) */
 const PLANET: Record<Root, string> = { oldfashioned: "♄", martini: "☿", daiquiri: "☽", sidecar: "☉", highball: "♃", flip: "♀" };
 
-const MARK: Record<WorldId, Mark> = {
+export const MARK: Record<WorldId, Mark> = {
   maison: (_c, i) => `No. ${roman(i + 1)}`,
   anatolia: (_c, i) => arabic(i + 1),
   cosmos: (c) => {
@@ -59,7 +59,7 @@ const MARK: Record<WorldId, Mark> = {
   riviera: (c, i) => c.year ?? `N° ${i + 1}`,
 };
 
-const HEAD: Record<WorldId, { kicker: L; foot: L }> = {
+export const HEAD: Record<WorldId, { kicker: L; foot: L }> = {
   maison: { kicker: { tr: "Carte des Cocktails", en: "Carte des Cocktails" }, foot: { tr: "Her kokteyl siparişle, kristal kadehte hazırlanır.", en: "Every cocktail is mixed to order and served in crystal." } },
   anatolia: { kicker: { tr: "Fasıl · Kadeh · Meze", en: "Fasıl · Glass · Meze" }, foot: { tr: "Şerefe! Masanıza bir tabak leblebi ve kavun ikramımızdır.", en: "Şerefe! A plate of roasted chickpeas and melon comes with every table." } },
   cosmos: { kicker: { tr: "Uçuş Manifestosu · Sektör 9", en: "Flight Manifest · Sector 9" }, foot: { tr: "Koordinatlar yaklaşıktır. Yer çekimi bu katta isteğe bağlıdır.", en: "Coordinates approximate. Gravity on this deck is optional." } },
@@ -73,7 +73,7 @@ const HEAD: Record<WorldId, { kicker: L; foot: L }> = {
 
 const nameLang = (l: L) => (l.tr === l.en ? "en" : undefined);
 
-function Item({ c, i, world }: { c: Cocktail; i: number; world: WorldId }) {
+export function Item({ c, i, world }: { c: Cocktail; i: number; world: WorldId }) {
   const { pick, zero } = usePrefs();
   const shown = pour(c, zero).c;
   const a = analyse(shown.parts, shown.method);

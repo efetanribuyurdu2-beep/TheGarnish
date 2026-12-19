@@ -112,7 +112,7 @@ test("ounces as a bartender writes them, centilitres and millilitres as written"
   assert.equal(inUnit(10, "oz", "tr"), "2 çay kaşığı");
   assert.equal(oz(150), "5 oz");
   assert.equal(oz(140), "4½ oz", "halves from 4 oz");
-  assert.equal(inUnit(22.5, "cl", "tr"), "2.25 cl");
+  assert.equal(inUnit(22.5, "cl", "tr"), "2,25 cl");
   assert.equal(inUnit(45, "cl", "en"), "4.5 cl");
   assert.equal(inUnit(22.5, "ml", "en"), "22.5 ml");
   assert.equal(inUnit(60, "ml", "en"), "60 ml");
@@ -133,7 +133,7 @@ test("a recipe line in the visitor's unit, scaled for more glasses", () => {
   assert.equal(formatAmount(45, "en", false, "spirit"), "45 ml", "ml stays the default");
   assert.equal(formatAmount(45, "en", false, "spirit", "oz"), "1½ oz");
   assert.equal(formatAmount(45, "en", false, "spirit", "oz", 4), "6 oz");
-  assert.equal(formatAmount(22.5, "tr", false, "citrus", "cl", 2), "4.5 cl");
+  assert.equal(formatAmount(22.5, "tr", false, "citrus", "cl", 2), "4,5 cl");
   assert.equal(formatAmount(60, "en", true, "mixer", "oz"), "top 2 oz");
   assert.equal(formatAmount(2, "en", false, "bitters", "oz", 3), "6 dashes", "dashes are counted, not measured");
   assert.equal(formatAmount(0, "tr", false, "other", "ml", 3), "3 avuç");
