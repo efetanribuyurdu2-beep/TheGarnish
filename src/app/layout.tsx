@@ -7,6 +7,7 @@ import { SEASON_BOOT, seasonOn } from "@/lib/seasons";
 import { COOKIE_BOOT, encodeShown } from "@/lib/prefsCookie";
 import { shownNow } from "@/lib/serverPrefs";
 import { ERROR_BOOT } from "@/lib/count";
+import { CURTAIN_BOOT } from "@/lib/atmos/boot";
 import { siteUrl } from "@/lib/siteUrl";
 import "@/app/globals.css";
 
@@ -38,8 +39,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#0b0b0b", viewportFit: "cover" };
 
 // Before first paint: errors from here on wait for the page to wake up (src/lib/count.ts), the saved
-// world (no colour flash), the cookie for visitors from before it (src/lib/prefsCookie.ts), the hour and the season.
-const boot = `try{${ERROR_BOOT}}catch(e){}try{var p=JSON.parse(localStorage.getItem("garnish:prefs:v1")||"{}");var h=document.documentElement;h.dataset.world=p.world||"maison";h.dataset.palette=p.palette||"noir";if(p.lang)h.lang=p.lang;${COOKIE_BOOT}}catch(e){}try{var h=document.documentElement;${PHASE_BOOT}}catch(e){}try{var h=document.documentElement;${SEASON_BOOT}}catch(e){}`;
+// world (no colour flash), the cookie for visitors from before it (src/lib/prefsCookie.ts), the hour, the season and
+// Jazz's closed curtains (src/lib/atmos/boot.ts).
+const boot = `try{${ERROR_BOOT}}catch(e){}try{var p=JSON.parse(localStorage.getItem("garnish:prefs:v1")||"{}");var h=document.documentElement;h.dataset.world=p.world||"maison";h.dataset.palette=p.palette||"noir";if(p.lang)h.lang=p.lang;${COOKIE_BOOT}}catch(e){}try{var h=document.documentElement;${PHASE_BOOT}}catch(e){}try{var h=document.documentElement;${SEASON_BOOT}}catch(e){}try{var h=document.documentElement;${CURTAIN_BOOT}}catch(e){}`;
 
 const THEME_V = themeVersion();
 
