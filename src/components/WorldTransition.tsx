@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { worldById } from "@/core/data/worlds";
+import { atmosOK } from "@/lib/atmos/gl";
+import { VelvetTransition } from "@/components/atmos/Velvet";
 import { usePrefs } from "@/lib/prefs";
 import type { WorldId } from "@/core/types";
 
@@ -93,7 +96,7 @@ function Particles({ to }: { to: WorldId }) {
   }
 }
 
-function Panels({ to }: { to: WorldId }) {
+function Panels({ to, cloth }: { to: WorldId; cloth: boolean }) {
   if (to === "anatolia")
     return (
       <>
@@ -109,6 +112,7 @@ function Panels({ to }: { to: WorldId }) {
         </div>
       </>
     );
+  if (to === "jazz" && cloth) return null;
   if (to === "jazz")
     return (
       <>
@@ -136,13 +140,17 @@ const CURTAIN = new Set<WorldId>(["anatolia", "jazz", "riviera"]);
 
 export function WorldTransition() {
   const { transit, pick } = usePrefs();
+  // Jazz's curtains are cloth where WebGL can draw them (src/lib/atmos/velvet.ts), the CSS velvet elsewhere
+  const [cloth, setCloth] = useState(false);
+  useEffect(() => setCloth(atmosOK()), []);
   if (!transit) return null;
   const { to, phase } = transit;
   const w = worldById(to);
   return (
     <div className={`wt wt-${to} wc-${to} ${phase} ${CURTAIN.has(to) ? "curtain" : "veiled"}`} aria-live="polite" role="status">
       {!CURTAIN.has(to) && <div className="wt-veil" style={{ background: w.swatch[0] }} />}
-      <Panels to={to} />
+      {to === "jazz" && cloth && <VelvetTransition phase={phase} />}
+      <Panels to={to} cloth={cloth} />
       <Particles to={to} />
       <div className="wt-title">
         <span className="wc-name" lang="en">{pick(w.name)}</span>

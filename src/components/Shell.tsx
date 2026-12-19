@@ -23,6 +23,7 @@ import { isTabRoot } from "@/lib/nav";
 import { useTrail } from "@/lib/useTrail";
 import { WorldAssets } from "@/components/WorldAssets";
 import { CountNote, Counter } from "@/components/Counter";
+import { Atmos } from "@/components/atmos/Atmos";
 
 /** pages that show every world at once: they load every theme and each world's name face */
 const EVERY = (path: string) => path === "/worlds" || path === "/ustalik";
@@ -49,6 +50,8 @@ export function Shell({ children, themeV }: { children: React.ReactNode; themeV:
       <WorldBackdrop world={w} />
       {/* the light of the hour over the world (see "TIME OF DAY" in globals.css) */}
       <div className={`daylight ${transit ? "off" : ""}`} aria-hidden />
+      {/* the world's atmosphere: a WebGL scene where the world has one (src/lib/atmos) */}
+      <Atmos world={w} path={path} off={!!transit || showGate} />
       {/* the season's decoration, over every world while a season is on (src/lib/seasons.ts) */}
       <SeasonLayer off={!!transit} />
       {/* New Year's Eve: snow behind the page, the opening once a season, the fireworks at midnight (NewYear.tsx) */}

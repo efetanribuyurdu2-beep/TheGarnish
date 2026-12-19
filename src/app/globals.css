@@ -3568,6 +3568,67 @@ body.sheet-open { overflow: hidden; }
   .env-seal, .secret-teaser .secret-seal, .bottle-btn.secret::before { animation: none; }
 }
 
+/* ─────────────────────────────── ATMOSPHERE
+   The worlds' WebGL scenes (src/lib/atmos, src/components/atmos). Each is a canvas drawn smaller than the screen and
+   stretched (quality.ts), faded in once its first frame is there. */
+.atmos { position: fixed; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+.atmos.on { opacity: 1; }
+.atmos-pond { inset: 0; width: 100%; height: 100%; z-index: 0; }
+html.atmos-lock { overflow: hidden; }
+/* Jazz's curtains: the canvas covers the screen at once (no fade); before it is drawn, html.perde (boot.ts) covers
+   the page in a velvet of gradients so the page never shows between the first paint and the cloth */
+.atmos.atmos-velvet { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1; transition: none; }
+.atmos-velvet.in-wt { z-index: auto; }
+.velvet-intro { position: fixed; inset: 0; z-index: 280; touch-action: none; cursor: grab; outline: none; }
+.velvet-intro:active { cursor: grabbing; }
+html.perde body::after {
+  content: ""; position: fixed; inset: 0; z-index: 279;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 30%, transparent 70%, rgba(255, 140, 60, 0.08)),
+    repeating-linear-gradient(90deg, #3a0309 0, #6e0a16 4%, #2a0207 8%, #5a0812 11%, #3a0309 12.5%);
+}
+.velvet-hint {
+  position: absolute; left: 50%; bottom: calc(44px + var(--safe-bottom)); transform: translateX(-50%); margin: 0; padding: 8px 18px; text-align: center; pointer-events: none;
+  background: rgba(10, 2, 4, 0.55); border: 1px solid rgba(217, 178, 95, 0.55); border-radius: 999px; white-space: nowrap;
+  font-family: var(--font-display); font-size: 1.05rem; letter-spacing: 0.12em; color: #ffe7a6;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 0, 0, 0.85), 0 0 30px rgba(0, 0, 0, 0.6); transition: opacity 0.6s ease;
+  animation: velvetHint 2.4s ease-in-out infinite;
+}
+.velvet-hint.gone { opacity: 0; animation: none; }
+@keyframes velvetHint { 50% { opacity: 0.55; } }
+/* Cosmos's flashlight: the page becomes the sky; the constellations are SVG, seen only in the beam until found */
+.flash-btn { display: inline-flex; align-items: center; gap: 8px; }
+.flashlight { position: fixed; inset: 0; z-index: 300; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.flash-sky, .flash-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flash-stars {
+  pointer-events: none; opacity: var(--open, 0);
+  -webkit-mask: radial-gradient(circle var(--br, 100px) at var(--bx, 50%) var(--by, 50%), #000 40%, transparent 100%);
+  mask: radial-gradient(circle var(--br, 100px) at var(--bx, 50%) var(--by, 50%), #000 40%, transparent 100%);
+}
+.flash-stars.found { -webkit-mask: none; mask: none; }
+.flash-stars .glow { fill: rgba(200, 210, 255, 0.12); }
+.flash-stars .core { fill: #f4f6ff; }
+.flash-stars.found .glow { fill: rgba(255, 190, 230, 0.16); }
+.flash-stars.found .core { fill: #ffe9b0; }
+.flash-stars line { stroke: #d9ddff; stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.flash-stars.found line { opacity: 0.75; animation: flashDraw 0.9s ease-out both; }
+@keyframes flashDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.flash-ui {
+  position: absolute; left: 0; right: 0; bottom: calc(22px + var(--safe-bottom)); opacity: var(--open, 0);
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 20px; text-align: center; pointer-events: none;
+}
+.flash-ui > * { pointer-events: auto; }
+.flash-hint { margin: 0; color: #c9d0ff; font-size: var(--fs-small); letter-spacing: 0.04em; }
+.flash-card {
+  position: absolute; left: 50%; bottom: calc(132px + var(--safe-bottom)); transform: translateX(-50%); width: min(340px, calc(100% - 40px));
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 20px 20px; text-align: center;
+  background: rgba(8, 7, 28, 0.88); border: 1px solid rgba(155, 123, 255, 0.55); border-radius: 18px;
+  box-shadow: 0 0 30px rgba(155, 123, 255, 0.3); animation: flashCard 0.6s 0.5s ease-out both;
+}
+.flash-card.top { bottom: auto; top: calc(var(--safe-top) + 28px); }
+.flash-card b { font-family: var(--font-display); font-size: 1.5rem; color: #fff; letter-spacing: 0.06em; text-transform: uppercase; }
+@keyframes flashCard { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translateX(-50%); } }
+
 /* ─────────────────────────────── TIME OF DAY
    <html data-time="dawn|day|dusk|night"> from the visitor's clock. One still layer
    (.daylight) over each world's backdrop: no animation, no filter, so it costs nothing. */

@@ -19,6 +19,7 @@ import { usePhase } from "@/lib/useDaytime";
 import { NewYearHome } from "@/components/NewYear";
 import { SeasonTeaser } from "@/components/Season";
 import { isClassic } from "@/lib/catalog";
+import { FlashlightButton } from "@/components/atmos/Flashlight";
 
 const FEATURES: [string, UIKey, UIKey, string][] = [
   ["/cellar", "nav_cellar", "cellarSub", "❦"],
@@ -78,6 +79,7 @@ export default function Home() {
               <Link href="/book" className="btn ghost">
                 {t("nav_book")}
               </Link>
+              {w.id === "cosmos" && <FlashlightButton />}
             </div>
           </div>
         </div>
