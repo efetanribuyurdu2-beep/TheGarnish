@@ -289,7 +289,7 @@ html[data-proto="C"][data-world="riviera"] .ph-c-glass, html[data-proto="C"][dat
   html[data-proto] .bar-sign .greeting { font-size: 0.95rem; margin: 6px auto 0; }
   html[data-proto] .bar-sign { padding-bottom: 0; }
   html[data-proto] .bar-scene .secret-shelf { margin: 6px 0; padding: 6px 10px; font-size: var(--fs-small); }
-  html[data-proto] .bar-scene .shelves { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 0; }
+  html[data-proto] .bar-scene .shelves { display: flex; flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 0; }
   html[data-proto] .bar-scene .shelves::-webkit-scrollbar { display: none; }
   html[data-proto] .bar-scene .shelf-row { flex: 0 0 100%; scroll-snap-align: start; margin: 0; }
   html[data-proto] .bar-scene .counter { margin-top: -6px; }
