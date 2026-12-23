@@ -12,7 +12,7 @@ h1,h2{font-family:var(--disp),serif;text-wrap:balance}small{font:400 14px/1.3 va
 .sp{position:absolute;left:0;top:0;opacity:0;will-change:transform}.sp>img,.sp>canvas{position:absolute;inset:0;width:100%;height:100%;filter:brightness(var(--b,1))}
 .sp .rf{transform:scaleY(-1);opacity:calc(var(--gloss)*var(--on,1));-webkit-mask-image:linear-gradient(180deg,transparent 45%,#000);mask-image:linear-gradient(180deg,transparent 45%,#000)}
 /* what ties a thing to the bar: the dark line where it touches, the dimness around it, its shadow away from the light, its colour on the wood */
-.sp>i{position:absolute;border-radius:50%;opacity:var(--on,1)}.sp .sh{background:radial-gradient(closest-side,rgba(0,0,0,.9),rgba(0,0,0,.82) 74%,rgba(0,0,0,.3) 88%,transparent)}.sp .am{background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,.3) 45%,transparent);transform:translateX(calc(var(--dir)*9%))}
+.sp>i{scale:var(--f,1);position:absolute;border-radius:50%;opacity:var(--on,1)}.sp .sh{background:radial-gradient(closest-side,rgba(0,0,0,.9),rgba(0,0,0,.82) 74%,rgba(0,0,0,.3) 88%,transparent)}.sp .am{background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,.3) 45%,transparent);transform:translateX(calc(var(--dir)*9%))}
 .sp .cs{opacity:calc(var(--cast)*var(--on,1))!important;filter:brightness(0) blur(7px)!important;transform:scaleY(-.5) skewX(calc(var(--dir)*-34deg));-webkit-mask-image:linear-gradient(180deg,transparent 8%,#000 90%);mask-image:linear-gradient(180deg,transparent 8%,#000 90%)}
 .sp .ca{background:radial-gradient(closest-side,var(--g),transparent);mix-blend-mode:screen;opacity:calc(.42*var(--on,1));transform:translateX(calc(var(--dir)*16%))}
 .orn{position:absolute;inset:auto!important;height:auto!important}

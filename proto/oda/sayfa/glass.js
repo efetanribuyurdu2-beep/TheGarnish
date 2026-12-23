@@ -48,7 +48,17 @@ void main(){
  o=vec4(rgb*X,A2);
 }`;
 const M = window.P.M, cache = new Map();
-const img = (u) => { if (!cache.has(u)) cache.set(u, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { cache.delete(u); no(u); }; i.src = u; })); return cache.get(u); };
+// pictures travel in packs (pk/*.json); this hands one out as an address the page may also read
+const packs = new Map(), addr = new Map();
+const pack = (n) => { if (!packs.has(n)) packs.set(n, fetch(`pk/${n}.json`).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { packs.delete(n); throw e; })); return packs.get(n); };
+const pix = window.pix = async (u) => { if (addr.has(u)) return addr.get(u); const n = window.P.K[u]; if (!n) throw u; const s = atob((await pack(n))[u]), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); if (!addr.has(u)) addr.set(u, URL.createObjectURL(new Blob([b], { type: "image/webp" }))); return addr.get(u); };
+const fill = (e) => { const u = e.dataset.u; pix(u).then((s) => { if (e.dataset.u !== u) return; if (e.tagName === "IMG") e.src = s; else e.style.backgroundImage = `url(${s})`; }, () => e.dispatchEvent(new Event("error"))); };
+const near = new IntersectionObserver((l) => l.forEach((x) => { if (x.isIntersecting) { near.unobserve(x.target); fill(x.target); } }), { rootMargin: "500px", scrollMargin: "500px" });
+const want = (e) => (e.loading === "lazy" && e.tagName === "IMG" ? near.observe(e) : fill(e));
+new MutationObserver((l) => l.forEach((m) => { if (m.type === "attributes") return want(m.target); m.addedNodes.forEach((n) => { if (n.nodeType !== 1) return; if (n.dataset.u) want(n); n.querySelectorAll("[data-u]").forEach(want); }); })).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-u"] });
+const img = (u) => { if (!cache.has(u)) cache.set(u, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { cache.delete(u); no(u); };
+  // read as bytes first: a sandboxed page may show its own pictures but not read their pixels
+  const k = u.replace(".webp", ""); (window.P.K[k] ? pix(k) : fetch(u).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b))).then((s) => { i.src = s; }, () => { i.src = u; }); })); return cache.get(u); };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 class Glass {
@@ -64,7 +74,7 @@ class Glass {
     this.vol = 0; this.show = 0; this.col = [.96, .95, .92]; this.to = this.col.slice(); this.op = 0; this.opTo = 0; this.kind = "none"; this.iceN = 0; this.iceY = 0; this.sx = 0; this.vx = 0; this.sy = 0; this.foam = 0; this.fiz = 0; this.bands = null; this.dirty = true; this.br = 1;
   }
   async vessel(k) {
-    this.key = k; const m = M.l.v[k]; let a, b; try { [a, b] = await Promise.all([img(`l/${k}-shell.webp`), m.clear ? img(`l/${k}-fill.webp`) : img(`l/${k}-shell.webp`)]); } catch { return false; } if (this.key !== k) return false;
+    this.key = k; const m = M.l.v[k]; this.cv.parentElement?.style.setProperty("--f", ((m.f || .38) / .38).toFixed(3)); let a, b; try { [a, b] = await Promise.all([img(`l/${k}-shell.webp`), m.clear ? img(`l/${k}-fill.webp`) : img(`l/${k}-shell.webp`)]); } catch { return false; } if (this.key !== k) return false;
     this.m = m; const g = this.g; [a, b].forEach((i, n) => { g.activeTexture(g.TEXTURE0 + n); g.bindTexture(g.TEXTURE_2D, this.tx[n]); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, i); });
     const f = new Float32Array(164); m.p.forEach((r, i) => f.set(r, i * 4)); g.uniform4fv(this.u.P, f); this.cap = m.p[Math.round(m.lv * 40)][3]; this.dirty = true; return true;
   }

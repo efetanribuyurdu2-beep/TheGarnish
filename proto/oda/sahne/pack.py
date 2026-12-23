@@ -23,10 +23,10 @@ for f in glob.glob('dr/*.json'):
     if newer(p,o) or i not in P['d']:
         m=json.load(open(f)); im=Image.open(p).convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=84,method=4,alpha_quality=88); u=m['u']; k=118/u; c.resize((max(1,round(c.width*k)),max(1,round(c.height*k))),Image.LANCZOS).save(R+f't/{i}.webp',quality=80,method=4)
         fx=m['bx']*m['w']-b[0]; fy=(1-m['by'])*m['h']-b[1]; P['d'][i]=[round(c.width/u,3),round(c.height/u,3),round(fx/c.width,3),round(fy/c.height,3),round(m['H'],2)]
-for f in glob.glob('bt/*.json'):
-    i=os.path.basename(f)[:-5]
-    if i.endswith('-q'): continue
-    p=f'bt/{i}.png'; o=R+f'b/{i}.webp'
+for i in SHP:
+    f=next((x for x in(f'bt/{i}.json',f'bt0/{i}.json',f'bt/{i}-q.json') if os.path.exists(x)),None)
+    if not f: print('NO BOTTLE',i); continue
+    p=f[:-5]+'.png'; o=R+f'b/{i}.webp'
     if newer(p,o) or i not in P['b']:
         m=json.load(open(f)); im=Image.open(p).convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=82,method=4,alpha_quality=88); fx=m['w']/2-b[0]; fy=m['h']-m['b']-b[1]; P['b'][i]=[round(c.width/m['u'],3),round(c.height/m['u'],3),round(fx/c.width,3),round(fy/c.height,3)]
 for f in glob.glob('lv/*.png'):
