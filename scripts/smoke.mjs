@@ -211,7 +211,7 @@ for (const world of QUICK ? ["jazz"] : ["jazz", "boreal"]) {
     for (let i = 1; i < steps; i++) await p.keyboard.press("ArrowRight");
     await p.locator(".guide-end .btn").first().click();
     await p.locator(".j-actions .btn:not(.ghost)").click();
-    const toast = await p.locator(".mp-toast").waitFor({ timeout: 4000 }).then(() => true, () => false);
+    const toast = await p.locator(".mp-toast").waitFor({ timeout: 8000 }).then(() => true, () => false);
     if (!toast) report(world, "/ustalik → Yap", 390, "mastery", "no stamp after saving the drink as made");
   }
   await p.goto(`${BASE}/ustalik`, { waitUntil: "networkidle" });

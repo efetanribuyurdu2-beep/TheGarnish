@@ -413,7 +413,7 @@ html.making .site > :not(.room) { visibility: hidden; }
   .guide-close { border: 0; }
   .guide-progress { max-width: none; padding: 0 20px; }
   .guide-progress li { height: 2px; border-radius: 0; }
-  .guide-stage { align-items: flex-start; text-align: start; padding: 0 20px 18px; gap: 10px; max-width: none; }
+  .guide-stage { align-items: flex-start; text-align: start; padding: 0 20px 18px; gap: 10px; max-width: none; overflow-x: hidden; }
   .guide-stage > :first-child { margin-top: auto; }
   .guide-stage .eyebrow, .guide-label { font: 400 1rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
   .guide-stage .eyebrow::before { content: none; }
