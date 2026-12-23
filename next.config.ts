@@ -11,7 +11,7 @@ for (const id of readdirSync("src/core/worlds", { withFileTypes: true }).filter(
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // the share card puts the drink in its room on the server, from the same pictures the pages show
-  outputFileTracingIncludes: { "/api/card": ["./public/3b/1/d/*.webp", "./public/3b/1/l/*.webp", "./public/3b/1/r/*-p.webp", "./public/3b/1/r/*-d.webp"] },
+  outputFileTracingIncludes: Object.fromEntries(["/api/card", "/api/menu", "/api/usta"].map((r) => [r, ["./public/3b/1/d/*.webp", "./public/3b/1/l/*.webp", "./public/3b/1/r/*-p.webp", "./public/3b/1/r/*-d.webp"]])),
   async headers() {
     // the folder carries a version: a new picture is a new address
     return [{ source: "/3b/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];

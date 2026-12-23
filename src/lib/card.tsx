@@ -13,7 +13,6 @@ import { ingredientById } from "@/core/data/ingredients";
 import { worldById } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
 import type { Shared } from "@/lib/share";
-import { KITS } from "@/core/themeKit";
 import type { L, Lang, PaletteId, WorldId } from "@/core/types";
 import { formatAmount, GLASS_LABEL, tr } from "@/lib/ui";
 import { svgDataUri, svgString } from "@/lib/svgString";
@@ -51,35 +50,6 @@ export const MAISON_PALETTE: Record<PaletteId, Partial<Theme>> = {
 };
 
 export const upper = (l: L, lang: Lang) => (l.tr === l.en ? l[lang].toUpperCase() : l[lang].toLocaleUpperCase(lang));
-const repeat = (id: string, w: number, h: number, body: string) =>
-  `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${body}</pattern>`;
-
-/** The frame: world wall, band strips, gilt rule and the kit's four corners, in one SVG. */
-export function frameSvg(world: WorldId, t: Theme, W: number, H: number) {
-  const k = KITS[world];
-  const inset = 26;
-  const corner = (x: number, y: number, rot: number) =>
-    `<g transform="translate(${x} ${y}) scale(1.5) rotate(${rot} 20 20)">${k.corner.body}</g>`;
-  const bh = k.band.h;
-  const bandScale = Math.min(1, 22 / bh);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-<defs>
-${repeat("wall", k.wall.w, k.wall.h, k.wall.body)}
-${repeat("band", k.band.w, k.band.h, k.band.body)}
-<radialGradient id="spot" cx="${W > H ? 0.27 : 0.5}" cy="${W > H ? 0.5 : 0.3}" r="${W > H ? 0.55 : 0.6}">
-<stop offset="0" stop-color="${t.accent}" stop-opacity=".22"/><stop offset=".6" stop-color="${t.bg}" stop-opacity=".2"/><stop offset="1" stop-color="${t.bg}" stop-opacity=".9"/>
-</radialGradient>
-</defs>
-<rect width="${W}" height="${H}" fill="${t.bg}"/>
-<rect width="${W}" height="${H}" fill="url(#wall)" opacity="${t.wall}"/>
-<rect width="${W}" height="${H}" fill="url(#spot)"/>
-<g transform="scale(1 ${bandScale})"><rect width="${W}" height="${bh}" fill="url(#band)"/></g>
-<g transform="translate(0 ${H - bh * bandScale}) scale(1 ${bandScale})"><rect width="${W}" height="${bh}" fill="url(#band)"/></g>
-<rect x="${inset + 8}" y="${inset + 8 + bh * bandScale}" width="${W - 2 * inset - 16}" height="${H - 2 * inset - 16 - 2 * bh * bandScale}" fill="none" stroke="${t.accent}" stroke-opacity=".55" stroke-width="1.5"/>
-<rect x="${inset + 15}" y="${inset + 15 + bh * bandScale}" width="${W - 2 * inset - 30}" height="${H - 2 * inset - 30 - 2 * bh * bandScale}" fill="none" stroke="${t.accent}" stroke-opacity=".25" stroke-width="1"/>
-${corner(inset, inset + bh * bandScale, 0)}${corner(W - inset - 60, inset + bh * bandScale, 90)}${corner(W - inset - 60, H - inset - 60 - bh * bandScale, 180)}${corner(inset, H - inset - 60 - bh * bandScale, 270)}
-</svg>`;
-}
 
 export async function renderCard(s: Shared, format: CardFormat) {
   const { world, lang } = s;

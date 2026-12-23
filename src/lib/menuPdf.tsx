@@ -1,7 +1,7 @@
 /**
  * The printable menu (/collection → "PDF menü indir") as a real PDF, dressed in
- * the visitor's world: the card frame at A4, the logo, the bar's name, then the
- * saved drinks one under the other. Works everywhere a download does, including
+ * the visitor's world: the bar with the first drink on it, its name, then the
+ * saved drinks one under the other, each beside its picture. Works everywhere a download does, including
  * phones and in-app browsers where window.print() does nothing.
  */
 import { ImageResponse } from "next/og";
@@ -9,10 +9,11 @@ import { cardFonts, fallbackLabel } from "@/lib/cardFonts";
 import { LogoMark } from "@/core/components/Logo";
 import { ingredientById } from "@/core/data/ingredients";
 import { worldById } from "@/core/data/worlds";
-import { frameSvg, MAISON_PALETTE, THEMES, upper, type Theme } from "@/lib/card";
-import { decodePng, imagesToPdf } from "@/lib/pdf";
+import { analyse } from "@/core/balance";
+import { asJpeg, cardPhoto, drinkPicture, type CardDrink } from "@/lib/cardPhoto";
+import { MAISON_PALETTE, THEMES, upper, type Theme } from "@/lib/card";
+import { imagesToPdf, type JpegPage } from "@/lib/pdf";
 import { svgDataUri, svgString } from "@/lib/svgString";
-import { KITS } from "@/core/themeKit";
 import type { Cocktail, Lang, PaletteId, WorldId } from "@/core/types";
 import { formatAmount } from "@/lib/ui";
 import type { Unit } from "@/lib/units";
@@ -20,8 +21,10 @@ import { pour } from "@/core/zero";
 
 const W = 1240;
 const H = 1754; // A4 at 150 dpi
-const FIRST = 6; // drinks on the first page (under the header)
-const PER = 8; // on the following pages
+const HEAD = 640; // the bar at the top of the first page
+const SIDE = 90;
+const FIRST = 6; // drinks on the first page, under it
+const PER = 9; // on the following pages
 
 export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lang: Lang; zero: boolean; by?: string; unit?: Unit; drinks: Cocktail[] }) {
   const { world, lang } = o;
@@ -42,63 +45,65 @@ export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lan
   const pages: (typeof items)[] = [items.slice(0, FIRST)];
   for (let i = FIRST; i < items.length; i += PER) pages.push(items.slice(i, i + PER));
 
-  const eyebrow = `${upper(w.name, lang)}  ·  ${lang === "tr" ? "MENÜ" : "MENU"}${o.zero ? "  ·  0%" : ""}`;
+  const foot = `${w.name[lang]} · ${lang === "tr" ? "Menü" : "Menu"}${o.zero ? " · 0%" : ""}`;
   const bar = w.bar[lang];
   const sign = o.by ? (lang === "tr" ? `Ev sahibi: ${o.by}` : `Your host: ${o.by}`) : w.greeting[lang].split(/(?<=[.!?;])\s/)[0];
   const digits = "0123456789/ ";
   const fonts = await cardFonts(t, {
     display: bar + items.map((i) => i.name).join(""),
-    body: eyebrow + items.map((i) => i.line).join("") + digits,
+    body: foot + items.map((i) => i.line).join("") + digits,
     prose: sign,
   });
 
-  const frame = svgDataUri(frameSvg(world, t, W, H));
-  const logo = svgDataUri(svgString(<LogoMark size={120} />).replace(/currentColor/g, t.accent).replace(/var\(--bg\)/g, t.bg));
-  const emblem = svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 ${KITS[world].emblem.w} ${KITS[world].emblem.h}">${KITS[world].emblem.body}</svg>`);
-  const rule = (width: number, size: number) => (
-    <div style={{ display: "flex", alignItems: "center", width, margin: "6px 0" }}>
-      <div style={{ flex: 1, height: 1, background: t.accent, opacity: 0.55 }} />
-      <img src={emblem} width={size} height={size} style={{ margin: "0 16px" }} />
-      <div style={{ flex: 1, height: 1, background: t.accent, opacity: 0.55 }} />
-    </div>
-  );
+  const logo = svgDataUri(svgString(<LogoMark size={96} />).replace(/currentColor/g, t.ink).replace(/var\(--bg\)/g, "transparent"));
+  const look = (c: Cocktail): CardDrink => {
+    const a = analyse(c.parts, c.method);
+    return { id: c.id, glass: c.glass, garnish: c.garnish, color: a.color, opaque: a.opaque };
+  };
+  const [head, ...pics] = await Promise.all([
+    cardPhoto({ world, drink: look(o.drinks[0]), w: W, h: HEAD, x: 0.76, y: 0.86, tall: 0.7, shade: t.bg, side: "left" }),
+    ...o.drinks.map((c) => drinkPicture(look(c), 120, 140)),
+  ]);
 
-  const rasters = [];
+  const rasters: JpegPage[] = [];
+  let k = 0;
   for (let n = 0; n < pages.length; n++) {
     const first = n === 0;
     const page = (
-      <div style={{ display: "flex", position: "relative", width: W, height: H, background: t.bg }}>
-        <img src={frame} width={W} height={H} style={{ position: "absolute", top: 0, left: 0 }} />
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: W, height: H, padding: "120px 130px 100px" }}>
-          {first && (
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: 30 }}>
-              <img src={logo} width={120} height={120} />
-              <span style={{ fontFamily: "brand", fontSize: 46, letterSpacing: 16, color: t.ink, marginTop: 14 }}>GARNISH</span>
-              <span style={{ fontFamily: "brand", fontSize: 17, letterSpacing: 7, color: t.muted }}>COCKTAIL WORLDS</span>
-              <span style={{ fontFamily: "body", fontSize: 22, letterSpacing: 5, color: t.accent, marginTop: 40 }}>{eyebrow}</span>
-              <span style={{ fontFamily: "display", fontSize: 76, color: t.ink, marginTop: 8, textAlign: "center" }}>{fonts ? bar : fallbackLabel(bar)}</span>
-              <span style={{ fontFamily: "prose", fontSize: 27, color: t.muted, marginTop: 10, textAlign: "center", maxWidth: 860 }}>{fonts || o.by ? sign : fallbackLabel(sign)}</span>
-              {rule(640, 34)}
-            </div>
-          )}
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1, justifyContent: first ? "flex-start" : "center", width: "100%" }}>
-            {pages[n].map((it, i) => (
-              <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: i ? 34 : 8 }}>
-                <span style={{ fontFamily: "display", fontSize: it.name.length > 22 ? 40 : 50, color: t.ink, textAlign: "center", lineHeight: 1.1 }}>{it.name}</span>
-                <span style={{ fontFamily: "body", fontSize: 23, color: t.muted, textAlign: "center", maxWidth: 900, marginTop: 10, lineHeight: 1.4 }}>{it.line}</span>
-                <div style={{ display: "flex", width: 90, height: 1, background: t.accent, opacity: 0.45, marginTop: 22 }} />
+      <div style={{ display: "flex", flexDirection: "column", position: "relative", width: W, height: H, background: t.bg }}>
+        {first && (
+          <div style={{ display: "flex", position: "relative", width: W, height: HEAD }}>
+            <img src={head} width={W} height={HEAD} style={{ position: "absolute", top: 0, left: 0 }} />
+            <div style={{ position: "absolute", left: 0, bottom: 0, width: W, height: 170, background: `linear-gradient(to top, ${t.bg}, transparent)` }} />
+            <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: SIDE, top: 90, width: 720 }}>
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <img src={logo} width={76} height={76} />
+                <span style={{ fontFamily: "brand", fontSize: 38, letterSpacing: 12, color: t.ink, marginLeft: 20 }}>GARNISH</span>
               </div>
-            ))}
+              <span style={{ fontFamily: "display", fontSize: bar.length > 16 ? 82 : 100, lineHeight: 1.05, color: t.ink, marginTop: 110 }}>{fonts ? bar : fallbackLabel(bar)}</span>
+              <span style={{ fontFamily: "prose", fontSize: 30, lineHeight: 1.4, color: t.muted, marginTop: 20, maxWidth: 560 }}>{fonts || o.by ? sign : fallbackLabel(sign)}</span>
+            </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", width: "100%", marginTop: 20 }}>
-            <span style={{ fontFamily: "brand", fontSize: 20, letterSpacing: 6, color: t.muted }}>GARNISH</span>
-            <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: 20, color: t.muted }}>{`${n + 1} / ${pages.length}`}</span>
-          </div>
+        )}
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: first ? `20px ${SIDE}px 0` : `90px ${SIDE}px 0` }}>
+          {pages[n].map((it, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "center", height: 166, borderTop: i || !first ? `1px solid ${t.muted}44` : "none" }}>
+              <img src={pics[k++]} width={120} height={140} />
+              <div style={{ display: "flex", flexDirection: "column", marginLeft: 36, width: W - 2 * SIDE - 156 }}>
+                <span style={{ fontFamily: "display", fontSize: it.name.length > 26 ? 38 : 46, color: t.ink, lineHeight: 1.1 }}>{it.name}</span>
+                <span style={{ fontFamily: "body", fontSize: 24, color: t.muted, marginTop: 10, lineHeight: 1.35 }}>{it.line}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", padding: `0 ${SIDE}px 56px` }}>
+          <span style={{ fontFamily: "body", fontSize: 21, color: t.muted }}>{foot}</span>
+          <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: 21, color: t.muted }}>{`${n + 1} / ${pages.length}`}</span>
         </div>
       </div>
     );
-    const png = Buffer.from(await new ImageResponse(page, { width: W, height: H, fonts }).arrayBuffer());
-    rasters.push(decodePng(png));
+    const jpeg = await asJpeg(new ImageResponse(page, { width: W, height: H, fonts }), "no-store");
+    rasters.push({ width: W, height: H, jpeg: Buffer.from(await jpeg.arrayBuffer()) });
   }
   return imagesToPdf(rasters, `Garnish · ${bar}`);
 }

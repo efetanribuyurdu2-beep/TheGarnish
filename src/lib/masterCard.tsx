@@ -1,6 +1,6 @@
 /**
  * The Usta card (Ustalık Yolu, roadmap 1.5): a certificate for finishing the Mastery Path, in the
- * visitor's world. The world's frame and colours (card.tsx) around a sheet of paper, on it
+ * visitor's world: a sheet of paper lying in the world's room, on it
  * "Usta" in the world's display face, the name, the line, the six family stamps in the world's
  * ink and the day. 1080×1350, the story format. Served by /api/usta; nothing is stored, the
  * name is cleaned like the New Year card's (letters only, 32).
@@ -12,14 +12,15 @@ import { FAMILY_SHORT, FamilyMotif, dotted } from "@/components/MasteryStamp";
 import { LogoMark } from "@/core/components/Logo";
 import { worldById } from "@/core/data/worlds";
 import type { Lang, PaletteId, WorldId } from "@/core/types";
-import { CARD_SIZE, frameSvg, MAISON_PALETTE, THEMES, upper, type Theme } from "@/lib/card";
+import { asJpeg, cardPhoto } from "@/lib/cardPhoto";
+import { CARD_SIZE, MAISON_PALETTE, THEMES, type Theme } from "@/lib/card";
 import { LESSONS, ROMAN } from "@/lib/mastery";
 import { cleanName } from "@/lib/newyear";
 import { svgDataUri, svgString } from "@/lib/svgString";
 
 const WORDS = {
-  tr: { kicker: "GARNISH · USTALIK YOLU", title: "Usta", line: "Altı aile, on sekiz içki; hepsi kendi elinle.", stamp: "USTALIK" },
-  en: { kicker: "GARNISH · MASTERY PATH", title: "Master", line: "Six families, eighteen drinks, every one by your own hand.", stamp: "MASTERY" },
+  tr: { kicker: "Garnish · Ustalık Yolu", title: "Usta", line: "Altı aile, on sekiz içki; hepsi kendi elinle.", stamp: "USTALIK" },
+  en: { kicker: "Garnish · Mastery Path", title: "Master", line: "Six families, eighteen drinks, every one by your own hand.", stamp: "MASTERY" },
 };
 const PAPER = "#f3ecdc";
 
@@ -40,12 +41,11 @@ export async function renderMasterCard(m: MasterCard) {
   const name = cleanName(m.name);
   const caps = world === "riviera" || world === "cosmos" || world === "boreal";
   const title = caps ? words.title.toLocaleUpperCase(lang) : words.title;
-  const bar = upper(worldById(world).bar, lang);
+  const bar = worldById(world).bar[lang];
   const day = /^\d{4}-\d{2}-\d{2}$/.test(m.day) ? dotted(m.day) : "";
 
-  const frame = svgDataUri(frameSvg(world, t, W, H));
-  const logo = svgDataUri(svgString(<LogoMark size={64} />).replace(/currentColor/g, t.accent).replace(/var\(--bg\)/g, t.bg));
-  const crest = svgDataUri(svgString(<LogoMark size={64} />).replace(/currentColor/g, ink).replace(/var\(--bg\)/g, PAPER));
+  const room = await cardPhoto({ world, w: W, h: H, x: 0.5, y: 0.8, tall: 0.5, shade: t.bg, side: "all" });
+  const logo = svgDataUri(svgString(<LogoMark size={64} />).replace(/currentColor/g, t.ink).replace(/var\(--bg\)/g, "transparent"));
   const stamps = LESSONS.map((x, n) =>
     svgDataUri(
       svgString(<InkStamp world={world} top={FAMILY_SHORT[x.root]} bottom={`${words.stamp} · ${ROMAN[n]}`} when="" seed={`${world}${x.root}`} size={190} uid={`c${n}`} rough={false} inner motif={<FamilyMotif root={x.root} />} />)
@@ -60,10 +60,10 @@ export async function renderMasterCard(m: MasterCard) {
     body: words.kicker + bar + day + "0123456789.",
   });
 
-  return new ImageResponse(
+  const card = new ImageResponse(
     (
       <div style={{ display: "flex", position: "relative", width: W, height: H, background: t.bg }}>
-        <img src={frame} width={W} height={H} style={{ position: "absolute", top: 0, left: 0 }} />
+        <img src={room} width={W} height={H} style={{ position: "absolute", top: 0, left: 0 }} />
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: W, height: H, padding: "120px 110px 86px" }}>
           <div
             style={{
@@ -73,15 +73,13 @@ export async function renderMasterCard(m: MasterCard) {
               width: 860,
               padding: "48px 56px 40px",
               background: PAPER,
-              borderRadius: 10,
-              border: `2px solid ${ink}`,
+              borderRadius: 3,
               boxShadow: "0 30px 60px -20px rgba(0,0,0,0.85)",
               color: "#2a2218",
             }}
           >
-            <span style={{ fontFamily: "body", fontSize: 24, letterSpacing: 6, color: "#66573f" }}>{words.kicker}</span>
-            <img src={crest} width={86} height={86} style={{ marginTop: 22 }} />
-            <span style={{ fontFamily: "display", fontSize: 150, lineHeight: 1.05, color: ink, marginTop: 8 }}>{title}</span>
+            <span style={{ fontFamily: "body", fontSize: 27, color: "#66573f" }}>{words.kicker}</span>
+            <span style={{ fontFamily: "display", fontSize: 172, lineHeight: 1.05, color: ink, marginTop: 26 }}>{title}</span>
             <span style={{ fontFamily: "prose", fontSize: 54, color: "#2a2218", marginTop: 6, minHeight: 64, textAlign: "center" }}>{name}</span>
             <div style={{ display: "flex", width: 520, height: 2, background: ink, opacity: 0.5, marginTop: 14 }} />
             <span style={{ fontFamily: "prose", fontSize: 30, color: "#4a3e2c", marginTop: 18, textAlign: "center" }}>{words.line}</span>
@@ -90,7 +88,7 @@ export async function renderMasterCard(m: MasterCard) {
                 <img key={i} src={s} width={190} height={190} style={{ margin: "4px 22px" }} />
               ))}
             </div>
-            {day && <span style={{ fontFamily: "body", fontSize: 28, letterSpacing: 4, color: "#4a3e2c", marginTop: 14 }}>{day}</span>}
+            {day && <span style={{ fontFamily: "body", fontSize: 28, color: "#4a3e2c", marginTop: 14 }}>{day}</span>}
           </div>
           <div style={{ display: "flex", alignItems: "center", width: 860, marginTop: "auto" }}>
             <img src={logo} width={58} height={58} />
@@ -98,11 +96,12 @@ export async function renderMasterCard(m: MasterCard) {
               <span style={{ fontFamily: "brand", fontSize: 34, letterSpacing: 8, color: t.ink }}>GARNISH</span>
               <span style={{ fontFamily: "brand", fontSize: 14, letterSpacing: 5, color: t.muted }}>COCKTAIL WORLDS</span>
             </div>
-            <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: 24, letterSpacing: 2, color: t.muted }}>{fonts ? bar : fallbackLabel(bar)}</span>
+            <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: 26, color: t.ink }}>{fonts ? bar : fallbackLabel(bar)}</span>
           </div>
         </div>
       </div>
     ),
-    { width: W, height: H, fonts, headers: { "cache-control": fonts ? "public, max-age=3600, s-maxage=86400" : "no-store" } },
+    { width: W, height: H, fonts },
   );
+  return asJpeg(card, fonts ? "public, max-age=3600, s-maxage=86400" : "no-store");
 }

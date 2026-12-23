@@ -196,7 +196,7 @@ export function UstaCard({ mastery }: { mastery: Mastery }) {
   const shareCard = async () => {
     try {
       const blob = await (await fetch(src)).blob();
-      const file = new File([blob], "garnish-usta.png", { type: "image/png" });
+      const file = new File([blob], "garnish-usta.jpg", { type: "image/jpeg" });
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: say(MW.shareText) });
       else window.open(src, "_blank");
     } catch {
@@ -239,7 +239,7 @@ export function UstaCard({ mastery }: { mastery: Mastery }) {
         </label>
         {master && (
           <div className="usta-acts">
-            <a className="btn" href={src} download="garnish-usta.png">{say(MW.download)}</a>
+            <a className="btn" href={src} download="garnish-usta.jpg">{say(MW.download)}</a>
             <button className="btn ghost" onClick={shareCard}>{say(MW.share)}</button>
           </div>
         )}

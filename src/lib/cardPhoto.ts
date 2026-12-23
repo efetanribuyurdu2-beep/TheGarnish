@@ -138,6 +138,12 @@ async function make({ world, drink, w, h, x, y, tall, shade, side }: Shot): Prom
   return uri(await sharp(room).composite(over).jpeg({ quality: 88 }).toBuffer(), "image/jpeg");
 }
 
+/** a drink's own picture, for a line of the printed menu (h pixels high at most) */
+export async function drinkPicture(d: CardDrink, w: number, h: number): Promise<string> {
+  const img = DRINK[d.id] ? await file(drinkUrl(d.id)) : (await ownCut(d)).img;
+  return uri(await sharp(img).resize({ width: w, height: h, fit: "contain", position: "bottom", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer(), "image/png");
+}
+
 /** the card as it leaves the server: a photograph travels as JPEG (a tenth of the PNG; chat apps drop large previews) */
 export async function asJpeg(res: Response, cacheControl: string): Promise<Response> {
   const out = await sharp(Buffer.from(await res.arrayBuffer())).jpeg({ quality: 88, chromaSubsampling: "4:4:4" }).toBuffer();
