@@ -404,7 +404,7 @@ button:hover > .door-pic .door-in, button:focus-visible > .door-pic .door-in { s
 }
 
 /* ── guided making: on the bar itself; the page steps aside */
-html.making .site > :not(.room) { visibility: hidden; }
+html.making .site > :not(.room):not(.stamp-toast) { visibility: hidden; }
 .guide { background: linear-gradient(180deg, rgba(var(--shade), 0.7), transparent 15%, transparent 34%, rgba(var(--shade), 0.78) 50%, rgba(var(--shade), 0.96) 74%); }
 .guide::before { content: none; }
 :root[data-world] {
@@ -431,8 +431,9 @@ html.making .site > :not(.room) { visibility: hidden; }
   .guide-jigger svg, .guide-jiggers > :only-child svg { width: auto; height: min(150px, 19vh); }
   .guide-jug { width: auto; height: min(150px, 19vh); }
   .guide-ice { height: 92px; width: auto; margin-left: -10px; }
-  .guide-timer { grid-template-columns: auto auto; justify-items: start; align-items: center; gap: 22px; }
+  .guide-timer { grid-template-columns: auto auto; justify-items: start; align-items: center; gap: 18px; }
   .guide-timer svg { width: min(170px, 21vh); }
+  .guide-timer .t-btn { min-width: 9em; }
   .guide-timer .t-face { justify-self: center; }
   .guide-timer .t-face b { font-size: 3rem; }
   .guide-timer .t-ring, .guide-timer .t-track { stroke-width: 4; }
