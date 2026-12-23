@@ -257,7 +257,7 @@ for (const world of QUICK ? ["riviera"] : ["riviera", "tiki"]) {
   if (wide > 1) report(world, "/bar (a shelf)", 390, "overflow", `${wide}px wider than the screen`);
   await p.goto(`${BASE}/cocktails/negroni`, { waitUntil: "networkidle" });
   await p.locator(".recipe-tools .unit-switch button", { hasText: "oz" }).click();
-  const amount = () => p.locator(".recipe li span:last-child").first().textContent();
+  const amount = () => p.locator(".bar-recipe li .ml").first().textContent();
   if (!(await amount())?.includes("oz")) report(world, "/cocktails/negroni", 390, "bar", `oz chosen, the pour reads "${await amount()}"`);
   await p.reload({ waitUntil: "networkidle" });
   if ((await amount())?.trim() !== "1 oz") report(world, "/cocktails/negroni", 390, "bar", `after a reload the pour reads "${await amount()}", 1 oz expected`);

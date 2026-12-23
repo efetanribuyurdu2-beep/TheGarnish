@@ -157,8 +157,8 @@ function measure(phone) {
     if (!/absolute|fixed|sticky/.test(cs.position)) continue;
     if (Number(cs.zIndex) < 0) continue;
     if (el.closest(".backdrop, .world-backdrop, .daylight, .wt, .transition, .gate")) continue;
-    // drawn to frame the words, by design: the sign's marquee bulbs, the season's poster
-    if (el.matches(".sign-bulbs, .sp-art, .env-back") || el.closest(".gm")) continue;
+    // by design: the sign's marquee bulbs, the season's poster, a room seen behind a door's words (it has its own veil)
+    if (el.matches(".sign-bulbs, .sp-art, .env-back, .door-pic") || el.closest(".gm")) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 6 || r.height < 6 || r.width * r.height > innerWidth * innerHeight * 0.6) continue;
     if (opacityOf(el) < 0.08) continue;
