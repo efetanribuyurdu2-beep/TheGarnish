@@ -387,6 +387,9 @@ button:hover > .door-pic .door-in, button:focus-visible > .door-pic .door-in { s
   .stat { background: none; border: 0; padding: 0; text-align: left; }
   .stat b { font-family: var(--font-display); font-weight: 400; font-size: 2.3rem; line-height: 1; color: var(--ink); }
   .stat small { font: 400 0.94rem/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .mb-ledger, .mb-stats, .pp-stats { justify-content: flex-start; }
+  .mb-stats { gap: 18px 44px; }
+  .mb-stats .stat, .pp-stats .stat { min-width: 0; }
 }
 @media (max-width: 859px) {
   :root[data-world] {
