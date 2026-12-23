@@ -400,7 +400,10 @@ export class Stage {
     const y = scrollY;
     // the page rises over the bar: the light goes down with it
     const down = this.still ? 0 : clamp(y / (vh * (this.near && !this.wide ? 1.1 : 0.8)), 0, 1);
-    const goal = this.still || (this.wide && this.scene?.at !== "home") ? to.L : to.L * (1 - 0.68 * down);
+    // Sakura is written in dark ink on daylight: its room never goes dark, not while it opens nor under the page
+    const day = this.world === "sakura";
+    if (day && to.L) n.L = Math.max(n.L, 0.72 * to.L);
+    const goal = day || this.still || (this.wide && this.scene?.at !== "home") ? to.L : to.L * (1 - 0.68 * down);
     move = Math.max(move, Math.abs(goal - n.L));
     n.L = this.calm ? goal : n.L < goal ? Math.min(goal, n.L + dt / 1.5) : Math.max(goal, n.L - dt / 0.34);
     (["K", "sx", "sy", "x", "y"] as const).forEach((k) => ease(k, 3));

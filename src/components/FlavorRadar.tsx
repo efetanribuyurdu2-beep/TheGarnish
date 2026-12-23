@@ -11,7 +11,8 @@ export function FlavorRadar({ profile, size = 220 }: { profile: Profile; size?: 
   const r = 70;
   const pt = (i: number, v: number) => {
     const a = (Math.PI * 2 * i) / AXES.length - Math.PI / 2;
-    return [cos(a) * r * v, sin(a) * r * v];
+    // the profile itself can differ in its last digit between Node and the browser: two decimals are enough
+    return [Math.round(cos(a) * r * v * 100) / 100, Math.round(sin(a) * r * v * 100) / 100];
   };
   const poly = AXES.map((k, i) => pt(i, Math.max(0.04, profile[k] / 5)).join(",")).join(" ");
   return (

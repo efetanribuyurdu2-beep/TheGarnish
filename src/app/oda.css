@@ -170,7 +170,8 @@ html.on-bar { cursor: pointer; }
   &[data-world="alchemist"] .drinkpage .detail-head h1 { font-size: clamp(3.4rem, 6.4vw, 6.2rem); }
   .drinkpage h2 { font-size: 1.75rem; margin: 40px 0 10px; }
   .drinkpage .recipe-head h2 { margin: 0; }
-  .recipe-meta { color: var(--muted); }
+  .recipe-meta { color: var(--muted); margin: 14px 0 6px; font-size: 1rem; letter-spacing: 0; }
+  .drinkpage .recipe-head { margin-top: 26px; }
   .bar-recipe { list-style: none; margin: 14px 0 0; padding: 0; border-bottom: 1px solid var(--line); }
   .bar-recipe li { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; min-height: 66px; border-top: 1px solid var(--line); position: relative; }
   .bar-recipe .bt { height: 65px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: none; border: 0; padding: 0; cursor: pointer; width: 48px; }
@@ -626,4 +627,18 @@ html.making .garland, html.making .season-layer { display: none; }
 :root[data-world] {
   .echo { opacity: 1; color: var(--muted); }
   .footer .logo, .footer svg { opacity: 0.9; }
+}
+/* what is under the first screen is read on the room's own dusk */
+.below { position: relative; }
+.below::before { content: ""; position: absolute; z-index: -1; inset: -90px calc(50% - 50vw) 0; background: linear-gradient(180deg, transparent, rgba(var(--shade), calc(var(--veil, 0.45) + 0.12)) 170px); pointer-events: none; }
+@media (max-width: 859px) {
+  [data-world="riviera"] .room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.72) 16%, rgba(var(--shade), 0.36) 26%, transparent 34%, transparent 52%, rgba(var(--shade), 0.6) 72%, rgba(var(--shade), 0.92)); }
+  [data-world="sakura"] .room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.8) 14%, transparent 34%, transparent 50%, rgba(var(--shade), 0.7) 72%, rgba(var(--shade), 0.94)); }
+}
+:root[data-world] .mp-line { flex-direction: row; flex-wrap: wrap; }
+:root[data-world] .mp-line > * { font-size: 1rem; }
+:root[data-world] .mp-line small { text-align: start; color: var(--muted); }
+:root[data-world] .mp-line > span:nth-child(2) { color: var(--ink); }
+@media (min-width: 860px) {
+  [data-world="sakura"] .room[data-room="lab"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.94), rgba(var(--shade), 0.86) 40%, transparent 56%), linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 20%); }
 }

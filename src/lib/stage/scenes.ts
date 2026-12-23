@@ -46,7 +46,7 @@ export function bottleRow(ids: string[], world: WorldId, wide: boolean, front: s
   const u = [...new Set(ids)].filter((i) => BOTTLE[i]);
   const n = u.length;
   const half = Math.max(1, Math.ceil(n / 2) - 1);
-  const WIDE = n < 5 ? [0.74, -0.74, 1.2, -1.02] : [0.62, -0.62, 1.28, -1.02, 0.96, -0.82, 1.5, -0.3, 0.34, 1.1];
+  const WIDE = n < 4 ? [0.72, -0.86, 1.42] : n < 5 ? [0.72, -0.72, 1.42, -1.34] : [0.62, -0.62, 1.28, -1.02, 0.96, -0.82, 1.5, -0.3, 0.34, 1.1];
   return u.map((id, k) => {
     const side = k % 2 ? 1 : -1;
     const j = Math.floor(k / 2);
