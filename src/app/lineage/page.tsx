@@ -7,6 +7,7 @@ import { usePrefs } from "@/lib/prefs";
 import type { Cocktail } from "@/core/types";
 import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";
+import { DRINK, drinkThumb } from "@/lib/stage/assets";
 import { nameLang } from "@/lib/ui";
 
 function Branch({ nodes, all, depth, family }: { nodes: Cocktail[]; all: Cocktail[]; depth: number; family: string }) {
@@ -17,6 +18,7 @@ function Branch({ nodes, all, depth, family }: { nodes: Cocktail[]; all: Cocktai
       {nodes.map((c) => (
         <li key={c.id}>
           <Link href={`/cocktails/${c.id}`} className={c.root !== family ? "cross" : c.author ? "mine" : c.world !== "all" ? "sig" : ""}>
+            {DRINK[c.id] && <img src={drinkThumb(c.id)} alt="" width={Math.round(DRINK[c.id][0] * 30)} height={Math.round(DRINK[c.id][1] * 30)} loading="lazy" />}
             {c.root !== family ? "↗ " : c.author ? "✎ " : c.world !== "all" ? "✦ " : ""}
             {pick(c.name)}
           </Link>

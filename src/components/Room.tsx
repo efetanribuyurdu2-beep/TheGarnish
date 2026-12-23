@@ -11,6 +11,7 @@ import type { WorldId } from "@/core/types";
 export function roomKind(path: string): "home" | "drink" | "lab" | "page" {
   if (path === "/") return "home";
   if (/^\/(cocktails|cellar|r|kart)\/[^/]+$/.test(path)) return "drink";
+  if (path === "/concierge") return "drink";
   if (path === "/atelier") return "lab";
   return "page";
 }

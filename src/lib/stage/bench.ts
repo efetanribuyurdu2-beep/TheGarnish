@@ -34,7 +34,7 @@ export function mixOf({ glass, ice, garnish, parts, method, ml }: { glass: Glass
   };
 }
 /** a garnish that floats lies on the drink; the others hang on the rim */
-const FLOATS = new Set(["cherry", "coffee-beans", "rose-petal", "cherry-blossom", "star-anise", "sumac", "nutmeg", "pistachio", "pomegranate", "lingonberry"]);
+export const FLOATS = new Set(["cherry", "coffee-beans", "rose-petal", "cherry-blossom", "star-anise", "sumac", "nutmeg", "pistachio", "pomegranate", "lingonberry"]);
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 /** The glass someone is filling: the Atelier's, and Guided Making's mixing glass. It lives in the stage's `glass` sprite. */
