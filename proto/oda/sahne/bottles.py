@@ -2,6 +2,7 @@
 import sys, json, os, time
 from drink import *
 import drink, kit
+from bpy_extras.object_utils import world_to_camera_view as wv
 from PIL import Image, ImageDraw, ImageFont
 IN={i['id']:i for i in json.load(open('ings.json'))}
 CAT=dict(spirit='damıtık',liqueur='likör',wine='şarap',bitters='bitter',citrus='taze',syrup='şurup',mixer='tamamlayıcı',other='tezgâh')
@@ -95,13 +96,13 @@ def build_b(i):
 def shoot_b(i,out,w,sm):
     kit.reset(3); H,cap=build_b(i); S=S_(); top=H+{'cork':.3,'gold':.58,'black':.24,'foil':.05,'champ':.3,'stopper':.5,'swing':.2,'crown':.08,'lid':.1,'drop':.5,'none':.05}[cap]
     if i['id'] in('mint','basil'): top=1.75
-    side=1.0 if i['sh']=='carafe' or i['id'] in('mint','basil') else max(r for r,z in P[i['sh']][0])+.05; hw=side; wu=2*hw; z0=-.08; h=top-z0; asp=h/wu; to=(0,0,(z0+top)/2); cam=camera((0,-13,to[2]+1.3),to,100,8); cam.data.dof.use_dof=False
+    side=1.0 if i['sh']=='carafe' or i['id'] in('mint','basil') else max(r for r,z in P[i['sh']][0])+.05; hw=side; wu=2*hw; z0=-.17; h=top-z0; asp=h/wu; to=(0,0,(z0+top)/2); cam=camera((0,-13,to[2]+3.24),to,100,8); cam.data.dof.use_dof=False
     dd=(cam.location-Vector(to)).length; hp=int(w*h); wp=int(w*wu); cam.data.lens=36*dd/max(wu,h)
     c=S.cycles if S.render.engine=='CYCLES' else None; S.render.engine='CYCLES'; c=S.cycles
     S.render.film_transparent=True; c.film_transparent_glass=True; c.film_transparent_roughness=.1; S.render.image_settings.color_mode='RGBA'
     c.samples=sm; c.use_adaptive_sampling=True; c.adaptive_threshold=.04; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='ACCURATE'; c.max_bounces=12; c.transmission_bounces=11; c.glossy_bounces=4; c.diffuse_bounces=2; c.volume_bounces=1; c.caustics_reflective=False; c.sample_clamp_indirect=6; c.blur_glossy=1
     S.render.resolution_x=wp; S.render.resolution_y=hp; S.render.resolution_percentage=100; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.1; S.render.image_settings.file_format='PNG'; S.render.filepath=out+'.tmp.png'
-    t=time.time(); bpy.ops.render.render(write_still=True); os.replace(out+'.tmp.png',out); json.dump(dict(w=wp,h=hp,u=w,H=round(top,2),b=.08*w),open(out[:-4]+'.json','w')); print('BOTTLE',i['id'],round(time.time()-t,1),flush=True)
+    t=time.time(); bpy.ops.render.render(write_still=True); os.replace(out+'.tmp.png',out); json.dump(dict(w=wp,h=hp,u=w,H=round(top,2),b=wv(S,cam,Vector((0,0,0))).y*hp),open(out[:-4]+'.json','w')); print('BOTTLE',i['id'],round(time.time()-t,1),flush=True)
 if __name__=='__main__':
     w=int(sys.argv[1]); sm=int(sys.argv[2]); ids=sys.argv[3:]
     if ids[0].startswith('part='): k,n=ids[0][5:].split('/'); ids=[i for q,i in enumerate(IN) if q%int(n)==int(k)]

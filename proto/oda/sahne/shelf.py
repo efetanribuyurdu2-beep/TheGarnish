@@ -10,5 +10,5 @@ for name in sys.argv[1:]:
     if name=='cosmos': box('in',(9.1,.012,.035),(0,-.655,-.15),emit('ln','#8f9cff',2.2))
     world('#3a3028' if name not in('cosmos','boreal') else '#26304a',.9 if name!='sakura' else 1.6)
     area((-2,-3,3),(0,0,0),2,130,'#ffe6c8',1); area((2.5,-2,4),(1,0,0),1,90,'#ffe0bd')
-    cam=camera((0,-12,1.5),(0,0,-.03),100,8); cam.data.dof.use_dof=False; cam.data.lens=36*12.1/8
+    cam=camera((0,-12,3.0),(0,0,-.03),100,8); cam.data.dof.use_dof=False; cam.data.lens=36*12.1/8
     S.render.film_transparent=True; S.render.image_settings.color_mode='RGBA'; kit.render(f'lv/shelf-{name}.png',1280,96,64,quick=1,light=True)

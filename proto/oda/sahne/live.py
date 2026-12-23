@@ -5,7 +5,7 @@ import kit
 from bpy_extras.object_utils import world_to_camera_view as wv
 PX=320; X0,X1,Z0,Z1=-1.0,1.0,-.14,2.76
 def view(sm,scale=1,win=None):
-    S=S_(); x0,x1,z0,z1=win or (X0,X1,Z0,Z1); to=((x0+x1)/2,0,(z0+z1)/2); cam=camera((to[0],-14,to[2]+2.6),to,100,8); cam.data.dof.use_dof=False; dd=(cam.location-Vector(to)).length; w,h=x1-x0,z1-z0; cam.data.lens=36*dd/max(w,h)
+    S=S_(); x0,x1,z0,z1=win or (X0,X1,Z0,Z1); to=((x0+x1)/2,0,(z0+z1)/2); cam=camera((to[0],-14,to[2]+3.49),to,100,8); cam.data.dof.use_dof=False; dd=(cam.location-Vector(to)).length; w,h=x1-x0,z1-z0; cam.data.lens=36*dd/max(w,h)
     S.render.engine='CYCLES'; c=S.cycles; S.render.film_transparent=True; c.film_transparent_glass=True; c.film_transparent_roughness=.1; S.render.image_settings.color_mode='RGBA'; c.samples=sm; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='ACCURATE'; c.max_bounces=14; c.transmission_bounces=12; c.glossy_bounces=4; c.diffuse_bounces=2; c.volume_bounces=1; c.caustics_reflective=False; c.sample_clamp_indirect=6; c.blur_glossy=1
     S.render.resolution_x=int(w*PX*scale); S.render.resolution_y=int(h*PX*scale); S.render.resolution_percentage=100; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.12; S.render.image_settings.file_format='PNG'
     bpy.context.view_layer.update(); return S,cam

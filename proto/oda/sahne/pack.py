@@ -9,6 +9,7 @@ def newer(a,b): return not os.path.exists(b) or os.path.getmtime(a)>os.path.getm
 SHP={i['id']:i['sh'] for i in json.load(open('ings.json'))}
 # shape: neck height, height with the stopper, where the open bottle ends
 NK=dict(tall=(2.84,3.14,2.83),squat=(2.1,2.4,2.09),round=(2.17,2.75,2.14),square=(2.36,2.6,2.05),tapered=(2.57,2.87,2.56),wine=(3.05,3.1,3.04),sparkling=(2.98,3.28,2.9),decanter=(1.86,2.36,1.85),carafe=(1.72,1.77,1.77),syrup=(1.72,1.92,1.70),soda=(1.87,1.95,1.8),jar=(.98,1.08,.86),bitters=(1.26,1.76,1.76))
+FT=json.load(open('feet.json')); GL={d['id']:d['gl'] for d in json.load(open('drinks.json'))}
 def cut(im,pad=2):
     a=im.getchannel('A').point(lambda v:255 if v>6 else 0); x0,y0,x1,y1=a.getbbox(); return max(0,x0-pad),max(0,y0-pad),min(im.width,x1+pad),min(im.height,y1+pad)
 for f in glob.glob('dr/*.json'):
@@ -43,8 +44,11 @@ for n in W:
             im=Image.open(f).convert('RGB'); sz=(760,1640) if k=='p' else (1600,1000); im=im if im.size==sz else im.resize(sz,Image.LANCZOS); bloom(im).save(o,quality=82,method=5)
             Image.open(z).convert('L').resize((190,410) if k=='p' else (400,250),Image.LANCZOS).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.6)).save(o.replace('.webp','-z.webp'),quality=80)
 for i,b in P['b'].items():
-    h,t,o=NK[SHP[i]]; b[4:]=[round((t-o)/(t+.08),3)]
+    h,t,o=NK[SHP[i]]; b[4:]=[round((t-o)/(t+.17),3),FT['b'][SHP[i]]]
+for i,b in P['d'].items(): b[5:]=[FT['d'][GL[i]]]
 json.dump(P,open(mf,'w'))
 L=json.load(open('lv/meta.json')) if os.path.exists('lv/meta.json') else {}
+O=json.load(open('lv0/meta.json')); L={k:({**O[k],**L.get(k,{})} if isinstance(O[k],dict) else L.get(k,O[k])) for k in O}
+for k in L['v']: L['v'][k]['f']=FT['d'][k]
 pg=json.load(open('page.json')); pg['M']=dict(d=P['d'],b=P['b'],pl=P['pl'],l=L); open(R+'data.js','w').write('window.P='+json.dumps(pg,ensure_ascii=False,separators=(',',':'))+';')
 print({k:len(P[k]) for k in P}, sum(os.path.getsize(f) for f in glob.glob(R+'**/*',recursive=True) if os.path.isfile(f))//1024,'KB')

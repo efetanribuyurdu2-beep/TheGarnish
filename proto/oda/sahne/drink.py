@@ -273,13 +273,13 @@ def shoot(d,out,w=520,samples=40,part='all',col=None):
     ext=.56 if d['g'] in('orange-slice','lemon-wheel') else .62 if d['g'] in('mint','basil','rosemary','spruce','pineapple-leaf','shiso') else .34; 
     if sh in('tiki','pineapple','coconut'): ext=max(ext,.72)
     if part!='all': ext=.1
-    z0,z1=-.12,H+ext; h=z1-z0; wu=2.0 if sh in('teacup','kylix','mug','kuksa','coconut') else 1.9; wu=max(wu if part=='all' else 1.8,0); asp=h/wu; dist=11; to=(0.05,0,(z0+z1)/2)
-    cam=camera((0.05,-dist,to[2]+2.05),to,100,8); cam.data.dof.use_dof=False; import math as mt
+    z0,z1=-.17,H+ext; h=z1-z0; wu=2.0 if sh in('teacup','kylix','mug','kuksa','coconut') else 1.9; wu=max(wu if part=='all' else 1.8,0); asp=h/wu; dist=11; to=(0.05,0,(z0+z1)/2)
+    cam=camera((0.05,-dist,to[2]+2.74),to,100,8); cam.data.dof.use_dof=False; import math as mt
     dd=(cam.location-Vector(to)).length; ppw=w; hp=int(w*asp); big=max(w,hp); units=wu if w>=hp else h; cam.data.lens=36*dd/units
     S.render.film_transparent=True; S.cycles.film_transparent_glass=True; S.cycles.film_transparent_roughness=.1
     S.render.image_settings.color_mode='RGBA'
     import kit as K; r=K.render
-    S.render.engine='CYCLES'; c=S.cycles; c.samples=samples; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='ACCURATE'; c.max_bounces=16; c.transmission_bounces=14; c.glossy_bounces=5; c.diffuse_bounces=3; c.volume_bounces=2; c.transparent_max_bounces=14; c.caustics_reflective=False; c.caustics_refractive=True; c.blur_glossy=1; c.sample_clamp_indirect=6; c.use_guiding=False
+    S.render.engine='CYCLES'; c=S.cycles; c.samples=samples; c.use_adaptive_sampling=True; c.adaptive_threshold=.06; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='ACCURATE'; c.max_bounces=13; c.transmission_bounces=12; c.glossy_bounces=4; c.diffuse_bounces=3; c.volume_bounces=1; c.transparent_max_bounces=14; c.caustics_reflective=False; c.caustics_refractive=True; c.blur_glossy=1; c.sample_clamp_indirect=6; c.use_guiding=False
     S.render.resolution_x=w; S.render.resolution_y=hp; S.render.resolution_percentage=100; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.12; S.render.image_settings.file_format='PNG'; S.render.filepath=out+'.tmp.png'
     t=time.time(); bpy.ops.render.render(write_still=True); os.replace(out+'.tmp.png',out)
     from bpy_extras.object_utils import world_to_camera_view as wv; p=wv(S,cam,Vector((0,0,0)))
@@ -287,7 +287,7 @@ def shoot(d,out,w=520,samples=40,part='all',col=None):
 if __name__=='__main__':
     os.makedirs('dr',exist_ok=True); w=int(sys.argv[1]); sm=int(sys.argv[2]); ids=sys.argv[3:]
     if ids[0].startswith('part='):
-        k,n=ids[0][5:].split('/'); ids=[i for q,i in enumerate(D) if q%int(n)==int(k)]
+        k,n=ids[0][5:].split('/'); HOT='vesper diamant white-lady nar-sumak-sour gul-raki-highball kizilcik-sour nebula supernova orion bees-knees aviation sazerac hanami-sour yozakura yuzu-whisky-sour last-word elixir-of-life night-tincture mai-tai pina-colada zombie aurora midnight-sun taiga limoncello-spritz kir-royal aegean-garden negroni daiquiri martini old-fashioned margarita mojito'.split(); ids=[i for q,i in enumerate(HOT+[x for x in D if x not in HOT]) if q%int(n)==int(k)]
     for i in ids:
         o=f'dr/{i}.png'
         if w>=400 and os.path.exists(o) and '-f' not in sys.argv: continue
