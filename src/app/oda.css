@@ -17,10 +17,9 @@
 .room-tint { mix-blend-mode: color; opacity: 0.55; }
 .room-tint.midnight { background: #1c3a86; }
 .room-tint.bordeaux { background: #7c1228; }
-.room-veil { background: rgba(var(--shade), 0.42); }
+.room-veil { background: rgba(var(--shade), var(--veil, 0.45)); }
 .room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.62), transparent 24%, transparent 52%, rgba(var(--shade), 0.6) 72%, rgba(var(--shade), 0.92)); }
 .room[data-room="drink"] .room-veil, .room[data-room="lab"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 16%); }
-[data-world="sakura"] .room[data-room="page"] .room-veil { background: rgba(var(--shade), 0.72); }
 @media (min-width: 860px) {
   .room[data-room="home"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.8), rgba(var(--shade), 0.5) 32%, transparent 58%), linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 18%); }
   .room[data-room="drink"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.92), rgba(var(--shade), 0.78) 38%, rgba(var(--shade), 0.22) 54%, transparent 62%), linear-gradient(180deg, rgba(var(--shade), 0.5), transparent 16%); }
@@ -243,7 +242,7 @@ html[data-season] .bar-sign { padding-top: 34px; }
   .tile-zero { font: 600 0.8rem var(--font-body); color: var(--accent); margin-left: 6px; white-space: nowrap; }
   .tile-ja { font-size: 0.88rem; color: var(--muted); }
   .tile-ings { font-size: 0.92rem; line-height: 1.35; color: var(--muted); padding: 3px 12px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .tile-mark { font-size: 0.9rem; color: var(--accent); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .tile-mark { font-size: 0.9rem; color: var(--ink); padding-top: 3px; font-variant-numeric: tabular-nums; }
   .vt-sub { color: var(--muted); margin: -10px 0 18px; max-width: 34em; }
   .vt-guest { border-top: 1px solid var(--line); }
   .vt-guest:last-of-type { border-bottom: 1px solid var(--line); }
@@ -623,4 +622,8 @@ html.making .garland, html.making .season-layer { display: none; }
 @media (max-width: 859px) {
   .lab-head { transition: opacity 0.6s ease; }
   .lab-head.aside { opacity: 0; }
+}
+:root[data-world] {
+  .echo { opacity: 1; color: var(--muted); }
+  .footer .logo, .footer svg { opacity: 0.9; }
 }

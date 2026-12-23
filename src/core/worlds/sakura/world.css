@@ -5,6 +5,7 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="sakura"] {
   --bg: #f6e2d8;
+  --veil: 0.78;
   --shade: 246, 226, 216;
   --surface: color-mix(in srgb, #f6e2d8 92%, #22141a);
   --surface2: color-mix(in srgb, #f6e2d8 85%, #22141a);

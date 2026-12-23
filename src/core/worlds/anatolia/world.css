@@ -5,6 +5,7 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="anatolia"] {
   --bg: #1c0e0a;
+  --veil: 0.58;
   --shade: 28, 14, 10;
   --surface: color-mix(in srgb, #1c0e0a 92%, #fbf0df);
   --surface2: color-mix(in srgb, #1c0e0a 85%, #fbf0df);

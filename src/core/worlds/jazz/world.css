@@ -5,6 +5,7 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="jazz"] {
   --bg: #1a0503;
+  --veil: 0.45;
   --shade: 26, 5, 3;
   --surface: color-mix(in srgb, #1a0503 92%, #fbe7cf);
   --surface2: color-mix(in srgb, #1a0503 85%, #fbe7cf);

@@ -5,6 +5,7 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="alchemist"] {
   --bg: #0a0804;
+  --veil: 0.45;
   --shade: 10, 8, 4;
   --surface: color-mix(in srgb, #0a0804 92%, #f3e9cd);
   --surface2: color-mix(in srgb, #0a0804 85%, #f3e9cd);

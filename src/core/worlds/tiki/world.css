@@ -5,6 +5,7 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="tiki"] {
   --bg: #180814;
+  --veil: 0.66;
   --shade: 24, 8, 20;
   --surface: color-mix(in srgb, #180814 92%, #fff0dc);
   --surface2: color-mix(in srgb, #180814 85%, #fff0dc);

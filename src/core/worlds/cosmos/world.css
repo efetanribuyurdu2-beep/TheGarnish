@@ -5,6 +5,7 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="cosmos"] {
   --bg: #03040c;
+  --veil: 0.48;
   --shade: 3, 4, 12;
   --surface: color-mix(in srgb, #03040c 92%, #eaeeff);
   --surface2: color-mix(in srgb, #03040c 85%, #eaeeff);

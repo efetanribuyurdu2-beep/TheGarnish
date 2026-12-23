@@ -5,6 +5,7 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="riviera"] {
   --bg: #261812;
+  --veil: 0.72;
   --shade: 38, 24, 18;
   --surface: color-mix(in srgb, #261812 92%, #fff3e0);
   --surface2: color-mix(in srgb, #261812 85%, #fff3e0);
