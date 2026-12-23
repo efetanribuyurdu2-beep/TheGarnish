@@ -10,6 +10,12 @@ for (const id of readdirSync("src/core/worlds", { withFileTypes: true }).filter(
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // the share card puts the drink in its room on the server, from the same pictures the pages show
+  outputFileTracingIncludes: { "/api/card": ["./public/3b/1/d/*.webp", "./public/3b/1/l/*.webp", "./public/3b/1/r/*-p.webp", "./public/3b/1/r/*-d.webp"] },
+  async headers() {
+    // the folder carries a version: a new picture is a new address
+    return [{ source: "/3b/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+  },
   // the games went in 0.7: an old link to them lands on the drink fortune, the play that stayed
   async redirects() {
     return [

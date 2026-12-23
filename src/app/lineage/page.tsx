@@ -38,7 +38,7 @@ export default function LineagePage() {
     <>
       <header className="page-head">
         <Ornament />
-        <h1>{t("nav_lineage")}</h1>
+        <h1 lang="en">{t("nav_lineage")}</h1>
         <Echo text={t("nav_lineage")} />
         <p>{t("lineageSub")}</p>
       </header>

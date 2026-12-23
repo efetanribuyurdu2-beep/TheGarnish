@@ -159,7 +159,7 @@ export default function CocktailsPage() {
             <div className="chips">
               {MOODS.map((m) => (
                 <button key={m.id} className={`chip ${mood === m.id ? "on" : ""}`} onClick={() => setMood(mood === m.id ? null : m.id)}>
-                  {m.icon} {pick(m.name)}
+                  {pick(m.name)}
                 </button>
               ))}
             </div>

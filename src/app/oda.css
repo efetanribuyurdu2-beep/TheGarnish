@@ -538,3 +538,54 @@ html.making .garland, html.making .season-layer { display: none; }
   .family { background: none; border: 0; box-shadow: none; padding: 0; }
   .pt-menu li { background: none; border: 0; border-top: 1px solid var(--line); padding: 12px 0; }
 }
+:root[data-world] {
+  .below .section > h2 { text-align: start; }
+  .today { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: center; gap: 40px; }
+  .today-glass { display: grid; place-items: end center; }
+  .today h2 { font-size: clamp(2.2rem, 7vw, 3.6rem); margin: 4px 0 12px; }
+  .today p { max-width: 30em; font-size: 1.1rem; }
+  .ways { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 40px; margin: 50px 0; }
+  .ways a { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 18px; padding: 12px 0; min-height: 116px; border-top: 1px solid var(--line); color: var(--ink); }
+  .ways-pic { height: 92px; display: grid; place-items: center; overflow: hidden; }
+  .ways-pic img { width: 92px; height: 92px; object-fit: contain; transition: scale 0.4s; }
+  .ways-pic img[src*="/r/"] { object-fit: cover; }
+  .ways a:hover img { scale: 1.08; }
+  .ways b { display: block; font: 400 1.5rem/1.2 var(--font-display); }
+  .ways small { display: block; margin-top: 4px; font: 400 0.98rem/1.4 var(--font-body); color: var(--muted); }
+
+  .ny-home { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 40px 0 20px; text-align: start; justify-items: start; max-width: none; margin: 30px 0; }
+  .ny-home h2 { font-size: clamp(2rem, 7vw, 3.2rem); }
+  .ny-home-lights { display: none; }
+  .ny-home-ways { justify-items: start; }
+  .ny-door-teaser, .season-teaser, .secret-teaser, .season-task { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; max-width: none; width: 100%; padding: 18px 0; margin: 0; }
+  .season-teaser:hover, .secret-teaser:hover { transform: none; box-shadow: none; }
+  .secret-teaser b { font-size: 1.5rem; font-weight: 400; }
+  .season-teaser b { font-style: normal; font-family: var(--font-body); font-size: 1.1rem; }
+  .season-teaser-go, .secret-teaser-go { font: 600 1rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .ny-kicker, .ny-count-to { font: 500 1rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .season-host { border-left-width: 1px; }
+  .season-host p { font-style: normal; font-family: var(--font-body); }
+
+  .adv-door:not(.open) .adv-niche { background: none; box-shadow: none; }
+  .env-card { background: linear-gradient(180deg, #f6eddb, #e7d8bb); color: #2c2119; }
+  .env-card .eyebrow { color: #6d5230; }
+  .env-clues { font-style: normal; font-family: var(--font-body); }
+  .craft img { transform: scale(1.7); margin: 24px 0; height: 150px; }
+  .craft { background: none; border: 0; overflow: hidden; }
+  .chips { justify-content: flex-start; }
+}
+@media (max-width: 859px) {
+  :root[data-world] {
+    .today { grid-template-columns: 1fr; gap: 10px; }
+    .ways { grid-template-columns: 1fr; }
+  }
+}
+/* a lamp under every shelf: the glass stands in light, not in the dark */
+.card-glass, .tile-glass { background: radial-gradient(58% 70% at 50% 92%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 100%); }
+[data-world="sakura"] :is(.card-glass, .tile-glass) { background: radial-gradient(58% 70% at 50% 92%, rgba(255, 252, 246, 0.75), transparent 100%); }
+:root[data-world] {
+  .pp-stats { justify-content: flex-start; }
+  .mp-next, .mp-line { max-width: none; margin-inline: 0; }
+  .pt-guests { justify-content: flex-start; margin-inline: 0; }
+  .pour-row { background: none; border: 0; box-shadow: none; padding-inline: 0; }
+}

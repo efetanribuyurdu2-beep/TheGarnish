@@ -27,7 +27,7 @@ export interface StageScene {
   tap?: (item: StageItem) => void;
 }
 
-const REST: StageScene = { at: "page", look: () => [0.5, 0.7, 1, 0.34], items: () => [] };
+const REST: StageScene = { at: "page", look: () => [0.5, 0.7, 1, 0.55], items: () => [] };
 let scene: StageScene = REST;
 let engine: Stage | null = null;
 const waiting = new Set<(e: Stage) => void>();

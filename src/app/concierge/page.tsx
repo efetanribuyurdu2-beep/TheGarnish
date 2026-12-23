@@ -45,7 +45,7 @@ export default function ConciergePage() {
   return (
     <article className="drinkpage concierge">
       <header className="detail-head">
-        <h1>{t("nav_concierge")}</h1>
+        <h1 lang="en">{t("nav_concierge")}</h1>
         <p>{t("conciergeSub")}</p>
       </header>
       {shown ? (
