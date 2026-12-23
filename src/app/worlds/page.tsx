@@ -5,7 +5,8 @@ import { Echo } from "@/components/Echo";
 import { Nazar } from "@/components/Nazar";
 import { PALETTES, WORLDS, type World } from "@/core/data/worlds";
 import { DoorPicture } from "@/components/DoorPicture";
-import { usePrefs } from "@/lib/prefs";
+import { usePrefs, TRANSIT_IN } from "@/lib/prefs";
+import { useRouter } from "next/navigation";
 import type { PaletteId, WorldId } from "@/core/types";
 import { SfxToggle } from "@/components/SfxToggle";
 import { DoorLine, useDoor } from "@/components/JazzDoor";
@@ -24,7 +25,14 @@ const ICON: Record<WorldId, string> = {
 
 /** The world switcher: one portal per world, each dressed in its own wall, band, emblem and type. */
 export default function WorldsPage() {
-  const { t, pick, world, palette, travel, jazzKey, stamps } = usePrefs();
+  const { t, pick, world, palette, travel: go, jazzKey, stamps } = usePrefs();
+  const router = useRouter();
+  // a journey ends in the new world's room (its home page), not in front of the doors again
+  const travel: typeof go = (id, patch) => {
+    router.prefetch("/");
+    go(id, patch);
+    setTimeout(() => router.push("/"), TRANSIT_IN);
+  };
   const [open, setOpen] = useState<WorldId | null>(null);
   const [chosen, setChosen] = useState<PaletteId>(palette);
   const jazz = WORLDS.find((w) => w.password);
@@ -47,7 +55,6 @@ export default function WorldsPage() {
     }
     if (w.id !== world) travel(w.id);
   };
-
 
   return (
     <>
