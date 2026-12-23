@@ -1,0 +1,50 @@
+# everything the page needs, cropped, sized and measured
+import json, os, glob, sys
+from PIL import Image, ImageFilter, ImageChops
+from post import bloom
+R='../room/'
+for d in 'dtbls': os.makedirs(R+d,exist_ok=True)
+mf='pack.json'; P=json.load(open(mf)) if os.path.exists(mf) else dict(d={},b={},pl={})
+def newer(a,b): return not os.path.exists(b) or os.path.getmtime(a)>os.path.getmtime(b)
+SHP={i['id']:i['sh'] for i in json.load(open('ings.json'))}
+# shape: neck height, height with the stopper, where the open bottle ends
+NK=dict(tall=(2.84,3.14,2.83),squat=(2.1,2.4,2.09),round=(2.17,2.75,2.14),square=(2.36,2.6,2.05),tapered=(2.57,2.87,2.56),wine=(3.05,3.1,3.04),sparkling=(2.98,3.28,2.9),decanter=(1.86,2.36,1.85),carafe=(1.72,1.77,1.77),syrup=(1.72,1.92,1.70),soda=(1.87,1.95,1.8),jar=(.98,1.08,.86),bitters=(1.26,1.76,1.76))
+def cut(im,pad=2):
+    a=im.getchannel('A').point(lambda v:255 if v>6 else 0); x0,y0,x1,y1=a.getbbox(); return max(0,x0-pad),max(0,y0-pad),min(im.width,x1+pad),min(im.height,y1+pad)
+for f in glob.glob('dr/*.json'):
+    i=os.path.basename(f)[:-5]
+    if i.endswith('-q'):
+        i=i[:-2]
+        if os.path.exists(f'dr/{i}.png'): continue
+        p=f'dr/{i}-q.png'
+    else: p=f'dr/{i}.png'
+    o=R+f'd/{i}.webp'
+    if newer(p,o) or i not in P['d']:
+        m=json.load(open(f)); im=Image.open(p).convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=84,method=4,alpha_quality=88); u=m['u']; k=118/u; c.resize((max(1,round(c.width*k)),max(1,round(c.height*k))),Image.LANCZOS).save(R+f't/{i}.webp',quality=80,method=4)
+        fx=m['bx']*m['w']-b[0]; fy=(1-m['by'])*m['h']-b[1]; P['d'][i]=[round(c.width/u,3),round(c.height/u,3),round(fx/c.width,3),round(fy/c.height,3),round(m['H'],2)]
+for f in glob.glob('bt/*.json'):
+    i=os.path.basename(f)[:-5]
+    if i.endswith('-q'): continue
+    p=f'bt/{i}.png'; o=R+f'b/{i}.webp'
+    if newer(p,o) or i not in P['b']:
+        m=json.load(open(f)); im=Image.open(p).convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=82,method=4,alpha_quality=88); fx=m['w']/2-b[0]; fy=m['h']-m['b']-b[1]; P['b'][i]=[round(c.width/m['u'],3),round(c.height/m['u'],3),round(fx/c.width,3),round(fy/c.height,3)]
+for f in glob.glob('lv/*.png'):
+    n=os.path.basename(f)[:-4]; o=R+f'l/{n}.webp'
+    if newer(f,o): Image.open(f).convert('RGBA').save(o,quality=86,method=4,alpha_quality=90)
+W='maison anatolia cosmos jazz sakura alchemist tiki boreal riviera'.split()
+for n in W:
+    for v,k in(('phone','p'),('desk','d')):
+        j=f'pl/{n}-{v}.json'; 
+        if os.path.exists(j): P['pl'][n+'-'+k]=json.load(open(j))
+        f=f'pl/{n}-{v}.png'; z=f'pl/{n}-{v}-depth.png'
+        if not(os.path.exists(f) and os.path.exists(z)): f=f'pl/{n}-{v}-q.png'; z=f'out/{n}-{v}-dq.png'
+        o=R+f's/{n}-b{k}.webp'
+        if os.path.exists(f) and newer(f,o):
+            im=Image.open(f).convert('RGB'); sz=(760,1640) if k=='p' else (1600,1000); im=im if im.size==sz else im.resize(sz,Image.LANCZOS); bloom(im).save(o,quality=82,method=5)
+            Image.open(z).convert('L').resize((190,410) if k=='p' else (400,250),Image.LANCZOS).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.6)).save(o.replace('.webp','-z.webp'),quality=80)
+for i,b in P['b'].items():
+    h,t,o=NK[SHP[i]]; b[4:]=[round((t-o)/(t+.08),3)]
+json.dump(P,open(mf,'w'))
+L=json.load(open('lv/meta.json')) if os.path.exists('lv/meta.json') else {}
+pg=json.load(open('page.json')); pg['M']=dict(d=P['d'],b=P['b'],pl=P['pl'],l=L); open(R+'data.js','w').write('window.P='+json.dumps(pg,ensure_ascii=False,separators=(',',':'))+';')
+print({k:len(P[k]) for k in P}, sum(os.path.getsize(f) for f in glob.glob(R+'**/*',recursive=True) if os.path.isfile(f))//1024,'KB')
