@@ -59,7 +59,8 @@ export function inUnit(ml: number, unit: Unit, lang: Lang): string {
     const o = ounces(ml);
     return o.tsp ? `${o.n} ${lang === "tr" ? "çay kaşığı" : "tsp"}` : `${o.n} oz`;
   }
-  return `${qty(ml, unit)} ${unit}`;
+  const n = String(qty(ml, unit));
+  return `${lang === "tr" ? n.replace(".", ",") : n} ${unit}`;
 }
 
 /** The size of a jigger's cup in the unit: 30 ml = "1 oz" = "3 cl" (a 1/2 oz jigger is the same tool). */

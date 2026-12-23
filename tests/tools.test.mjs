@@ -288,7 +288,7 @@ test("ui: amounts, hot drinks, steps and names", () => {
   assert.equal(formatAmount(1, "en", false, "bitters"), "1 dash");
   assert.equal(formatAmount(3, "tr", false, "syrup"), "3 dash");
   assert.equal(formatAmount(2.5, "en", false, "citrus"), "2.5 ml", "a little citrus is still measured");
-  assert.equal(formatAmount(22.5, "tr"), "22.5 ml");
+  assert.equal(formatAmount(22.5, "tr"), "22,5 ml");
   assert.equal(formatAmount(100, "en", true), "top 100 ml");
   assert.equal(formatAmount(100, "tr", true), "100 ml (üzerine)");
   assert.ok(isHot({ glass: "toddy" }) && isHot({ glass: "wine", hot: true }) && !isHot({ glass: "coupe" }));

@@ -26,7 +26,7 @@ export default function CellarPage() {
   return (
     <>
       <header className="page-head">
-        <h1 lang="en">{t("nav_cellar")}</h1>
+        <h1>{t("nav_cellar")}</h1>
         <Echo text={t("nav_cellar")} />
         <p>{t("cellarSub")}</p>
       </header>

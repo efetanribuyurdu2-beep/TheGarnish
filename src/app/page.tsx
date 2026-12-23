@@ -120,7 +120,7 @@ export default function Home() {
           <Link key={href} href={href}>
             <span className="ways-pic" aria-hidden><img src={pic} alt="" loading="lazy" /></span>
             <span>
-              <b lang={href === "/atelier" || href === "/cellar" || href === "/lineage" || href === "/concierge" ? "en" : undefined}>{t(title)}</b>
+              <b lang={href === "/concierge" ? "en" : undefined}>{t(title)}</b>
               <small>{t(sub)}</small>
             </span>
           </Link>
