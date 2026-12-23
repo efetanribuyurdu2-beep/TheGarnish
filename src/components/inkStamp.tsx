@@ -204,9 +204,9 @@ export function InkStamp({ world, top, bottom, when, motif, seed, size = 120, ui
             </>
           ) : (
             <>
-              <text x="60" y={outline === "rect" ? 34 : 28} fontSize={topSize} textAnchor="middle" letterSpacing={topGap}>{top}</text>
-              <text x="60" y={outline === "rect" ? 91 : 100} fontSize={botSize} textAnchor="middle" letterSpacing={botGap}>{bottom}</text>
-              <text x="60" y={outline === "rect" ? 80 : 84} fontSize="6.5" textAnchor="middle" letterSpacing="1">{when}</text>
+              <text x="60" y={outline === "rect" ? 34 : 37} fontSize={outline === "rect" ? topSize : Math.min(topSize, 84 / top.length)} textAnchor="middle" letterSpacing={topGap}>{top}</text>
+              <text x="60" y={outline === "rect" ? 91 : 90} fontSize={outline === "rect" ? botSize : Math.min(botSize, 84 / bottom.length)} textAnchor="middle" letterSpacing={botGap}>{bottom}</text>
+              <text x="60" y={outline === "rect" ? 80 : 81} fontSize="6.5" textAnchor="middle" letterSpacing="1">{when}</text>
             </>
           )}
         </g>
