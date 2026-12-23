@@ -117,7 +117,7 @@ html.on-bar { cursor: pointer; }
 /* ── the header: nothing but signs over the room; a shade once the page moves under it */
 :root[data-world] {
   .nav { position: sticky; background: none; backdrop-filter: none; border: 0; box-shadow: none; padding: calc(12px + env(safe-area-inset-top, 0px)) 40px 10px; }
-  .nav::before { content: ""; position: absolute; inset: 0 0 -24px; z-index: -1; pointer-events: none; background: linear-gradient(rgb(var(--shade)) 58%, transparent); opacity: 0; transition: opacity 0.25s; }
+  .nav::before { content: ""; position: absolute; inset: 0 0 -24px; height: auto; margin: 0; mask: none; border: 0; z-index: -1; pointer-events: none; background: linear-gradient(rgb(var(--shade)) 58%, transparent); opacity: 0; transition: opacity 0.25s; }
   &.scrolled .nav::before { opacity: 1; }
   .nav::after { content: none; }
   .nav svg { filter: none; }
@@ -396,4 +396,60 @@ button:hover > .door-pic .door-in, button:focus-visible > .door-pic .door-in { s
     .world-card .wc-tag { font-size: 0.88rem; }
     .world-card .door-words { padding: 60px 12px 12px; }
   }
+}
+
+/* ── guided making: on the bar itself; the page steps aside */
+html.making .site > :not(.room) { visibility: hidden; }
+.guide { background: linear-gradient(180deg, rgba(var(--shade), 0.7), transparent 15%, transparent 34%, rgba(var(--shade), 0.78) 50%, rgba(var(--shade), 0.96) 74%); }
+.guide::before { content: none; }
+:root[data-world] {
+  .guide-top { max-width: none; padding: calc(14px + var(--safe-top, 0px)) 20px 8px; }
+  .guide-name { font-size: 1.15rem; color: var(--ink); }
+  .guide-close { border: 0; }
+  .guide-progress { max-width: none; padding: 0 20px; }
+  .guide-progress li { height: 2px; border-radius: 0; }
+  .guide-stage { align-items: flex-start; text-align: start; padding: 0 20px 18px; gap: 10px; max-width: none; }
+  .guide-stage > :first-child { margin-top: auto; }
+  .guide-stage .eyebrow, .guide-label { font: 400 1rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .guide-stage .eyebrow::before { content: none; }
+  .guide-stage h2 { font-size: clamp(2.1rem, 8.4vw, 3.6rem); }
+  .guide-amount { font: 500 1.5rem/1.2 var(--font-body); color: var(--accent); }
+  .guide-text { font-size: 1.08rem; max-width: 28em; }
+  .guide-note { font-style: normal; font-family: var(--font-body); font-size: 1rem; }
+  .guide-tools { justify-content: flex-start; gap: 0; }
+  .guide-tools li { border: 0; padding: 0; border-radius: 0; font-size: 1rem; }
+  .guide-tools li + li::before { content: ", "; white-space: pre; }
+  .guide-servings { gap: 14px; }
+  .guide-step-btn { border: 1px solid var(--line); color: var(--ink); }
+  .guide-n b { font-size: 2.6rem; }
+  .guide-jiggers { justify-content: flex-start; }
+  .guide-jigger svg, .guide-jiggers > :only-child svg { width: auto; height: min(150px, 19vh); }
+  .guide-jug { width: auto; height: min(150px, 19vh); }
+  .guide-ice { height: 92px; width: auto; margin-left: -10px; }
+  .guide-timer { grid-template-columns: auto auto; justify-items: start; align-items: center; gap: 22px; }
+  .guide-timer svg { width: min(170px, 21vh); }
+  .guide-timer .t-face { justify-self: center; }
+  .guide-timer .t-face b { font-size: 3rem; }
+  .guide-timer .t-ring, .guide-timer .t-track { stroke-width: 4; }
+  .guide-end { justify-content: flex-start; }
+  .guide-foot { max-width: none; border: 0; background: none; padding: 10px 20px calc(16px + var(--safe-bottom, 0px)); }
+}
+@media (min-width: 860px) {
+  .guide { background: linear-gradient(90deg, rgba(var(--shade), 0.92), rgba(var(--shade), 0.74) 34%, transparent 56%); }
+  :root[data-world] {
+    .guide-top, .guide-progress, .guide-stage, .guide-foot { padding-left: 80px; }
+    .guide-progress, .guide-foot { width: min(46vw, 640px); padding-right: 0; margin: 0; }
+    .guide-stage { width: min(46vw, 640px); margin: 0; }
+    .guide-stage > :last-child { margin-bottom: auto; }
+    .guide-jigger svg, .guide-jiggers > :only-child svg, .guide-jug { height: 200px; }
+    .guide-timer svg { width: 220px; }
+  }
+}
+html.making .garland, html.making .season-layer { display: none; }
+:root[data-world] {
+  .guide-tools { display: block; }
+  .guide-tools li { display: inline; }
+  .guide-unit { align-self: flex-start; }
+  .guide-foot { grid-template-columns: auto 1fr auto; }
+  .guide-prev { white-space: nowrap; }
 }

@@ -11,13 +11,12 @@ import { MW } from "@/components/Mastery";
 import { lessonOf } from "@/lib/mastery";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { GlassArt } from "@/components/GlassArt";
-import { layersOf } from "@/core/layers";
+import { useMaking } from "@/components/useMaking";
+import { glassUrl } from "@/lib/stage/assets";
 import { JW, JournalSheet, PenIcon } from "@/components/Journal";
 import { GARNISHES } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import type { Cocktail, L } from "@/core/types";
-import type { analyse } from "@/core/balance";
 import { CHEERS, GLASS_PREP, INTO, MAX_SERVINGS, guideSteps, levelFor, measureWords, type JiggerFill, type Measure, type Step } from "@/lib/guide";
 import { usePrefs } from "@/lib/prefs";
 import { playGuideDone, playGuideTick, playWork } from "@/lib/sfx";
@@ -104,10 +103,8 @@ const W = {
   swipe: l("Kaydır ya da oklara bas", "Swipe or use the arrows"),
 };
 
-type A = ReturnType<typeof analyse>;
-
 /** The guide over the page. `c` is the drink as the visitor chose it (the 0% version if so). */
-export function GuidedMaking({ c, a, zero = false, servings = 1, onClose }: { c: Cocktail; a: A; zero?: boolean; servings?: number; onClose: () => void }) {
+export function GuidedMaking({ c, zero = false, servings = 1, onClose }: { c: Cocktail; zero?: boolean; servings?: number; onClose: () => void }) {
   const { pick, lang, world, favourites, toggleFav, sfx, mastery, unit } = usePrefs();
   const w = world ?? "maison";
   const [n, setN] = useState(Math.min(MAX_SERVINGS, Math.max(1, servings)));
@@ -120,6 +117,8 @@ export function GuidedMaking({ c, a, zero = false, servings = 1, onClose }: { c:
   }, []);
   const steps = useMemo(() => guideSteps(c, n, category), [c, n]);
   const step = steps[Math.min(i, steps.length - 1)];
+  const [running, setRunning] = useState(false);
+  useMaking(c, steps, i, w, running);
   const box = useRef<HTMLDivElement>(null);
   const say = (x: L, vars?: Record<string, string | number>) => {
     let s = pick(x);
@@ -200,7 +199,7 @@ export function GuidedMaking({ c, a, zero = false, servings = 1, onClose }: { c:
       </ol>
 
       <div className="guide-stage" key={`${i}-${n}`} onPointerDown={down} onPointerUp={up} aria-live="polite">
-        <StepView step={step} c={c} a={a} n={n} setN={setN} say={say} world={w} sfx={sfx} goTo={setI} />
+        <StepView step={step} c={c} n={n} setN={setN} say={say} world={w} sfx={sfx} goTo={setI} onRun={setRunning} />
         {last && (
           <div className="guide-end">
             {c.author !== "shared" &&
@@ -255,9 +254,8 @@ export function GuidedMaking({ c, a, zero = false, servings = 1, onClose }: { c:
 
 type Say = (x: L, vars?: Record<string, string | number>) => string;
 
-function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; c: Cocktail; a: A; n: number; setN: (n: number) => void; say: Say; world: NonNullable<ReturnType<typeof usePrefs>["world"]>; sfx: boolean; goTo: (i: number) => void }) {
+function StepView({ step, c, n, setN, say, world, sfx, goTo, onRun }: { step: Step; c: Cocktail; n: number; setN: (n: number) => void; say: Say; world: NonNullable<ReturnType<typeof usePrefs>["world"]>; sfx: boolean; goTo: (i: number) => void; onRun: (on: boolean) => void }) {
   const { pick, unit, lang } = usePrefs();
-  const glass = <GlassArt id={c.id} glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={150} />;
 
   switch (step.kind) {
     case "prep": {
@@ -275,7 +273,6 @@ function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; 
             <button className="guide-step-btn" onClick={() => setN(Math.min(MAX_SERVINGS, n + 1))} disabled={n >= MAX_SERVINGS} aria-label={say(W.more)}>+</button>
           </div>
           <UnitSwitch className="guide-unit" />
-          <div className="guide-art small">{glass}</div>
           <p className="guide-text">
             {pick(GLASS_LABEL[c.glass])}
             {GLASS_PREP[step.glassPrep] && <> · {say(GLASS_PREP[step.glassPrep]!)}</>}
@@ -295,7 +292,7 @@ function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; 
         <>
           <span className="eyebrow">{say(W.ice)}</span>
           <h2 id="guide-h">{pick(ICE_LABEL[step.ice])}</h2>
-          <IceArt kind={step.ice} />
+          <img className="guide-ice" src={glassUrl(`i-${step.ice}`)} alt="" />
           <p className="guide-text">
             {say(step.into === "shaker" ? W.iceShaker : step.into === "mixing" ? W.iceMixing : step.into === "blender" ? W.iceBlender : step.ice === "sphere" || step.ice === "collins" ? W.icePlace : W.iceGlass)}
           </p>
@@ -325,7 +322,7 @@ function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; 
         <>
           <span className="eyebrow">{step.seconds ? `${step.seconds} ${say(W.seconds)}` : say(W.inGlass)}</span>
           <h2 id="guide-h">{pick(step.what)}</h2>
-          {step.seconds > 0 ? <Timer seconds={step.seconds} method={step.method} world={world} sfx={sfx} say={say} /> : <div className="guide-art">{glass}</div>}
+          {step.seconds > 0 ? <Timer seconds={step.seconds} method={step.method} world={world} sfx={sfx} say={say} onRun={onRun} /> : null}
           <p className="guide-text">{pick(step.how)}</p>
         </>
       );
@@ -334,7 +331,6 @@ function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; 
         <>
           <span className="eyebrow">{step.into > 1 ? say(W.glasses, { n: step.into }) : say(W.glass1)}</span>
           <h2 id="guide-h">{say(step.blend ? W.pourOut : W.strain)}</h2>
-          <div className="guide-art">{glass}</div>
           <p className="guide-text">{say(step.blend ? W.strainBlend : step.double ? W.strainDouble : W.strainStir)}</p>
           {!step.blend && <p className="guide-text">{say(step.over === "none" ? W.overUp : W.overIce)}</p>}
           {step.into > 1 && <p className="guide-note">{say(W.share, { n: step.into })}</p>}
@@ -373,7 +369,6 @@ function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; 
         <>
           <span className="eyebrow">{say(W.garnish)}</span>
           <h2 id="guide-h">{capital(pick(g))}</h2>
-          <div className="guide-art">{glass}</div>
           {step.note && <p className="guide-text">{pick(step.note)}</p>}
         </>
       );
@@ -383,7 +378,6 @@ function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; 
         <>
           <span className="eyebrow">{say(W.serve)}</span>
           <h2 id="guide-h" className="guide-cheers" lang="en">{CHEERS[world]}</h2>
-          <div className="guide-art big">{glass}</div>
           <p className="guide-text">{say(W.ready, { name: pick(c.name) })} {say(step.hot ? W.hot : W.cold)}</p>
         </>
       );
@@ -402,11 +396,15 @@ function amount(m: Measure, say: Say, unit: Unit, lang: "tr" | "en") {
 
 // ───────────────────────────────────────────── the timer
 
-function Timer({ seconds, method, world, sfx, say }: { seconds: number; method: string; world: NonNullable<ReturnType<typeof usePrefs>["world"]>; sfx: boolean; say: Say }) {
+function Timer({ seconds, method, world, sfx, say, onRun }: { onRun: (on: boolean) => void; seconds: number; method: string; world: NonNullable<ReturnType<typeof usePrefs>["world"]>; sfx: boolean; say: Say }) {
   const [left, setLeft] = useState(seconds * 1000);
   const [running, setRunning] = useState(false);
   const stop = useRef<() => void>(() => {});
   const done = left <= 0;
+  useEffect(() => {
+    onRun(running);
+    return () => onRun(false);
+  }, [running, onRun]);
 
   useEffect(() => {
     if (!running) return;
@@ -473,7 +471,7 @@ function Timer({ seconds, method, world, sfx, say }: { seconds: number; method: 
 
 // ───────────────────────────────────────────── drawings
 
-/** What a pour is measured with: one jigger per fill, a dasher bottle, a sprig, a bottle tipped to top up. */
+/** What a pour is measured with: one jigger per fill, or a jug. The bottle itself pours on the bar behind. */
 function PourArt({ m, color, unit }: { m: Measure; color: string; unit: Unit }) {
   if (m.kind === "jigger")
     return (
@@ -484,45 +482,6 @@ function PourArt({ m, color, unit }: { m: Measure; color: string; unit: Unit }) 
       </div>
     );
   if (m.kind === "jug") return <Jug ml={m.ml} color={color} unit={unit} />;
-  if (m.kind === "dash")
-    return (
-      <svg className="guide-pic" viewBox="0 0 120 150" aria-hidden>
-        <g transform="rotate(160 60 60)">
-          <rect x="44" y="20" width="32" height="62" rx="8" fill={color} opacity="0.85" />
-          <rect x="44" y="20" width="32" height="62" rx="8" className="p-line" />
-          <rect x="50" y="34" width="20" height="30" className="p-label" />
-          <path d="M54 20 V8 H66 V20" className="p-line" />
-        </g>
-        {[0, 1, 2].map((k) => (
-          <circle key={k} cx={58 + (k % 2) * 6} cy={112 + k * 12} r={3.2 - k * 0.6} fill={color} />
-        ))}
-      </svg>
-    );
-  if (m.kind === "handful")
-    return (
-      <svg className="guide-pic" viewBox="0 0 120 120" aria-hidden>
-        <path d="M60 108 C60 80 58 50 60 18" className="p-line" />
-        {[30, 48, 66, 84].map((y, k) => (
-          <g key={y}>
-            <path d={`M60 ${y + 6} C${k % 2 ? 84 : 36} ${y - 2} ${k % 2 ? 96 : 24} ${y + 14} ${k % 2 ? 66 : 54} ${y + 18} Z`} fill={color} opacity="0.85" />
-            <path d={`M60 ${y + 6} C${k % 2 ? 84 : 36} ${y - 2} ${k % 2 ? 96 : 24} ${y + 14} ${k % 2 ? 66 : 54} ${y + 18} Z`} className="p-line thin" />
-          </g>
-        ))}
-      </svg>
-    );
-  if (m.kind === "top")
-    return (
-      <svg className="guide-pic" viewBox="0 0 140 130" aria-hidden>
-        <g transform="rotate(-118 70 50)">
-          <path d="M58 6 H82 V26 C96 34 96 40 96 52 V104 H44 V52 C44 40 44 34 58 26 Z" fill={color} opacity="0.55" />
-          <path d="M58 6 H82 V26 C96 34 96 40 96 52 V104 H44 V52 C44 40 44 34 58 26 Z" className="p-line" />
-        </g>
-        <path d="M28 70 C26 86 30 100 34 120" className="p-stream" stroke={color} />
-        {[0, 1, 2, 3].map((k) => (
-          <circle key={k} cx={40 + k * 9} cy={112 - (k % 2) * 10} r="2" className="p-bubble" />
-        ))}
-      </svg>
-    );
   return null;
 }
 
@@ -617,57 +576,6 @@ function Jug({ ml, color, unit }: { ml: number; color: string; unit: Unit }) {
       <text x="152" y={y + 4} className="j-ml">
         {qty(ml, unit)}
       </text>
-    </svg>
-  );
-}
-
-function IceArt({ kind }: { kind: string }) {
-  if (kind === "crushed")
-    return (
-      <svg className="guide-pic" viewBox="0 0 140 100" aria-hidden>
-        {[
-          [30, 60, 14, 10],
-          [52, 70, 16, 11],
-          [76, 62, 13, 12],
-          [98, 72, 15, 10],
-          [42, 44, 12, 9],
-          [66, 46, 14, 10],
-          [88, 48, 12, 9],
-          [56, 28, 13, 10],
-          [80, 30, 11, 9],
-        ].map(([x, y, w, h], k) => (
-          <path key={k} d={`M${x} ${y} l${w * 0.6} ${-h * 0.4} l${w * 0.4} ${h * 0.6} l${-w * 0.5} ${h * 0.5} Z`} className="ice-shard" />
-        ))}
-      </svg>
-    );
-  if (kind === "sphere")
-    return (
-      <svg className="guide-pic" viewBox="0 0 140 100" aria-hidden>
-        <circle cx="70" cy="52" r="38" className="ice-cube" />
-        <path d="M48 36 A26 26 0 0 1 70 24" className="ice-shine" />
-      </svg>
-    );
-  if (kind === "collins")
-    return (
-      <svg className="guide-pic" viewBox="0 0 140 100" aria-hidden>
-        <rect x="56" y="6" width="28" height="88" rx="5" className="ice-cube" />
-        <path d="M62 14 V60" className="ice-shine" />
-      </svg>
-    );
-  return (
-    <svg className="guide-pic" viewBox="0 0 140 100" aria-hidden>
-      {[
-        [26, 46, -8],
-        [62, 50, 6],
-        [96, 44, -4],
-        [44, 14, 10],
-        [80, 16, -6],
-      ].map(([x, y, rot], k) => (
-        <g key={k} transform={`rotate(${rot} ${x + 15} ${y + 15})`}>
-          <rect x={x} y={y} width="30" height="30" rx="5" className="ice-cube" />
-          <path d={`M${x + 6} ${y + 7} H${x + 16}`} className="ice-shine" />
-        </g>
-      ))}
     </svg>
   );
 }

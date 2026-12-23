@@ -25,6 +25,9 @@ import { addToList } from "@/lib/bar";
 import { inUnit } from "@/lib/units";
 import { BOTTLE, bottleUrl } from "@/lib/stage/assets";
 import { drinkScene } from "@/lib/stage/scenes";
+import { DRINK } from "@/lib/stage/assets";
+import { mixOf } from "@/lib/stage/bench";
+import { useBench } from "@/lib/stage/useBench";
 import { useScene } from "@/lib/stage/useScene";
 
 /** `shared`: a recipe that arrived by link (see /r/[code]); `initialZero`: the version it was shared in. */
@@ -56,6 +59,8 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
     () => shown && drinkScene(shown.c, shown.parts.map((p) => p.id), w, front, (b) => setFront((f) => (f === b ? null : b))),
     `${id}|${w}|${front}|${shown?.swapped}`,
   );
+  const own = !!shown && !DRINK[shown.c.id];
+  useBench(own && !making ? mixOf({ ...shown.c, ml: analyse(shown.c.parts, shown.c.method).finalVolume }) : null);
   if (!original) {
     return (
       <div className="page-head">
@@ -107,7 +112,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           </p>
         )}
       </header>
-      {making && <GuidedMaking c={c} a={a} zero={wantZero && !native} servings={servings} onClose={closeMaking} />}
+      {making && <GuidedMaking c={c} zero={wantZero && !native} servings={servings} onClose={closeMaking} />}
       {writing && <JournalSheet open={{ drink: original, zero: wantZero && !native }} onClose={closeWriting} />}
       {sharing && <SharePanel cocktail={original} zero={wantZero && !native} onClose={closeShare} />}
       <div className="detail-body">

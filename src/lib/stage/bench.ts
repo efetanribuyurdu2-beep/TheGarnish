@@ -2,7 +2,8 @@ import { ingredientById } from "@/core/data/ingredients";
 import { BOTTLE, glassUrl } from "@/lib/stage/assets";
 import type { Sprite, Stage } from "@/lib/stage/engine";
 import { glassData, LiveGlass } from "@/lib/stage/liveGlass";
-import type { Glass, Ice } from "@/core/types";
+import { analyse } from "@/core/balance";
+import type { Glass, Ice, Method, Part } from "@/core/types";
 
 export interface Mix {
   glass: Glass;
@@ -14,6 +15,23 @@ export interface Mix {
   foam: boolean;
   vol: number;
   bands?: [string, number][] | null;
+}
+const FIZZ = new Set(["soda", "tonic", "ginger-beer", "ginger-ale", "cola", "lemonade", "pink-tonic", "kombucha", "kvass", "champagne", "prosecco", "sparkling-rose", "zero-sparkling"]);
+const FOAM = new Set(["egg-white", "aquafaba"]);
+/** how these parts look in this glass */
+export function mixOf({ glass, ice, garnish, parts, method, ml }: { glass: Glass; ice: Ice; garnish: string; parts: Part[]; method: Method; ml: number }): Mix {
+  const a = analyse(parts, method);
+  return {
+    glass,
+    ice,
+    garnish,
+    color: parts.length ? a.color : "#f4f0e6",
+    opaque: a.opaque,
+    fizz: parts.some((p) => FIZZ.has(p.id)),
+    foam: parts.some((p) => FOAM.has(p.id)),
+    vol: ml,
+    bands: method === "layer" ? parts.filter((p) => p.ml > 3).map((p) => [ingredientById(p.id)?.color ?? "#ffffff", p.ml]) : null,
+  };
 }
 /** a garnish that floats lies on the drink; the others hang on the rim */
 const FLOATS = new Set(["cherry", "coffee-beans", "rose-petal", "cherry-blossom", "star-anise", "sumac", "nutmeg", "pistachio", "pomegranate", "lingonberry"]);

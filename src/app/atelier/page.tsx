@@ -21,6 +21,7 @@ import { useToday } from "@/lib/useToday";
 import { drawCocktail } from "@/lib/randomizer";
 import { glassUrl } from "@/lib/stage/assets";
 import { labScene } from "@/lib/stage/scenes";
+import { mixOf } from "@/lib/stage/bench";
 import { useBench } from "@/lib/stage/useBench";
 import { useScene } from "@/lib/stage/useScene";
 
@@ -35,8 +36,6 @@ const METHOD_LABEL: Record<Method, { tr: string; en: string }> = {
   layer: { tr: "Katmanlı", en: "Layered" },
 };
 const CATS = Object.keys(CATEGORY_LABEL) as IngredientCategory[];
-const FIZZ = new Set(["soda", "tonic", "ginger-beer", "ginger-ale", "cola", "lemonade", "pink-tonic", "kombucha", "kvass", "champagne", "prosecco", "sparkling-rose", "zero-sparkling"]);
-const FOAM = new Set(["egg-white", "aquafaba"]);
 const GARNISH_KEYS = Object.keys(GARNISHES).filter((g) => g !== "none");
 
 export default function AtelierPage() {
@@ -70,16 +69,7 @@ export default function AtelierPage() {
   // the glass on the bar follows the recipe; the bottle in hand stands beside it and pours (src/lib/stage/bench.ts)
   const [front, setFront] = useState<string | null>(null);
   const vol = parts.reduce((n, p) => n + (ingredientById(p.id)?.category === "bitters" ? 0.5 : p.ml), 0);
-  const bench = useBench({
-    glass,
-    ice,
-    garnish,
-    color: parts.length ? a.color : "#f4f0e6",
-    opaque: a.opaque,
-    fizz: parts.some((p) => FIZZ.has(p.id)),
-    foam: parts.some((p) => FOAM.has(p.id)),
-    vol,
-  });
+  const bench = useBench(mixOf({ glass, ice, garnish, parts, method, ml: vol }));
   useScene(() => labScene(parts.map((p) => p.id), w.id, front), `${w.id}|${front}|${parts.map((p) => p.id).join()}`);
   const line = useRef(Promise.resolve());
   const pourInto = (id: string, ml: number) => {
