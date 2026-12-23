@@ -27,7 +27,7 @@ export function CocktailCard({ c: original, note, action }: { c: Cocktail; note?
       </button>
       <Link href={`/cocktails/${c.id}`} className="card-link">
         <div className="card-glass">
-          <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={84} animate={false} />
+          <GlassArt id={c.id} glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={84} animate={false} />
         </div>
         {c.world !== "all" &&
           (c.author ? (

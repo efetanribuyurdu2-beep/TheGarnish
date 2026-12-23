@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { formatAmount } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
-import { GlassArt } from "@/components/GlassArt";
-import { layersOf } from "@/core/layers";
 import { GARNISHES, ROOTS } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import { worldById } from "@/core/data/worlds";
@@ -15,7 +13,6 @@ import { usePrefs } from "@/lib/prefs";
 import { count } from "@/lib/count";
 import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor } from "@/lib/ui";
 import { isZeroCocktail, pour } from "@/core/zero";
-import { Echo } from "@/components/Echo";
 import { SharePanel } from "@/components/SharePanel";
 import { GuidedMaking } from "@/components/GuidedMaking";
 import { DrinkJournalLine, JW, JournalSheet, PenIcon } from "@/components/Journal";
@@ -26,6 +23,9 @@ import { seasonById } from "@/lib/seasons";
 import { Servings, UnitSwitch } from "@/components/UnitSwitch";
 import { addToList } from "@/lib/bar";
 import { inUnit } from "@/lib/units";
+import { BOTTLE, bottleUrl } from "@/lib/stage/assets";
+import { drinkScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 
 /** `shared`: a recipe that arrived by link (see /r/[code]); `initialZero`: the version it was shared in. */
 export function CocktailDetail({ id, shared, initialZero }: { id: string; shared?: Cocktail; initialZero?: boolean }) {
@@ -48,6 +48,14 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
     setMaking(true);
   }, [id]);
   const original = shared ?? findCocktail(id, creations);
+  // on the bar: the glass, its bottles behind it, the one asked for in front (src/lib/stage)
+  const [front, setFront] = useState<string | null>(null);
+  const w = world ?? "maison";
+  const shown = original ? pour(original, choice ?? zero) : null;
+  useScene(
+    () => shown && drinkScene(shown.c, shown.parts.map((p) => p.id), w, front, (b) => setFront((f) => (f === b ? null : b))),
+    `${id}|${w}|${front}|${shown?.swapped}`,
+  );
   if (!original) {
     return (
       <div className="page-head">
@@ -75,13 +83,12 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
 
   // name, ingredients and "Yap" come first; on a phone the glass sits beside the name
   return (
-    <article className="detail drink">
+    <article className="drinkpage">
       <header className="detail-head">
         <span className="eyebrow">
           {c.author === "shared" ? t("signature") : c.author ? t("creations") : c.season ? pick(seasonById(c.season)!.name) : c.world === "all" ? t("classics") : pick(worldById(c.world).collection)}
         </span>
         <h1 lang={nameLang(c.name)}>{pick(c.name)}</h1>
-        <Echo text={pick(c.name)} />
         {native ? (
           <p><span className="badge zero">0% · {t("zeroNative")}</span></p>
         ) : (
@@ -100,12 +107,6 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           </p>
         )}
       </header>
-      <aside className="detail-art">
-        <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={200} />
-        <div className="detail-radar">
-          <FlavorRadar profile={a.profile} size={230} />
-        </div>
-      </aside>
       {making && <GuidedMaking c={c} a={a} zero={wantZero && !native} servings={servings} onClose={closeMaking} />}
       {writing && <JournalSheet open={{ drink: original, zero: wantZero && !native }} onClose={closeWriting} />}
       {sharing && <SharePanel cocktail={original} zero={wantZero && !native} onClose={closeShare} />}
@@ -119,18 +120,25 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           </div>
         </div>
         {swapped && <p className="zero-note">{t("zeroNote")}</p>}
-        <ul className="recipe">
+        <ul className="bar-recipe">
           {parts.map((p) => {
             const ing = ingredientById(p.id);
             if (!ing) return null;
             const from = "from" in p && p.from ? p.from.map((f) => pick(ingredientById(f)!.name)).join(", ") : null;
+            const m = BOTTLE[ing.id];
             return (
               <li key={p.id + (p.top ? "-top" : "")}>
-                <span>
-                  <Link href={`/cellar/${ing.id}`} lang={nameLang(ing.name)}>{pick(ing.name)}</Link>
-                  {from && <small className="instead">{t("insteadOf", { name: from })}</small>}
+                {/* the bottle on the bar comes forward */}
+                <button className={`bt ${m && m[1] / m[0] > 1.7 ? "" : "lo"}`} aria-pressed={front === ing.id} aria-label={pick(ing.name)} onClick={() => setFront(front === ing.id ? null : ing.id)}>
+                  {m && <img src={bottleUrl(ing.id)} alt="" loading="lazy" />}
+                </button>
+                <span className="nm">
+                  <Link href={`/cellar/${ing.id}`} lang={nameLang(ing.name)}>
+                    {pick(ing.name)}
+                    {from && <small className="instead">{t("insteadOf", { name: from })}</small>}
+                  </Link>
                 </span>
-                <span>{formatAmount(p.ml, lang, p.top, ing.category, unit, servings)}</span>
+                <span className="ml">{formatAmount(p.ml, lang, p.top, ing.category, unit, servings)}</span>
               </li>
             );
           })}

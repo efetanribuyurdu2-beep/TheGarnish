@@ -1,0 +1,399 @@
+/* ═══════════════════════════════ ODA: the room, and everything that stands in it (Dec 2026)
+   Every page is read in front of its world's room (src/components/Room.tsx): a rendered bar, the drinks and bottles
+   standing on it. The picture carries the world's material; what is written over it keeps to three things: the world's
+   display face, one accent, and a hairline. No frames, no corner ornaments, no boxes where a line is enough.
+   `:root[data-world]` lifts these rules above the world files, which load after this one. */
+
+/* ── the room */
+.room { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 0; overflow: hidden; background: rgb(var(--shade)); pointer-events: none; user-select: none; }
+.room-box, .room-bar, .room-veil, .room-tint, .room-gl, .room-pic, .room-pic img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room-box { will-change: transform; }
+.room-pic img { object-fit: cover; object-position: 50% 62%; }
+.room[data-room="page"] .room-pic { opacity: 0.42; }
+.room-gl { opacity: 0; transition: opacity 0.5s; }
+.room[data-on="1"][data-gl="1"] .room-gl { opacity: 1; }
+.room[data-on="1"][data-gl="1"] .room-pic { opacity: 0; transition: opacity 0s 0.5s; }
+.room-bar { overflow: hidden; }
+.room-tint { mix-blend-mode: color; opacity: 0.55; }
+.room-tint.midnight { background: #1c3a86; }
+.room-tint.bordeaux { background: #7c1228; }
+.room-veil { background: rgba(var(--shade), 0.42); }
+.room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.62), transparent 24%, transparent 52%, rgba(var(--shade), 0.6) 72%, rgba(var(--shade), 0.92)); }
+.room[data-room="drink"] .room-veil, .room[data-room="lab"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 16%); }
+[data-world="sakura"] .room[data-room="page"] .room-veil { background: rgba(var(--shade), 0.72); }
+@media (min-width: 860px) {
+  .room[data-room="home"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.8), rgba(var(--shade), 0.5) 32%, transparent 58%), linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 18%); }
+  .room[data-room="drink"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.92), rgba(var(--shade), 0.78) 38%, rgba(var(--shade), 0.22) 54%, transparent 62%), linear-gradient(180deg, rgba(var(--shade), 0.5), transparent 16%); }
+  .room[data-room="lab"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.88), rgba(var(--shade), 0.66) 32%, transparent 48%), linear-gradient(180deg, rgba(var(--shade), 0.5), transparent 20%); }
+}
+
+/* ── what stands on the bar: the dark line where it touches, the dimness around it, its shadow away from the light,
+   its colour on the wood, its reflection */
+:root { --gloss: 0.16; --dir: -1; --cast: 0.55; }
+[data-world="maison"], [data-world="cosmos"] { --gloss: 0.42; }
+[data-world="jazz"] { --gloss: 0.24; }
+[data-world="anatolia"] { --gloss: 0.1; }
+[data-world="sakura"] { --cast: 0.4; }
+[data-world="riviera"] { --dir: 1; --cast: 0.5; }
+.sp { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
+.sp > img, .sp > canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; filter: brightness(var(--b, 1)); }
+.sp > i { scale: var(--f, 1); position: absolute; border-radius: 50%; opacity: var(--on, 1); }
+.sp .sh { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.82) 74%, rgba(0, 0, 0, 0.3) 88%, transparent); }
+.sp .am { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.3) 45%, transparent); transform: translateX(calc(var(--dir) * 9%)); }
+.sp .cs { opacity: calc(var(--cast) * var(--on, 1)); filter: brightness(0) blur(7px); transform: scaleY(-0.5) skewX(calc(var(--dir) * -34deg)); -webkit-mask-image: linear-gradient(180deg, transparent 8%, #000 90%); mask-image: linear-gradient(180deg, transparent 8%, #000 90%); }
+.sp .ca { background: radial-gradient(closest-side, var(--g), transparent); mix-blend-mode: screen; opacity: calc(0.42 * var(--on, 1)); transform: translateX(calc(var(--dir) * 16%)); }
+.sp .rf { transform: scaleY(-1); opacity: calc(var(--gloss) * var(--on, 1)); -webkit-mask-image: linear-gradient(180deg, transparent 45%, #000); mask-image: linear-gradient(180deg, transparent 45%, #000); }
+[data-world="sakura"] .sp .am { opacity: calc(0.6 * var(--on, 1)); }
+html.on-bar { cursor: pointer; }
+
+/* ── a drink or a bottle in a page */
+.glass-pic, .bottle-pic { display: inline-flex; align-items: flex-end; justify-content: center; position: relative; flex: none; }
+.glass-pic::before, .bottle-pic::before { content: ""; position: absolute; left: 16%; right: 16%; bottom: -3%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), transparent); }
+[data-world="sakura"] .glass-pic::before, [data-world="sakura"] .bottle-pic::before { opacity: 0.4; }
+.glass-pic img, .bottle-pic img { position: relative; max-width: none; flex: none; }
+
+:root[data-world] {
+  /* ── type and ground */
+  body { background: rgb(var(--shade)); line-height: 1.55; }
+  h1, h2, h3, .display { text-wrap: balance; line-height: 1.08; }
+  .main { max-width: 1240px; padding: 34px 40px 90px; }
+  .page-head { text-align: left; max-width: none; margin: 6vh 0 38px; }
+  .page-head h1 { font-size: clamp(3rem, 6.4vw, 5.6rem); margin: 0 0 0.16em; }
+  .page-head p { margin-inline: 0; font-size: 1.16rem; color: var(--muted); }
+  .page-head .row-gap, .page-head .chips { justify-content: flex-start; }
+  .eyebrow { letter-spacing: 0; text-transform: none; font-size: 1rem; color: var(--muted); margin-bottom: 4px; }
+  .eyebrow::before { content: none; }
+  .ornament { display: none; }
+  .section { margin: 84px 0; }
+  .section > h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
+
+  /* ── controls */
+  .btn { min-height: 52px; padding: 0 28px; justify-content: center; background: var(--accent); color: var(--on); border: 0; border-radius: var(--radius); box-shadow: none; font: 600 1rem/1.2 var(--font-body); letter-spacing: 0; text-transform: none; clip-path: none; outline-offset: 3px; transition: transform 0.12s, opacity 0.2s, background 0.2s; }
+  .btn::before, .btn::after { content: none; }
+  .btn:hover { transform: none; box-shadow: none; background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.ghost { background: none; color: var(--ink); padding: 0 4px; min-height: 48px; font-weight: 500; border-radius: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+  .btn.ghost:hover { background: none; text-decoration-color: var(--accent); }
+  .btn.ghost[aria-pressed="true"], .btn.ghost.on { color: var(--accent); }
+  .btn.small { min-height: 44px; padding: 0 18px; font-size: 0.94rem; }
+  .btn.ghost.small { padding: 0 2px; }
+  .chip { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 2px; margin-right: 14px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; box-shadow: none; clip-path: none; color: var(--muted); font: 400 1rem/1.2 var(--font-body); letter-spacing: 0; text-transform: none; }
+  .chip::before, .chip::after { content: none; }
+  .chip:hover { color: var(--ink); }
+  .chip.on { background: none; color: var(--ink); font-weight: 600; border-color: var(--accent); box-shadow: none; }
+  .chips { gap: 4px 6px; justify-content: flex-start; }
+  .input, select.input { min-height: 52px; background: rgba(var(--shade), 0.55); border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); border-radius: var(--radius); padding: 0 16px; color: var(--ink); font-size: 1.05rem; box-shadow: none; }
+  .input::placeholder { color: var(--muted); opacity: 1; }
+  .input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  textarea.input { padding: 12px 16px; }
+  .badge { border: 0; padding: 0; letter-spacing: 0; text-transform: none; font-size: 0.9rem; color: var(--muted); background: none; border-radius: 0; }
+  .badge.zero { color: var(--accent); font-weight: 600; }
+  .link { letter-spacing: 0; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+
+  /* ── what used to be a box: a dim pane and a hairline */
+  .card, .scale-panel, .detail-art, .family { background: rgba(var(--shade), 0.5); border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; backdrop-filter: none; padding: 22px; clip-path: none; outline: 0; }
+  .card::before, .card::after, .scale-panel::before, .scale-panel::after, .detail-art::before, .detail-art::after, .family::before, .family::after { content: none; }
+  .card:hover { transform: none; border-color: var(--line); box-shadow: none; }
+
+  /* ── drinks standing on the world's shelf */
+  .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 34px 0; }
+  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 34px; }
+  .cocktail-card { background: none; border: 0; padding: 0; text-align: center; }
+  .cocktail-card .card-glass { height: 236px; align-items: flex-end; position: relative; z-index: 1; }
+  .cocktail-card .card-glass .glass-pic img { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .cocktail-card:hover .glass-pic img { transform: translateY(-7px); }
+  .cocktail-card h3 { font-size: 1.3rem; margin: 0 0 3px; padding: 0 12px; }
+  .cocktail-card .card-glass::after { content: ""; position: absolute; left: 0; right: 0; bottom: -18px; height: 26px; background: var(--shelf) 50% 0 / auto 100%; z-index: -1; box-shadow: 0 16px 22px -4px rgba(0, 0, 0, 0.42); }
+  .cocktail-card .card-link { display: flex; flex-direction: column; }
+  .cocktail-card .card-glass { margin-bottom: 36px; }
+  .cocktail-card .card-ings { font-size: 0.95rem; line-height: 1.35; padding: 0 14px; margin: 0 0 2px; order: 3; }
+  .cocktail-card .card-meta { order: 4; color: var(--muted); font-size: 0.95rem; letter-spacing: 0; }
+  .cocktail-card .badge { order: 2; }
+  .cocktail-card .fav { top: 0; right: 10px; width: 44px; height: 44px; color: var(--ink); opacity: 0.7; font-size: 1.25rem; }
+  .cocktail-card .fav.on { color: var(--accent); opacity: 1; }
+}
+
+/* ── the header: nothing but signs over the room; a shade once the page moves under it */
+:root[data-world] {
+  .nav { position: sticky; background: none; backdrop-filter: none; border: 0; box-shadow: none; padding: calc(12px + env(safe-area-inset-top, 0px)) 40px 10px; }
+  .nav::before { content: ""; position: absolute; inset: 0 0 -24px; z-index: -1; pointer-events: none; background: linear-gradient(rgb(var(--shade)) 58%, transparent); opacity: 0; transition: opacity 0.25s; }
+  &.scrolled .nav::before { opacity: 1; }
+  .nav::after { content: none; }
+  .nav svg { filter: none; }
+  .brand { color: var(--ink); }
+  .brand-text b { letter-spacing: 0.22em; font-size: 1.12rem; }
+  .brand-text small { letter-spacing: 0; text-transform: none; font-size: 0.9rem; color: var(--muted); }
+  .zero-toggle, .world-btn, .lang-toggle { background: none; border: 0; box-shadow: none; color: var(--ink); border-radius: 0; min-height: 44px; letter-spacing: 0; text-transform: none; font-size: 0.98rem; }
+  .zero-toggle::before, .zero-toggle::after, .world-btn::before, .world-btn::after { content: none; }
+  .zero-toggle b { color: inherit; background: none; font-weight: 600; }
+  .zero-toggle.on { color: var(--accent); background: none; }
+  .lang-toggle button { letter-spacing: 0; font-size: 0.98rem; color: var(--muted); min-width: 36px; }
+  .lang-toggle button.on { background: none; color: var(--ink); font-weight: 600; }
+  .footer { border: 0; justify-content: flex-start; max-width: 1240px; margin: auto; padding: 40px; font-size: 0.94rem; }
+}
+
+/* ── home: the first screen is the bar itself */
+.bar-hero { position: relative; height: calc(100svh - 78px); min-height: 520px; margin-top: -34px; }
+.bar-sign h1 { font-size: clamp(2.4rem, 11.4vw, 3.8rem); margin: 0; }
+.bar-sign p { margin: 8px 0 0; font-size: 1.04rem; line-height: 1.45; color: var(--muted); max-width: 25em; }
+.bar-now { position: absolute; left: 0; bottom: 26px; }
+.bar-now h2 { font-size: 1.9rem; margin: 0; }
+.bar-now p { margin: 4px 0 16px; color: var(--muted); }
+.bar-acts { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; }
+.bar-turn { position: absolute; right: 0; bottom: 26px; display: flex; gap: 4px; }
+.bar-turn button { width: 52px; height: 52px; font-size: 2rem; line-height: 1; background: none; border: 0; color: var(--ink); cursor: pointer; }
+@media (min-width: 860px) {
+  .bar-sign { position: absolute; left: 0; top: 12%; width: 46%; }
+  .bar-sign h1 { font-size: clamp(3.4rem, 6.6vw, 6.6rem); }
+  .bar-sign p { font-size: 1.16rem; margin-top: 14px; }
+  .bar-now h2 { font-size: 2.4rem; }
+  [data-world="cosmos"] .bar-sign h1 { font-size: clamp(2.4rem, 4.4vw, 4.3rem); }
+  [data-world="tiki"] .bar-sign h1, [data-world="riviera"] .bar-sign h1 { font-size: clamp(2.9rem, 5.4vw, 5.5rem); }
+  [data-world="alchemist"] .bar-sign h1 { font-size: clamp(4rem, 8.4vw, 8.4rem); }
+}
+@media (max-width: 859px) {
+  .bar-hero { height: calc(100svh - 68px - var(--tabbar-h, 60px) - var(--safe-bottom, 0px)); margin-top: -20px; }
+  .bar-turn { display: none; }
+  .bar-now { bottom: 14px; right: 0; }
+  [data-world="cosmos"] .bar-sign h1 { font-size: clamp(1.7rem, 8vw, 2.7rem); }
+  [data-world="tiki"] .bar-sign h1, [data-world="riviera"] .bar-sign h1 { font-size: clamp(2rem, 9.4vw, 3.3rem); }
+  [data-world="alchemist"] .bar-sign h1 { font-size: clamp(2.9rem, 14vw, 4.7rem); line-height: 0.95; }
+}
+/* below the bar */
+.below { position: relative; padding-top: 40px; }
+
+/* ── a drink: it stands on the bar, the page beside it (desktop) or rising over the bar's edge (phone) */
+:root[data-world] {
+  .drinkpage { display: block; }
+  .drinkpage .detail-head h1 { font-size: clamp(3rem, 5vw, 5rem); margin: 0; }
+  &[data-world="cosmos"] .drinkpage .detail-head h1 { font-size: clamp(2.1rem, 3.4vw, 3.2rem); }
+  &[data-world="alchemist"] .drinkpage .detail-head h1 { font-size: clamp(3.4rem, 6.4vw, 6.2rem); }
+  .drinkpage h2 { font-size: 1.75rem; margin: 40px 0 10px; }
+  .drinkpage .recipe-head h2 { margin: 0; }
+  .recipe-meta { color: var(--muted); }
+  .bar-recipe { list-style: none; margin: 14px 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+  .bar-recipe li { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; min-height: 66px; border-top: 1px solid var(--line); position: relative; }
+  .bar-recipe .bt { height: 65px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: none; border: 0; padding: 0; cursor: pointer; width: 48px; }
+  .bar-recipe .bt img { width: auto; max-width: 48px; height: 118px; object-fit: contain; object-position: 50% 100%; margin-bottom: -26px; transition: transform 0.35s; }
+  .bar-recipe .bt.lo img { height: 54px; margin-bottom: 5px; }
+  .bar-recipe .bt[aria-pressed="true"]:not(.lo) img { transform: translateY(-22px); }
+  .bar-recipe .nm { font-size: 1.12rem; font-weight: 500; line-height: 1.25; }
+  .bar-recipe .nm a { display: block; padding: 6px 0; }
+  .bar-recipe .nm small { display: block; font-size: 0.92rem; font-weight: 400; color: var(--muted); }
+  .bar-recipe .ml { white-space: nowrap; font-size: 1.3rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .drinkpage .story { border: 0; padding: 0; font-style: normal; font-family: var(--font-body); font-size: 1.16rem; line-height: 1.55; margin: 26px 0 0; max-width: 34em; }
+  .drinkpage .detail-actions { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 24px 0 0; }
+  .drinkpage .steps { list-style: none; counter-reset: s; padding: 0; }
+  .drinkpage .steps li { counter-increment: s; position: relative; padding: 6px 0 6px 34px; margin: 0; font-size: 1.08rem; max-width: 36em; }
+  .drinkpage .steps li::before { content: counter(s); position: absolute; left: 4px; color: var(--accent); font-weight: 600; background: none; width: auto; height: auto; }
+  .drinkpage .facts { border: 0; grid-template-columns: 1fr 1fr; gap: 0 28px; margin: 26px 0 0; }
+  .drinkpage .facts div { border: 0; border-top: 1px solid var(--line); padding: 10px 0; }
+  .facts dt { letter-spacing: 0; text-transform: none; font-size: 0.94rem; color: var(--muted); }
+}
+@media (min-width: 860px) {
+  .drinkpage { width: 46%; max-width: 620px; padding-top: 7vh; min-height: calc(100svh - 120px); }
+}
+@media (max-width: 859px) {
+  .drinkpage { padding-top: 47svh; }
+  .drinkpage::before { content: ""; position: absolute; z-index: -1; inset: calc(47svh - 40px) 0 0; background: linear-gradient(180deg, transparent, rgba(var(--shade), 0.74) 80px, rgba(var(--shade), 0.95) 240px, rgb(var(--shade)) 380px); }
+}
+
+@media (max-width: 859px) {
+  :root[data-world] {
+    .main { padding: 20px 20px 60px; }
+    .nav { padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px; }
+    .page-head { margin: 10px 0 26px; }
+    .page-head h1 { font-size: clamp(2.5rem, 11vw, 3.6rem); }
+    .page-head p { font-size: 1.05rem; }
+    .section { margin: 56px 0; }
+    .grid:not(.wide) { grid-template-columns: 1fr 1fr; margin-inline: -20px; gap: 26px 0; }
+    .cocktail-card .card-glass { height: 188px; margin-bottom: 32px; }
+    .cocktail-card h3 { font-size: 1.12rem; }
+    .cocktail-card .card-ings { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.9rem; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding-inline: 20px; }
+    .chip { flex: none; }
+    .footer { padding: 30px 20px 30px; }
+  }
+}
+
+/* ── the season's garland keeps clear of the words */
+html[data-season] .bar-sign { padding-top: 34px; }
+.bar-sign, .bar-now { text-align: left; }
+:root[data-world="sakura"] { --tb-bg: linear-gradient(180deg, #fbece4, #f3dacd); --tb-ink: #5b4048; --tb-edge: rgba(34, 20, 26, 0.16); --tab-on: #b3192b; }
+
+/* ── the bar's shelves (/cocktails) */
+:root[data-world] {
+  .vitrine { counter-reset: none; }
+  .vt-section { margin: 0 0 64px; }
+  .vt-section > h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); margin: 0 0 20px; }
+  .vt-section > h2 small, .vt-guest-bar small { font-size: 1rem; color: var(--muted); margin-left: 12px; font-family: var(--font-body); }
+  .rack { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); row-gap: 26px; }
+  .rack[hidden] { display: none; }
+  .rack.big { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .tile { min-width: 0; text-align: center; }
+  .tile a { display: flex; flex-direction: column; color: var(--ink); height: 100%; }
+  .tile-glass { height: 150px; display: flex; align-items: flex-end; justify-content: center; position: relative; margin-bottom: 30px; }
+  .rack.big .tile-glass { height: 194px; }
+  .tile-glass::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: -17px; height: 24px; background: var(--shelf) 50% 0 / auto 100%; box-shadow: 0 16px 20px -4px rgba(0, 0, 0, 0.42); }
+  .tile img { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .tile a:hover img, .tile a:focus-visible img { transform: translateY(-7px); }
+  .tile-name { font-family: var(--font-display); font-size: 1.14rem; line-height: 1.2; padding: 0 8px; }
+  .rack.big .tile-name { font-size: 1.36rem; }
+  .tile-zero { font: 600 0.8rem var(--font-body); color: var(--accent); margin-left: 6px; white-space: nowrap; }
+  .tile-ja { font-size: 0.88rem; color: var(--muted); }
+  .tile-ings { font-size: 0.92rem; line-height: 1.35; color: var(--muted); padding: 3px 12px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile-mark { font-size: 0.9rem; color: var(--accent); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .vt-sub { color: var(--muted); margin: -10px 0 18px; max-width: 34em; }
+  .vt-guest { border-top: 1px solid var(--line); }
+  .vt-guest:last-of-type { border-bottom: 1px solid var(--line); }
+  .vt-guest h3 { margin: 0; }
+  .vt-guest-head { width: 100%; min-height: 76px; display: grid; grid-template-columns: 1fr auto 14px; grid-template-areas: "bar n chev" "from n chev"; align-content: center; align-items: center; column-gap: 18px; text-align: left; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 10px 0; font: inherit; }
+  .vt-guest-bar { grid-area: bar; font-family: var(--font-display); font-size: 1.36rem; line-height: 1.2; }
+  .vt-guest-from { grid-area: from; color: var(--muted); font: 400 0.96rem var(--font-body); }
+  .vt-guest-n { grid-area: n; color: var(--muted); font: 400 0.96rem var(--font-body); }
+  .vt-guest-chev { grid-area: chev; width: 9px; height: 9px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform 0.2s; }
+  .vt-guest.open .vt-guest-chev { transform: rotate(225deg); }
+  .vt-guest .rack { padding: 14px 0 40px; }
+  .vt-foot { color: var(--muted); margin: 0 0 18px; }
+  .find { max-width: none; margin: 0 0 8px; display: flex; gap: 20px; align-items: center; }
+  .find-field { flex: 0 1 460px; position: relative; display: block; max-width: none; margin: 0; }
+  .find-field .input { width: 100%; padding-left: 46px; }
+  .find-glyph { position: absolute; left: 16px; top: 50%; z-index: 1; color: var(--muted); }
+  .find-count { text-align: left; letter-spacing: 0; font-size: 1rem; }
+  .filters { text-align: left; }
+}
+@media (max-width: 859px) {
+  :root[data-world] {
+    .rack { grid-template-columns: repeat(3, 1fr); margin-inline: -20px; }
+    .rack.big { grid-template-columns: 1fr 1fr; }
+    .tile-glass { height: 140px; }
+    .rack:not(.big) .tile-ings { display: none; }
+    .rack:not(.big) .tile-name { font-size: 1.02rem; }
+    .find-field { flex: 1; }
+  }
+}
+
+:root[data-world] .rack, :root[data-world] .grid:not(.wide) { overflow-x: clip; }
+/* a row that is not full: the shelf goes on */
+.tile:last-child .tile-glass::after, .grid > .cocktail-card:last-child .card-glass::after { right: -200vw !important; background-position: 0 0 !important; }
+html[data-season][data-world] .main:not(:has(.bar-hero, .drinkpage)) { padding-top: 84px; }
+
+/* ── the live glass (src/lib/stage/liveGlass.ts), its garnish, what is being poured */
+.sp .orn { inset: auto; height: auto; filter: brightness(var(--b, 1)); }
+.stream { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 105; overflow: visible; opacity: 0; transition: opacity 0.12s; }
+.stream.on { opacity: 1; }
+.stream path { fill: none; stroke-linecap: round; filter: brightness(1.12); }
+.stream.on path { animation: pour-run 0.3s linear infinite; }
+@keyframes pour-run { to { stroke-dashoffset: -20; } }
+
+/* ── the visitor's own bar (/atelier) */
+:root[data-world] {
+  .lab-head h1 { font-size: clamp(2.2rem, 4.4vw, 4.4rem); margin: 0; }
+  .lab-head p { color: var(--muted); font-size: 1.08rem; margin: 8px 0 0; max-width: 26em; }
+  .lab-read { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; font-size: 1.08rem; color: var(--ink); }
+  .lab-read b { font-weight: 600; color: var(--accent); }
+  .lab-pour { touch-action: none; user-select: none; -webkit-user-select: none; min-width: 170px; font-variant-numeric: tabular-nums; }
+  .lab-shelf { margin-top: 22px; }
+  .secret-shelf { background: none; border: 0; padding: 0; margin: 10px 0 0; color: var(--muted); font-size: 0.98rem; }
+  .lab-bottles { display: flex; overflow-x: auto; scrollbar-width: none; margin-top: 14px; padding-bottom: 14px; }
+  .lab-bottle { flex: 0 0 92px; position: relative; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 12px 0 0; color: var(--ink); cursor: pointer; font: 400 0.92rem/1.25 var(--font-body); }
+  .lab-bottle .bottle-pic { z-index: 1; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .lab-bottle span:last-child { padding: 30px 5px 0; }
+  .lab-bottle::after { content: ""; position: absolute; left: 0; right: 0; top: 134px; height: 24px; background: var(--shelf) 50% 0 / auto 100%; box-shadow: 0 16px 20px -4px rgba(0, 0, 0, 0.42); }
+  .lab-bottle:hover .bottle-pic { transform: translateY(-5px); }
+  .lab-bottle[aria-pressed="true"] .bottle-pic { transform: translateY(-9px); }
+  .lab-bottle[aria-pressed="true"] span:last-child { color: var(--accent); font-weight: 600; }
+  .lab-bottle.secret .bottle-pic::after { content: ""; position: absolute; z-index: -1; inset: 6px -8px 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 60%, transparent), transparent); }
+  .lab .atelier { display: block; margin: 30px 0 0; }
+  .lab .builder { background: none; border: 0; padding: 0; }
+  .pour-row { border: 0; border-top: 1px solid var(--line); padding: 10px 0; }
+  .lab-pick h2, .lab .option-row h2 { font-size: 1.45rem; margin: 34px 0 6px; }
+  .picks { display: flex; overflow-x: auto; scrollbar-width: none; gap: 2px; padding-bottom: 6px; }
+  .pick3 { flex: 0 0 88px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: 400 0.9rem/1.2 var(--font-body); padding: 0 4px 8px; cursor: pointer; }
+  .pick3 img { object-fit: contain; }
+  .pick3.gar img { width: 84px; height: 66px; object-fit: cover; }
+  .pick3 span { min-height: 2.3em; }
+  .pick3 i { width: 30px; height: 30px; margin-bottom: 26px; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(135deg, transparent 47%, currentColor 47% 53%, transparent 53%); }
+  .pick3[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
+  .lab .scale-panel { position: static; margin-top: 40px; background: none; border-top: 1px solid var(--line); padding: 26px 0 0; text-align: left; align-items: flex-start; }
+  .lab-name { display: block; width: 100%; margin: 8px 0 14px; color: var(--muted); }
+  .lab-name .input { width: 100%; margin-top: 6px; }
+}
+@media (min-width: 860px) {
+  .lab { width: 46%; max-width: 640px; padding-top: 5vh; }
+  .lab-now { position: fixed; z-index: 3; left: 54vw; right: 40px; bottom: 34px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+}
+@media (max-width: 859px) {
+  .lab { padding-top: calc(47svh - 20px); }
+  .lab-head { position: absolute; top: 14px; left: 20px; right: 20px; }
+  html[data-season] .lab-head { top: 48px; }
+  :root[data-world] .lab-head p { display: none; }
+  .lab::before { content: ""; position: absolute; z-index: -1; inset: calc(47svh - 40px) 0 0; background: linear-gradient(180deg, transparent, rgba(var(--shade), 0.7) 70px, rgba(var(--shade), 0.93) 200px, rgb(var(--shade)) 380px); }
+  .lab-now { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+  :root[data-world] .lab-pour { min-width: 148px; padding: 0 14px; }
+  :root[data-world] .lab-shelf { margin-top: 8px; }
+  .lab-bottles, .picks { margin-inline: -20px; padding-inline: 20px; }
+}
+:root[data-world] {
+  .pick3:not(.ice, .gar) img { width: 88px; height: 128px; margin-top: -34px; }
+  .pick3.gar img { width: 128px; height: 92px; margin: -14px -22px -10px; }
+  .pick3 { overflow: hidden; }
+}
+
+/* ── a world from outside: its room, its drink */
+.door-pic { position: absolute; inset: 0; overflow: hidden; }
+.door-in { position: absolute; left: 0; width: 100%; aspect-ratio: 760 / 1640; transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); transform-origin: 50% 60%; }
+.door-in > img { position: absolute; left: 0; width: 100%; max-width: none; }
+.door-in > img:first-child { height: 100%; }
+button:hover > .door-pic .door-in, button:focus-visible > .door-pic .door-in { scale: 1.05; }
+.door-words { position: absolute; left: 0; right: 0; bottom: 0; padding: 70px 20px 18px; display: flex; flex-direction: column; text-align: left; background: linear-gradient(transparent, rgba(var(--shade), 0.72) 46%, rgba(var(--shade), 0.94)); color: var(--ink); }
+:root[data-world] {
+  .portals { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  .portal { background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; min-height: 0; overflow: visible; }
+  .portal::before, .portal::after { content: none; }
+  .portal-face, .world-card { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: rgb(var(--shade)); cursor: pointer; box-shadow: none; }
+  .world-card::before, .world-card::after { content: none; }
+  .world-card:hover { transform: none; box-shadow: none; }
+  .portal .wc-name, .world-card .wc-name { color: var(--ink); text-shadow: none; font-size: 2rem; line-height: 1.1; }
+  .portal .wc-cosmos .wc-name, .wc-cosmos .wc-name { font-size: 1.35rem; letter-spacing: 0; }
+  .portal-tag, .wc-tag { color: var(--muted); font: 400 1rem/1.4 var(--font-body); opacity: 1; max-width: none; margin-top: 4px; }
+  .portal-foot { margin-top: 10px; justify-content: space-between; font-family: var(--font-body); }
+  .portal-foot b { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .portal.here .portal-foot b { text-decoration: none; color: var(--accent); }
+  .portal-stamps { color: var(--ink); }
+  .portal-step { background: rgba(var(--shade), 0.7); border: 0; border-top: 1px solid var(--line); }
+  .portal-step .hint { color: var(--muted); opacity: 1; }
+  .gate { background: rgba(var(--shade), 0.86); }
+  .gate-inner { max-width: 1240px; }
+  .world-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+  .gate-title { letter-spacing: 0; text-transform: none; }
+
+  /* glass, ice, garnish */
+  .card.craft { padding: 0 0 20px; }
+  .craft img { height: 190px; width: 100%; object-fit: contain; margin-bottom: 10px; }
+  .guide-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 24px; }
+  .guide-grid .card { background: none; border: 0; padding: 0; text-align: left; }
+  .guide-grid .card > .glass-pic { width: 100% !important; margin-bottom: 14px; }
+  .bottles .tile-glass { height: 190px; }
+
+  /* my bar */
+  .bottle { min-height: 74px; border: 0; border-top: 1px solid var(--line); padding: 4px 0; background: none; gap: 14px; }
+  .bottle .bottle-pic { opacity: 0.55; transition: opacity 0.2s; }
+  .bottle.in .bottle-pic { opacity: 1; }
+  .bar-groups { gap: 0 40px; }
+  .mb-mine { margin-top: 26px; }
+  .stat { background: none; border: 0; padding: 0; text-align: left; }
+  .stat b { font-family: var(--font-display); font-weight: 400; font-size: 2.3rem; line-height: 1; color: var(--ink); }
+  .stat small { font: 400 0.94rem/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+}
+@media (max-width: 859px) {
+  :root[data-world] {
+    .bottles .tile-glass { height: 162px; }
+    .portals { grid-template-columns: 1fr; }
+    .world-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .world-card .wc-name { font-size: 1.45rem; }
+    .world-card .wc-tag { font-size: 0.88rem; }
+    .world-card .door-words { padding: 60px 12px 12px; }
+  }
+}

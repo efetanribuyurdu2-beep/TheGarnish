@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BOOK_EXTRAS, BOOK_FROM_SITE, type BookExtra } from "@/data/book";
-import { BOOK_PHOTOS } from "@/data/bookPhotos";
 import { BOOK_DETAIL, type BookDetail } from "@/data/bookDetail";
 import { COCKTAILS, GARNISHES, ROOTS } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
@@ -140,32 +139,10 @@ function useLit() {
 }
 
 function Photo({ p, world }: { p: Page; world: WorldId }) {
-  const { pick, t } = usePrefs();
-  const ph = BOOK_PHOTOS[p.id];
-  if (ph) {
-    const src = `${ph.url}${ph.url.includes("?") ? "&" : "?"}auto=format&fit=crop&w=900&h=1200&q=80`;
-    return (
-      <figure className="cb-photo" style={{ background: ph.color }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={pick(ph.alt)} loading="lazy" decoding="async" />
-        <figcaption className="cb-credit">
-          {t("photoBy")}{" "}
-          <a href={`${ph.authorUrl}?utm_source=garnish&utm_medium=referral`} target="_blank" rel="noreferrer">
-            {ph.author}
-          </a>{" "}
-          /{" "}
-          <a href={`${ph.photoUrl}?utm_source=garnish&utm_medium=referral`} target="_blank" rel="noreferrer">
-            Unsplash
-          </a>
-        </figcaption>
-      </figure>
-    );
-  }
-  // no photograph yet: the glass, drawn large, on a softly lit plate
   return (
     <figure className="cb-photo cb-drawn" style={{ "--drink": p.color } as React.CSSProperties}>
       <span className="cb-drawn-glass">
-        <GlassArt glass={p.glass} color={p.color} opaque={p.opaque} ice={p.ice} method={p.drawMethod} garnish={p.garnish} size={260} animate={false} world={world} />
+        <GlassArt id={p.id} glass={p.glass} color={p.color} opaque={p.opaque} ice={p.ice} method={p.drawMethod} garnish={p.garnish} size={330} animate={false} world={world} />
       </span>
     </figure>
   );

@@ -11,7 +11,7 @@ import { LogoMark } from "@/core/components/Logo";
 import { MusicButton } from "@/components/MusicButton";
 import { StampToast } from "@/components/StampToast";
 import { WorldTransition } from "@/components/WorldTransition";
-import { WorldBackdrop } from "@/components/WorldBackdrop";
+import { Room } from "@/components/Room";
 import { LangToggle, WorldGate } from "@/components/WorldGate";
 import { usePhase } from "@/lib/useDaytime";
 import { useOnline } from "@/components/Offline";
@@ -37,6 +37,13 @@ export function Shell({ children, themeV }: { children: React.ReactNode; themeV:
   useEffect(() => setMenu(false), [path]);
   const closeMenu = useCallback(() => setMenu(false), []);
   usePhase(); // keeps <html data-time> in step with the clock
+  // the header takes a shade once the page moves under it
+  useEffect(() => {
+    const on = () => document.documentElement.classList.toggle("scrolled", scrollY > 24);
+    on();
+    addEventListener("scroll", on, { passive: true });
+    return () => removeEventListener("scroll", on);
+  }, []);
   const online = useOnline();
   const { parent, back } = useTrail();
 
@@ -47,9 +54,7 @@ export function Shell({ children, themeV }: { children: React.ReactNode; themeV:
     <>
       {/* this world's fonts and theme (and the next one's during a transition) */}
       <WorldAssets worlds={transit ? [w, transit.to] : [w]} every={showGate || EVERY(path)} v={themeV} />
-      <WorldBackdrop world={w} />
-      {/* the light of the hour over the world (see "TIME OF DAY" in globals.css) */}
-      <div className={`daylight ${transit ? "off" : ""}`} aria-hidden />
+      <Room world={w} path={path} off={!!transit || showGate} />
       {/* the world's atmosphere: a WebGL scene where the world has one (src/lib/atmos) */}
       <Atmos world={w} path={path} off={!!transit || showGate} />
       {/* the season's decoration, over every world while a season is on (src/lib/seasons.ts) */}

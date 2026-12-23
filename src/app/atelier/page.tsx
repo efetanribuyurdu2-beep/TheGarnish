@@ -6,8 +6,6 @@ import { BalanceGauge } from "@/components/BalanceGauge";
 import { Bottle } from "@/components/Bottle";
 import { formatAmount } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
-import { GarnishIcon, GlassArt } from "@/components/GlassArt";
-import { Ornament } from "@/components/Ornament";
 import { COCKTAILS, GARNISHES, ROOTS } from "@/core/data/cocktails";
 import { isClassic, otherWorlds, signaturesOf } from "@/lib/catalog";
 import { SEASONS } from "@/lib/seasons";
@@ -21,9 +19,10 @@ import { pour } from "@/core/zero";
 import { secretFor, weekId } from "@/lib/secret";
 import { useToday } from "@/lib/useToday";
 import { drawCocktail } from "@/lib/randomizer";
-import { glassGeometry } from "@/core/components/glassSvg";
-import type { Ingredient } from "@/core/types";
-import { Echo } from "@/components/Echo";
+import { glassUrl } from "@/lib/stage/assets";
+import { labScene } from "@/lib/stage/scenes";
+import { useBench } from "@/lib/stage/useBench";
+import { useScene } from "@/lib/stage/useScene";
 
 const METHODS: Method[] = ["shake", "dryshake", "stir", "build", "swizzle", "blend"];
 const METHOD_LABEL: Record<Method, { tr: string; en: string }> = {
@@ -36,7 +35,8 @@ const METHOD_LABEL: Record<Method, { tr: string; en: string }> = {
   layer: { tr: "Katmanlı", en: "Layered" },
 };
 const CATS = Object.keys(CATEGORY_LABEL) as IngredientCategory[];
-const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+const FIZZ = new Set(["soda", "tonic", "ginger-beer", "ginger-ale", "cola", "lemonade", "pink-tonic", "kombucha", "kvass", "champagne", "prosecco", "sparkling-rose", "zero-sparkling"]);
+const FOAM = new Set(["egg-white", "aquafaba"]);
 const GARNISH_KEYS = Object.keys(GARNISHES).filter((g) => g !== "none");
 
 export default function AtelierPage() {
@@ -67,29 +67,67 @@ export default function AtelierPage() {
   const classic = (Object.keys(GLASS_LABEL) as Glass[]).filter((g) => !SPECIAL_VESSELS.includes(g) && !ownVessels.includes(g));
   const inRecipe = new Set(parts.map((p) => p.id));
 
-  // the bottle that is pouring into the glass right now (a queue, so a draw pours one by one)
-  const [pours, setPours] = useState<{ key: number; id: string }[]>([]);
-  const pourKey = useRef(0);
-  const pourInto = (ids: string[]) => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    setPours((q) => [...q, ...ids.slice(0, 6).map((id) => ({ key: ++pourKey.current, id }))]);
+  // the glass on the bar follows the recipe; the bottle in hand stands beside it and pours (src/lib/stage/bench.ts)
+  const [front, setFront] = useState<string | null>(null);
+  const vol = parts.reduce((n, p) => n + (ingredientById(p.id)?.category === "bitters" ? 0.5 : p.ml), 0);
+  const bench = useBench({
+    glass,
+    ice,
+    garnish,
+    color: parts.length ? a.color : "#f4f0e6",
+    opaque: a.opaque,
+    fizz: parts.some((p) => FIZZ.has(p.id)),
+    foam: parts.some((p) => FOAM.has(p.id)),
+    vol,
+  });
+  useScene(() => labScene(parts.map((p) => p.id), w.id, front), `${w.id}|${front}|${parts.map((p) => p.id).join()}`);
+  const line = useRef(Promise.resolve());
+  const pourInto = (id: string, ml: number) => {
+    if (!bench) return;
+    line.current = line.current.then(async () => {
+      await bench.pour(`b-${id}`, ml);
+    });
   };
-  useEffect(() => {
-    if (!pours.length) return;
-    const timer = setTimeout(() => setPours((q) => q.slice(1)), pours.length > 1 ? 760 : 1250);
-    return () => clearTimeout(timer);
-  }, [pours]);
-
+  const put = (id: string, ml: number) => {
+    setParts((now) => (now.some((p) => p.id === id) ? now.map((p) => (p.id === id ? { ...p, ml: p.ml + ml } : p)) : [...now, { id, ml }]));
+    setFront(id);
+    pourInto(id, ml);
+  };
   const toggleBottle = (id: string) => {
     if (inRecipe.has(id)) {
       setParts(parts.filter((p) => p.id !== id));
+      if (front === id) setFront(null);
       return;
     }
     const ing = ingredientById(id)!;
-    const ml = ing.category === "bitters" ? 2 : ing.category === "spirit" ? 45 : ing.category === "mixer" ? 60 : 20;
-    setParts([...parts, { id, ml }]);
-    pourInto([id]);
+    put(id, ing.category === "bitters" ? 2 : ing.category === "spirit" ? 45 : ing.category === "mixer" ? 60 : 20);
   };
+  // hold to pour: as much as the hand wants
+  const held = useRef(false);
+  const [flow, setFlow] = useState<number | null>(null);
+  const hold = async () => {
+    const id = front;
+    const now = parts.find((p) => p.id === id);
+    if (!bench || !id || !now || held.current) return;
+    held.current = true;
+    let got = 0;
+    setFlow(now.ml);
+    await bench.pour(`b-${id}`, 1, (d) => setFlow(now.ml + (got += d)), () => held.current && now.ml + got < 150);
+    held.current = false;
+    setFlow(null);
+    setParts((all) => all.map((p) => (p.id === id ? { ...p, ml: Math.min(150, Math.round((now.ml + got) / 2.5) * 2.5) } : p)));
+  };
+  useEffect(() => {
+    const up = () => (held.current = false);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
 
   // "Şansına": a random cocktail that still balances
   const [rolling, setRolling] = useState(false);
@@ -105,7 +143,7 @@ export default function AtelierPage() {
     setRoot(d.root);
     setParent(undefined);
     setName(pick(d.name));
-    pourInto(d.parts.map((p) => p.id));
+    setFront(null);
   };
 
   const startFrom = (id: string) => {
@@ -117,6 +155,7 @@ export default function AtelierPage() {
     setIce(c.ice);
     setGarnish(c.garnish);
     setRoot(c.root);
+    setFront(null);
     setParent(c.id);
     setName(lang === "tr" ? `${pick(c.name)} · benim yorumum` : `${pick(c.name)} · my twist`);
   };
@@ -152,106 +191,80 @@ export default function AtelierPage() {
     : a.tip?.kind === "weak" ? t("tipWeak")
     : t("tipOk");
 
+  const fix = a.tip?.ml ? (a.tip.kind === "add-acid" ? "lemon" : a.tip.kind === "add-sugar" ? "simple" : null) : null;
+  const inHand = front ? ingredientById(front) : null;
+  const bottles = INGREDIENTS.filter((i) => (shelf === "zero" ? i.zero : i.category === shelf && !i.zero));
+
   return (
-    <>
-      {/* ───── bar sign + bartender */}
-      <header className="bar-sign">
-        <div className="sign-board">
-          <span className="sign-bulbs" aria-hidden />
-          <span className="eyebrow">{t("nav_atelier")}</span>
-          <h1 lang={w.id === "anatolia" ? "tr" : "en"}>{pick(w.bar)}</h1>
-          <Echo text={pick(w.bar)} />
-        </div>
-        <p className="greeting">“{pick(w.greeting)}”</p>
+    <div className="lab">
+      <header className="lab-head">
+        <h1 lang={w.id === "anatolia" ? "tr" : "en"}>{pick(w.bar)}</h1>
+        <p>{pick(w.greeting)}</p>
       </header>
 
-      {/* ───── back bar with the bottle shelf, counter with the glass and the scale */}
-      <section className="bar-scene">
-        <div className="backbar">
-          <div className="shelf-tabs chips">
-            {CATS.map((c) => (
-              <button key={c} className={`chip ${shelf === c ? "on" : ""}`} onClick={() => setShelf(c)}>
-                {pick(CATEGORY_LABEL[c])}
-              </button>
-            ))}
-            <button className={`chip ${shelf === "zero" ? "on" : ""}`} onClick={() => setShelf("zero")}>
-              {t("zeroShelf")}
-            </button>
-          </div>
-          {secretOpen && (
-            <p className="secret-shelf">
-              <span aria-hidden>✉</span> {t("secretShelf", { name: pick(secret.name) })}
-              {shelf !== secret.category && <button className="link" onClick={() => setShelf(secret.category)}>{t("secretShow")} →</button>}
-            </p>
+      {/* what is in the glass now, and the bottle in hand */}
+      <div className="lab-now">
+        <p className="lab-read" role="status">
+          {parts.length ? (
+            <>
+              <b>{a.style === "sour" ? t("styleSour") : a.style === "spirit" ? t("styleSpirit") : t("styleLong")}</b>
+              <span>{Math.round(a.abv * 100)}%</span>
+              <span>{Math.round(a.finalVolume)} ml</span>
+            </>
+          ) : (
+            t("emptyAtelier")
           )}
-          <div className="shelves">
-            {chunk(INGREDIENTS.filter((i) => (shelf === "zero" ? i.zero : i.category === shelf && !i.zero)), 10).map((row, r) => (
-              <div key={r} className="shelf-row">
-                <div className="shelf-bottles">
-                  {row.map((i) => (
-                    <button
-                      key={i.id}
-                      className={`bottle-btn ${inRecipe.has(i.id) ? "in" : ""} ${i.world === w.id ? "local" : ""} ${secretOpen && i.id === secret.id ? "secret" : ""}`}
-                      onClick={() => toggleBottle(i.id)}
-                      aria-pressed={inRecipe.has(i.id)}
-                      title={pick(i.name)}
-                    >
-                      <Bottle ing={i} size={64} />
-                      <span lang={nameLang(i.name)}>{pick(i.name)}</span>
-                    </button>
-                  ))}
-                </div>
-                <div className="plank" aria-hidden>
-                  <i className="plank-top" />
-                  <i className="plank-front" />
-                </div>
-              </div>
-            ))}
-          </div>
+        </p>
+        {inHand && inHand.category !== "bitters" && (
+          <button
+            className="btn lab-pour"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              void hold();
+            }}
+            onKeyDown={(e) => {
+              if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+                e.preventDefault();
+                void hold();
+              }
+            }}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            {flow === null ? (lang === "tr" ? "Basılı tut, dök" : "Hold to pour") : `${Math.round(flow)} ml`}
+          </button>
+        )}
+      </div>
+
+      {/* the bar's own shelf */}
+      <section className="lab-shelf">
+        <div className="chips" role="group" aria-label={t("nav_cellar")}>
+          {CATS.map((c) => (
+            <button key={c} className={`chip ${shelf === c ? "on" : ""}`} onClick={() => setShelf(c)} aria-pressed={shelf === c}>
+              {pick(CATEGORY_LABEL[c])}
+            </button>
+          ))}
+          <button className={`chip ${shelf === "zero" ? "on" : ""}`} onClick={() => setShelf("zero")} aria-pressed={shelf === "zero"}>
+            {t("zeroShelf")}
+          </button>
         </div>
-        <div className="counter">
-          <div className="counter-glass">
-            {pours[0] && <PourFx key={pours[0].key} ing={ingredientById(pours[0].id)} glass={glass} quick={pours.length > 1} />}
-            <GlassArt key={glass + parts.length} glass={glass} color={parts.length ? a.color : "transparent"} opaque={a.opaque} ice={ice} method={method} garnish={garnish} size={170} />
-          </div>
-          <div className="counter-reflection" aria-hidden>
-            <GlassArt key={"r" + glass + parts.length} glass={glass} color={parts.length ? a.color : "transparent"} opaque={a.opaque} ice={ice} method={method} garnish={garnish} size={170} animate={false} />
-          </div>
+        {secretOpen && (
+          <p className="secret-shelf">
+            {t("secretShelf", { name: pick(secret.name) })}
+            {shelf !== secret.category && <button className="link" onClick={() => setShelf(secret.category)}>{t("secretShow")}</button>}
+          </p>
+        )}
+        <div className="lab-bottles" key={shelf}>
+          {bottles.map((i) => (
+            <button key={i.id} className={`lab-bottle ${secretOpen && i.id === secret.id ? "secret" : ""}`} onClick={() => toggleBottle(i.id)} aria-pressed={inRecipe.has(i.id)}>
+              <Bottle ing={i} size={62} />
+              <span lang={nameLang(i.name)}>{pick(i.name)}</span>
+            </button>
+          ))}
         </div>
       </section>
 
       <div className="atelier">
         <div className="builder">
-          <div className="option-row">
-            <label>
-              {t("name")}
-              <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="…" />
-            </label>
-            <button className={`btn ghost dice-btn ${rolling ? "rolling" : ""}`} onClick={roll} title={t("diceHint")}>
-              <DiceIcon /> {t("dice")}
-            </button>
-            <label>
-              {t("startFrom")}
-              <select className="input" value="" onChange={(e) => startFrom(e.target.value)}>
-                <option value="">—</option>
-                {/* every recipe can be a starting point (0.5): this bar's own first, then the classics, then the guest bars */}
-                {[
-                  { key: w.id, label: pick(w.collection), list: signaturesOf(w.id) },
-                  { key: "all", label: t("classics"), list: COCKTAILS.filter(isClassic) },
-                  ...SEASONS.map((x) => ({ key: x.id, label: pick(x.name), list: COCKTAILS.filter((c) => c.season === x.id) })),
-                  ...otherWorlds(w.id).map((o) => ({ key: o.id, label: `${o.name.en} · ${pick(o.collection)}`, list: signaturesOf(o.id) })),
-                ].map((g) => (
-                  <optgroup key={g.key} label={g.label}>
-                    {g.list.map((c) => (
-                      <option key={c.id} value={c.id}>{pick(c.name)}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {parts.length === 0 && <p className="muted empty-pour">{t("emptyAtelier")}</p>}
           {parts.map((p, idx) => {
             const ing = ingredientById(p.id)!;
             const bit = ing.category === "bitters";
@@ -259,7 +272,7 @@ export default function AtelierPage() {
             const min = bit ? 1 : 0;
             return (
               <div key={p.id} className="pour-row">
-                <Bottle ing={ing} size={28} />
+                <Bottle ing={ing} size={30} />
                 <div className="pour-main">
                   <div className="pour-head">
                     <span lang={nameLang(ing.name)}>{pick(ing.name)}</span>
@@ -282,52 +295,47 @@ export default function AtelierPage() {
             );
           })}
 
-          <Ornament />
-          <span className="eyebrow">{t("glass")} · {pick(w.name)}</span>
-          <div className="glass-picker own">
-            {ownVessels.map((g) => (
-              <button key={g} className={`pick ${glass === g ? "on" : ""}`} onClick={() => setGlass(g)} aria-pressed={glass === g}>
-                <GlassArt glass={g} color={parts.length ? a.color : "transparent"} size={52} animate={false} />
-                <span>{pick(GLASS_LABEL[g])}</span>
-              </button>
-            ))}
-          </div>
-          <span className="eyebrow">{t("classics")}</span>
-          <div className="glass-picker">
-            {classic.map((g) => (
-              <button key={g} className={`pick ${glass === g ? "on" : ""}`} onClick={() => setGlass(g)} aria-pressed={glass === g}>
-                <GlassArt glass={g} color={parts.length ? a.color : "transparent"} size={44} animate={false} />
-                <span>{pick(GLASS_LABEL[g])}</span>
-              </button>
-            ))}
-          </div>
 
-          <span className="eyebrow">{t("garnish")}</span>
-          <div className="glass-picker">
-            {GARNISH_KEYS.map((g) => (
-              <button key={g} className={`pick small ${garnish === g ? "on" : ""}`} onClick={() => setGarnish(g)} aria-pressed={garnish === g} title={pick(GARNISHES[g])}>
-                <svg width="34" height="34" viewBox="-20 -26 40 40" aria-hidden>
-                  <GarnishIcon kind={g} x={0} y={0} />
-                </svg>
-                <span>{pick(GARNISHES[g])}</span>
-              </button>
-            ))}
+          <div className="lab-pick">
+            <h2>{t("glass")}</h2>
+            <div className="picks">
+              {[...ownVessels, ...classic].map((g) => (
+                <button key={g} className="pick3" onClick={() => setGlass(g)} aria-pressed={glass === g}>
+                  <img src={glassUrl(`${g}-shell`)} alt="" loading="lazy" width={64} height={93} />
+                  <span>{pick(GLASS_LABEL[g])}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="lab-pick">
+            <h2>{t("ice")}</h2>
+            <div className="picks">
+              {(Object.keys(ICE_LABEL) as Ice[]).map((i) => (
+                <button key={i} className="pick3 ice" onClick={() => setIce(i)} aria-pressed={ice === i}>
+                  {i === "none" ? <i aria-hidden /> : <img src={glassUrl(`i-${i}`)} alt="" loading="lazy" width={72} height={80} />}
+                  <span>{pick(ICE_LABEL[i])}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="lab-pick">
+            <h2>{t("garnish")}</h2>
+            <div className="picks">
+              {["none", ...GARNISH_KEYS].map((g) => (
+                <button key={g} className="pick3 gar" onClick={() => setGarnish(g)} aria-pressed={garnish === g}>
+                  {g === "none" ? <i aria-hidden /> : <img src={glassUrl(`g-${g}`)} alt="" loading="lazy" width={96} height={84} />}
+                  <span>{pick(GARNISHES[g])}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="option-row">
             <div>
-              <span className="eyebrow">{t("method")}</span>
-              <div className="chips left">
+              <h2>{t("method")}</h2>
+              <div className="chips">
                 {METHODS.map((m) => (
                   <button key={m} className={`chip ${method === m ? "on" : ""}`} onClick={() => setMethod(m)}>{pick(METHOD_LABEL[m])}</button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <span className="eyebrow">{t("ice")}</span>
-              <div className="chips left">
-                {(Object.keys(ICE_LABEL) as Ice[]).map((i) => (
-                  <button key={i} className={`chip ${ice === i ? "on" : ""}`} onClick={() => setIce(i)}>{pick(ICE_LABEL[i])}</button>
                 ))}
               </div>
             </div>
@@ -338,6 +346,30 @@ export default function AtelierPage() {
               {ROOTS.map((r) => <option key={r.id} value={r.id}>{pick(r.name)}</option>)}
             </select>
           </label>
+          <div className="option-row">
+            <label>
+              {t("startFrom")}
+              <select className="input" value="" onChange={(e) => startFrom(e.target.value)}>
+                <option value="">—</option>
+                {/* every recipe can be a starting point (0.5): this bar's own first, then the classics, then the guest bars */}
+                {[
+                  { key: w.id, label: pick(w.collection), list: signaturesOf(w.id) },
+                  { key: "all", label: t("classics"), list: COCKTAILS.filter(isClassic) },
+                  ...SEASONS.map((x) => ({ key: x.id, label: pick(x.name), list: COCKTAILS.filter((c) => c.season === x.id) })),
+                  ...otherWorlds(w.id).map((o) => ({ key: o.id, label: `${o.name.en} · ${pick(o.collection)}`, list: signaturesOf(o.id) })),
+                ].map((g) => (
+                  <optgroup key={g.key} label={g.label}>
+                    {g.list.map((c) => (
+                      <option key={c.id} value={c.id}>{pick(c.name)}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <button className={`btn ghost dice-btn ${rolling ? "rolling" : ""}`} onClick={roll} title={t("diceHint")}>
+              <DiceIcon /> {t("dice")}
+            </button>
+          </div>
         </div>
 
         <aside className="scale-panel">
@@ -349,7 +381,14 @@ export default function AtelierPage() {
               <span className="badge">
                 {a.style === "sour" ? t("styleSour") : a.style === "spirit" ? t("styleSpirit") : t("styleLong")}
               </span>
-              <p className="tip">{tipText}</p>
+              <p className="tip">
+                {tipText}
+                {fix && (
+                  <button className="link" onClick={() => put(fix, a.tip!.ml!)}>
+                    {lang === "tr" ? "Ekle" : "Add it"}
+                  </button>
+                )}
+              </p>
               <div className="stats">
                 <div className="stat"><b>{(a.abv * 100).toFixed(1)}%</b><small>{t("finalAbv")}</small></div>
                 <div className="stat"><b>{Math.round(a.finalVolume)} ml</b><small>{t("volume")}</small></div>
@@ -357,40 +396,15 @@ export default function AtelierPage() {
                 <div className="stat"><b>{Math.round(a.kcal)}</b><small>{t("calories")}</small></div>
               </div>
               <FlavorRadar profile={a.profile} size={210} />
-              <div className="menu-card">
-                <span className="eyebrow">{pick(w.bar)}</span>
-                <h3 lang="en" style={{ margin: "4px 0" }}>{name || "—"}</h3>
-                <p className="muted" style={{ fontSize: ".82rem", margin: 0 }}>
-                  {parts.map((p) => pick(ingredientById(p.id)!.name)).join(" · ")}
-                </p>
-              </div>
+              <label className="lab-name">
+                {t("name")}
+                <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={lang === "tr" ? "İsimsiz İmza" : "Untitled Signature"} />
+              </label>
               <button className="btn" onClick={save}>{t("saveCreation")}</button>
             </>
           )}
         </aside>
       </div>
-    </>
-  );
-}
-
-const GLASS_PX = 170 / 120; // the counter glass is drawn at 170 px wide
-
-/** A bottle glides in beside the glass, tips, pours a thin stream of its colour and withdraws. */
-function PourFx({ ing, glass, quick }: { ing?: Ingredient; glass: Glass; quick: boolean }) {
-  if (!ing) return null;
-  const g = glassGeometry(glass);
-  const tipX = (g.rimX - g.rimW * 0.3) * GLASS_PX;
-  const tipY = g.rimY * GLASS_PX - 12;
-  // neck of a 52 px bottle tipped 115°: 47 px right of and 22 px below its centre
-  const left = tipX - 47 - 26;
-  const top = tipY - 22 - 52;
-  const fall = Math.max(24, g.top * GLASS_PX - tipY + 8);
-  return (
-    <div className={`pour-fx ${quick ? "quick" : ""}`} aria-hidden>
-      <span className="pour-bottle" style={{ left, top }}>
-        <Bottle ing={ing} size={52} />
-      </span>
-      <i className="pour-stream" style={{ left: tipX - 1.5, top: tipY, height: fall, background: ing.color }} />
     </div>
   );
 }

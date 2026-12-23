@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { CATEGORY_LABEL, INGREDIENTS } from "@/core/data/ingredients";
 import { usePrefs } from "@/lib/prefs";
 import type { IngredientCategory } from "@/core/types";
-import { Ornament } from "@/components/Ornament";
 import { Bottle } from "@/components/Bottle";
 import { Echo } from "@/components/Echo";
 import { nameLang } from "@/lib/ui";
@@ -27,7 +26,6 @@ export default function CellarPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <h1>{t("nav_cellar")}</h1>
         <Echo text={t("nav_cellar")} />
         <p>{t("cellarSub")}</p>
@@ -44,21 +42,22 @@ export default function CellarPage() {
           <button className={`chip ${cat === "zero" ? "on" : ""}`} onClick={() => setCat(cat === "zero" ? null : "zero")}>{t("zeroShelf")}</button>
         </div>
       </div>
-      <div className="grid wide">
+      <ol className="rack bottles">
         {list.map((i) => (
-          <Link key={i.id} href={`/cellar/${i.id}`} className="card ing-card">
-            <Bottle ing={i} size={40} />
-            <span>
-              {i.world === world && <span className="badge" style={{ marginBottom: 6 }}>✦</span>}
-              <h3 lang={nameLang(i.name)}>{pick(i.name)}</h3>
-              <p>
-                {pick(i.origin)} · {i.abv > 0 ? `${Math.round(i.abv * 100)}%` : i.zero ? "0.0%" : "0%"}
-              </p>
-              <p style={{ marginTop: 6 }}>{pick(i.notes.nose)}</p>
-            </span>
-          </Link>
+          <li key={i.id} className="tile">
+            <Link href={`/cellar/${i.id}`}>
+              <span className="tile-glass">
+                <Bottle ing={i} size={86} />
+              </span>
+              <span className="tile-name" lang={nameLang(i.name)}>{pick(i.name)}</span>
+              <span className="tile-ings">{pick(i.notes.nose)}</span>
+              <span className="tile-mark">
+                {pick(i.origin)}, {i.abv > 0 ? `${Math.round(i.abv * 100)}%` : i.zero ? "0.0%" : "0%"}
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ol>
     </>
   );
 }

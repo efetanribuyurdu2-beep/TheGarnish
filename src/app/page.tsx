@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CocktailCard } from "@/components/CocktailCard";
-import { LogoFull } from "@/core/components/Logo";
 import { COCKTAILS } from "@/core/data/cocktails";
-import { worldById } from "@/core/data/worlds";
+import { ingredientById } from "@/core/data/ingredients";
+import { WORLDS, worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import type { L, WorldId } from "@/core/types";
+import type { Cocktail, L, WorldId } from "@/core/types";
 import type { UIKey } from "@/lib/ui";
 import { nameLang } from "@/lib/ui";
 import { Ornament } from "@/components/Ornament";
-import { Echo } from "@/components/Echo";
 import { SecretSeal } from "@/components/SecretSeal";
 import { daysLeft, weekId } from "@/lib/secret";
 import { useToday } from "@/lib/useToday";
@@ -18,7 +18,9 @@ import { GREETING, HOUR_LINE } from "@/lib/daytime";
 import { usePhase } from "@/lib/useDaytime";
 import { NewYearHome } from "@/components/NewYear";
 import { SeasonTeaser } from "@/components/Season";
-import { isClassic } from "@/lib/catalog";
+import { findCocktail, isClassic } from "@/lib/catalog";
+import { homeScene, TRIO } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 import { FlashlightButton } from "@/components/atmos/Flashlight";
 
 const FEATURES: [string, UIKey, UIKey, string][] = [
@@ -47,7 +49,8 @@ const INVITE: Record<WorldId, L> = {
 };
 
 export default function Home() {
-  const { world, pick, t, secrets } = usePrefs();
+  const { world, pick, t, lang, secrets, travel } = usePrefs();
+  const router = useRouter();
   const today = useToday();
   const week = weekId(today);
   const phase = usePhase();
@@ -58,35 +61,37 @@ export default function Home() {
   const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86_400_000);
   const featured = pool[day % pool.length];
 
+  const trio = TRIO[w.id].map((id) => findCocktail(id, [])!);
+  useScene(() => homeScene(w.id, trio, (id) => router.push(`/cocktails/${id}`)), `home-${w.id}`);
+  const step = (n: number) => {
+    const ids = WORLDS.map((x) => x.id);
+    travel(ids.at((ids.indexOf(w.id) + n) % ids.length)!);
+  };
+
   return (
     <>
-      <section className="hero">
-        <div>
-          <span className="eyebrow" lang={nameLang(w.name)}>{pick(w.name)}</span>
-          <h1>{pick(w.tagline)}</h1>
-          <Echo text={pick(w.tagline)} />
-          <p>{pick(w.intro)}</p>
-          <div className="hero-invite">
-            <p className="hero-hour">
-              <i aria-hidden>{phase === "day" ? "☀" : phase === "night" ? "☾" : phase === "dawn" ? "◒" : "◓"}</i>
-              <b>{pick(GREETING[phase])}.</b> {pick(HOUR_LINE[w.id][phase])}
-            </p>
-            <p className="hero-invite-line">{pick(INVITE[w.id])}</p>
-            <div className="row-gap hero-cta">
-              <Link href="/cocktails" className="btn hero-menu-btn">
-                {t("openMenu")} →
-              </Link>
-              <Link href="/book" className="btn ghost">
-                {t("nav_book")}
-              </Link>
-              {w.id === "cosmos" && <FlashlightButton />}
-            </div>
+      {/* the first screen is the bar: its picture and the three drinks stand behind this (Room, homeScene) */}
+      <section className="bar-hero">
+        <div className="bar-sign">
+          <h1 lang={nameLang(w.bar)}>{pick(w.bar)}</h1>
+          <p>{pick(INVITE[w.id])}</p>
+        </div>
+        <div className="bar-now">
+          <h2 lang={nameLang(trio[0].name)}>{pick(trio[0].name)}</h2>
+          <p>{shortList(trio[0], pick)}</p>
+          <div className="bar-acts">
+            <Link href={`/cocktails/${trio[0].id}`} className="btn">{lang === "tr" ? "İçkiye yaklaş" : "Step closer"}</Link>
+            <Link href="/cocktails" className="btn ghost">{t("openMenu")}</Link>
+            {w.id === "cosmos" && <FlashlightButton />}
           </div>
         </div>
-        <div className="hero-art">
-          <LogoFull />
+        <div className="bar-turn">
+          <button onClick={() => step(-1)} aria-label={lang === "tr" ? "Önceki dünya" : "Previous world"}>‹</button>
+          <button onClick={() => step(1)} aria-label={lang === "tr" ? "Sonraki dünya" : "Next world"}>›</button>
         </div>
       </section>
+      <div className="below">
+        <p className="hero-hour"><b>{pick(GREETING[phase])}.</b> {pick(HOUR_LINE[w.id][phase])}</p>
 
       <NewYearHome />
       <SeasonTeaser />
@@ -138,8 +143,14 @@ export default function Home() {
           ))}
         </div>
       </section>
+      </div>
     </>
   );
+}
+
+/** what is in it, in a few words */
+function shortList(c: Cocktail, pick: (l: L) => string) {
+  return c.parts.filter((p) => p.ml >= 5).slice(0, 4).map((p) => pick(ingredientById(p.id)!.name).replace(/ \(.*\)/, "")).join(", ");
 }
 
 function Feature({ href, title, sub, icon }: { href: string; title: string; sub: string; icon: string }) {

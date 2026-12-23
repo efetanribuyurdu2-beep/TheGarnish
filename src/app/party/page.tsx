@@ -219,7 +219,7 @@ export default function PartyPage() {
               const a = analyse(batches[i].c.parts, c.method);
               return (
                 <li key={c.id} className="family">
-                  <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={54} animate={false} />
+                  <GlassArt id={c.id} glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={54} animate={false} />
                   <div className="pt-menu-name">
                     <Link href={`/cocktails/${c.id}`} lang={nameLang(c.name)}>{pick(c.name)}</Link>
                     <small className="muted">{pick(GLASS_LABEL[c.glass])}{d.n === undefined ? ` · ${p(T.auto)}` : ""}</small>

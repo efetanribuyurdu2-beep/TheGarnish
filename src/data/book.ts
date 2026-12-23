@@ -2,8 +2,7 @@
  * The Cocktail Book (/book): the classics everyone knows, in one volume.
  * Pages that already exist on the site point at their cocktail (recipe, glass and
  * story come from cocktails.ts); the rest are famous drinks written here.
- * Photos live in bookPhotos.ts (Unsplash, credited); a page without one shows
- * its glass drawn large.
+ * Each page shows its drink as we modelled it (art/3b).
  */
 import type { Glass, L } from "@/core/types";
 

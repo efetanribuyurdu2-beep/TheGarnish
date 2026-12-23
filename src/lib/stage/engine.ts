@@ -1,0 +1,513 @@
+import type { WorldId } from "@/core/types";
+import { WORLD_IDS } from "@/lib/prefsCookie";
+import { BOTTLE, bottleUrl, DRINK, drinkUrl, loadPic, PLATE, roomUrl, type Cut } from "@/lib/stage/assets";
+import { ROOM_FS } from "@/lib/stage/roomShader";
+import type { StageItem, StageScene } from "@/lib/stage/store";
+
+/**
+ * The room behind every page, and what stands on its bar.
+ *
+ * The room is one picture with its depth, drawn by WebGL (roomShader.ts); a drink or a bottle is a cut-out picture placed
+ * on it by the plate's own measure: `place()` knows where the bar's surface runs in each picture, so everything stands on
+ * it with its shadow and reflection. Without WebGL the picture itself stays (the server draws it) and the things still
+ * stand where they should. An ordinary page keeps the room dark and still: once it has settled nothing is drawn.
+ */
+
+/** how far back the bar reaches in each room, in glass widths */
+export const DEEP: Record<WorldId, number> = { maison: 3.2, anatolia: 3.2, cosmos: 2.3, jazz: 1.9, sakura: 3.2, alchemist: 3.2, tiki: 2.1, boreal: 2.3, riviera: 2.7 };
+/** the horizon, and the flame or lamp that breathes, per picture (phone, desktop) */
+const LIFE: Record<WorldId, { p: number[]; d: number[] }> = {
+  maison: { p: [0, 0.06, 0.16], d: [0, 0.82, 0.1] },
+  anatolia: { p: [0, 0, 0], d: [0, 0, 0] },
+  cosmos: { p: [0.46, 0, 0], d: [0.4, 0, 0] },
+  jazz: { p: [0, 0.85, 0.24], d: [0, 0.88, 0.13] },
+  sakura: { p: [0, 0, 0], d: [0, 0, 0] },
+  alchemist: { p: [0, 0, 0], d: [0, 0, 0] },
+  tiki: { p: [0.42, 0.1, 0.1], d: [0.32, 0.91, 0.06] },
+  boreal: { p: [0.4, 0.95, 0.5], d: [0.42, 0.47, 0.5] },
+  riviera: { p: [0.44, 0, 0], d: [0.32, 0, 0] },
+};
+/** css pixels per glass width a thing is laid out at; the transform does the rest */
+export const UNIT = 180;
+const LIVE_CUT: Cut = [2, 2.9, 0.5, 0.937, 1.6, 0.38];
+const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+
+interface Pose {
+  x: number;
+  y: number;
+  s: number;
+  o: number;
+  b: number;
+  r: number;
+  lift: number;
+}
+export interface Sprite extends Pose {
+  item: StageItem;
+  m: Cut;
+  el: HTMLDivElement;
+  w: number;
+  h: number;
+  now: Pose;
+  z: number | null;
+  /** on the screen: the foot, and pixels per glass width */
+  X: number;
+  Y: number;
+  ppu: number;
+  gone: boolean;
+  /** an animation has it: the page's own places wait */
+  held?: boolean;
+  last: { z?: number; b?: string; on?: number };
+}
+
+const GL_NAMES = ["A", "Z", "R", "I", "C", "S", "M", "K", "L", "T", "W", "G", "F"] as const;
+
+export class Stage {
+  world: WorldId;
+  sprites: Sprite[] = [];
+  /** called every frame with dt and seconds: the live glass, a pour */
+  ticks = new Set<(dt: number, t: number) => void>();
+  readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  private wideQ = matchMedia("(min-width: 860px)");
+  private gl: WebGLRenderingContext | null = null;
+  private U: Partial<Record<(typeof GL_NAMES)[number], WebGLUniformLocation | null>> = {};
+  private tex: WebGLTexture[] = [];
+  private pic: HTMLImageElement | null = null;
+  private depth: ImageData | null = null;
+  private scene: StageScene | null = null;
+  private now = { L: 0, K: 1, x: 0, y: 0, sx: 0.5, sy: 0.68, g: -1, f: 0 };
+  private to = { L: 0, K: 1, x: 0, y: 0, sx: 0.5, sy: 0.68 };
+  private cam = { W: 1, H: 1, sp: [1, 1], C: [0.5, 0.5], S: [0.5, 0.5], K: 1, M: [0, 0] };
+  private last = 0;
+  private res = 1;
+  private slow = 0;
+  private quiet = 0;
+  private odd = false;
+  private raf = 0;
+  private turn = 0;
+  private dark = false;
+  private off: (() => void)[] = [];
+
+  constructor(
+    private root: HTMLElement,
+    private box: HTMLElement,
+    private canvas: HTMLCanvasElement,
+    readonly bar: HTMLElement,
+    world: WorldId,
+  ) {
+    this.world = world;
+    this.startGl();
+    const on = <T extends Event>(t: EventTarget, n: string, f: (e: T) => void) => {
+      t.addEventListener(n, f as EventListener, { passive: true });
+      this.off.push(() => t.removeEventListener(n, f as EventListener));
+    };
+    on<PointerEvent>(window, "pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      this.to.x = (e.clientX / innerWidth - 0.5) * 2;
+      this.to.y = (e.clientY / innerHeight - 0.5) * 2;
+      this.wake();
+    });
+    on(window, "scroll", () => this.wake());
+    on(window, "resize", () => this.wake());
+    on(document, "visibilitychange", () => this.wake());
+    on(this.wideQ, "change", () => {
+      this.pic = null;
+      void this.room(this.world);
+      if (this.scene) this.show(this.scene);
+    });
+    if (this.gl) {
+      const lost = (e: Event) => {
+        e.preventDefault();
+        this.gl = null;
+        this.root.dataset.gl = "0";
+      };
+      this.canvas.addEventListener("webglcontextlost", lost);
+      this.off.push(() => this.canvas.removeEventListener("webglcontextlost", lost));
+    }
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  get wide() {
+    return this.wideQ.matches;
+  }
+  /** a page that rises over the bar on a phone */
+  private get near() {
+    return this.scene?.at === "drink" || this.scene?.at === "lab";
+  }
+  get size(): "p" | "d" {
+    return this.wide ? "d" : "p";
+  }
+
+  private startGl() {
+    const gl = this.canvas.getContext("webgl", { antialias: false, alpha: false });
+    if (!gl) return;
+    const sh = (t: number, s: string) => {
+      const o = gl.createShader(t)!;
+      gl.shaderSource(o, s);
+      gl.compileShader(o);
+      return o;
+    };
+    const p = gl.createProgram()!;
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, ROOM_FS));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return;
+    gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const at = gl.getAttribLocation(p, "p");
+    gl.enableVertexAttribArray(at);
+    gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    for (const k of GL_NAMES) this.U[k] = gl.getUniformLocation(p, k);
+    this.tex = [0, 1].map((i) => {
+      const t = gl.createTexture()!;
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]])
+        gl.texParameteri(gl.TEXTURE_2D, a, b);
+      return t;
+    });
+    gl.uniform1i(this.U.A!, 0);
+    gl.uniform1i(this.U.Z!, 1);
+    this.gl = gl;
+  }
+
+  /** the light comes up on a world's room */
+  async room(world: WorldId) {
+    const my = ++this.turn;
+    const changed = world !== this.world || !this.pic;
+    this.world = world;
+    const size = this.size;
+    let a: HTMLImageElement, z: HTMLImageElement;
+    try {
+      [a, z] = await Promise.all([loadPic(roomUrl(world, size)), loadPic(roomUrl(world, size, true))]);
+    } catch {
+      return;
+    }
+    if (my !== this.turn || size !== this.size) return;
+    const gl = this.gl;
+    if (gl)
+      [a, z].forEach((img, k) => {
+        gl.activeTexture(gl.TEXTURE0 + k);
+        gl.bindTexture(gl.TEXTURE_2D, this.tex[k]);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      });
+    const c = document.createElement("canvas");
+    c.width = z.naturalWidth;
+    c.height = z.naturalHeight;
+    const x = c.getContext("2d", { willReadFrequently: true });
+    if (x) {
+      x.drawImage(z, 0, 0);
+      this.depth = x.getImageData(0, 0, c.width, c.height);
+    }
+    this.pic = a;
+    if (changed) this.now.g = -1;
+    this.root.dataset.gl = gl ? "1" : "0";
+    if (this.scene) this.show(this.scene);
+    this.wake();
+  }
+
+  /** put a scene on the bar: what stays moves, what is new fades in, the rest leaves */
+  show(scene: StageScene) {
+    const fresh = this.scene?.at !== scene.at;
+    this.scene = scene;
+    const [sx, sy, K, L] = scene.look(this.wide, innerHeight);
+    Object.assign(this.to, { sx, sy, K, L: this.dark ? 0 : L });
+    if (fresh && scene.at !== "page") {
+      this.now.sx = sx;
+      this.now.sy = sy;
+    }
+    const items = scene.items(this.wide);
+    const keep = new Set(items.map((i) => i.k));
+    for (const s of this.sprites) if (!keep.has(s.item.k)) this.leave(s);
+    for (const i of items) {
+      const s = this.sprites.find((q) => q.item.k === i.k && !q.gone && q.item.id === i.id);
+      if (!s) {
+        const old = this.sprites.find((q) => q.item.k === i.k && !q.gone);
+        if (old) this.leave(old);
+        this.add(i);
+      } else {
+        s.item = i;
+        if (!s.held) this.set(s, i);
+      }
+    }
+    this.wake();
+  }
+  private set(s: Sprite, i: StageItem) {
+    s.x = i.x ?? 0;
+    s.y = i.y ?? 0;
+    s.s = i.s ?? 1;
+    s.o = i.o ?? 1;
+    s.b = (i.b ?? 1) * (this.world === "sakura" ? 1.12 : 1);
+    s.r = i.r ?? 0;
+    s.lift = i.lift ?? 0;
+    s.z = i.z ?? null;
+  }
+  find(k: string) {
+    return this.sprites.find((s) => s.item.k === k && !s.gone);
+  }
+  /** a page's place for it again, after an animation */
+  release(s: Sprite) {
+    s.held = false;
+    this.set(s, s.item);
+    this.wake();
+  }
+  private add(i: StageItem) {
+    const m = i.t === "live" ? LIVE_CUT : i.t === "d" ? DRINK[i.id] : BOTTLE[i.id];
+    if (!m) return;
+    const el = document.createElement("div");
+    el.className = `sp sp-${i.t}`;
+    const w = m[0] * UNIT;
+    const h = m[1] * UNIT;
+    const url = i.t === "live" ? "" : i.t === "d" ? drinkUrl(i.id) : bottleUrl(i.id);
+    const foot = `${m[2] * 100}% ${m[3] * 100}%`;
+    el.style.cssText = `width:${w}px;height:${h}px;transform-origin:${foot}`;
+    const F = 2 * (m[5] || 0.35) * UNIT;
+    const X = m[2] * w;
+    const Y = m[3] * h;
+    const part = (cls: string, fw: number, fh: number, dy: number, glow?: string) => {
+      const e = document.createElement("i");
+      e.className = cls;
+      e.style.cssText = `width:${F * fw}px;height:${F * fh}px;left:${X - (F * fw) / 2}px;top:${Y - F * dy}px${glow ? `;--g:${glow}` : ""}`;
+      el.append(e);
+    };
+    const img = (cls: string, origin?: string) => {
+      const e = document.createElement("img");
+      e.className = cls;
+      e.alt = "";
+      e.decoding = "async";
+      e.src = url;
+      if (origin) e.style.transformOrigin = origin;
+      el.append(e);
+    };
+    part("am", 2.7, 0.82, 0.36);
+    if (url) img("cs", foot);
+    part("sh", 1.2, 0.33, 0.15);
+    if (i.glow) part("ca", 1.25, 0.4, 0.02, i.glow);
+    if (url) {
+      img("rf", `50% ${m[3] * 100}%`);
+      img("");
+    }
+    this.bar.append(el);
+    const p: Pose = { x: 0, y: 0, s: 1, o: 1, b: 1, r: 0, lift: 0 };
+    const s: Sprite = { ...p, item: i, m, el, w, h, now: { ...p }, z: null, X: 0, Y: 0, ppu: UNIT, gone: false, last: {} };
+    this.set(s, i);
+    s.now = { x: s.x, y: s.y, s: s.s, o: 0, b: s.b, r: s.r, lift: s.lift };
+    this.sprites.push(s);
+  }
+  private leave(s: Sprite) {
+    s.gone = true;
+    s.o = 0;
+    setTimeout(() => {
+      s.el.remove();
+      this.sprites = this.sprites.filter((q) => q !== s);
+    }, 450);
+  }
+
+  /** the lights go out under a journey's curtain, and come up in the next world */
+  lights(on: boolean) {
+    this.dark = !on;
+    const L = this.scene?.look(this.wide, innerHeight)[3] ?? 0.34;
+    this.to.L = on ? L : 0;
+    this.wake();
+  }
+  /** a glint passes over the bar */
+  glint() {
+    this.now.g = -0.6;
+    this.wake();
+  }
+  wake() {
+    this.quiet = 0;
+    if (!this.raf && !document.hidden) this.raf = requestAnimationFrame(this.frame);
+  }
+
+  /** a place on the bar, in the picture's own measure, and how wide a glass is there */
+  private place(y: number): [number, number, number] {
+    const p = PLATE[`${this.world}-${this.size}`];
+    const a = p["0"];
+    const b = p["1.8"];
+    const w = 1 / (1 / a[2] + ((1 / b[2] - 1 / a[2]) * y) / 1.8);
+    const t = (w - a[2]) / (b[2] - a[2]);
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, w];
+  }
+  private under(u: number, v: number) {
+    const d = this.depth;
+    if (!d) return 0.62;
+    const i = clamp(Math.round(u * d.width), 0, d.width - 1);
+    const j = clamp(Math.round(v * d.height), 0, d.height - 1);
+    return d.data[(j * d.width + i) * 4] / 255;
+  }
+  private aim(W: number, H: number) {
+    const pic = this.pic!;
+    const n = this.now;
+    const ia = pic.naturalWidth / pic.naturalHeight;
+    const ca = W / H;
+    const sp = ca > ia ? [1, ia / ca] : [ca / ia, 1];
+    const z = 1.035 * (1 + (n.K - 1) * 0.84);
+    const b = PLATE[`${this.world}-${this.size}`]["0"];
+    const s = [n.sx, n.sy];
+    const low = !this.wide && this.near ? 0.22 : 0;
+    const C = [0, 1].map((i) => {
+      const lo = (s[i] * sp[i]) / z + 0.012;
+      const hi = 1 - ((1 - s[i]) * sp[i]) / z - 0.012 + (i ? low : 0);
+      return lo > hi ? (lo + hi) / 2 : clamp(b[i], lo, hi);
+    });
+    const T = this.last / 1000;
+    const idle = this.calm || this.still ? 0 : 1;
+    this.cam = { W, H, sp, C, S: s, K: n.K, M: [0.022 * (n.x + idle * Math.sin(T * 0.31) * 0.45), 0.014 * (n.y + idle * Math.sin(T * 0.23) * 0.4)] };
+  }
+  /** where a place on the bar is on the screen */
+  at(x: number, y: number): [number, number, number] {
+    const c = this.cam;
+    const [u, v, w] = this.place(y);
+    const d = this.under(u + x * w, v);
+    const z = 1.035 * (1 + (c.K - 1) * (0.84 + 0.18 * clamp(d / 0.75, 0, 1)));
+    return [
+      (c.S[0] + ((u + x * w - c.C[0] - c.M[0] * (d - 0.62)) * z) / c.sp[0]) * c.W,
+      (c.S[1] + ((v - c.C[1] - c.M[1] * (d - 0.62)) * z) / c.sp[1]) * c.H,
+      ((w * z) / c.sp[0]) * c.W,
+    ];
+  }
+  /** an ordinary page: the room is only a dark ground, nothing in it moves by itself */
+  private get still() {
+    return !this.scene || this.scene.at === "page";
+  }
+
+  private frame = (t: number) => {
+    this.raf = 0;
+    if (document.hidden) return;
+    if (!this.pic) {
+      this.raf = requestAnimationFrame(this.frame);
+      return;
+    }
+    const gap = t - this.last;
+    const dt = Math.min(0.05, gap / 1000 || 0.016);
+    this.last = t;
+    if (!this.still && gap > 34 && gap < 200) {
+      if (++this.slow > 45 && this.res > 0.5) {
+        this.res *= 0.75;
+        this.slow = 0;
+      }
+    } else this.slow = Math.max(0, this.slow - 1);
+    const n = this.now;
+    const to = this.to;
+    let move = 0;
+    const ease = (k: "K" | "sx" | "sy" | "x" | "y", s: number) => {
+      const d = to[k] - n[k];
+      move = Math.max(move, Math.abs(d));
+      n[k] += d * (this.calm ? 1 : 1 - Math.exp(-dt * s));
+    };
+    const vh = innerHeight;
+    const y = scrollY;
+    // the page rises over the bar: the light goes down with it
+    const down = this.still ? 0 : clamp(y / (vh * (this.near && !this.wide ? 1.1 : 0.8)), 0, 1);
+    const goal = this.still || (this.wide && this.scene?.at !== "home") ? to.L : to.L * (1 - 0.68 * down);
+    move = Math.max(move, Math.abs(goal - n.L));
+    n.L = this.calm ? goal : n.L < goal ? Math.min(goal, n.L + dt / 1.5) : Math.max(goal, n.L - dt / 0.34);
+    (["K", "sx", "sy", "x", "y"] as const).forEach((k) => ease(k, 3));
+    if (n.g < 3) {
+      n.g += dt * 0.75;
+      if (!this.still) move = 1;
+    }
+    const W = this.box.clientWidth;
+    const H = this.box.clientHeight;
+    this.aim(W, H);
+    const lift = this.near && !this.wide ? -Math.min(y * 0.3, 240) : 0;
+    if (lift !== n.f) {
+      n.f = lift;
+      this.box.style.transform = lift ? `translate3d(0,${lift}px,0)` : "";
+    }
+    // nothing but the room's own breath: half the frames are enough
+    this.odd = !this.odd;
+    if (this.gl && (move > 0.002 || this.ticks.size || this.odd)) this.draw(W, H, t);
+    // on the home page the drinks make room for what is written below
+    const fade = this.scene?.at === "home" ? 1 - clamp((y / vh - 0.12) / 0.4, 0, 1) : 1;
+    const lit = Math.min(1, (to.L ? n.L / Math.max(0.3, to.L) : n.L) * 1.25) * fade;
+    const k = this.calm ? 1 : 1 - Math.exp(-dt * 6);
+    for (const s of this.sprites) move = Math.max(move, this.stand(s, k, lit));
+    this.ticks.forEach((f) => f(dt, t / 1000));
+    if (this.still && !this.ticks.size && move < 0.0015) {
+      if (++this.quiet > 6) return;
+    } else this.quiet = 0;
+    this.raf = requestAnimationFrame(this.frame);
+  };
+  private stand(s: Sprite, k: number, lit: number) {
+    const n = s.now;
+    let move = 0;
+    for (const q of ["x", "y", "s", "o", "b", "r", "lift"] as const) {
+      const d = s[q] - n[q];
+      move = Math.max(move, Math.abs(d));
+      n[q] += d * k;
+    }
+    const [X, Y, w] = this.at(n.x, n.y);
+    s.X = X;
+    s.Y = Y;
+    s.ppu = w * n.s;
+    const st = s.el.style;
+    st.transform = `translate3d(${(X - s.m[2] * s.w).toFixed(2)}px,${(Y - s.m[3] * s.h - n.lift).toFixed(2)}px,0) scale(${(s.ppu / UNIT).toFixed(4)}) rotate(${n.r.toFixed(2)}deg)`;
+    st.opacity = (n.o * lit).toFixed(3);
+    const z = s.z ?? Math.round(100 - n.y * 10);
+    if (z !== s.last.z) st.zIndex = String((s.last.z = z));
+    const b = n.b.toFixed(2);
+    if (b !== s.last.b) st.setProperty("--b", (s.last.b = b));
+    const up = Math.round(n.lift + Math.abs(n.r));
+    if (up !== s.last.on) {
+      s.last.on = up;
+      st.setProperty("--on", clamp(1 - up / 26, 0, 1).toFixed(2));
+    }
+    return move;
+  }
+  private draw(W: number, H: number, t: number) {
+    const gl = this.gl!;
+    const U = this.U;
+    const c = this.cam;
+    const dpr = Math.min(this.still ? 1 : 1.75, devicePixelRatio || 1) * this.res;
+    const w = Math.round(W * dpr);
+    const h = Math.round(H * dpr);
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+    const [hz, fu, fv] = LIFE[this.world][this.size];
+    gl.uniform2f(U.R!, w, h);
+    gl.uniform2f(U.I!, this.pic!.naturalWidth, this.pic!.naturalHeight);
+    gl.uniform2f(U.C!, c.C[0], c.C[1]);
+    gl.uniform2f(U.S!, c.S[0], c.S[1]);
+    gl.uniform2f(U.M!, c.M[0], c.M[1]);
+    gl.uniform1f(U.K!, this.now.K);
+    gl.uniform1f(U.L!, this.now.L);
+    gl.uniform1f(U.T!, this.calm ? 3 : (t / 1000) % 1000);
+    gl.uniform1f(U.W!, WORLD_IDS.indexOf(this.world));
+    gl.uniform3f(U.G!, this.calm ? -1 : this.now.g, 0, hz);
+    gl.uniform2f(U.F!, fu, fv);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (this.root.dataset.on !== "1") this.root.dataset.on = "1";
+  }
+
+  /** what stands under a point of the screen */
+  hit(x: number, y: number): Sprite | undefined {
+    const dy = this.now.f;
+    return this.sprites
+      .filter((s) => !s.gone && s.o > 0.5 && Number(s.el.style.opacity) > 0.4)
+      .sort((a, b) => (b.last.z ?? 0) - (a.last.z ?? 0))
+      .find((s) => {
+        const w = s.m[0] * s.ppu;
+        const h = s.m[1] * s.ppu;
+        const l = s.X - w * s.m[2];
+        const t = s.Y - h * s.m[3] + dy;
+        return x > l - 6 && x < l + w + 6 && y > t && y < t + h;
+      });
+  }
+  tap(s: Sprite) {
+    this.scene?.tap?.(s.item);
+  }
+  get tappable() {
+    return !!this.scene?.tap;
+  }
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    this.off.forEach((f) => f());
+    this.sprites.forEach((s) => s.el.remove());
+    this.sprites = [];
+  }
+}

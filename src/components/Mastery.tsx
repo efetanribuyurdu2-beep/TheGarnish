@@ -150,7 +150,7 @@ export function LessonView({ x, mastery, world }: { x: LessonState; mastery: Mas
                 {day ? (
                   <MasteryStamp world={world} root={x.lesson.root} lesson={x.n} day={day} lang={lang} size={96} uid={`m${d.id}`} />
                 ) : (
-                  <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={72} animate={false} />
+                  <GlassArt id={c.id} glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={72} animate={false} />
                 )}
               </div>
               <div className="mp-drink-text">

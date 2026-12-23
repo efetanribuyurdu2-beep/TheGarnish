@@ -133,7 +133,7 @@ export default function FalPage() {
                       {chosen === i && look && (
                         <>
                           <span className="fal-glass">
-                            <GlassArt glass={drink!.glass} color={look.color} opaque={look.opaque} ice={drink!.ice} method={drink!.method} garnish={drink!.garnish} layers={layersOf(drink!)} size={92} />
+                            <GlassArt id={drink!.id} glass={drink!.glass} color={look.color} opaque={look.opaque} ice={drink!.ice} method={drink!.method} garnish={drink!.garnish} layers={layersOf(drink!)} size={92} />
                           </span>
                           <span className="fal-name" lang={nameLang(drink!.name)}>
                             {pick(drink!.name)}

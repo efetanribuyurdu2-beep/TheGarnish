@@ -257,7 +257,7 @@ type Say = (x: L, vars?: Record<string, string | number>) => string;
 
 function StepView({ step, c, a, n, setN, say, world, sfx, goTo }: { step: Step; c: Cocktail; a: A; n: number; setN: (n: number) => void; say: Say; world: NonNullable<ReturnType<typeof usePrefs>["world"]>; sfx: boolean; goTo: (i: number) => void }) {
   const { pick, unit, lang } = usePrefs();
-  const glass = <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={150} />;
+  const glass = <GlassArt id={c.id} glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={150} />;
 
   switch (step.kind) {
     case "prep": {

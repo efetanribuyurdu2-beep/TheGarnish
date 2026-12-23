@@ -16,7 +16,7 @@ export const maison: WorldDef = {
     greeting: { tr: "İyi akşamlar. Mermer tezgâh sizin; hangi şişeyle başlayalım?", en: "Good evening. The marble is yours; which bottle shall we begin with?" },
     swatch: ["#0b0b0b", "#c9a961", "#efe6d2"],
   },
-  fonts: ["Bodoni Moda"],
+  fonts: ["Bodoni Moda", "Figtree"],
   display: "Bodoni Moda",
   kit,
 };

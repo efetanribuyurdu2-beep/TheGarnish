@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { GlassArt } from "@/components/GlassArt";
+import { layersOf } from "@/core/layers";
 import { ingredientById } from "@/core/data/ingredients";
 import { JA, JA_SECTION, JA_WORLD } from "@/data/ja";
 import { worldById, type World } from "@/core/data/worlds";
@@ -13,16 +15,13 @@ import { isClassic, isShot, otherWorlds } from "@/lib/catalog";
 import { useSeason } from "@/lib/useSeason";
 
 /**
- * The world's own printed menu: the first thing a visitor sees on /cocktails.
- * Every world sets its menu in its own way: an Art Deco carte, a meyhane list
- * under an arch, a flight manifest, a speakeasy card with prices in cents, a
- * vertical oshinagaki, an apothecary's formulary, a bamboo grog log, a birch
- * bark scroll and a bistro chalkboard.
+ * The world's bar shelves: the first thing a visitor sees on /cocktails. Every drink stands on the world's own shelf
+ * (its material: `--shelf`) in its own glass, with this bar's mark under its name: Maison's numerals, Anatolia's, a star's
+ * coordinates, the speakeasy's price in cents, kanji, a planet's sign, mana, degrees, a vintage.
  *
- * Every recipe is on every world's menu (roadmap 0.5): after the season, this
- * bar's own signatures, the visitor's own and the classics comes "From our guest
- * bars", the other eight worlds' signatures, each under its own bar's name (a
- * tap opens it; the lines are in the HTML either way).
+ * Every recipe is on every world's shelves (roadmap 0.5): after the season, this bar's own signatures, the visitor's own
+ * and the classics comes "From our guest bars", the other eight worlds' signatures, each under its own bar's name (a tap
+ * opens it; the drinks are in the HTML either way).
  */
 
 type Mark = (c: Cocktail, i: number, abv: number) => string;
@@ -73,7 +72,7 @@ const HEAD: Record<WorldId, { kicker: L; foot: L }> = {
 
 const nameLang = (l: L) => (l.tr === l.en ? "en" : undefined);
 
-function Item({ c, i, world }: { c: Cocktail; i: number; world: WorldId }) {
+function Item({ c, i, world, big }: { c: Cocktail; i: number; world: WorldId; big?: boolean }) {
   const { pick, zero } = usePrefs();
   const shown = pour(c, zero).c;
   const a = analyse(shown.parts, shown.method);
@@ -84,80 +83,69 @@ function Item({ c, i, world }: { c: Cocktail; i: number; world: WorldId }) {
       const ing = ingredientById(p.id);
       return ing ? pick(ing.name) : p.id;
     })
-    .join(" · ");
+    .join(", ");
   return (
-    <li className="wm-item">
+    <li className="tile">
       <Link href={`/cocktails/${c.id}`}>
+        <span className="tile-glass">
+          <GlassArt id={c.id} glass={shown.glass} color={a.color} opaque={a.opaque} ice={shown.ice} method={shown.method} garnish={shown.garnish} layers={layersOf(shown)} size={big ? 126 : 96} animate={false} />
+        </span>
+        <span className="tile-name" lang={nameLang(c.name)}>
+          {pick(c.name)}
+          {(isZeroCocktail(c) || zero) && <small className="tile-zero">0%</small>}
+        </span>
         {world === "sakura" && JA[c.id] && (
-          <span className="wm-ja" lang="ja">
-            {/* digits stand upright, side by side, inside vertical text (tate-chū-yoko) */}
-            {JA[c.id].split(/(\d+)/).map((part, k) => (/^\d+$/.test(part) ? <span key={k} className="tcy">{part}</span> : part))}
+          <span className="tile-ja" lang="ja">
+            {JA[c.id]}
           </span>
         )}
-        <span className="wm-name" lang={nameLang(c.name)}>
-          {pick(c.name)}
-          {(isZeroCocktail(c) || zero) && <small className="wm-zero">0%</small>}
-        </span>
-        <span className="wm-leader" aria-hidden />
-        <span className="wm-mark">{MARK[world](c, i, a.abv)}</span>
-        <span className="wm-ings">{ings}</span>
+        <span className="tile-ings">{ings}</span>
+        <span className="tile-mark">{MARK[world](c, i, a.abv)}</span>
       </Link>
     </li>
   );
 }
 
-function Section({ title, ja, list, world, offset = 0 }: { title: string; ja?: string; list: Cocktail[]; world: WorldId; offset?: number }) {
+function Section({ title, ja, list, world, offset = 0, big }: { title: string; ja?: string; list: Cocktail[]; world: WorldId; offset?: number; big?: boolean }) {
   if (!list.length) return null;
   return (
-    <section className="wm-section">
-      <h2 className="wm-section-title">
-        {world === "sakura" && ja && (
-          <span className="wm-ja" lang="ja">
-            {ja}
-          </span>
-        )}
+    <section className="vt-section">
+      <h2>
         <span>{title}</span>
+        {world === "sakura" && ja && (
+          <small lang="ja">{ja}</small>
+        )}
       </h2>
-      <ol className="wm-list">
+      <ol className={`rack ${big ? "big" : ""}`}>
         {list.map((c, i) => (
-          <Item key={c.id} c={c} i={i + offset} world={world} />
+          <Item key={c.id} c={c} i={i + offset} world={world} big={big} />
         ))}
       </ol>
     </section>
   );
 }
 
-/** Each guest bar's sign on the menu (a plain glyph, so it takes the host menu's ink). */
-const GLYPH: Record<WorldId, string> = { maison: "◆", anatolia: "◉", cosmos: "✦", jazz: "♫", sakura: "❀", alchemist: "☿", tiki: "☀", boreal: "❄", riviera: "❦" };
-
 /** One guest bar on the host's menu: its name, where it is from, how many drinks; a tap opens its list. */
 function Guest({ from, list, world, offset, open, onToggle }: { from: World; list: Cocktail[]; world: WorldId; offset: number; open: boolean; onToggle: () => void }) {
   const { pick, t } = usePrefs();
   if (!list.length) return null;
   return (
-    <div className={`wm-guest ${open ? "open" : ""}`}>
-      <h3 className="wm-guest-title">
-        <button className="wm-guest-head" aria-expanded={open} aria-controls={`wm-guest-${from.id}`} onClick={onToggle}>
-          <span className="wm-guest-glyph" aria-hidden>
-            {GLYPH[from.id]}
-          </span>
-          {world === "sakura" && (
-            <span className="wm-guest-ja" lang="ja">
-              {JA_WORLD[from.id]}
-            </span>
-          )}
-          <span className="wm-guest-bar" lang={nameLang(from.bar)}>
+    <div className={`vt-guest ${open ? "open" : ""}`}>
+      <h3>
+        <button className="vt-guest-head" aria-expanded={open} aria-controls={`vt-guest-${from.id}`} onClick={onToggle}>
+          <span className="vt-guest-bar" lang={nameLang(from.bar)}>
             {pick(from.bar)}
+            {world === "sakura" && <small lang="ja">{JA_WORLD[from.id]}</small>}
           </span>
-          <span className="wm-guest-from">
+          <span className="vt-guest-from">
             <span lang="en">{from.name.en}</span> · {pick(from.collection)}
           </span>
-          <span className="wm-guest-n">{t("drinksN", { n: list.length })}</span>
-          <span className="wm-guest-chev" aria-hidden />
+          <span className="vt-guest-n">{t("drinksN", { n: list.length })}</span>
+          <span className="vt-guest-chev" aria-hidden />
         </button>
       </h3>
       {/* drawn on the server either way, so every drink is a link in the page */}
-      <ol className="wm-list" id={`wm-guest-${from.id}`} hidden={!open}>
+      <ol className="rack" id={`vt-guest-${from.id}`} hidden={!open}>
         {list.map((c, i) => (
           <Item key={c.id} c={c} i={i + offset} world={world} />
         ))}
@@ -184,61 +172,35 @@ export function WorldMenu({ list, onShowAll }: { list: Cocktail[]; onShowAll: ()
   let at = n + signatures.length + own.length + classics.length + shots.length;
 
   return (
-    <div className={`wmenu wmenu-${id}`}>
-      <article className="wm-card" aria-label={`${pick(w.bar)} · ${head.kicker.en}`}>
-        <span className="wm-corner tl" aria-hidden />
-        <span className="wm-corner tr" aria-hidden />
-        <span className="wm-corner bl" aria-hidden />
-        <span className="wm-corner br" aria-hidden />
-        <header className="wm-head">
-          <span className="wm-emblem" aria-hidden />
-          <p className="wm-kicker" lang={nameLang(head.kicker)}>
-            {pick(head.kicker)}
-          </p>
-          <h1 className="wm-title" lang={nameLang(w.bar)}>
-            {pick(w.bar)}
-          </h1>
-          <p className="wm-greeting">{pick(w.greeting)}</p>
-        </header>
-        <div className="wm-body">
-          {season && n > 0 && <Section title={pick(season.name)} ja={season.ja} list={seasonal} world={id} />}
-          <Section title={pick(w.collection)} ja={JA_SECTION.signature} list={signatures} world={id} offset={n} />
-          {own.length > 0 && <Section title={t("creations")} ja={JA_SECTION.own} list={own} world={id} offset={n + signatures.length} />}
-          <Section title={t("classics")} ja={JA_SECTION.classics} list={classics} world={id} offset={n + signatures.length + own.length} />
-          {shots.length > 0 && <Section title={t("shots")} ja={JA_SECTION.shots} list={shots} world={id} offset={n + signatures.length + own.length + classics.length} />}
-          <section className="wm-section wm-guests">
-            <h2 className="wm-section-title">
-              {id === "sakura" && (
-                <span className="wm-ja" lang="ja">
-                  {JA_SECTION.guests}
-                </span>
-              )}
-              <span>{t("guestBars")}</span>
-            </h2>
-            <div className="wm-guest-list">
-              <p className="wm-guests-sub">{t("guestBarsSub")}</p>
-              {guests.map(({ o, list: theirs }) => {
-                const offset = at;
-                at += theirs.length;
-                return <Guest key={o.id} from={o} list={theirs} world={id} offset={offset} open={opened.includes(o.id)} onToggle={() => toggle(o.id)} />;
-              })}
-            </div>
-          </section>
-        </div>
-        <footer className="wm-foot">
-          {id === "sakura" && (
-            <span className="wm-hanko" aria-hidden>
-              花見
-            </span>
-          )}
-          <p>{pick(head.foot)}</p>
-        </footer>
-      </article>
-      <div className="row-gap">
-        <button className="btn ghost" onClick={onShowAll}>
-          {t("allRecipes")} →
-        </button>
-      </div>
+    <div className="vitrine">
+      <header className="page-head">
+        <p className="eyebrow" lang={nameLang(head.kicker)}>
+          {pick(head.kicker)}
+        </p>
+        <h1 lang={nameLang(w.bar)}>{pick(w.bar)}</h1>
+        <p>{pick(w.greeting)}</p>
+      </header>
+      {season && n > 0 && <Section title={pick(season.name)} ja={season.ja} list={seasonal} world={id} />}
+      <Section title={pick(w.collection)} ja={JA_SECTION.signature} list={signatures} world={id} offset={n} big />
+      {own.length > 0 && <Section title={t("creations")} ja={JA_SECTION.own} list={own} world={id} offset={n + signatures.length} />}
+      <Section title={t("classics")} ja={JA_SECTION.classics} list={classics} world={id} offset={n + signatures.length + own.length} />
+      {shots.length > 0 && <Section title={t("shots")} ja={JA_SECTION.shots} list={shots} world={id} offset={n + signatures.length + own.length + classics.length} />}
+      <section className="vt-section">
+        <h2>
+          <span>{t("guestBars")}</span>
+          {id === "sakura" && <small lang="ja">{JA_SECTION.guests}</small>}
+        </h2>
+        <p className="vt-sub">{t("guestBarsSub")}</p>
+        {guests.map(({ o, list: theirs }) => {
+          const offset = at;
+          at += theirs.length;
+          return <Guest key={o.id} from={o} list={theirs} world={id} offset={offset} open={opened.includes(o.id)} onToggle={() => toggle(o.id)} />;
+        })}
+      </section>
+      <p className="vt-foot">{pick(head.foot)}</p>
+      <button className="btn ghost" onClick={onShowAll}>
+        {t("allRecipes")}
+      </button>
     </div>
   );
 }
