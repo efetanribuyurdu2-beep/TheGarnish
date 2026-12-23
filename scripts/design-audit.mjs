@@ -123,7 +123,7 @@ function measure(phone) {
     const range = document.createRange();
     range.selectNodeContents(t);
     const r = range.getBoundingClientRect();
-    if (!visible(el, r)) continue;
+    if (!visible(el, r) || el.closest(":disabled")) continue; // a control that cannot be used yet is exempt (WCAG 1.4.3)
     const cs = getComputedStyle(el);
     if (cs.webkitTextFillColor === "rgba(0, 0, 0, 0)" || cs.backgroundClip === "text") continue;
     const size = parseFloat(cs.fontSize);

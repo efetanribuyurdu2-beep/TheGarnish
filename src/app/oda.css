@@ -650,5 +650,9 @@ html.making .garland, html.making .season-layer { display: none; }
 @media (max-width: 600px) { :root[data-world="cosmos"] .page-head h1 { font-size: min(2.2rem, 8.2vw); overflow-wrap: anywhere; } }
 /* the garland's bulbs hang above the bar's name, not over it */
 @media (max-width: 859px) {
-  html[data-season] .bar-sign { padding-top: 24px; }
+  html[data-season] .bar-sign { padding-top: 32px; }
+  html[data-season] .lab-head h1 { padding-top: 8px; }
 }
+/* the cover is dark in every world, also on Sakura's daylight page */
+:root[data-world] .cb-cover .btn.ghost { color: var(--cb-cover-ink); }
+.footer .count-note { max-width: 34em; }

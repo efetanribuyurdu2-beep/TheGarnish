@@ -2342,7 +2342,7 @@ body.sheet-open { overflow: hidden; }
 .pt-shop { position: relative; max-width: 760px; }
 .pt-shop li { padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); flex-wrap: wrap; }
 .pt-shop li a { color: var(--ink); }
-.pt-shop li.have { opacity: 0.86; } /* owned: quieter, still readable */
+.pt-shop li.have { opacity: 0.92; } /* owned: quieter, still readable */
 .pt-shop .pt-amt { white-space: normal; }
 .pt-box { flex: none; width: 16px; height: 16px; border: 1px solid var(--accent); border-radius: 2px; display: inline-grid; place-items: center; font-size: var(--fs-tiny); color: var(--accent); transform: translateY(2px); }
 .pt-have { flex-basis: 100%; padding-left: 24px; font-size: 0.75rem; }
