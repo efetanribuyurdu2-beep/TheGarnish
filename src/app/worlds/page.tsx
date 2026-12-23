@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Echo } from "@/components/Echo";
-import { Nazar } from "@/components/WorldBackdrop";
+import { Nazar } from "@/components/Nazar";
 import { PALETTES, WORLDS, type World } from "@/core/data/worlds";
 import { DoorPicture } from "@/components/DoorPicture";
 import { usePrefs } from "@/lib/prefs";

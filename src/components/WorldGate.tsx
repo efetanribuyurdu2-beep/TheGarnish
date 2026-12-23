@@ -6,7 +6,7 @@ import { DoorPicture } from "@/components/DoorPicture";
 import { usePrefs } from "@/lib/prefs";
 import type { PaletteId } from "@/core/types";
 import { LogoFull } from "@/core/components/Logo";
-import { Nazar } from "@/components/WorldBackdrop";
+import { Nazar } from "@/components/Nazar";
 import { SfxToggle } from "@/components/SfxToggle";
 import { nameLang } from "@/lib/ui";
 import { DoorLine, useDoor } from "@/components/JazzDoor";

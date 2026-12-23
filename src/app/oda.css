@@ -92,8 +92,8 @@ html.on-bar { cursor: pointer; }
   .link { letter-spacing: 0; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
 
   /* ── what used to be a box: a dim pane and a hairline */
-  .card, .scale-panel, .detail-art, .family { background: rgba(var(--shade), 0.5); border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; backdrop-filter: none; padding: 22px; clip-path: none; outline: 0; }
-  .card::before, .card::after, .scale-panel::before, .scale-panel::after, .detail-art::before, .detail-art::after, .family::before, .family::after { content: none; }
+  .card, .scale-panel, .family { background: rgba(var(--shade), 0.5); border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; backdrop-filter: none; padding: 22px; clip-path: none; outline: 0; }
+  .card::before, .card::after, .scale-panel::before, .scale-panel::after, .family::before, .family::after { content: none; }
   .card:hover { transform: none; border-color: var(--line); box-shadow: none; }
 
   /* ── drinks standing on the world's shelf */
@@ -456,7 +456,7 @@ html.making .garland, html.making .season-layer { display: none; }
 
 /* ── the smaller pages in the same hand: words, lines, pictures; no boxes inside boxes */
 :root[data-world] {
-  .pt-stepper, .ui-stepper { border: 1px solid var(--line); border-radius: 999px; background: none; }
+  .pt-stepper { border: 1px solid var(--line); border-radius: 999px; background: none; }
   .pt-stepper button { width: 44px; min-height: 42px; background: none; color: var(--ink); }
   .pt-stepper input.input { background: none; box-shadow: none; }
   .journal-ledger { border: 0; gap: 0 24px; }
