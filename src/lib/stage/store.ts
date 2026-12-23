@@ -27,7 +27,9 @@ export interface StageScene {
   tap?: (item: StageItem) => void;
 }
 
-const REST: StageScene = { at: "page", look: () => [0.5, 0.7, 1, 0.55], items: () => [] };
+/** the rooms that are dim by nature keep more of their light behind a page */
+const DIM = new Set(["maison", "alchemist", "cosmos", "jazz"]);
+const REST: StageScene = { at: "page", look: () => [0.5, 0.7, 1, DIM.has(document.documentElement.dataset.world ?? "") ? 0.95 : 0.76], items: () => [] };
 let scene: StageScene = REST;
 let engine: Stage | null = null;
 const waiting = new Set<(e: Stage) => void>();

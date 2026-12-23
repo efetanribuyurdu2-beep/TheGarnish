@@ -589,3 +589,22 @@ html.making .garland, html.making .season-layer { display: none; }
   .pt-guests { justify-content: flex-start; margin-inline: 0; }
   .pour-row { background: none; border: 0; box-shadow: none; padding-inline: 0; }
 }
+:root[data-world] {
+  /* one left edge down every page */
+  .filters { align-items: flex-start; gap: 4px; }
+  .filters .chips { width: 100%; justify-content: flex-start; }
+  .season-hero { max-width: none; margin-inline: 0; }
+  .journal-ledger, .adv, .adv-top, .adv-state, .fal-ask, .journal-map { margin-inline: 0; }
+  .adv { max-width: none; }
+  .ny-count { justify-items: start; }
+  .page-head p { text-shadow: 0 0 18px rgb(var(--shade)); }
+}
+:root[data-world] {
+  .pt-row { display: flex; overflow-x: auto; scrollbar-width: none; margin: 6px 0 22px; padding-top: 6px; }
+  .pt-pick { flex: 0 0 104px; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; color: var(--ink); font: 400 0.95rem/1.25 var(--font-body); cursor: pointer; position: relative; }
+  .pt-pick .glass-pic { height: 112px; z-index: 1; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .pt-pick:hover .glass-pic { transform: translateY(-5px); }
+  .pt-pick::after { content: ""; position: absolute; left: 0; right: 0; top: 104px; height: 22px; background: var(--shelf) 50% 0 / auto 100%; box-shadow: 0 14px 18px -4px rgba(0, 0, 0, 0.42); }
+  .pt-pick > span:last-child { padding: 26px 6px 0; }
+  .pt-group .eyebrow { font-size: 1.05rem; color: var(--ink); }
+}

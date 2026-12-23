@@ -1,7 +1,7 @@
 # the pieces of the live bar: every vessel empty, every vessel full of plain light, each ice and each garnish alone
 import sys, json, os, time
 from drink import *
-import kit
+import kit, fz
 from bpy_extras.object_utils import world_to_camera_view as wv
 PX=320; X0,X1,Z0,Z1=-1.0,1.0,-.14,2.76
 def view(sm,scale=1,win=None):
@@ -33,20 +33,41 @@ for sh in SH:
         meta['v'][sh]=dict(p=pr,lv=.86,R=.37,H=.62,rim=pt(S,cam,0,0,.62),clear=False,sq=1)
     meta['foot']=pt(S,cam,0,0,0); json.dump(meta,open('lv/meta.json','w'))
 GW=(-.95,1.05,-.62,1.12)
+GI=[(.42,0),(.42,-1.3)]; GO=[(.47,-1.3),(.47,0)]
+def lamps(k=1):
+    env(1.1*k); area((2.9,2.4,2.2),(0,0,0),.7,130*k,'#ffe6cc',3); area((-2.6,-1.2,2.1),(0,0,0),.5,60*k,'#fff3e6',2); area((1.2,-3.4,3.6),(0,0,0),1.6,95*k,'#ffe6cc'); spot((-.8,4,3),(0,0,.1),320*k,'#ffd9ae',24,.5,.25)
 if not what or 'g' in what or 'gonly' in what:
-    for k in ['lemon-twist','orange-twist','grapefruit-twist','olive','cherry','lime-wheel','lemon-wheel','orange-slice','mint','coffee-beans','pineapple-leaf','pomegranate','sumac','pistachio','rose-petal','evil-eye','star-anise','cherry-blossom','shiso','nutmeg','spruce','lingonberry','rosemary','basil','grapes','blackberry','salt-rim','sugar-rim']:
-        kit.reset(3); env(1.4); rnd=random.Random(5); garnish(k,.44,.42,0,-.02 if k not in('cherry',) else -.12,.001 if k in('cherry','lingonberry') else 0,rnd,False)
-        area((2.4,-1.5,2.4),(0,0,0),.8,90,'#ffe6cc',2); area((-2.4,-1.5,2.1),(0,0,0),.6,55,'#fff3e6',2); spot((-.8,4,3),(0,0,.1),260,'#ffd9ae',24,.5,.25)
-        S,cam=view(sm,q,GW); f=f'lv/g-{k}.png'; os.path.exists(f) or go(S,f); meta['g'][k]=dict(o=pt(S,cam,0,0,0)); json.dump(meta,open('lv/meta.json','w'))
+    for k in ['lemon-twist','orange-twist','grapefruit-twist','olive','cherry','lime-wheel','lemon-wheel','orange-slice','mint','coffee-beans','pineapple-leaf','pomegranate','sumac','pistachio','rose-petal','evil-eye','star-anise','cherry-blossom','shiso','nutmeg','spruce','lingonberry','rosemary','basil','grapes','blackberry','salt-rim','sugar-rim','edible-glitter']:
+        f=f'lv/g-{k}.png'
+        if os.path.exists(f): continue
+        kit.reset(3); rnd=random.Random(5); fl=k in('cherry','coffee-beans','pomegranate','sumac','pistachio','rose-petal','star-anise','cherry-blossom','nutmeg','lingonberry')
+        if k=='edible-glitter':
+            gm=M('glit').p(col='#f1ecff',metal=1,rough=.12,em='#e8dcff',ems=.9).m; V=[];F=[]
+            for q_ in range(120):
+                a=rnd.uniform(0,6.28); r=.3*sqrt(rnd.random()); p=Vector((r*cos(a),r*sin(a)*.6,rnd.uniform(-.34,.0))); s_=rnd.uniform(.006,.014); u=Vector((rnd.gauss(0,1),rnd.gauss(0,1),rnd.gauss(0,1))).normalized(); w=u.cross(Vector((.3,.5,.8))).normalized(); b0=len(V); V+=[p+u*s_,p+w*s_,p-u*s_,p-w*s_]; F.append((b0,b0+1,b0+2,b0+3))
+            obj('glit',V,F,gm,False)
+        elif k.endswith('twist'): garnish(k,.44,.42,.22,.1,0,rnd,False,[(.42,.22),(.42,-1.3)],[(.47,-1.3),(.47,.22)],False)
+        else: garnish(k,.44,.42,0,0 if fl else -.1,.001 if fl else 0,rnd,False,GI,GO,False)
+        lamps(); S,cam=view(sm,q,GW); go(S,f); meta['g'][k]=dict(o=pt(S,cam,0,0,.22 if k.endswith('twist') else 0)); json.dump(meta,open('lv/meta.json','w'))
 IW=(-.5,.5,-.5,.62)
 if not what or 'i' in what:
     for k in('cube','sphere','collins','crushed'):
-        kit.reset(3); env(1.0); rnd=random.Random(5); im=ice_mat(.5 if k!='crushed' else .7)
-        if k=='cube': cube_ice((.44,.44,.42),(0,0,0),(.12,-.1,.55),im,.05,.018); 
-        elif k=='sphere': ball((0,0,0),.33,im,5)
-        elif k=='collins': cube_ice((.36,.36,.98),(0,0,0),(0,0,.5),im,.05,.014)
+        f=f'lv/i-{k}.png'
+        if os.path.exists(f): continue
+        kit.reset(3); rnd=random.Random(5); mt=fz.dry_mat(); ck=fz.crack_mat(); obs=[]
+        if k=='cube': z=(.44,.42,.40); o=fz.lump('icetop',z,11); o.rotation_euler=(.14,-.12,.55); o['s']=z; obs=[o]
+        elif k=='sphere': o=fz.lump('icetop',(.66,.66,.66),12,2.05,0,.022,17,0); o['s']=(.5,.5,.5); obs=[o]
+        elif k=='collins': o=fz.lump('icetop',(.36,.35,.92),13,9,.02,.03,17,2); o['s']=(.36,.35,.8); o.rotation_euler=(.02,.03,.55); obs=[o]
         else:
-            for w in range(170): a=rnd.uniform(0,6.28); r=.42*sqrt(rnd.random()); z=rnd.uniform(-.34,.30*(1-(r/.42)**2*.8)); shard(rnd.uniform(.055,.1),(r*cos(a),r*sin(a),z),im,w)
-            merge('sh',.0145,im)
-        area((2.2,1.5,2),(0,0,0),.6,110,'#fff0dd',2); area((-2.2,.8,1.8),(0,0,0),.4,70,'#f2f6ff',2); area((.8,-3,2.5),(0,0,0),1.2,50,'#fff4e6'); spot((-.4,4,2),(0,0,0),260,'#fff0da',16,.5,.25)
-        S,cam=view(sm,q,IW); f=f'lv/i-{k}.png'; os.path.exists(f) or go(S,f)
+            for w in range(150):
+                a=rnd.uniform(0,6.28); r=.42*sqrt(rnd.random()); z=rnd.uniform(-.34,.30*(1-(r/.42)**2*.8)); o=fz.pebble('icetop',rnd.uniform(.075,.12),w); o.location=(r*cos(a),r*sin(a),z); o.rotation_euler=(rnd.uniform(0,3),rnd.uniform(0,3),0); obs.append(o)
+        for n,o in enumerate(obs): 
+            o.data.materials.append(mt); fz.crease(o.data,.9)
+            at=o.data.attributes.new('cut','FLOAT','FACE')
+        bpy.context.view_layer.update()
+        if k!='crushed':
+            for n,o in enumerate(obs): fz.heart(o,o['s'],20+n,fz.core_mat(5 if k=='cube' else 2.4),(ck,3))
+        lamps(1.15); S,cam=view(sm,q,IW)
+        S.cycles.film_transparent_roughness=.3
+        if k=='crushed': S.cycles.max_bounces=36; S.cycles.transmission_bounces=36
+        go(S,f)

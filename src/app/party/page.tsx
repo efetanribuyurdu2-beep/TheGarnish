@@ -243,10 +243,11 @@ export default function PartyPage() {
                     {from && <span lang="en">{from.name.en} · </span>}
                     {pick(title)}
                   </span>
-                  <div className="chips left">
+                  <div className="pt-row">
                     {list.map((c) => (
-                      <button key={c.id} className="chip" lang={nameLang(c.name)} onClick={() => update({ drinks: [...plan.drinks, { id: c.id }] })}>
-                        {pick(c.name)}
+                      <button key={c.id} className="pt-pick" lang={nameLang(c.name)} onClick={() => update({ drinks: [...plan.drinks, { id: c.id }] })}>
+                        <GlassArt id={c.id} glass={c.glass} size={78} animate={false} color="#d9b25f" />
+                        <span>{pick(c.name)}</span>
                       </button>
                     ))}
                   </div>
