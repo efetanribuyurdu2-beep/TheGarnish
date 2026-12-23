@@ -14,6 +14,7 @@
 // Usage: npm run build && npx next start -p 3100   (in another terminal)
 //        npm run smoke                              (BASE=http://localhost:3100 by default)
 //        npm run smoke -- --quick                   (desktop only, fewer pages)
+//        npm run smoke -- --pages --world tiki,jazz  (a part of the walk) · -- --rest (all but the walk)
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -22,7 +23,11 @@ const { chromium } = require("playwright");
 
 const BASE = process.env.BASE || "http://localhost:3100";
 const QUICK = process.argv.includes("--quick");
-const WORLDS = ["maison", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"];
+// --pages: only the walk through the pages; --rest: everything else; --world a,b: these worlds only (parts can run side by side)
+const WALK = !process.argv.includes("--rest");
+const REST = !process.argv.includes("--pages");
+const only = process.argv.indexOf("--world") > 0 ? process.argv[process.argv.indexOf("--world") + 1].split(",") : null;
+const WORLDS = ["maison", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"].filter((w) => !only || only.includes(w));
 const PAGES = QUICK
   ? ["/", "/worlds", "/cocktails", "/cocktails/martini", "/atelier", "/ustalik", "/season", "/takvim", "/defter"]
   : ["/", "/worlds", "/cocktails", "/cocktails/martini", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/shot", "/bar", "/party", "/secret", "/season", "/takvim", "/offline", "/glass-ice", "/ustalik", "/defter", "/collection"];
@@ -47,8 +52,9 @@ async function setPrefs(p, world) {
 const problems = [];
 const report = (world, page, vp, kind, detail) => problems.push({ world, page, vp, kind, detail });
 
+const fps = [];
 const browser = await chromium.launch();
-for (const vp of VIEWPORTS) {
+for (const vp of WALK ? VIEWPORTS : []) {
   const ctx = await browser.newContext({ viewport: vp });
   const p = await ctx.newPage();
   let errs = [];
@@ -59,7 +65,7 @@ for (const vp of VIEWPORTS) {
     await setPrefs(p, world);
     for (const page of PAGES) {
       errs = [];
-      const res = await p.goto(BASE + page, { waitUntil: "networkidle" });
+      const res = await p.goto(BASE + page, { waitUntil: "load" });
       if (!res || res.status() >= 400) report(world, page, vp.width, "http", res ? res.status() : "no response");
       await p.waitForTimeout(250);
       const out = await p.evaluate((names) => {
@@ -85,6 +91,7 @@ for (const vp of VIEWPORTS) {
   await ctx.close();
 }
 
+if (REST) {
 // The back button (src/lib/nav.ts): back when the visitor came from one of our pages, up otherwise
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -120,7 +127,7 @@ for (const vp of VIEWPORTS) {
 
 // Guided Making (roadmap 1.3): "Yap" opens the steps over the drink page; every step fits the screen
 // at 390 px (nothing wider, the buttons on screen), the servings change the steps, back closes it.
-for (const world of QUICK ? ["maison", "tiki"] : WORLDS) {
+for (const world of QUICK && !only ? ["maison", "tiki"] : WORLDS) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
   const errs = [];
@@ -291,8 +298,10 @@ const p = await ctx.newPage();
 await p.goto(BASE + "/");
 await setPrefs(p, "riviera");
 await p.goto(BASE + "/worlds", { waitUntil: "networkidle" });
-const fps = [];
 for (const world of WORLDS) {
+  // a journey ends in the new world's room (/): back to the doors for the next one
+  if (new URL(p.url()).pathname !== "/worlds") await p.goto(BASE + "/worlds", { waitUntil: "load" });
+  await p.waitForTimeout(400);
   await p.evaluate(() => window.scrollTo(0, 0));
   const measure = p.evaluate(
     () =>
@@ -316,11 +325,13 @@ for (const world of WORLDS) {
   await p.waitForTimeout(600);
   const now = await p.evaluate(() => JSON.parse(localStorage.getItem("garnish:prefs:v1")).world);
   if (now !== world) report(world, "/worlds", 1440, "transition", `ended in ${now}`);
+  if (new URL(p.url()).pathname !== "/") report(world, "/worlds", 1440, "transition", `did not arrive in the room (${p.url()})`);
   fps.push({ world, ...m });
+}
 }
 await browser.close();
 
-console.log("\nTransitions (headless, no GPU: compare worlds with each other, not with a real phone)");
+if (fps.length) console.log("\nTransitions (headless, no GPU: compare worlds with each other, not with a real phone)");
 for (const f of fps) console.log(`  ${f.world.padEnd(10)} ${String(f.fps).padStart(3)} fps   worst frame ${f.worst} ms`);
 console.log(`\nChecked ${WORLDS.length} worlds × ${PAGES.length} pages × ${VIEWPORTS.length} screen sizes.`);
 if (!problems.length) console.log("No problems found.");
