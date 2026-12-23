@@ -642,3 +642,9 @@ html.making .garland, html.making .season-layer { display: none; }
 @media (min-width: 860px) {
   [data-world="sakura"] .room[data-room="lab"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.94), rgba(var(--shade), 0.86) 40%, transparent 56%), linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 20%); }
 }
+/* Syncopate runs very wide: a long Turkish title has to fit a phone */
+@media (max-width: 600px) { :root[data-world="cosmos"] .page-head h1 { font-size: min(2.2rem, 8.2vw); overflow-wrap: anywhere; } }
+/* the garland's bulbs hang above the bar's name, not over it */
+@media (max-width: 859px) {
+  html[data-season] .bar-sign { padding-top: 24px; }
+}

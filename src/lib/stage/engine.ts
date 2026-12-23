@@ -381,6 +381,8 @@ export class Stage {
     }
     const gap = t - this.last;
     const dt = Math.min(0.05, gap / 1000 || 0.016);
+    // the lamps keep the clock: a slow phone sees them come up in the same second and a half
+    const real = gap > 900 ? 0.016 : gap / 1000 || 0.016;
     this.last = t;
     if (!this.still && gap > 34 && gap < 200) {
       if (++this.slow > 45 && this.res > 0.5) {
@@ -405,7 +407,7 @@ export class Stage {
     if (day && to.L) n.L = Math.max(n.L, 0.72 * to.L);
     const goal = day || this.still || (this.wide && this.scene?.at !== "home") ? to.L : to.L * (1 - 0.68 * down);
     move = Math.max(move, Math.abs(goal - n.L));
-    n.L = this.calm ? goal : n.L < goal ? Math.min(goal, n.L + dt / 1.5) : Math.max(goal, n.L - dt / 0.34);
+    n.L = this.calm ? goal : n.L < goal ? Math.min(goal, n.L + real / 1.5) : Math.max(goal, n.L - real / 0.34);
     (["K", "sx", "sy", "x", "y"] as const).forEach((k) => ease(k, 3));
     if (n.g < 3) {
       n.g += dt * 0.75;
