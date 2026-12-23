@@ -325,7 +325,8 @@ for (const world of WORLDS) {
   await p.waitForTimeout(600);
   const now = await p.evaluate(() => JSON.parse(localStorage.getItem("garnish:prefs:v1")).world);
   if (now !== world) report(world, "/worlds", 1440, "transition", `ended in ${now}`);
-  if (new URL(p.url()).pathname !== "/") report(world, "/worlds", 1440, "transition", `did not arrive in the room (${p.url()})`);
+  const home = await p.waitForURL((u) => u.pathname === "/", { timeout: 6000 }).then(() => true, () => false);
+  if (!home) report(world, "/worlds", 1440, "transition", `did not arrive in the room (${p.url()})`);
   fps.push({ world, ...m });
 }
 }

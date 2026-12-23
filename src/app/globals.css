@@ -3216,7 +3216,7 @@ html[data-season] .main { padding-top: 72px; }
 
 /* ─────────────────────────────── MEASURE (0.8): running text stops near 65 characters a line */
 .why-points, .detail .choose, .section > p.muted, .journal-empty { max-width: 36em; }
-.pt-host { max-width: 36em; }
+.pt-host { max-width: 32em; }
 .footer .count-note { max-width: 40em; }
 .secret-shelf { width: fit-content; max-width: 100%; padding: 6px 12px; background: rgba(0, 0, 0, 0.6); border-radius: var(--radius); backdrop-filter: blur(4px); position: relative; z-index: 2; }
 

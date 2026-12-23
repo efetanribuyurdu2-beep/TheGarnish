@@ -656,3 +656,4 @@ html.making .garland, html.making .season-layer { display: none; }
 /* the cover is dark in every world, also on Sakura's daylight page */
 :root[data-world] .cb-cover .btn.ghost { color: var(--cb-cover-ink); }
 .footer .count-note { max-width: 34em; }
+.page-head .pt-host { max-width: 32em; }

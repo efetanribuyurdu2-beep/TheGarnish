@@ -6,6 +6,7 @@ import { Nazar } from "@/components/Nazar";
 import { PALETTES, WORLDS, type World } from "@/core/data/worlds";
 import { DoorPicture } from "@/components/DoorPicture";
 import { usePrefs, TRANSIT_IN } from "@/lib/prefs";
+import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useRouter } from "next/navigation";
 import type { PaletteId, WorldId } from "@/core/types";
 import { SfxToggle } from "@/components/SfxToggle";
@@ -29,10 +30,13 @@ export default function WorldsPage() {
   const router = useRouter();
   // a journey ends in the new world's room (its home page), not in front of the doors again
   const travel: typeof go = (id, patch) => {
-    router.prefetch("/");
     go(id, patch);
     setTimeout(() => router.push("/"), TRANSIT_IN);
   };
+  // the room behind the door is fetched whole beforehand, so the cover never opens on this page while the network answers
+  useEffect(() => {
+    router.prefetch("/", { kind: "full" as PrefetchKind });
+  }, [router]);
   const [open, setOpen] = useState<WorldId | null>(null);
   const [chosen, setChosen] = useState<PaletteId>(palette);
   const jazz = WORLDS.find((w) => w.password);
