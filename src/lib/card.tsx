@@ -4,6 +4,7 @@
  * tall story format (1080×1350). Runs on the server through next/og (satori);
  * the picture is the world's room with the drink on its bar (cardPhoto.ts).
  */
+import { pct } from "@/lib/units";
 import { ImageResponse } from "next/og";
 import { cardFonts, fallbackLabel, type Font } from "@/lib/cardFonts";
 import { asJpeg, cardPhoto } from "@/lib/cardPhoto";
@@ -71,7 +72,7 @@ export async function renderCard(s: Shared, format: CardFormat) {
   const shown = rows.slice(0, rows.length > maxRows ? maxRows - 1 : maxRows);
   const more = rows.length - shown.length;
   const garnish = pick(GARNISHES[c.garnish] ?? GARNISHES.none);
-  const facts = [pick(GLASS_LABEL[c.glass]), `${(a.abv * 100).toFixed(1)}%`, garnish].join("  ·  ");
+  const facts = [pick(GLASS_LABEL[c.glass]), pct(a.abv, lang, 1), garnish].join("  ·  ");
   const byLine = s.by ? (lang === "tr" ? `İmza: ${s.by}` : `Signed by ${s.by}`) : pick(w.bar);
   const zeroTag = swapped || s.zero ? `0% · ${tr(lang, "zeroVersion")}` : "";
 

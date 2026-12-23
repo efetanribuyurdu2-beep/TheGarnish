@@ -1,5 +1,6 @@
 "use client";
 
+import { pct } from "@/lib/units";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CATEGORY_LABEL, INGREDIENTS } from "@/core/data/ingredients";
@@ -12,7 +13,7 @@ import { nameLang } from "@/lib/ui";
 const ORDER = Object.keys(CATEGORY_LABEL) as IngredientCategory[];
 
 export default function CellarPage() {
-  const { pick, t, world } = usePrefs();
+  const { lang, pick, t, world } = usePrefs();
   const [cat, setCat] = useState<IngredientCategory | "zero" | null>(null);
   const [q, setQ] = useState("");
 
@@ -52,7 +53,7 @@ export default function CellarPage() {
               <span className="tile-name" lang={nameLang(i.name)}>{pick(i.name)}</span>
               <span className="tile-ings">{pick(i.notes.nose)}</span>
               <span className="tile-mark">
-                {pick(i.origin)}, {i.abv > 0 ? `${Math.round(i.abv * 100)}%` : i.zero ? "0.0%" : "0%"}
+                {pick(i.origin)}, {pct(i.abv, lang, i.zero ? 1 : 0)}
               </span>
             </Link>
           </li>

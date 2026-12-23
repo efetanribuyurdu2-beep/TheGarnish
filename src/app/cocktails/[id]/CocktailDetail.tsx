@@ -22,7 +22,7 @@ import { explain, ROLE_LABEL } from "@/lib/why";
 import { seasonById } from "@/lib/seasons";
 import { Servings, UnitSwitch } from "@/components/UnitSwitch";
 import { addToList } from "@/lib/bar";
-import { inUnit } from "@/lib/units";
+import { inUnit, pct } from "@/lib/units";
 import { BOTTLE, bottleUrl } from "@/lib/stage/assets";
 import { drinkScene } from "@/lib/stage/scenes";
 import { DRINK } from "@/lib/stage/assets";
@@ -150,7 +150,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
         </ul>
         <p className="recipe-meta">
           {servings > 1 && <>{lang === "tr" ? "Kadeh başına" : "Per glass"}: </>}
-          {pick(GLASS_LABEL[c.glass])} · {(a.abv * 100).toFixed(1)}% · ≈ {inUnit(Math.round(a.finalVolume), unit, lang)} · ≈ {Math.round(a.kcal)} kcal
+          {pick(GLASS_LABEL[c.glass])} · {pct(a.abv, lang, 1)} · ≈ {inUnit(Math.round(a.finalVolume), unit, lang)} · ≈ {Math.round(a.kcal)} kcal
         </p>
         <InMyBar ids={[...new Set(parts.map((p) => p.id))]} />
         <div className="detail-actions">
@@ -182,7 +182,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           <div><dt>{t("glass")}</dt><dd>{pick(GLASS_LABEL[c.glass])}</dd></div>
           <div><dt>{t("ice")}</dt><dd>{pick(isHot(c) ? HOT_ICE : ICE_LABEL[c.ice])}</dd></div>
           <div><dt>{t("garnish")}</dt><dd>{pick(GARNISHES[c.garnish] ?? GARNISHES.none)}</dd></div>
-          <div><dt>{t("finalAbv")}</dt><dd>{(a.abv * 100).toFixed(1)}%</dd></div>
+          <div><dt>{t("finalAbv")}</dt><dd>{pct(a.abv, lang, 1)}</dd></div>
           <div><dt>{t("calories")}</dt><dd>≈ {Math.round(a.kcal)} kcal</dd></div>
         </dl>
 

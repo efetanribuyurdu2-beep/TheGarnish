@@ -1,5 +1,6 @@
 "use client";
 
+import { pct } from "@/lib/units";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BalanceGauge } from "@/components/BalanceGauge";
@@ -198,7 +199,7 @@ export default function AtelierPage() {
           {parts.length ? (
             <>
               <b>{a.style === "sour" ? t("styleSour") : a.style === "spirit" ? t("styleSpirit") : t("styleLong")}</b>
-              <span>{Math.round(a.abv * 100)}%</span>
+              <span>{pct(a.abv, lang)}</span>
               <span>{Math.round(a.finalVolume)} ml</span>
             </>
           ) : (
@@ -380,7 +381,7 @@ export default function AtelierPage() {
                 )}
               </p>
               <div className="stats">
-                <div className="stat"><b>{(a.abv * 100).toFixed(1)}%</b><small>{t("finalAbv")}</small></div>
+                <div className="stat"><b>{pct(a.abv, lang, 1)}</b><small>{t("finalAbv")}</small></div>
                 <div className="stat"><b>{Math.round(a.finalVolume)} ml</b><small>{t("volume")}</small></div>
                 <div className="stat"><b>{Math.round(a.dilution * 100)}%</b><small>{t("dilution")}</small></div>
                 <div className="stat"><b>{Math.round(a.kcal)}</b><small>{t("calories")}</small></div>

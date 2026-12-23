@@ -11,7 +11,7 @@ import type { L } from "@/core/types";
 import { isShot } from "@/lib/catalog";
 import { searchIngredients } from "@/lib/search";
 import { nameLang } from "@/lib/ui";
-import { inUnit } from "@/lib/units";
+import { inUnit, pct } from "@/lib/units";
 import { CocktailCard } from "@/components/CocktailCard";
 import { GlassArt } from "@/components/GlassArt";
 import { Echo } from "@/components/Echo";
@@ -210,7 +210,7 @@ function LayerCalc() {
             </ol>
             {plan.reordered && <p className="hint">{pick(T.reordered)}</p>}
             <p className="lc-total">
-              {pick(T.total)}: {inUnit(Math.round(plan.ml), unit, lang)} · ≈{(a.abv * 100).toFixed(0)}%
+              {pick(T.total)}: {inUnit(Math.round(plan.ml), unit, lang)} · ≈{pct(a.abv, lang)}
             </p>
             {plan.ml > 60 && <p className="hint warn">{pick(T.tooMuch)}</p>}
           </>

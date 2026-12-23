@@ -1,5 +1,6 @@
 "use client";
 
+import { pct } from "@/lib/units";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CocktailCard } from "@/components/CocktailCard";
@@ -12,7 +13,7 @@ import { usePrefs } from "@/lib/prefs";
 import { nameLang } from "@/lib/ui";
 
 export function IngredientDetail({ id }: { id: string }) {
-  const { pick, t, world, creations } = usePrefs();
+  const { lang, pick, t, world, creations } = usePrefs();
   const ing = ingredientById(id);
   const router = useRouter();
   const w = world ?? "maison";
@@ -36,7 +37,7 @@ export function IngredientDetail({ id }: { id: string }) {
           </div>
           <dl className="facts">
             <div><dt>{t("origin")}</dt><dd>{pick(ing.origin)}</dd></div>
-            <div><dt>{t("abv")}</dt><dd>{Math.round(ing.abv * 100)}%</dd></div>
+            <div><dt>{t("abv")}</dt><dd>{pct(ing.abv, lang)}</dd></div>
           </dl>
           {ing.choose && (
             <p className="choose">

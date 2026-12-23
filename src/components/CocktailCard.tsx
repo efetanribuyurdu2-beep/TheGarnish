@@ -8,7 +8,7 @@ import type { Cocktail } from "@/core/types";
 import { ingredientById } from "@/core/data/ingredients";
 import { GlassArt } from "@/components/GlassArt";
 import { nameLang } from "@/lib/ui";
-import { inUnit } from "@/lib/units";
+import { inUnit, pct } from "@/lib/units";
 import { seasonById } from "@/lib/seasons";
 import { worldById } from "@/core/data/worlds";
 import { layersOf } from "@/core/layers";
@@ -53,7 +53,7 @@ export function CocktailCard({ c: original, note, action }: { c: Cocktail; note?
             .join(" · ")}
         </p>
         <p className="card-meta">
-          {(a.abv * 100).toFixed(0)}% · {inUnit(Math.round(a.finalVolume), unit, lang)}
+          {pct(a.abv, lang)} · {inUnit(Math.round(a.finalVolume), unit, lang)}
         </p>
         {note}
       </Link>

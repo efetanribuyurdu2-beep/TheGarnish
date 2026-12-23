@@ -72,3 +72,9 @@ export function cupLabel(cup: 30 | 60, unit: Unit): string {
 
 /** The unit's own name, for the switch. */
 export const UNIT_LABEL: Record<Unit, string> = { ml: "ml", oz: "oz", cl: "cl" };
+
+/** a share as it is written: "%16,1" in Turkish, "16.1%" in English (`x` 0–1) */
+export function pct(x: number, lang: Lang, d = 0): string {
+  const n = (x * 100).toFixed(d);
+  return lang === "tr" ? `%${n.replace(".", ",")}` : `${n}%`;
+}
