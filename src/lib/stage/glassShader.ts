@@ -5,7 +5,7 @@
  */
 export const GLASS_FS = `#version 300 es
 precision highp float;
-uniform sampler2D A,B,I;uniform vec4 P[41];uniform float L,T,V,O,N;uniform vec2 S;uniform vec3 C[4];uniform float E[4];uniform float Q;uniform float X;
+uniform sampler2D A,B,I;uniform vec4 P[41];uniform float L,T,V,O,N;uniform vec2 S;uniform vec3 C[4];uniform float E[4];uniform float Q;uniform float X;uniform float K;
 in vec2 q;out vec4 o;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec4 at(float t){t=clamp(t,0.,1.)*40.;int i=int(min(39.,floor(t)));return mix(P[i],P[i+1],t-float(i));}
@@ -20,6 +20,7 @@ void main(){
  float bot=1.-smoothstep(v0+P[0].z*.2+.004,v0+P[0].z*.2+.012,q.y);
  float body=side*bot*smoothstep(fr-px,fr+px,q.y)*step(.002,L);
  float surf=step(abs(e),1.)*smoothstep(bk-px,bk+px,q.y)*(1.-smoothstep(fr-px,fr+px,q.y))*step(.004,L);
+ if(K>.5){vec2 m=vec2(x/max(P[40].y*.955,.001),(q.y-v1)/max(P[40].z*.93,.001));float mouth=1.-smoothstep(.96,1.02,length(m));body=0.;surf*=mouth;}
  float R=max(w,.01),th=2.*sqrt(max(0.,1.-min(1.,(x/R)*(x/R))))*R/.2;
  int k=0;for(int i=0;i<3;i++)if(t>E[i])k=i+1;vec3 c=C[k];
  vec3 ab=-log(clamp(c,vec3(.012),vec3(.985)));
@@ -46,6 +47,6 @@ void main(){
  float al=mix(a.a,a.a*smoothstep(.42,.95,hi)*.85,inside);
  col=vec4(col.rgb*(1.-al)+as*al,1.*(col.a+al*(1.-col.a)));col.rgb*=1.;
  float A2=max(max(under*mix(1.,.72,cl),surf*mix(1.,.45,cl))*.985,max(a.a,ic.a*side));
- vec3 rgb=col.rgb;if(inside<.99){vec3 e2=as*a.a+icc*ic.a*side*(1.-a.a);rgb=mix(e2,col.rgb,inside);}
+ vec3 rgb=col.rgb;if(inside<.99){vec3 e2=as*a.a*(1.+1.5*(1.-a.a))+icc*ic.a*side*(1.-a.a);rgb=mix(e2,col.rgb,inside);}
  o=vec4(rgb*X,A2);
 }`;

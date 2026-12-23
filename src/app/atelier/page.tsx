@@ -187,7 +187,7 @@ export default function AtelierPage() {
 
   return (
     <div className="lab">
-      <header className="lab-head">
+      <header className={`lab-head ${parts.length ? "aside" : ""}`}>
         <h1 lang={w.id === "anatolia" ? "tr" : "en"}>{pick(w.bar)}</h1>
         <p>{pick(w.greeting)}</p>
       </header>

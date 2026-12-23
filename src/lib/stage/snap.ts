@@ -46,7 +46,7 @@ async function take(m: Mix): Promise<Snap | null> {
     const fl = FLOATS.has(m.garnish);
     const row = L.m.p[fl ? Math.round(Math.max(0.12, L.lv) * 40) : 40];
     const x = L.m.rim[0] * W + (fl ? 0 : (L.m.p[40][1] * 2 - 0.44) * U);
-    if (pic) c.drawImage(pic, x - g.o[0] * W, row[0] * H - g.o[1] * 1.74 * U + (m.garnish.endsWith("twist") ? 0.1 * U : 0) - dy, W, (W * pic.naturalHeight) / pic.naturalWidth);
+    if (pic) c.drawImage(pic, x - g.o[0] * W, row[0] * H - g.o[1] * 1.74 * U - dy, W, (W * pic.naturalHeight) / pic.naturalWidth);
   }
   const blob = await new Promise<Blob | null>((ok) => cv.toBlob(ok, "image/webp", 0.9));
   return blob && { url: URL.createObjectURL(blob), w: 2, h };

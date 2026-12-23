@@ -94,9 +94,10 @@ export class Bench {
     const V = this.live.m;
     if (!m || !V) return;
     const g = (await glassData()).g[m.garnish];
-    this.orn.hidden = !g;
+    // nothing in the glass yet: the garnish waits for the drink
+    this.orn.hidden = !g || !(m.vol > 0);
     const s = this.sprite;
-    if (!g || !s) return;
+    if (this.orn.hidden || !g || !s) return;
     const url = glassUrl(`g-${m.garnish}`);
     if (!this.orn.src.endsWith(url)) this.orn.src = url;
     const fl = FLOATS.has(m.garnish);
@@ -105,7 +106,7 @@ export class Bench {
     const row = V.p[fl ? Math.round(Math.max(0.12, this.live.lv) * 40) : 40];
     const x = V.rim[0] * w + (fl ? 0 : (V.p[40][1] * 2 - 0.44) * U);
     const y = row[0] * s.h;
-    this.orn.style.cssText = `width:${w}px;left:${x - g.o[0] * w}px;top:${y - g.o[1] * 1.74 * U + (m.garnish.endsWith("twist") ? 0.1 * U : 0)}px`;
+    this.orn.style.cssText = `width:${w}px;left:${x - g.o[0] * w}px;top:${y - g.o[1] * 1.74 * U}px`;
   }
 
   private stream(b: Sprite | null, side = 1, thin = false) {

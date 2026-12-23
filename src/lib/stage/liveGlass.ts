@@ -89,7 +89,7 @@ export class LiveGlass {
     const a = g.getAttribLocation(p, "a");
     g.enableVertexAttribArray(a);
     g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
-    for (const k of ["A", "B", "I", "P", "L", "T", "O", "N", "S", "C", "E", "Q", "X"]) this.u[k] = g.getUniformLocation(p, k);
+    for (const k of ["A", "B", "I", "P", "L", "T", "O", "N", "S", "C", "E", "Q", "X", "K"]) this.u[k] = g.getUniformLocation(p, k);
     this.tx = [0, 1, 2].map((i) => {
       const t = g.createTexture()!;
       g.activeTexture(g.TEXTURE0 + i);
@@ -140,6 +140,8 @@ export class LiveGlass {
   private level(ml: number) {
     const p = this.m!.p;
     if (ml <= 0) return 0;
+    // a cup you cannot see into: the drink shows only through its mouth, so it stands just under the rim
+    if (!this.m!.clear) return this.m!.lv + 0.035 - 0.05 * Math.max(0, 1 - ml / Math.min(120, p[39][3] * 0.6));
     const want = Math.min(ml + this.push(), p[39][3]);
     for (let i = 1; i < 41; i++) if (p[i][3] >= want) return (i - 1 + (want - p[i - 1][3]) / Math.max(1, p[i][3] - p[i - 1][3])) / 40;
     return 0.975;
@@ -279,6 +281,7 @@ export class LiveGlass {
     g.uniform2f(u.S!, this.sx, this.sy);
     g.uniform1f(u.Q!, this.foam);
     g.uniform1f(u.X!, 1.08);
+    g.uniform1f(u.K!, this.m.clear ? 0 : 1);
     g.viewport(0, 0, W, H);
     g.clearColor(0, 0, 0, 0);
     g.clear(g.COLOR_BUFFER_BIT);

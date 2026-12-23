@@ -619,3 +619,8 @@ html.making .garland, html.making .season-layer { display: none; }
   .ny-open-card::before, .ny-open-card::after, .ny-fw-card::before, .ny-fw-card::after { content: none; }
   .ny-open-card h2, .ny-fw-card h2 { font-size: clamp(2rem, 8vw, 3rem); }
 }
+/* on a phone the bar's name steps aside once bottles stand where it was */
+@media (max-width: 859px) {
+  .lab-head { transition: opacity 0.6s ease; }
+  .lab-head.aside { opacity: 0; }
+}
