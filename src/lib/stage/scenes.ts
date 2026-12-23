@@ -35,7 +35,7 @@ export function homeScene(world: WorldId, trio: Cocktail[], tap: (id: string) =>
       const q = wide ? 1 : 0.78;
       const far = DEEP[world];
       const at: Partial<StageItem>[] = [{}, { x: -0.98 * q, y: Math.min(1.7, far - 0.4), b: 0.8, s: 0.95 }, { x: q, y: Math.min(2.1, far), b: 0.74, s: 0.95 }];
-      return trio.map((c, i) => ({ k: `${world}-${i}`, t: "d" as const, id: c.id, glow: colour(c), ...at[i] }));
+      return trio.map((c, i) => ({ k: `${world}-${i}`, t: "d" as const, id: c.id, glow: colour(c), ...at[i], ...(i && !wide ? { s: Math.min(0.95, 1.8 / (DRINK[c.id]?.[4] ?? 1.4)) } : {}) })); // a flute stays under the bar's name on a phone
     },
     tap: (i) => tap(i.id),
   };
