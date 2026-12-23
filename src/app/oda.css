@@ -148,6 +148,7 @@ html.on-bar { cursor: pointer; }
   .bar-sign h1 { font-size: clamp(3.4rem, 6.6vw, 6.6rem); }
   .bar-sign p { font-size: 1.16rem; margin-top: 14px; }
   .bar-now h2 { font-size: 2.4rem; }
+  .bar-now p { max-width: 22em; }
   [data-world="cosmos"] .bar-sign h1 { font-size: clamp(2.4rem, 4.4vw, 4.3rem); }
   [data-world="tiki"] .bar-sign h1, [data-world="riviera"] .bar-sign h1 { font-size: clamp(2.9rem, 5.4vw, 5.5rem); }
   [data-world="alchemist"] .bar-sign h1 { font-size: clamp(4rem, 8.4vw, 8.4rem); }
@@ -657,3 +658,5 @@ html.making .garland, html.making .season-layer { display: none; }
 :root[data-world] .cb-cover .btn.ghost { color: var(--cb-cover-ink); }
 .footer .count-note { max-width: 34em; }
 .page-head .pt-host { max-width: 32em; }
+/* the flashlight stands beside the drink's name on a phone, so the bar keeps its room */
+@media (max-width: 859px) { :root[data-world] .bar-now .flash-btn { position: absolute; right: 0; top: -8px; min-height: 44px; } }
