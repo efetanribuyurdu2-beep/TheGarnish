@@ -608,3 +608,14 @@ html.making .garland, html.making .season-layer { display: none; }
   .pt-pick > span:last-child { padding: 26px 6px 0; }
   .pt-group .eyebrow { font-size: 1.05rem; color: var(--ink); }
 }
+:root[data-world] {
+  .gm-panel { outline: 0; }
+  .gm-panel::before, .gm-panel::after { content: none; }
+  .row-gap, .page-actions, .ny-actions { justify-content: flex-start; }
+  .ny-open-card .ny-actions, .ny-fw-card .ny-actions { justify-content: center; }
+}
+:root[data-world] {
+  .ny-open-card, .ny-fw-card { background: linear-gradient(180deg, rgba(var(--shade), 0.72), rgba(var(--shade), 0.94)); border: 0; border-radius: 0; box-shadow: none; }
+  .ny-open-card::before, .ny-open-card::after, .ny-fw-card::before, .ny-fw-card::after { content: none; }
+  .ny-open-card h2, .ny-fw-card h2 { font-size: clamp(2rem, 8vw, 3rem); }
+}

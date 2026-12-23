@@ -14,7 +14,6 @@ import { nameLang } from "@/lib/ui";
 import { inUnit } from "@/lib/units";
 import { CocktailCard } from "@/components/CocktailCard";
 import { GlassArt } from "@/components/GlassArt";
-import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";
 
 const l = (tr: string, en: string): L => ({ tr, en });
@@ -247,7 +246,6 @@ export default function ShotPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <h1>{t("nav_shot")}</h1>
         <Echo text={t("nav_shot")} />
         <p>{t("shotSub")}</p>

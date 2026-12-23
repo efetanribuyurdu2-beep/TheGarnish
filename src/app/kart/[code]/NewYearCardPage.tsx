@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { GlassArt } from "@/components/GlassArt";
 import { Countdown, NewYearCardSender } from "@/components/NewYear";
-import { Ornament } from "@/components/Ornament";
 import { worldById } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
 import { usePrefs } from "@/lib/prefs";
@@ -32,7 +31,6 @@ export function NewYearCardPage({ code, from }: { code: string; from: string }) 
   return (
     <>
       <section className="ny-letter">
-        <Ornament />
         <span className="ny-kicker">{from ? t("cardFor", { name: from }) : t("cardForAnon")}</span>
         <h1>{t("openingTitle")}</h1>
         <div className="ny-letter-glass">

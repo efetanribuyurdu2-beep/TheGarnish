@@ -5,7 +5,6 @@ import { ROOTS } from "@/core/data/cocktails";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import type { Cocktail } from "@/core/types";
-import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";
 import { DRINK, drinkThumb } from "@/lib/stage/assets";
 import { nameLang } from "@/lib/ui";
@@ -37,7 +36,6 @@ export default function LineagePage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <h1>{t("nav_lineage")}</h1>
         <Echo text={t("nav_lineage")} />
         <p>{t("lineageSub")}</p>

@@ -5,7 +5,6 @@ import { useEffect, useId, useState } from "react";
 import { Bottle } from "@/components/Bottle";
 import { CocktailCard } from "@/components/CocktailCard";
 import { Echo } from "@/components/Echo";
-import { Ornament } from "@/components/Ornament";
 import { SecretSeal } from "@/components/SecretSeal";
 import { CATEGORY_LABEL, ingredientById } from "@/core/data/ingredients";
 import { worldById } from "@/core/data/worlds";
@@ -53,7 +52,6 @@ export default function SecretPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <h1>{t("secretTitle")}</h1>
         <Echo text={t("secretTitle")} />
         <p>{t("secretSub")}</p>

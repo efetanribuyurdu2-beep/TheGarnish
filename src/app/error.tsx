@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { reportError } from "@/lib/count";
 import { usePrefs } from "@/lib/prefs";
-import { Ornament } from "@/components/Ornament";
 
 /**
  * A page that failed: said in the world's voice, with a way to try again and a way home. The error is
@@ -19,7 +18,6 @@ export default function PageError({ error, retry }: { error: unknown; retry: () 
   return (
     <section className="page-head error-page" role="alert">
       <h1>{t("errorTitle")}</h1>
-      <Ornament />
       <p>{t("errorText")}</p>
       <div className="error-actions">
         <button type="button" className="btn" onClick={() => retry()}>

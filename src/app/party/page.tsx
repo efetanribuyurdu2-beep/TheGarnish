@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { Echo } from "@/components/Echo";
 import { GlassArt } from "@/components/GlassArt";
 import { layersOf } from "@/core/layers";
-import { Ornament } from "@/components/Ornament";
 import { worldById, type World } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
 import { allCocktails, findCocktail, isClassic, otherWorlds } from "@/lib/catalog";
@@ -185,7 +184,6 @@ export default function PartyPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <h1>{p(T.title)}</h1>
         <Echo text={p(T.title)} />
         <p className="pt-host">{pick(HOST[w.id])}</p>

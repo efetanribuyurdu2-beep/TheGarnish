@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { CocktailCard } from "@/components/CocktailCard";
 import { Echo } from "@/components/Echo";
 import { Countdown, NewYearCardSender } from "@/components/NewYear";
-import { Ornament } from "@/components/Ornament";
 import { findCocktail } from "@/lib/catalog";
 import { adventKey, daysToDoor, DOORS, doorOpen, todaysDoor, type Door } from "@/lib/newyear";
 import { usePrefs } from "@/lib/prefs";
@@ -89,7 +88,6 @@ export default function CalendarPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <span className="eyebrow" lang={lang}>
           {pick(season.name)}
         </span>

@@ -11,7 +11,6 @@ import { findCocktail } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { count } from "@/lib/count";
 import type { Cocktail } from "@/core/types";
-import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";
 import { nameLang } from "@/lib/ui";
 
@@ -50,14 +49,13 @@ export default function CollectionPage() {
   return (
     <>
       <header className="page-head no-print">
-        <Ornament />
         <h1>{t("nav_collection")}</h1>
         <Echo text={t("nav_collection")} />
         <p>{t("collectionSub")}</p>
       </header>
 
       {menu.length === 0 ? (
-        <p className="muted" style={{ textAlign: "center" }}>
+        <p className="muted">
           {t("emptyCollection")} <Link href="/cocktails" className="btn ghost small">{t("nav_cocktails")}</Link>
         </p>
       ) : (

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { CocktailCard } from "@/components/CocktailCard";
 import { NewYearCardSender } from "@/components/NewYear";
 import { Echo } from "@/components/Echo";
-import { Ornament } from "@/components/Ornament";
 import { countdown, SeasonBadge, SeasonPoster } from "@/components/Season";
 import { worldById } from "@/core/data/worlds";
 import { seasonDrinks } from "@/lib/catalog";
@@ -31,7 +30,6 @@ export default function SeasonPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <span className="eyebrow" lang={lang}>
           {pick(season.name)} · {active ? countdown(season, t, today) : t("seasonMenu")}
         </span>
