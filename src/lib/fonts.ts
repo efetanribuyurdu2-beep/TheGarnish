@@ -9,6 +9,8 @@ import { WORLD_DEFS } from "@/core/worlds";
  * load them all. Every display font carries latin-ext (ğ ş ı İ).
  */
 const FAMILIES: Record<string, string> = {
+  Figtree: "wght@400;500;600",
+  Alegreya: "ital,wght@0,400;0,500;1,400",
   "Cormorant Garamond": "ital,wght@0,400;0,500;0,600;1,400",
   Jost: "wght@300;400;500",
   "Bodoni Moda": "ital,wght@0,400;0,500;0,600;1,400",

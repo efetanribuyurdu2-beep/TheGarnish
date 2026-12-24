@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CocktailCard } from "@/components/CocktailCard";
-import { LogoFull } from "@/core/components/Logo";
 import { COCKTAILS } from "@/core/data/cocktails";
-import { worldById } from "@/core/data/worlds";
+import { ingredientById } from "@/core/data/ingredients";
+import { WORLDS, worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import type { L, WorldId } from "@/core/types";
+import type { Cocktail, L, WorldId } from "@/core/types";
 import type { UIKey } from "@/lib/ui";
 import { nameLang } from "@/lib/ui";
-import { Ornament } from "@/components/Ornament";
-import { Echo } from "@/components/Echo";
+import { GlassArt } from "@/components/GlassArt";
+import { bottleUrl, drinkThumb, glassUrl, roomThumb } from "@/lib/stage/assets";
 import { SecretSeal } from "@/components/SecretSeal";
 import { daysLeft, weekId } from "@/lib/secret";
 import { useToday } from "@/lib/useToday";
@@ -18,19 +19,21 @@ import { GREETING, HOUR_LINE } from "@/lib/daytime";
 import { usePhase } from "@/lib/useDaytime";
 import { NewYearHome } from "@/components/NewYear";
 import { SeasonTeaser } from "@/components/Season";
-import { isClassic } from "@/lib/catalog";
+import { findCocktail, isClassic } from "@/lib/catalog";
+import { homeScene, TRIO } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 import { FlashlightButton } from "@/components/atmos/Flashlight";
 
 const FEATURES: [string, UIKey, UIKey, string][] = [
-  ["/cellar", "nav_cellar", "cellarSub", "❦"],
-  ["/atelier", "nav_atelier", "atelierSub", "⚖"],
-  ["/lineage", "nav_lineage", "lineageSub", "⚘"],
-  ["/concierge", "nav_concierge", "conciergeSub", "✧"],
-  ["/bar", "nav_bar", "barSub", "◈"],
-  ["/glass-ice", "nav_glass", "glassSub", "◇"],
-  ["/fal", "nav_fal", "falSub", "☾"],
-  ["/shot", "nav_shot", "shotSub", "▼"],
-  ["/ustalik", "nav_mastery", "masterySub", "✪"],
+  ["/cellar", "nav_cellar", "cellarSub", bottleUrl("campari")],
+  ["/atelier", "nav_atelier", "atelierSub", drinkThumb("nebula")],
+  ["/lineage", "nav_lineage", "lineageSub", drinkThumb("negroni")],
+  ["/concierge", "nav_concierge", "conciergeSub", roomThumb("riviera")],
+  ["/bar", "nav_bar", "barSub", bottleUrl("bourbon")],
+  ["/glass-ice", "nav_glass", "glassSub", glassUrl("i-cube")],
+  ["/fal", "nav_fal", "falSub", glassUrl("g-star-anise")],
+  ["/shot", "nav_shot", "shotSub", drinkThumb("b-52")],
+  ["/ustalik", "nav_mastery", "masterySub", drinkThumb("old-fashioned")],
 ];
 
 /** The first thing a visitor hears on arriving: the host inviting them to open the menu. */
@@ -47,7 +50,8 @@ const INVITE: Record<WorldId, L> = {
 };
 
 export default function Home() {
-  const { world, pick, t, secrets } = usePrefs();
+  const { world, pick, t, lang, secrets, travel } = usePrefs();
+  const router = useRouter();
   const today = useToday();
   const week = weekId(today);
   const phase = usePhase();
@@ -58,36 +62,70 @@ export default function Home() {
   const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86_400_000);
   const featured = pool[day % pool.length];
 
+  const trio = TRIO[w.id].map((id) => findCocktail(id, [])!);
+  useScene(() => homeScene(w.id, trio, (id) => router.push(`/cocktails/${id}`)), `home-${w.id}`);
+  const step = (n: number) => {
+    const ids = WORLDS.map((x) => x.id);
+    travel(ids.at((ids.indexOf(w.id) + n) % ids.length)!);
+  };
+
   return (
     <>
-      <section className="hero">
-        <div>
-          <span className="eyebrow" lang={nameLang(w.name)}>{pick(w.name)}</span>
-          <h1>{pick(w.tagline)}</h1>
-          <Echo text={pick(w.tagline)} />
-          <p>{pick(w.intro)}</p>
-          <div className="hero-invite">
-            <p className="hero-hour">
-              <i aria-hidden>{phase === "day" ? "☀" : phase === "night" ? "☾" : phase === "dawn" ? "◒" : "◓"}</i>
-              <b>{pick(GREETING[phase])}.</b> {pick(HOUR_LINE[w.id][phase])}
-            </p>
-            <p className="hero-invite-line">{pick(INVITE[w.id])}</p>
-            <div className="row-gap hero-cta">
-              <Link href="/cocktails" className="btn hero-menu-btn">
-                {t("openMenu")} →
-              </Link>
-              <Link href="/book" className="btn ghost">
-                {t("nav_book")}
-              </Link>
-              {w.id === "cosmos" && <FlashlightButton />}
-            </div>
+      {/* the first screen is the bar: its picture and the three drinks stand behind this (Room, homeScene) */}
+      <section className="bar-hero">
+        <div className="bar-sign">
+          <h1 lang={nameLang(w.bar)}>{pick(w.bar)}</h1>
+          <p>{pick(INVITE[w.id])}</p>
+        </div>
+        <div className="bar-now">
+          <h2 lang={nameLang(trio[0].name)}>{pick(trio[0].name)}</h2>
+          <p>{shortList(trio[0], pick)}</p>
+          <div className="bar-acts">
+            <Link href={`/cocktails/${trio[0].id}`} className="btn">{lang === "tr" ? "İçkiye yaklaş" : "Step closer"}</Link>
+            <Link href="/cocktails" className="btn ghost">{t("openMenu")}</Link>
+            {w.id === "cosmos" && <FlashlightButton />}
           </div>
         </div>
-        <div className="hero-art">
-          <LogoFull />
+        <div className="bar-turn">
+          <button onClick={() => step(-1)} aria-label={lang === "tr" ? "Önceki dünya" : "Previous world"}>‹</button>
+          <button onClick={() => step(1)} aria-label={lang === "tr" ? "Sonraki dünya" : "Next world"}>›</button>
+        </div>
+      </section>
+      <div className="below">
+        <p className="hero-hour"><b>{pick(GREETING[phase])}.</b> {pick(HOUR_LINE[w.id][phase])}</p>
+
+      <section className="section">
+        <h2>{pick(w.collection)}</h2>
+        <div className="grid">
+          {signatures.map((c) => (
+            <CocktailCard key={c.id} c={c} />
+          ))}
         </div>
       </section>
 
+      <section className="section today">
+        <Link href={`/cocktails/${featured.id}`} className="today-glass" aria-hidden tabIndex={-1}>
+          <GlassArt id={featured.id} glass={featured.glass} color="#d9b25f" size={250} />
+        </Link>
+        <div>
+          <span className="eyebrow">{t("featured")}</span>
+          <h2 lang={nameLang(featured.name)}>{pick(featured.name)}</h2>
+          <p>{pick(featured.story)}</p>
+          <Link href={`/cocktails/${featured.id}`} className="btn ghost">{t("falRecipe")}</Link>
+        </div>
+      </section>
+
+      <nav className="ways" aria-label={t("menu")}>
+        {FEATURES.map(([href, title, sub, pic]) => (
+          <Link key={href} href={href}>
+            <span className="ways-pic" aria-hidden><img src={pic} alt="" loading="lazy" /></span>
+            <span>
+              <b lang={href === "/concierge" ? "en" : undefined}>{t(title)}</b>
+              <small>{t(sub)}</small>
+            </span>
+          </Link>
+        ))}
+      </nav>
       <NewYearHome />
       <SeasonTeaser />
 
@@ -110,46 +148,14 @@ export default function Home() {
         <span className="secret-teaser-go">{t("falOpen")} →</span>
       </Link>
 
-      <section className="section">
-        <div className="page-head" style={{ marginBottom: 24 }}>
-          <Ornament />
-          <h2>{pick(w.collection)}</h2>
-        </div>
-        <div className="grid">
-          {signatures.map((c) => (
-            <CocktailCard key={c.id} c={c} />
-          ))}
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="grid wide">
-          <div>
-            <span className="eyebrow">{t("featured")}</span>
-            <CocktailCard c={featured} note={<p className="muted" style={{ marginTop: 8 }}>{pick(featured.story)}</p>} />
-          </div>
-          {FEATURES.slice(0, 2).map(([href, title, sub, icon]) => (
-            <Feature key={href} href={href} title={t(title)} sub={t(sub)} icon={icon} />
-          ))}
-        </div>
-        <div className="grid wide" style={{ marginTop: 18 }}>
-          {FEATURES.slice(2).map(([href, title, sub, icon]) => (
-            <Feature key={href} href={href} title={t(title)} sub={t(sub)} icon={icon} />
-          ))}
-        </div>
-      </section>
+      </div>
     </>
   );
 }
 
-function Feature({ href, title, sub, icon }: { href: string; title: string; sub: string; icon: string }) {
-  return (
-    <Link href={href} className="card" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 6 }}>
-      <span style={{ fontSize: "2rem", color: "var(--accent)" }}>{icon}</span>
-      <h3>{title}</h3>
-      <p className="muted" style={{ margin: 0 }}>{sub}</p>
-    </Link>
-  );
+/** what is in it, in a few words */
+function shortList(c: Cocktail, pick: (l: L) => string) {
+  return c.parts.filter((p) => p.ml >= 5).slice(0, 4).map((p) => pick(ingredientById(p.id)!.name).replace(/ \(.*\)/, "")).join(", ");
 }
 
 /** Three cards fanned out, the middle one turning: the way into the drink fortune. */

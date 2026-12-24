@@ -11,10 +11,9 @@ import type { L } from "@/core/types";
 import { isShot } from "@/lib/catalog";
 import { searchIngredients } from "@/lib/search";
 import { nameLang } from "@/lib/ui";
-import { inUnit } from "@/lib/units";
+import { inUnit, pct } from "@/lib/units";
 import { CocktailCard } from "@/components/CocktailCard";
 import { GlassArt } from "@/components/GlassArt";
-import { Ornament } from "@/components/Ornament";
 import { Echo } from "@/components/Echo";
 
 const l = (tr: string, en: string): L => ({ tr, en });
@@ -211,7 +210,7 @@ function LayerCalc() {
             </ol>
             {plan.reordered && <p className="hint">{pick(T.reordered)}</p>}
             <p className="lc-total">
-              {pick(T.total)}: {inUnit(Math.round(plan.ml), unit, lang)} · ≈{(a.abv * 100).toFixed(0)}%
+              {pick(T.total)}: {inUnit(Math.round(plan.ml), unit, lang)} · ≈{pct(a.abv, lang)}
             </p>
             {plan.ml > 60 && <p className="hint warn">{pick(T.tooMuch)}</p>}
           </>
@@ -247,7 +246,6 @@ export default function ShotPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <h1>{t("nav_shot")}</h1>
         <Echo text={t("nav_shot")} />
         <p>{t("shotSub")}</p>

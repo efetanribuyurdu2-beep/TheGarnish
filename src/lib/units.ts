@@ -59,7 +59,8 @@ export function inUnit(ml: number, unit: Unit, lang: Lang): string {
     const o = ounces(ml);
     return o.tsp ? `${o.n} ${lang === "tr" ? "çay kaşığı" : "tsp"}` : `${o.n} oz`;
   }
-  return `${qty(ml, unit)} ${unit}`;
+  const n = String(qty(ml, unit));
+  return `${lang === "tr" ? n.replace(".", ",") : n} ${unit}`;
 }
 
 /** The size of a jigger's cup in the unit: 30 ml = "1 oz" = "3 cl" (a 1/2 oz jigger is the same tool). */
@@ -71,3 +72,9 @@ export function cupLabel(cup: 30 | 60, unit: Unit): string {
 
 /** The unit's own name, for the switch. */
 export const UNIT_LABEL: Record<Unit, string> = { ml: "ml", oz: "oz", cl: "cl" };
+
+/** a share as it is written: "%16,1" in Turkish, "16.1%" in English (`x` 0–1) */
+export function pct(x: number, lang: Lang, d = 0): string {
+  const n = (x * 100).toFixed(d);
+  return lang === "tr" ? `%${n.replace(".", ",")}` : `${n}%`;
+}

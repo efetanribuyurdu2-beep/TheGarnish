@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { Echo } from "@/components/Echo";
 import { GlassArt } from "@/components/GlassArt";
 import { layersOf } from "@/core/layers";
-import { Ornament } from "@/components/Ornament";
 import { worldById, type World } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
 import { allCocktails, findCocktail, isClassic, otherWorlds } from "@/lib/catalog";
@@ -185,7 +184,6 @@ export default function PartyPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <h1>{p(T.title)}</h1>
         <Echo text={p(T.title)} />
         <p className="pt-host">{pick(HOST[w.id])}</p>
@@ -219,7 +217,7 @@ export default function PartyPage() {
               const a = analyse(batches[i].c.parts, c.method);
               return (
                 <li key={c.id} className="family">
-                  <GlassArt glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={54} animate={false} />
+                  <GlassArt id={c.id} glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={54} animate={false} />
                   <div className="pt-menu-name">
                     <Link href={`/cocktails/${c.id}`} lang={nameLang(c.name)}>{pick(c.name)}</Link>
                     <small className="muted">{pick(GLASS_LABEL[c.glass])}{d.n === undefined ? ` · ${p(T.auto)}` : ""}</small>
@@ -243,10 +241,11 @@ export default function PartyPage() {
                     {from && <span lang="en">{from.name.en} · </span>}
                     {pick(title)}
                   </span>
-                  <div className="chips left">
+                  <div className="pt-row">
                     {list.map((c) => (
-                      <button key={c.id} className="chip" lang={nameLang(c.name)} onClick={() => update({ drinks: [...plan.drinks, { id: c.id }] })}>
-                        {pick(c.name)}
+                      <button key={c.id} className="pt-pick" lang={nameLang(c.name)} onClick={() => update({ drinks: [...plan.drinks, { id: c.id }] })}>
+                        <GlassArt id={c.id} glass={c.glass} size={78} animate={false} color="#d9b25f" />
+                        <span>{pick(c.name)}</span>
                       </button>
                     ))}
                   </div>

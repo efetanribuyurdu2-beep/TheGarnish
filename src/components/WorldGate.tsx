@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { PALETTES, WORLDS, type World } from "@/core/data/worlds";
+import { DoorPicture } from "@/components/DoorPicture";
 import { usePrefs } from "@/lib/prefs";
 import type { PaletteId } from "@/core/types";
 import { LogoFull } from "@/core/components/Logo";
-import { Nazar } from "@/components/WorldBackdrop";
+import { Nazar } from "@/components/Nazar";
 import { SfxToggle } from "@/components/SfxToggle";
 import { nameLang } from "@/lib/ui";
 import { DoorLine, useDoor } from "@/components/JazzDoor";
@@ -87,18 +88,16 @@ export function WorldGate() {
               {WORLDS.map((w) => (
                 <button
                   key={w.id}
+                  data-world={w.id}
                   className={`world-card wc-${w.id} ${world === w.id ? "current" : ""}`}
                   onClick={() => choose(w)}
                   disabled={!adult}
                   style={{ "--c0": w.swatch[0], "--c1": w.swatch[1], "--c2": w.swatch[2] } as React.CSSProperties}
                 >
-                  <span className="wc-icon">{w.id === "anatolia" ? <Nazar size={30} /> : ICON[w.id]}</span>
-                  <span className="wc-name" lang="en">{pick(w.name)}</span>
-                  <span className="wc-tag">{pick(w.tagline)}</span>
-                  <span className="wc-swatch">
-                    {w.swatch.map((c) => (
-                      <i key={c} style={{ background: c }} />
-                    ))}
+                  <DoorPicture id={w.id} />
+                  <span className="door-words">
+                    <span className="wc-name" lang="en">{pick(w.name)}</span>
+                    <span className="wc-tag">{pick(w.tagline)}</span>
                   </span>
                 </button>
               ))}

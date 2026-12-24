@@ -4,7 +4,6 @@ import Link from "next/link";
 import { CocktailCard } from "@/components/CocktailCard";
 import { Echo } from "@/components/Echo";
 import { PalateJournal } from "@/components/Journal";
-import { Ornament } from "@/components/Ornament";
 import { MasteryStamp } from "@/components/MasteryStamp";
 import { PassportStamp } from "@/components/PassportStamp";
 import { SeasonBadge } from "@/components/Season";
@@ -41,7 +40,6 @@ export default function JournalPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         {traveller.trim() && <span className="eyebrow">{traveller.trim()}</span>}
         <h1>{t("nav_journal")}</h1>
         <Echo text={t("nav_journal")} />

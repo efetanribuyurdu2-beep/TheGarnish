@@ -55,10 +55,10 @@ export function SharePanel({ cocktail, zero, onClose }: { cocktail: Cocktail; ze
     setTimeout(() => setCopied(false), 2200);
   };
 
-  const fileName = `garnish-${cocktail.id.replace(/^(my|shared)-/, "")}-${world ?? "maison"}.png`;
+  const fileName = `garnish-${cocktail.id.replace(/^(my|shared)-/, "")}-${world ?? "maison"}.jpg`;
   const cardFile = async () => {
     const blob = await fetch(img).then((r) => r.blob());
-    return new File([blob], fileName, { type: "image/png" });
+    return new File([blob], fileName, { type: "image/jpeg" });
   };
 
   const download = async () => {

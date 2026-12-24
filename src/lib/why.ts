@@ -65,17 +65,17 @@ export function explain(c: Cocktail, a: Analysis): { segments: WhySegment[]; poi
   if (a.style === "sour") {
     const ratio = a.sugar / Math.max(a.acid, 0.01);
     const r = ratio.toFixed(1);
-    if (ratio > 14) points.push(l(`Şeker asidin ${r} katı: klasik ekşilerin (≈10) üstünde, yani yuvarlak ve tatlıya yakın. Limonu biraz artırırsan daha canlı olur.`, `Sugar sits at ${r}× the acid, above the classic sours (≈10): round, leaning sweet. A touch more citrus makes it livelier.`));
-    else if (ratio < 7) points.push(l(`Şeker asidin yalnızca ${r} katı: keskin ve ferah, ekşi tarafta duruyor. Tatlı seviyorsan şurubu biraz artır.`, `Sugar is only ${r}× the acid: sharp and bright, on the tart side. If you like it sweeter, add a little syrup.`));
-    else points.push(l(`Şeker/asit oranı ${r}: klasik ekşilerin altın çizgisinde (≈10). Tatlı ve ekşi birbirini tam yokluyor; ikisi de öne çıkmıyor.`, `Sugar to acid is ${r}: right on the golden line of the classic sours (≈10). Sweet and sour cancel just so; neither steps forward.`));
+    if (ratio > 14) points.push(l(`Şeker asidin ${r.replace(".", ",")} katı: klasik ekşilerin (≈10) üstünde, yani yuvarlak ve tatlıya yakın. Limonu biraz artırırsan daha canlı olur.`, `Sugar sits at ${r}× the acid, above the classic sours (≈10): round, leaning sweet. A touch more citrus makes it livelier.`));
+    else if (ratio < 7) points.push(l(`Şeker asidin yalnızca ${r.replace(".", ",")} katı: keskin ve ferah, ekşi tarafta duruyor. Tatlı seviyorsan şurubu biraz artır.`, `Sugar is only ${r}× the acid: sharp and bright, on the tart side. If you like it sweeter, add a little syrup.`));
+    else points.push(l(`Şeker/asit oranı ${r.replace(".", ",")}: klasik ekşilerin altın çizgisinde (≈10). Tatlı ve ekşi birbirini tam yokluyor; ikisi de öne çıkmıyor.`, `Sugar to acid is ${r}: right on the golden line of the classic sours (≈10). Sweet and sour cancel just so; neither steps forward.`));
   } else if (a.style === "spirit") {
     points.push(
       a.sugar < 3
-        ? l(`Neredeyse şekersiz (100 ml'de ${a.sugar.toFixed(1)} g): içkiyi örtmüyor, sadece kenarlarını yumuşatıyor. Kuru, ciddi bir kadeh.`, `Almost no sugar (${a.sugar.toFixed(1)} g per 100 ml): it does not mask the spirit, only softens its edges. A dry, serious glass.`)
-        : l(`100 ml'de ${a.sugar.toFixed(1)} g şeker, alkolün yakıcılığını yuvarlıyor; içki öne çıkıyor ama ısırmıyor.`, `${a.sugar.toFixed(1)} g of sugar per 100 ml rounds off the burn of the alcohol: the spirit leads, but does not bite.`),
+        ? l(`Neredeyse şekersiz (100 ml'de ${a.sugar.toFixed(1).replace(".", ",")} g): içkiyi örtmüyor, sadece kenarlarını yumuşatıyor. Kuru, ciddi bir kadeh.`, `Almost no sugar (${a.sugar.toFixed(1)} g per 100 ml): it does not mask the spirit, only softens its edges. A dry, serious glass.`)
+        : l(`100 ml'de ${a.sugar.toFixed(1).replace(".", ",")} g şeker, alkolün yakıcılığını yuvarlıyor; içki öne çıkıyor ama ısırmıyor.`, `${a.sugar.toFixed(1)} g of sugar per 100 ml rounds off the burn of the alcohol: the spirit leads, but does not bite.`),
     );
   } else if (a.style === "long") {
-    points.push(l(`Uzun ve hafif: son alkol %${(a.abv * 100).toFixed(1)}. Köpük ve hacim tadı taşır; ilk yudumdan sonuncuya kadar ferah kalır.`, `Long and light: ${(a.abv * 100).toFixed(1)}% in the glass. Bubbles and volume carry the flavour, fresh from first sip to last.`));
+    points.push(l(`Uzun ve hafif: son alkol %${(a.abv * 100).toFixed(1).replace(".", ",")}. Köpük ve hacim tadı taşır; ilk yudumdan sonuncuya kadar ferah kalır.`, `Long and light: ${(a.abv * 100).toFixed(1)}% in the glass. Bubbles and volume carry the flavour, fresh from first sip to last.`));
   }
 
   // dilution and temperature
@@ -89,7 +89,7 @@ export function explain(c: Cocktail, a: Analysis): { segments: WhySegment[]; poi
     swizzle: l(`Kırık buz ve swizzle çubuğu bardağı buğulandırır, yaklaşık %${d} su katar; içki giderek açılır.`, `Crushed ice and the swizzle stick frost the glass and add about ${d}% water; the drink opens up as it goes.`),
   };
   points.push(how[c.method] ?? how.build);
-  points.push(l(`Son hâli: ≈${Math.round(a.finalVolume)} ml, %${(a.abv * 100).toFixed(1)} alkol.`, `In the glass: ≈${Math.round(a.finalVolume)} ml at ${(a.abv * 100).toFixed(1)}% ABV.`));
+  points.push(l(`Son hâli: ≈${Math.round(a.finalVolume)} ml, %${(a.abv * 100).toFixed(1).replace(".", ",")} alkol.`, `In the glass: ≈${Math.round(a.finalVolume)} ml at ${(a.abv * 100).toFixed(1)}% ABV.`));
 
   if (roles.has("accent") && c.parts.some((p) => ingredientById(p.id)?.category === "bitters"))
     points.push(l("Birkaç damla bitter yemekteki tuz gibi çalışır: kendini belli etmez ama tatları birbirine bağlar ve bitişi uzatır.", "A few dashes of bitters work like salt in cooking: you barely notice them, but they tie the flavours together and lengthen the finish."));

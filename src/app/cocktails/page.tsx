@@ -12,7 +12,6 @@ import { countSearch } from "@/lib/count";
 import { searchCocktails, searchIngredients } from "@/lib/search";
 import type { Mood, Root, WorldId } from "@/core/types";
 import { nameLang } from "@/lib/ui";
-import { Ornament } from "@/components/Ornament";
 import { isZeroCocktail } from "@/core/zero";
 import { Echo } from "@/components/Echo";
 import { WorldMenu } from "@/components/WorldMenu";
@@ -128,7 +127,6 @@ export default function CocktailsPage() {
       ) : (
         <>
           <header className="page-head">
-            <Ornament />
             <h1>{t("nav_cocktails")}</h1>
             <Echo text={t("nav_cocktails")} />
             <p>{t("cocktailsSub")}</p>
@@ -159,7 +157,7 @@ export default function CocktailsPage() {
             <div className="chips">
               {MOODS.map((m) => (
                 <button key={m.id} className={`chip ${mood === m.id ? "on" : ""}`} onClick={() => setMood(mood === m.id ? null : m.id)}>
-                  {m.icon} {pick(m.name)}
+                  {pick(m.name)}
                 </button>
               ))}
             </div>

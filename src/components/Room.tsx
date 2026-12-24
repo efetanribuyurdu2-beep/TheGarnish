@@ -1,0 +1,80 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { roomUrl } from "@/lib/stage/assets";
+import { Stage } from "@/lib/stage/engine";
+import { setEngine } from "@/lib/stage/store";
+import { usePrefs } from "@/lib/prefs";
+import type { WorldId } from "@/core/types";
+
+/** which kind of page stands in front of the room: how much of it shows */
+export function roomKind(path: string): "home" | "drink" | "lab" | "page" {
+  if (path === "/") return "home";
+  if (/^\/(cocktails|cellar|r|kart)\/[^/]+$/.test(path)) return "drink";
+  if (path === "/concierge") return "drink";
+  if (path === "/atelier") return "lab";
+  return "page";
+}
+/** a tap on these is theirs, not the bar's */
+const BUSY = "a,button,input,select,textarea,label,summary,dialog,[role=dialog],[data-solid]";
+
+/**
+ * The world's room, behind every page (src/lib/stage/engine.ts). The server draws its picture, so the first paint is
+ * already the room; the canvas takes over once it can and the things on the bar follow.
+ */
+export function Room({ world, path, off }: { world: WorldId; path: string; off: boolean }) {
+  const root = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const [engine, set] = useState<Stage | null>(null);
+  const { palette } = usePrefs();
+  const kind = roomKind(path);
+
+  useEffect(() => {
+    const e = new Stage(root.current!, box.current!, canvas.current!, bar.current!, document.documentElement.dataset.world as WorldId);
+    set(e);
+    setEngine(e);
+    let from: [number, number] | null = null;
+    const down = (ev: PointerEvent) => (from = ev.isPrimary ? [ev.clientX, ev.clientY] : null);
+    const free = (ev: Event) => ev.target instanceof Element && !ev.target.closest(BUSY);
+    const click = (ev: MouseEvent) => {
+      if (!e.tappable || !free(ev) || !from || Math.hypot(ev.clientX - from[0], ev.clientY - from[1]) > 12) return;
+      const s = e.hit(ev.clientX, ev.clientY);
+      if (s) e.tap(s);
+    };
+    const over = (ev: PointerEvent) => {
+      if (ev.pointerType !== "mouse") return;
+      document.documentElement.classList.toggle("on-bar", e.tappable && free(ev) && !!e.hit(ev.clientX, ev.clientY));
+    };
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("click", click);
+    window.addEventListener("pointermove", over, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("click", click);
+      window.removeEventListener("pointermove", over);
+      setEngine(null);
+      e.destroy();
+    };
+  }, []);
+  useEffect(() => {
+    void engine?.room(world);
+  }, [engine, world]);
+  useEffect(() => engine?.lights(!off), [engine, off]);
+
+  return (
+    <div ref={root} className="room" data-room={kind} aria-hidden>
+      <div ref={box} className="room-box">
+        <picture className="room-pic" key={world}>
+          <source media="(min-width: 860px)" srcSet={roomUrl(world, "d")} width={1600} height={1000} />
+          <img src={roomUrl(world, "p")} alt="" width={760} height={1640} fetchPriority="high" />
+        </picture>
+        <canvas ref={canvas} className="room-gl" />
+        <div ref={bar} className="room-bar" />
+      </div>
+      {world === "maison" && palette !== "noir" && <div className={`room-tint ${palette}`} />}
+      <div className="room-veil" />
+    </div>
+  );
+}

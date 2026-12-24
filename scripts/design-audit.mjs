@@ -123,7 +123,7 @@ function measure(phone) {
     const range = document.createRange();
     range.selectNodeContents(t);
     const r = range.getBoundingClientRect();
-    if (!visible(el, r)) continue;
+    if (!visible(el, r) || el.closest(":disabled")) continue; // a control that cannot be used yet is exempt (WCAG 1.4.3)
     const cs = getComputedStyle(el);
     if (cs.webkitTextFillColor === "rgba(0, 0, 0, 0)" || cs.backgroundClip === "text") continue;
     const size = parseFloat(cs.fontSize);
@@ -157,8 +157,8 @@ function measure(phone) {
     if (!/absolute|fixed|sticky/.test(cs.position)) continue;
     if (Number(cs.zIndex) < 0) continue;
     if (el.closest(".backdrop, .world-backdrop, .daylight, .wt, .transition, .gate")) continue;
-    // drawn to frame the words, by design: the sign's marquee bulbs, the season's poster
-    if (el.matches(".sign-bulbs, .sp-art, .env-back") || el.closest(".gm")) continue;
+    // by design: the sign's marquee bulbs, the season's poster, a room seen behind a door's words (it has its own veil)
+    if (el.matches(".sign-bulbs, .sp-art, .env-back, .door-pic") || el.closest(".gm")) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 6 || r.height < 6 || r.width * r.height > innerWidth * innerHeight * 0.6) continue;
     if (opacityOf(el) < 0.08) continue;

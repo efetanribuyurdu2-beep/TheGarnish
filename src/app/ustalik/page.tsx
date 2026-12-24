@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Echo } from "@/components/Echo";
 import { LessonView, MW, PathMap, UstaCard, useSay } from "@/components/Mastery";
-import { Ornament } from "@/components/Ornament";
 import { PassportBook } from "@/components/PassportBook";
 import { cocktailById } from "@/core/data/cocktails";
 import { LESSONS, ROMAN, TOTAL, pathOf } from "@/lib/mastery";
@@ -26,7 +25,6 @@ export default function MasteryPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <h1>{say(MW.title)}</h1>
         <Echo text={say(MW.title)} />
         <p>{t("masterySub")}</p>

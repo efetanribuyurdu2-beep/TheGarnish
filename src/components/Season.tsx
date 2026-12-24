@@ -10,6 +10,7 @@
  *  SeasonTeaser – the home page's invitation to the season's menu
  */
 import Link from "next/link";
+import { DoorPicture } from "@/components/DoorPicture";
 import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
 import { badgeKey, daysToEnd, seasonYear, type Season } from "@/lib/seasons";
@@ -106,24 +107,12 @@ export function SeasonPoster({ season, world }: { season: Season; world: WorldId
   const year = seasonYear(season, useToday());
   return (
     <figure className={`season-poster sp-${season.id}`}>
+      <DoorPicture id={world} drink="nar-royale" />
       <svg className="sp-art" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        <rect className="sp-frame" x="10" y="10" width="280" height="380" />
-        <rect className="sp-frame thin" x="16" y="16" width="268" height="368" />
-        <path className="sp-wire" d="M16 34 Q83 78 150 34 Q217 78 284 34" />
-        {[0.12, 0.25, 0.38, 0.62, 0.75, 0.88].map((t, i) => {
-          const half = t < 0.5 ? t * 2 : (t - 0.5) * 2;
-          const x = 16 + t * 268;
-          const y = 34 + 44 * half * (1 - half) * 2;
-          return <circle key={i} className={`sp-bulb c${i % 3}`} cx={x} cy={y + 4} r="3.4" />;
-        })}
-        <Burst x={78} y={128} r={44} rays={16} cls="sp-burst a" />
-        <Burst x={226} y={104} r={34} rays={14} cls="sp-burst b" />
-        <Burst x={180} y={182} r={22} rays={12} cls="sp-burst a" />
-        <Burst x={58} y={226} r={16} rays={10} cls="sp-burst b" />
-        <path className="sp-thread" d="M150 34 V58" />
-        <path className="sp-rule" d="M70 352 H230" />
+        <Burst x={74} y={98} r={46} rays={26} cls="sp-burst a" />
+        <Burst x={236} y={70} r={34} rays={22} cls="sp-burst b" />
+        <Burst x={262} y={176} r={20} rays={16} cls="sp-burst a" />
       </svg>
-      <span className="sp-emblem" aria-hidden />
       <figcaption>
         <span className="sp-kicker" lang={nameLang(w.bar)}>
           {pick(w.bar)}

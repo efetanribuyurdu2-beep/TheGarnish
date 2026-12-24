@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Ornament } from "@/components/Ornament";
 import { COCKTAILS } from "@/core/data/cocktails";
 import { usePrefs } from "@/lib/prefs";
 import { nameLang } from "@/lib/ui";
@@ -22,7 +21,6 @@ export function OfflinePage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <h1>{t("offlineTitle")}</h1>
         <p>{t("offlineSub")}</p>
       </header>

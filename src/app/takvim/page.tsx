@@ -5,12 +5,12 @@ import { useEffect, useMemo, useState } from "react";
 import { CocktailCard } from "@/components/CocktailCard";
 import { Echo } from "@/components/Echo";
 import { Countdown, NewYearCardSender } from "@/components/NewYear";
-import { Ornament } from "@/components/Ornament";
 import { findCocktail } from "@/lib/catalog";
 import { adventKey, daysToDoor, DOORS, doorOpen, todaysDoor, type Door } from "@/lib/newyear";
 import { usePrefs } from "@/lib/prefs";
 import { SEASONS } from "@/lib/seasons";
 import { playDoorChime } from "@/lib/sfx";
+import { DRINK, drinkThumb, roomUrl } from "@/lib/stage/assets";
 import { useNow } from "@/lib/useNow";
 
 /**
@@ -50,7 +50,7 @@ function Glyph({ kind }: { kind: Door["kind"] }) {
 }
 
 export default function CalendarPage() {
-  const { t, pick, lang, advent, set, ready, sfx } = usePrefs();
+  const { t, pick, lang, advent, set, ready, sfx, world } = usePrefs();
   const now = useNow(60_000);
   const key = now ? adventKey(now) : null;
   const opened = useMemo(() => new Set(key ? (advent?.[key] ?? []) : []), [advent, key]);
@@ -88,7 +88,6 @@ export default function CalendarPage() {
   return (
     <>
       <header className="page-head">
-        <Ornament />
         <span className="eyebrow" lang={lang}>
           {pick(season.name)}
         </span>
@@ -104,9 +103,7 @@ export default function CalendarPage() {
         </p>
       </section>
 
-      <section className="adv" aria-label={t("adventTitle")}>
-        <div className="adv-ribbon v" aria-hidden />
-        <div className="adv-ribbon h" aria-hidden />
+      <section className="adv" style={{ "--room": `url(${roomUrl(world ?? "maison", "p")})` } as React.CSSProperties} aria-label={t("adventTitle")}>
         {ORDER.map((n) => {
           const d = DOORS.find((x) => x.n === n)!;
           const can = !!now && doorOpen(n, now);
@@ -121,18 +118,11 @@ export default function CalendarPage() {
               aria-pressed={n === chosen}
             >
               <span className="adv-niche">
-                <Glyph kind={d.kind} />
+                {d.kind === "drink" && DRINK[d.id] ? open && <img src={drinkThumb(d.id)} alt="" /> : <Glyph kind={d.kind} />}
               </span>
               <span className="adv-leaf">
                 <b>{n}</b>
                 {n === today && !open && <small>{t("adventToday")}</small>}
-                {n === 31 && (
-                  <svg className="adv-bow" viewBox="0 0 80 40" aria-hidden>
-                    <path d="M40 20C30 4 12 4 12 14s18 10 28 6zM40 20c10-16 28-16 28-6s-18 10-28 6z" />
-                    <path d="M40 20l-10 18M40 20l10 18" />
-                    <circle cx="40" cy="20" r="4" />
-                  </svg>
-                )}
               </span>
             </button>
           );

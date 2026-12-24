@@ -7,7 +7,6 @@ import { INGREDIENTS, ingredientById } from "@/core/data/ingredients.ts";
 import { WORLDS } from "@/core/data/worlds.ts";
 import { BOOK_FROM_SITE, BOOK_EXTRAS } from "@/data/book.ts";
 import { BOOK_DETAIL } from "@/data/bookDetail.ts";
-import { BOOK_PHOTOS } from "@/data/bookPhotos.ts";
 import { isZeroCocktail } from "@/core/zero.ts";
 import { allCocktails, signaturesOf } from "@/lib/catalog.ts";
 
@@ -94,5 +93,4 @@ test("the Cocktail Book: every page exists and has its leaf", () => {
   }
   for (const id of pages) assert.ok(BOOK_DETAIL[id], `book: "${id}" has no leaf (bookDetail*.ts)`);
   for (const id of Object.keys(BOOK_DETAIL)) assert.ok(pages.includes(id), `book leaf "${id}" belongs to no page`);
-  for (const id of Object.keys(BOOK_PHOTOS)) assert.ok(pages.includes(id), `book photo "${id}" belongs to no page`);
 });

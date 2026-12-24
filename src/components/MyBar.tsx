@@ -118,6 +118,18 @@ export function MyBar() {
         </div>
       </div>
 
+      {!empty && (
+        <ul className="rack bottles mb-mine">
+          {bar.map((id) => ingredientById(id)).filter((i) => !!i).map((i) => (
+            <li key={i.id} className="tile">
+              <Link href={`/cellar/${i.id}`}>
+                <span className="tile-glass"><Bottle ing={i} size={74} /></span>
+                <span className="tile-name" lang={nameLang(i.name)}>{pick(i.name)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
       {empty && <QuickShelves rows={rows} other={other} owned={owned} own={own} say={say} />}
       {empty && <Shelf open say={say} blank={blank} />}
 
@@ -437,7 +449,7 @@ function Shelf({ open, say, blank }: { open?: boolean; say: Say; blank: BarDrink
               {here.map((i) => (
                 <label key={i.id} className={`bottle ${owned.has(i.id) ? "in" : ""}`}>
                   <input type="checkbox" checked={owned.has(i.id)} onChange={() => toggleBar(i.id)} />
-                  <i style={{ background: i.color }} />
+                  <Bottle ing={i} size={34} />
                   <span lang={nameLang(i.name)}>{pick(i.name)}</span>
                   {(uses.get(i.id) ?? 0) > 0 && <small>{say(MB.usedIn, { n: uses.get(i.id)! })}</small>}
                 </label>

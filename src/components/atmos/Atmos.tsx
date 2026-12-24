@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { atmosOK } from "@/lib/atmos/gl";
 import { CURTAIN_KEY } from "@/lib/atmos/boot";
-import { Pond } from "@/components/atmos/Pond";
 import { VelvetIntro } from "@/components/atmos/Velvet";
 import type { WorldId } from "@/core/types";
 
@@ -31,7 +30,6 @@ export function Atmos({ world, path, off }: { world: WorldId; path: string; off:
       document.documentElement.classList.remove("perde");
     }
   }, [curtain, off, world, path]);
-  const giveUp = useCallback(() => setOk(false), []);
   const curtainGone = useCallback(() => {
     setCurtain(false);
     document.documentElement.classList.remove("perde");
@@ -42,7 +40,6 @@ export function Atmos({ world, path, off }: { world: WorldId; path: string; off:
     }
   }, []);
   if (!ok || off) return null;
-  if (world === "boreal" && path === "/") return <Pond onGiveUp={giveUp} />;
   if (world === "jazz" && path === "/" && curtain) return <VelvetIntro onGone={curtainGone} />;
   return null;
 }

@@ -10,6 +10,7 @@
     "test": "node --no-warnings --import ./tests/support/alias.mjs --test tests/*.test.mjs",
     "coverage": "node --no-warnings --import ./tests/support/alias.mjs --test --experimental-test-coverage --test-coverage-include='src/**' tests/*.test.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "contrast": "node scripts/contrast.cjs",
     "design": "node scripts/design-audit.mjs",
     "style-diff": "node scripts/style-diff.mjs",
     "core": "node scripts/core-copy.mjs",
@@ -18,7 +19,8 @@
   "dependencies": {
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/node": "^22",

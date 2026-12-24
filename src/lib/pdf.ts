@@ -67,7 +67,14 @@ export function decodePng(png: Buffer): Raster {
 }
 
 /** One A4 page per image, the image filling the page. */
-export function imagesToPdf(pages: Raster[], title: string): Buffer {
+/** a page as a photograph: JPEG goes into a PDF as it is */
+export interface JpegPage {
+  width: number;
+  height: number;
+  jpeg: Buffer;
+}
+
+export function imagesToPdf(pages: (Raster | JpegPage)[], title: string): Buffer {
   const A4: [number, number] = [595.28, 841.89];
   const objs: (string | Buffer)[][] = [];
   const add = (...parts: (string | Buffer)[]) => objs.push(parts) ;
@@ -80,10 +87,11 @@ export function imagesToPdf(pages: Raster[], title: string): Buffer {
   pages.forEach((p, i) => {
     const n = 4 + i * 3;
     const draw = `q ${A4[0]} 0 0 ${A4[1]} 0 0 cm /Im0 Do Q`;
-    const data = deflateSync(p.rgb, { level: 9 });
+    const photo = "jpeg" in p;
+    const data = photo ? p.jpeg : deflateSync(p.rgb, { level: 9 });
     add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4[0]} ${A4[1]}] /Resources << /XObject << /Im0 ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>`);
     add(`<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`);
-    add(`<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ${data.length} >>\nstream\n`, data, `\nendstream`);
+    add(`<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /${photo ? "DCTDecode" : "FlateDecode"} /Length ${data.length} >>\nstream\n`, data, `\nendstream`);
   });
   const chunks: Buffer[] = [Buffer.from("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n", "latin1")];
   let size = chunks[0].length;

@@ -1,0 +1,109 @@
+import { analyse } from "@/core/balance";
+import { ingredientById } from "@/core/data/ingredients";
+import type { Cocktail, WorldId } from "@/core/types";
+import { BOTTLE, DRINK } from "@/lib/stage/assets";
+import { DEEP } from "@/lib/stage/engine";
+import type { StageItem, StageScene } from "@/lib/stage/store";
+
+/** what each bar keeps ready on its counter: the drink in front and the two behind it */
+export const TRIO: Record<WorldId, [string, string, string]> = {
+  maison: ["vesper", "diamant", "white-lady"],
+  anatolia: ["nar-sumak-sour", "gul-raki-highball", "kizilcik-sour"],
+  cosmos: ["nebula", "supernova", "orion"],
+  jazz: ["bees-knees", "aviation", "sazerac"],
+  sakura: ["hanami-sour", "yozakura", "yuzu-whisky-sour"],
+  alchemist: ["last-word", "elixir-of-life", "night-tincture"],
+  tiki: ["mai-tai", "pina-colada", "zombie"],
+  boreal: ["aurora", "midnight-sun", "taiga"],
+  riviera: ["limoncello-spritz", "kir-royal", "aegean-garden"],
+};
+const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+
+/** a strong colour is thrown on the bar beside the glass; a pale one is not (it would look like a halo) */
+export function glow(hex: string): string | undefined {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const hi = Math.max(...c);
+  return (hi - Math.min(...c)) / Math.max(1, hi) > 0.55 ? hex : undefined;
+}
+const colour = (c: Cocktail) => glow(analyse(c.parts, c.method).color);
+
+export function homeScene(world: WorldId, trio: Cocktail[], tap: (id: string) => void): StageScene {
+  return {
+    at: "home",
+    look: (wide) => (wide ? [0.7, 0.8, 1.08, 1] : [0.5, 0.64, 1.06, 1]),
+    items: (wide) => {
+      const q = wide ? 1 : 0.78;
+      const far = DEEP[world];
+      const at: Partial<StageItem>[] = [{}, { x: -0.98 * q, y: Math.min(1.7, far - 0.4), b: 0.8, s: 0.95 }, { x: q, y: Math.min(2.1, far), b: 0.74, s: 0.95 }];
+      return trio.map((c, i) => ({ k: `${world}-${i}`, t: "d" as const, id: c.id, glow: colour(c), ...at[i], ...(i && !wide ? { s: Math.min(0.95, 1.8 / (DRINK[c.id]?.[4] ?? 1.4)) } : {}) })); // a flute stays under the bar's name on a phone
+    },
+    tap: (i) => tap(i.id),
+  };
+}
+
+/** the drink's bottles stand back on the bar, on both sides of the glass; the chosen one comes forward */
+export function bottleRow(ids: string[], world: WorldId, wide: boolean, front: string | null): StageItem[] {
+  const u = [...new Set(ids)].filter((i) => BOTTLE[i]);
+  const n = u.length;
+  const half = Math.max(1, Math.ceil(n / 2) - 1);
+  const WIDE = n < 4 ? [0.72, -0.86, 1.42] : n < 5 ? [0.72, -0.72, 1.42, -1.34] : [0.62, -0.62, 1.28, -1.02, 0.96, -0.82, 1.5, -0.3, 0.34, 1.1];
+  return u.map((id, k) => {
+    const side = k % 2 ? 1 : -1;
+    const j = Math.floor(k / 2);
+    const x = wide ? WIDE[k % 10] : side * (n < 3 ? 0.95 : 0.6 + (0.82 * j) / half) * 0.86;
+    const item: StageItem = { k: `b-${id}`, t: "b", id, x, y: DEEP[world] - (j % 2 ? 0 : 0.85), s: 0.74, b: 0.82 - (j % 2) * 0.12, glow: glow(ingredientById(id)?.color ?? "#ffffff") };
+    if (id === front) Object.assign(item, { x: (x < 0 ? -1 : 1) * (wide ? 0.95 : 0.72), y: -0.1, s: wide ? 0.72 : 0.64, b: 1, z: 104 });
+    return item;
+  });
+}
+
+export function drinkScene(c: Cocktail, parts: string[], world: WorldId, front: string | null, tap: (id: string) => void): StageScene {
+  const m = DRINK[c.id];
+  const H = m?.[4] ?? 1.4;
+  return {
+    at: "drink",
+    look: (wide) => (wide ? [0.735, 0.82, clamp(1.62 / H, 1, 1.12), 1] : [0.5, 0.485, clamp(1.4 / H, 0.96, 1.1), 1]),
+    items: (wide) => [
+      m
+        ? { k: "glass", t: "d" as const, id: c.id, s: Math.min(1, (wide ? 1.3 : 0.98) / m[0]), glow: colour(c) }
+        : { k: "glass", t: "live" as const, id: "live", s: wide ? 1 : 0.86 }, // the visitor's own: poured by the live glass
+      ...bottleRow(parts, world, wide, front),
+    ],
+    tap: (i) => i.t === "b" && tap(i.id),
+  };
+}
+
+/** the visitor's own bar: the glass being filled, what is in it behind, the bottle in hand beside it */
+export function labScene(parts: string[], world: WorldId, front: string | null): StageScene {
+  return {
+    at: "lab",
+    look: (wide, h) => (wide ? [0.73, 0.84, 1.06, 1] : [0.5, h < 740 ? 0.44 : 0.47, 1.02, 1]),
+    items: (wide) => [{ k: "glass", t: "live", id: "live", s: wide ? 0.95 : 0.8 }, ...bottleRow(parts, world, wide, front)],
+  };
+}
+
+/** a bottle of the cellar in front, two drinks made with it behind */
+export function bottleScene(id: string, drinks: Cocktail[], world: WorldId, tap: (id: string) => void): StageScene {
+  return {
+    at: "drink",
+    look: (wide) => (wide ? [0.735, 0.84, 1.02, 1] : [0.5, 0.485, 0.96, 1]),
+    items: (wide) => [
+      { k: "bottle", t: "b", id, s: Math.min(wide ? 0.78 : 0.66, (wide ? 2.2 : 1.86) / (BOTTLE[id]?.[1] ?? 2)), glow: glow(ingredientById(id)?.color ?? "#ffffff") },
+      ...drinks.map((c, i) => ({ k: `d-${i}`, t: "d" as const, id: c.id, x: (i ? -1 : 1) * (wide ? 0.95 : 0.8), y: Math.min(1.5, DEEP[world] - 0.4), s: 0.92, b: 0.76, glow: colour(c) })),
+    ],
+    tap: (i) => i.t === "d" && tap(i.id),
+  };
+}
+
+/** a drink being made: the glass it goes into (or the finished one), its bottles behind, the one to pour from beside it */
+export function makingScene(id: string, parts: string[], world: WorldId, front: string | null, live: boolean): StageScene {
+  const m = DRINK[id];
+  return {
+    at: "lab",
+    look: (wide, h) => (wide ? [0.71, 0.84, 1.08, 1] : [0.5, h < 740 ? 0.4 : 0.445, 1.02, 1]),
+    items: (wide) => [
+      live || !m ? { k: "glass", t: "live", id: "live", s: wide ? 0.95 : 0.8 } : { k: "glass", t: "d", id, s: Math.min(1, (wide ? 1.3 : 0.9) / m[0], (wide ? 2 : 1.5) / m[1]) },
+      ...bottleRow(parts, world, wide, front),
+    ],
+  };
+}

@@ -1,32 +1,34 @@
 "use client";
 
+import { pct } from "@/lib/units";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CocktailCard } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
-import { Bottle } from "@/components/Bottle";
+import { bottleScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 import { CATEGORY_LABEL, ingredientById } from "@/core/data/ingredients";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
-import { Echo } from "@/components/Echo";
 import { nameLang } from "@/lib/ui";
 
 export function IngredientDetail({ id }: { id: string }) {
-  const { pick, t, world, creations } = usePrefs();
+  const { lang, pick, t, world, creations } = usePrefs();
   const ing = ingredientById(id);
+  const router = useRouter();
+  const w = world ?? "maison";
+  // two drinks made with it stand behind the bottle
+  const near = ing ? allCocktails(world, creations).filter((c) => !c.author && c.parts.some((p) => p.id === id && p.ml >= 10)).slice(0, 2) : [];
+  useScene(() => (ing ? bottleScene(id, near, w, (d) => router.push(`/cocktails/${d}`)) : null), `${id}|${w}|${near.map((c) => c.id).join()}`);
   if (!ing) return <div className="page-head"><h1>404</h1></div>;
   const used = allCocktails(world, creations).filter((c) => c.parts.some((p) => p.id === ing.id));
 
   return (
     <>
-      <article className="detail">
-        <aside className="detail-art">
-          <Bottle ing={ing} size={130} />
-          <FlavorRadar profile={ing.profile} size={230} />
-        </aside>
-        <div>
+      <article className="drinkpage">
+        <div className="detail-head">
           <span className="eyebrow">{pick(CATEGORY_LABEL[ing.category])}</span>
           <h1 lang={nameLang(ing.name)}>{pick(ing.name)}</h1>
-          <Echo text={pick(ing.name)} />
           <p className="story">{pick(ing.story)}</p>
           <div className="tasting">
             <div><span className="eyebrow">{t("nose")}</span>{pick(ing.notes.nose)}</div>
@@ -35,7 +37,7 @@ export function IngredientDetail({ id }: { id: string }) {
           </div>
           <dl className="facts">
             <div><dt>{t("origin")}</dt><dd>{pick(ing.origin)}</dd></div>
-            <div><dt>{t("abv")}</dt><dd>{Math.round(ing.abv * 100)}%</dd></div>
+            <div><dt>{t("abv")}</dt><dd>{pct(ing.abv, lang)}</dd></div>
           </dl>
           {ing.choose && (
             <p className="choose">
@@ -57,6 +59,7 @@ export function IngredientDetail({ id }: { id: string }) {
               })}
             </p>
           )}
+          <FlavorRadar profile={ing.profile} size={260} />
         </div>
       </article>
       {used.length > 0 && (

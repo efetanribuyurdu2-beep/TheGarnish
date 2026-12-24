@@ -1,0 +1,48 @@
+/* The way into a world (WorldTransition): `in` 750 ms, the world is swapped, `out` 1050 ms. */
+.wt { position: fixed; inset: 0; z-index: 300; overflow: hidden; pointer-events: all; }
+.wt-dark, .wt-door, .wt-room, .wt-room img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wt-dark { background: #060302; }
+.wt-sakura .wt-dark { background: #f6e2d8; }
+.wt-room { background: 50% 60% / cover; transform-origin: 50% 62%; }
+.wt-room img { object-fit: cover; object-position: 50% 62%; }
+.wt-door { will-change: clip-path, opacity; }
+.wt.in .wt-dark { animation: wt-dark 0.4s ease both; }
+.wt.in .wt-room { animation: wt-step 0.75s cubic-bezier(0.2, 0.6, 0.2, 1) both; }
+.wt.in .wt-door { animation: wt-lift 0.62s 0.12s cubic-bezier(0.6, 0, 0.2, 1) both; }
+.wt-anatolia.in .wt-door { animation-name: wt-arch; }
+.wt-cosmos.in .wt-door, .wt-alchemist.in .wt-door { animation-name: wt-lamp; }
+.wt-sakura.in .wt-door { animation-name: wt-screen; }
+.wt-tiki.in .wt-door { animation-name: wt-sun; }
+.wt-boreal.in .wt-door { animation-name: wt-clear; }
+.wt-riviera.in .wt-door { animation-name: wt-sweep; }
+.wt.out { animation: wt-out 0.8s 0.25s ease both; }
+.wt.out .wt-room { animation: wt-on 1.05s cubic-bezier(0.3, 0, 0.3, 1) both; }
+@keyframes wt-dark { from { opacity: 0; } }
+@keyframes wt-step { from { transform: scale(1.16); } to { transform: scale(1.04); } }
+@keyframes wt-on { from { transform: scale(1.04); } to { transform: none; } }
+@keyframes wt-out { to { opacity: 0; } }
+@keyframes wt-lift { from { clip-path: inset(0 50%); } to { clip-path: inset(0 0); } }
+@keyframes wt-arch { from { clip-path: inset(100% 26% 0 26% round 50vw 50vw 0 0); } 60% { clip-path: inset(12% 14% 0 14% round 50vw 50vw 0 0); } to { clip-path: inset(0 0 0 0 round 0 0 0 0); } }
+@keyframes wt-lamp { from { clip-path: circle(0% at 50% 48%); } to { clip-path: circle(120% at 50% 48%); } }
+@keyframes wt-screen { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes wt-sun { from { clip-path: ellipse(60% 0% at 50% 100%); } to { clip-path: ellipse(160% 150% at 50% 100%); } }
+@keyframes wt-clear { from { opacity: 0; } }
+@keyframes wt-sweep { from { clip-path: polygon(0 0, 0 0, -60% 100%, -60% 100%); } to { clip-path: polygon(0 0, 160% 0, 100% 100%, -60% 100%); } }
+
+.wt-title { position: absolute; left: 0; right: 0; bottom: 14vh; padding: 60px 24px 20px; text-align: center; color: #fff3e2; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.75), 0 0 8px rgba(0, 0, 0, 0.5); }
+.wt .wt-title .wc-name { display: block; font-size: clamp(2.8rem, 11vw, 6.4rem); line-height: 1.05; }
+.wt-title small { display: block; margin-top: 8px; font-size: 1.1rem; }
+.wt-sakura .wt-title { color: #22141a; text-shadow: 0 0 26px #f6e2d8, 0 0 8px #f6e2d8; }
+.wt.in .wt-title { animation: wt-name 0.6s 0.25s ease both; }
+.wt.out .wt-title { animation: wt-out 0.5s ease both; }
+@keyframes wt-name { from { opacity: 0; transform: translateY(14px); } }
+
+.wt-snow, .wt-petals, .wt-warp { position: absolute; inset: 0; }
+.wt-snow i { position: absolute; left: 0; border-radius: 50%; background: linear-gradient(90deg, transparent, #f2fbff); animation: wt-fly linear infinite; }
+@keyframes wt-fly { from { transform: translate3d(-20vw, -8vh, 0) rotate(12deg); } to { transform: translate3d(120vw, 16vh, 0) rotate(12deg); } }
+.wt-petals i { position: absolute; border-radius: 80% 10% 70% 30%; animation: wt-petal linear infinite; }
+@keyframes wt-petal { from { transform: translate3d(-10vw, 10vh, 0) rotate(0); opacity: 0; } 20% { opacity: 1; } to { transform: translate3d(90vw, -60vh, 0) rotate(420deg); opacity: 0; } }
+.wt-warp i { position: absolute; left: 50%; top: 48%; width: 0; height: 0; }
+.wt-warp b { position: absolute; left: 0; top: 0; height: 1.6px; border-radius: 2px; transform-origin: 0 50%; animation: wt-jump 0.8s ease-in infinite; animation-delay: inherit; }
+@keyframes wt-jump { from { transform: translateX(6vmin) scaleX(0.05); opacity: 0; } 30% { opacity: 1; } to { transform: translateX(110vmax) scaleX(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wt * { animation-duration: 0.01s !important; } }

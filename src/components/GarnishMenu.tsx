@@ -60,7 +60,7 @@ export function GarnishMenu({ open, onClose }: { open: boolean; onClose: () => v
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-    panel.current?.querySelector<HTMLElement>("a, button")?.focus();
+    panel.current?.focus();
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
@@ -70,10 +70,7 @@ export function GarnishMenu({ open, onClose }: { open: boolean; onClose: () => v
   return (
     <div className={`gm gm-${w.id} ${open ? "open" : ""}`} aria-hidden={!open} inert={!open}>
       <button className="gm-scrim" aria-label={t("close")} tabIndex={-1} onClick={onClose} />
-      <div className="gm-panel" ref={panel} role="dialog" aria-modal="true" aria-label={t("menu")}>
-        <span className="gm-edge" aria-hidden />
-        <span className="wm-corner tr" aria-hidden />
-        <span className="wm-corner br" aria-hidden />
+      <div className="gm-panel" ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label={t("menu")}>
         <header className="gm-head">
           <Link href="/" className="gm-home" onClick={onClose}>
             <LogoMark size={42} />

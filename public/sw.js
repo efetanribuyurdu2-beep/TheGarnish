@@ -4,13 +4,14 @@
  *                        then /offline
  *  /_next/static, icons, cache first (file names are hashed, they never change; the
  *  /theme/*.css          worlds' theme files carry a hash of their content)
+ *  /3b/*                 cache first: the rendered rooms, drinks and bottles (the folder carries a version)
  *  Google Fonts          cache first once fetched
  *  /api/*                network only (cards and PDFs are made on the server); where the
  *                        browser can, they never reach this worker at all (below)
  *
  * The page can ask for everything up front: postMessage({ type: "precache", urls }).
  */
-const VERSION = "garnish-v2";
+const VERSION = "garnish-v3";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const FONTS = `${VERSION}-fonts`;
@@ -78,7 +79,7 @@ self.addEventListener("fetch", (e) => {
   }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/theme/") || url.pathname.startsWith("/pwa-icon/") || url.pathname === "/icon.svg") {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/theme/") || url.pathname.startsWith("/3b/") || url.pathname.startsWith("/pwa-icon/") || url.pathname === "/icon.svg") {
     e.respondWith(cacheFirst(req, ASSETS));
     return;
   }
@@ -107,6 +108,14 @@ self.addEventListener("message", (e) => {
         while (queue.length) {
           const u = queue.shift();
           try {
+            // a picture: kept once, never read
+            if (u.startsWith("/3b/")) {
+              const a = await caches.open(ASSETS);
+              if (!(await a.match(u))) await a.add(u);
+              done++;
+              port?.postMessage({ done, total: urls.length });
+              continue;
+            }
             const res = await fetch(u, { credentials: "same-origin" });
             if (res.ok) {
               await cache.put(new URL(u, self.location.origin).toString(), res.clone());

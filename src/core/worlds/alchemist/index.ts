@@ -16,7 +16,7 @@ export const alchemist: WorldDef = {
     greeting: { tr: "Laboratuvara hoş geldin. Her şişe bir element; formülünü yaz.", en: "Welcome to the laboratory. Every bottle is an element; write your formula." },
     swatch: ["#14110c", "#b8863b", "#4f7d5c"],
   },
-  fonts: ["Grenze Gotisch"],
+  fonts: ["Grenze Gotisch", "Alegreya"],
   display: "Grenze Gotisch",
   kit,
 };

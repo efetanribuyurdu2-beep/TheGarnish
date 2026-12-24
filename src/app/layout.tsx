@@ -10,6 +10,8 @@ import { ERROR_BOOT } from "@/lib/count";
 import { CURTAIN_BOOT } from "@/lib/atmos/boot";
 import { siteUrl } from "@/lib/siteUrl";
 import "@/app/globals.css";
+import "@/app/oda.css";
+import "@/app/gecis.css";
 
 const BASE_META: Metadata = {
   // absolute URLs for social previews (og:image) and recipe data

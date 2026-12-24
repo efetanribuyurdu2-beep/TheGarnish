@@ -6,14 +6,13 @@
  */
 import { ImageResponse } from "next/og";
 import { cardFonts, fallbackLabel } from "@/lib/cardFonts";
-import { GlassSvg } from "@/core/components/glassSvg";
-import { layersOf } from "@/core/layers";
 import { LogoMark } from "@/core/components/Logo";
 import { worldById } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
-import { CARD_SIZE, frameSvg, MAISON_PALETTE, THEMES, upper, type CardFormat, type Theme } from "@/lib/card";
+import { CARD_SIZE, finish, MAISON_PALETTE, THEMES, upper, type CardFormat, type Theme } from "@/lib/card";
 import { cleanName, newYearMoment } from "@/lib/newyear";
 import type { Shared } from "@/lib/share";
+import { cardPhoto } from "@/lib/cardPhoto";
 import { svgDataUri, svgString } from "@/lib/svgString";
 import { cos, sin } from "@/lib/trig";
 import { pour } from "@/core/zero";
@@ -71,10 +70,15 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
   const line = who ? words.from(who) : words.anon;
   const bar = w.bar[lang];
 
-  const glassW = wide ? 300 : 440;
-  const glass = svgDataUri(svgString(<GlassSvg glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} layers={layersOf(c)} size={glassW} animate={false} world={world} uid="nycard" />));
+  const photo = await cardPhoto({
+    world,
+    drink: { id: c.id, glass: c.glass, garnish: c.garnish, color: a.color, opaque: a.opaque },
+    w: W,
+    h: H,
+    ...(wide ? { x: 0.775, y: 0.9, tall: 0.68, side: "left" as const } : { x: 0.5, y: 0.56, tall: 0.4, side: "bottom" as const }),
+    shade: t.bg,
+  });
   const logo = svgDataUri(svgString(<LogoMark size={64} />).replace(/currentColor/g, t.accent).replace(/var\(--bg\)/g, t.bg));
-  const frame = svgDataUri(frameSvg(world, t, W, H));
   const lights = svgDataUri(garland(W, t.accent, t.ink, t.muted));
   const b1 = svgDataUri(burst(wide ? 70 : 110, t.accent, t.ink));
   const b2 = svgDataUri(burst(wide ? 46 : 70, t.ink, t.accent));
@@ -87,60 +91,27 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
     prose: year + line,
   });
 
-  const footer = (
-    <div style={{ display: "flex", alignItems: "center", width: "100%", marginTop: "auto" }}>
-      <img src={logo} width={wide ? 42 : 58} height={wide ? 42 : 58} />
-      <div style={{ display: "flex", flexDirection: "column", marginLeft: 12 }}>
-        <span style={{ fontFamily: "brand", fontSize: wide ? 24 : 34, letterSpacing: 8, color: t.ink }}>GARNISH</span>
-        <span style={{ fontFamily: "brand", fontSize: wide ? 11 : 14, letterSpacing: 5, color: t.muted }}>COCKTAIL WORLDS</span>
-      </div>
-      <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: wide ? 20 : 26, color: t.muted }}>{fonts ? bar : fallbackLabel(bar)}</span>
-    </div>
-  );
-
-  const heading = (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: wide ? "flex-start" : "center" }}>
-      <span style={{ fontFamily: "display", fontSize: wide ? 66 : 100, lineHeight: 1.05, color: t.ink }}>{title}</span>
-      <span style={{ fontFamily: yearFont, fontSize: wide ? 120 : 190, lineHeight: 1, color: t.accent, letterSpacing: 6, marginTop: 4 }}>{year}</span>
-    </div>
-  );
-  const drink = (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: wide ? "flex-start" : "center", marginTop: wide ? 18 : 26 }}>
-      <span style={{ fontFamily: "body", fontSize: wide ? 28 : 38, color: t.ink }}>{line}</span>
-      <span style={{ fontFamily: "display", fontSize: wide ? 40 : 58, color: t.ink, marginTop: 6, textAlign: wide ? "left" : "center", maxWidth: wide ? 600 : 860 }}>{name}</span>
-    </div>
-  );
-
-  const body = wide ? (
-    <div style={{ display: "flex", width: W, height: H, padding: "120px 84px 56px 70px" }}>
-      <div style={{ display: "flex", width: 340, alignItems: "center", justifyContent: "center" }}>
-        <img src={glass} width={glassW} height={(glassW * 160) / 120} />
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", flex: 1, marginLeft: 40 }}>
-        {heading}
-        {drink}
-        {footer}
-      </div>
-    </div>
-  ) : (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: W, height: H, padding: "170px 100px 80px" }}>
-      {heading}
-      <img src={glass} width={glassW * 0.8} height={(glassW * 0.8 * 160) / 120} style={{ marginTop: 20 }} />
-      {drink}
-      <div style={{ display: "flex", width: 860, marginTop: "auto" }}>{footer}</div>
-    </div>
-  );
-
-  return new ImageResponse(
+  const pad = wide ? 64 : 72;
+  return finish(new ImageResponse(
     (
       <div style={{ display: "flex", position: "relative", width: W, height: H, background: t.bg }}>
-        <img src={frame} width={W} height={H} style={{ position: "absolute", top: 0, left: 0 }} />
-        <img src={b1} width={wide ? 140 : 150} height={wide ? 140 : 150} style={{ position: "absolute", top: wide ? 110 : 130, right: wide ? 70 : 34, opacity: 0.8 }} />
-        <img src={b2} width={wide ? 92 : 120} height={wide ? 92 : 120} style={wide ? { position: "absolute", top: 220, right: 220, opacity: 0.6 } : { position: "absolute", top: 160, left: 40, opacity: 0.6 }} />
+        <img src={photo} width={W} height={H} style={{ position: "absolute", top: 0, left: 0 }} />
+        <img src={b1} width={wide ? 150 : 210} height={wide ? 150 : 210} style={{ position: "absolute", top: wide ? 100 : 190, right: wide ? 44 : 60, opacity: 0.8 }} />
+        <img src={b2} width={wide ? 96 : 130} height={wide ? 96 : 130} style={wide ? { position: "absolute", top: 200, right: 400, opacity: 0.6 } : { position: "absolute", top: 300, left: 90, opacity: 0.6 }} />
         <img src={lights} width={W} height={120} style={{ position: "absolute", top: 0, left: 0 }} />
-        {body}
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", width: W, height: H, padding: `0 ${pad}px ${wide ? 48 : 60}px` }}>
+          <span style={{ fontFamily: "body", fontSize: wide ? 28 : 38, color: t.muted }}>{line}</span>
+          <span style={{ fontFamily: "display", fontSize: wide ? 84 : 124, lineHeight: 1.04, color: t.ink, marginTop: 10 }}>{title}</span>
+          <span style={{ fontFamily: yearFont, fontSize: wide ? 84 : 124, lineHeight: 1.04, color: t.accent }}>{year}</span>
+          <span style={{ fontFamily: "display", fontSize: wide ? 36 : 50, color: t.ink, marginTop: 14 }}>{name}</span>
+          <div style={{ display: "flex", alignItems: "center", marginTop: wide ? 26 : 40 }}>
+            <img src={logo} width={wide ? 42 : 58} height={wide ? 42 : 58} />
+            <span style={{ fontFamily: "brand", fontSize: wide ? 24 : 34, letterSpacing: 7, color: t.ink, marginLeft: 12 }}>GARNISH</span>
+            <span style={{ fontFamily: "body", fontSize: wide ? 21 : 28, color: t.muted, marginLeft: 26 }}>{fonts ? bar : fallbackLabel(bar)}</span>
+          </div>
+        </div>
       </div>
     ),
-    { width: W, height: H, fonts, headers: { "cache-control": fonts ? "public, max-age=3600, s-maxage=86400" : "no-store" } },
-  );
+    { width: W, height: H, fonts },
+  ), !!fonts);
 }
