@@ -7,9 +7,10 @@ import { CocktailDetail } from "@/app/cocktails/[id]/CocktailDetail";
 import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
 import { readShare } from "@/lib/share";
+import type { BookPage } from "@/lib/bookPage";
 
 /** A recipe that arrived by link: who sent it, where it was poured, and the recipe itself. */
-export function SharedRecipe({ code }: { code: string }) {
+export function SharedRecipe({ code, book }: { code: string; book?: BookPage }) {
   const { t, pick, world, palette, travel, creations, set, jazzKey } = usePrefs();
   const router = useRouter();
   const s = useMemo(() => readShare(code), [code]);
@@ -52,7 +53,7 @@ export function SharedRecipe({ code }: { code: string }) {
           {s.creation && <button className="btn" onClick={add}>{t("addToMine")}</button>}
         </div>
       </aside>
-      <CocktailDetail id={s.cocktail.id} shared={s.creation ? s.cocktail : undefined} initialZero={s.zero} />
+      <CocktailDetail id={s.cocktail.id} shared={s.creation ? s.cocktail : undefined} initialZero={s.zero} book={book} />
     </>
   );
 }

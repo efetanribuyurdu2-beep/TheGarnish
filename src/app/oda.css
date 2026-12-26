@@ -377,6 +377,9 @@ button:hover > .door-pic .door-in, button:focus-visible > .door-pic .door-in { s
   .guide-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 24px; }
   .guide-grid .card { background: none; border: 0; padding: 0; text-align: left; }
   .guide-grid .card > .glass-pic { width: 100% !important; margin-bottom: 14px; }
+  .guide-grid .card > .link { padding-inline: 0; }
+  .guide-grid .card > small { display: block; }
+  @media (max-width: 600px) { .guide-grid { grid-template-columns: 1fr 1fr; gap: 34px 20px; } }
   .bottles .tile-glass { height: 190px; }
 
   /* my bar */
@@ -652,7 +655,10 @@ html.making .garland, html.making .season-layer { display: none; }
 @media (max-width: 600px) { :root[data-world="cosmos"] .page-head h1 { font-size: min(2.2rem, 8.2vw); overflow-wrap: anywhere; } }
 /* the garland's bulbs hang above the bar's name, not over it */
 @media (max-width: 859px) {
-  html[data-season] .bar-sign { padding-top: 32px; }
+  html[data-season] .bar-sign { padding-top: 43px; }
+  html[data-season][data-world="anatolia"] .bar-sign { padding-top: 32px; }
+  [data-world="jazz"] .bar-sign h1 { font-size: clamp(2rem, 9.6vw, 3.3rem); } /* one line, clear of the glasses under it */
+  html[data-season]:is([data-world="boreal"], [data-world="riviera"]) .bar-sign { padding-top: 48px; } /* their capitals fill the line */
   html[data-season] .lab-head h1 { padding-top: 8px; }
 }
 /* the cover is dark in every world, also on Sakura's daylight page */
@@ -661,3 +667,50 @@ html.making .garland, html.making .season-layer { display: none; }
 .page-head .pt-host { max-width: 32em; }
 /* the flashlight stands beside the drink's name on a phone, so the bar keeps its room */
 @media (max-width: 859px) { :root[data-world] .bar-now .flash-btn { position: absolute; right: 0; top: -8px; min-height: 44px; } }
+
+/* ── the book's words on a drink's page, and the reading mode (1.9) */
+:root[data-world] {
+  .read-open { background: none; border: 0; padding: 8px 0; margin-top: 6px; min-height: 40px; cursor: pointer; font: inherit; color: var(--accent); }
+  .drinkpage .told p, .drinkpage .why-lead, .drinkpage .bar-tip p { max-width: 36em; line-height: 1.65; margin: 0 0 14px; font-size: 1.04rem; }
+  .drinkpage .glass-why { border-top: 1px solid var(--line); padding: 12px 0 0; }
+  .drinkpage .glass-why h3 { margin: 0; font-family: var(--font-body); font-size: 0.94rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .drinkpage .glass-why p { margin: 4px 0 0; max-width: 36em; line-height: 1.55; }
+  .drinkpage .bar-tip { margin-top: 18px; padding: 2px 0 2px 18px; border-left: 2px solid var(--accent); }
+  .drinkpage .bar-tip h3 { margin: 0 0 4px; font-family: var(--font-body); font-size: var(--fs-label); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--accent); }
+  .drinkpage .bar-tip p { margin: 0; }
+  .drinkpage .cb-vars { gap: 0; }
+  .drinkpage .cb-vars div { border-top: 1px solid var(--line); padding: 10px 0; }
+  .drinkpage .cb-vars dt { font-size: 1.12rem; }
+  .drinkpage .cb-vars dt a { color: var(--accent); }
+  .drinkpage .cb-vars dd { color: var(--ink); max-width: 38em; }
+
+  .reading { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden auto; overscroll-behavior: contain; background: var(--cb-paper); color: var(--cb-ink); font-family: var(--font-body); }
+  .reading[open] { animation: reading-in 0.35s ease-out; }
+  .reading-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px 20px; background: var(--cb-paper); background-attachment: fixed; /* the same light as the page under it */ }
+  .reading-bar span { margin-right: auto; color: var(--cb-soft); font-size: 0.94rem; }
+  .reading-bar button { min-width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: var(--cb-ink); font: inherit; font-size: 1.08rem; cursor: pointer; }
+  .reading-bar button:disabled { opacity: 0.35; cursor: default; }
+  .reading-head, .reading .cb-leaf, .reading-foot { width: min(100% - 40px, 40rem * var(--read)); margin: 0 auto; }
+  .reading-head { display: flex; align-items: flex-end; gap: clamp(18px, 4vw, 40px); padding: 12px 0 26px; }
+  .reading-head > div { min-width: 0; }
+  .reading-head img { flex: none; width: auto; height: auto; max-height: clamp(150px, 26vh, 260px); max-width: 34%; }
+  .reading-head h2 { margin: 4px 0 10px; font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 7vw, 3.6rem); line-height: 1.05; color: var(--cb-ink); overflow-wrap: break-word; }
+  .reading-head p { margin: 0; color: var(--cb-soft); font-size: calc(1rem * var(--read)); line-height: 1.5; }
+  .reading .cb-leaf { display: block; padding: 24px 0 10px; background: none; box-shadow: none; border: 0; border-top: 1px solid color-mix(in srgb, var(--cb-rule) 45%, transparent); }
+  .reading .cb-leaf h3 { margin: 34px 0 10px; font-family: var(--font-display); font-size: calc(1.35rem * var(--read)); font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .reading .cb-leaf h3:first-child { margin-top: 0; }
+  .reading .cb-leaf-craft h3:first-child { margin-top: 34px; }
+  .reading .cb-leaf p, .reading .cb-steps li, .reading .cb-vars dd { font-size: calc(1.12rem * var(--read)); line-height: 1.7; }
+  /* blackletter and hairlines are for a few words; a page of them is set in the body face */
+  .reading:is(.cbook-jazz, .cbook-alchemist) :is(.cb-leaf-story, .cb-tip) p { font-family: var(--font-body); }
+  .reading .cb-vars { gap: 14px; }
+  .reading .cb-vars dt { font-size: calc(1.15rem * var(--read)); }
+  .reading .cb-vars dt a { color: var(--cb-rule); }
+  .reading .cb-tip { margin-top: 28px; border: 0; border-left: 2px solid var(--cb-rule); border-radius: 0; }
+  .reading .cb-tip span { font-size: 0.94rem; letter-spacing: 0; text-transform: none; }
+  .reading-foot { padding: 26px 0 calc(48px + env(safe-area-inset-bottom)); }
+  .reading-foot a { display: block; text-align: right; color: var(--cb-ink); font-family: var(--font-display); font-size: 1.6rem; }
+  .reading-foot small { display: block; font-family: var(--font-body); font-size: 0.94rem; color: var(--cb-soft); }
+}
+@keyframes reading-in { from { opacity: 0; translate: 0 18px; } }
+@media (prefers-reduced-motion: reduce) { :root[data-world] .reading[open] { animation: none; } }

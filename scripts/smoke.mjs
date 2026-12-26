@@ -6,6 +6,7 @@
 //  - the back button: back after an in-site visit, up to the parent page after an outside link
 //  - a visitor on another day than the server (UTC+14, UTC-11): no hydration error, the season kept
 //  - Guided Making ("Yap"): opens over the drink, every step fits the screen, back closes it
+//  - the reading mode (1.9): opens on the book's drink, larger text still fits, the next page follows, back closes it
 //  - the Mastery Path: a lesson's drink made and written down is stamped
 //  - My Bar 2.0: the next bottle onto the list, bought onto the shelf; a recipe in oz, kept after a reload
 //  - the Palate Journal: an entry written on a drink page shows there and in /defter
@@ -192,6 +193,35 @@ for (const world of QUICK ? ["riviera"] : ["riviera", "sakura"]) {
   await ctx.close();
 }
 
+// The reading mode (roadmap 1.9), in every world on a phone: the largest text, the next page of the book, back
+await Promise.all((REST ? WORLDS : []).map(async (world) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(e.message));
+  p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(m.text()); });
+  const say = (detail) => report(world, "/cocktails/negroni?oku=1", 390, "reading", detail);
+  await p.goto(BASE + "/offline", { waitUntil: "domcontentloaded" });
+  await setPrefs(p, world);
+  await p.goto(BASE + "/cocktails/negroni?oku=1", { waitUntil: "load" });
+  if (!(await p.locator(".reading[open]").waitFor({ timeout: 8000 }).then(() => true, () => false))) say("did not open");
+  else {
+    for (let i = 0; i < 3; i++) await p.locator(".reading-bar button").nth(1).click();
+    const wide = await p.locator(".reading").evaluate((d) => d.scrollWidth - d.clientWidth);
+    if (wide > 1) say(`${wide}px wider than the screen in the largest text`);
+    await p.locator(".reading-foot a").click();
+    const next = await p.waitForFunction(() => !location.pathname.endsWith("/negroni") && document.querySelector(".reading[open]"), null, { timeout: 8000 }).then(() => true, () => false);
+    if (!next) say("the next page did not open");
+    const at = new URL(p.url()).pathname;
+    await p.goBack();
+    await p.waitForTimeout(500);
+    if (await p.locator(".reading").count()) say("back did not close it");
+    if (new URL(p.url()).pathname !== at) say(`back left the drink for ${p.url()}`);
+  }
+  for (const e of errs) report(world, "/cocktails/negroni?oku=1", 390, "console", e.slice(0, 200));
+  await ctx.close();
+}));
+
 // The Mastery Path (roadmap 1.5): a lesson's "Yap" opens the guide on the drink, "Deftere yaz" on
 // its last screen saves it as made, the stamp's toast shows, and the drink is stamped on /ustalik.
 for (const world of QUICK ? ["jazz"] : ["jazz", "boreal"]) {
@@ -323,10 +353,11 @@ for (const world of WORLDS) {
   if (world === "maison") await p.locator("#portal-maison .portal-step .btn").last().click();
   const m = await measure;
   await p.waitForTimeout(600);
-  const now = await p.evaluate(() => JSON.parse(localStorage.getItem("garnish:prefs:v1")).world);
-  if (now !== world) report(world, "/worlds", 1440, "transition", `ended in ${now}`);
+  // arrive first: on a slow machine the world is still on its way when the measuring ends
   const home = await p.waitForURL((u) => u.pathname === "/", { timeout: 6000 }).then(() => true, () => false);
   if (!home) report(world, "/worlds", 1440, "transition", `did not arrive in the room (${p.url()})`);
+  const now = await p.evaluate(() => JSON.parse(localStorage.getItem("garnish:prefs:v1")).world);
+  if (now !== world) report(world, "/worlds", 1440, "transition", `ended in ${now}`);
   fps.push({ world, ...m });
 }
 }

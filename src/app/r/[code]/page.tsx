@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { readShare } from "@/lib/share";
+import { bookPage } from "@/lib/bookPage";
 import { SharedRecipe } from "@/app/r/[code]/SharedRecipe";
 
 type Props = { params: Promise<{ code: string }> };
@@ -23,5 +24,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { code } = await params;
-  return <SharedRecipe code={code} />;
+  const s = readShare(code);
+  return <SharedRecipe code={code} book={s && !s.creation ? bookPage(s.cocktail.id) : undefined} />;
 }

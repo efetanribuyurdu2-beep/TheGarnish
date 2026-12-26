@@ -2,22 +2,30 @@
 
 import { GlassArt } from "@/components/GlassArt";
 import { usePrefs } from "@/lib/prefs";
-import type { Glass, L } from "@/core/types";
+import Link from "next/link";
+import { COCKTAILS } from "@/core/data/cocktails";
+import { worldById } from "@/core/data/worlds";
+import type { Glass, L, WorldId } from "@/core/types";
+import { GLASS_WHY } from "@/lib/glassWhy";
 import { GLASS_LABEL, nameLang } from "@/lib/ui";
 import { glassUrl } from "@/lib/stage/assets";
 import { Echo } from "@/components/Echo";
 
-const GLASSES: { g: Glass; id: string; color: string; text: L }[] = [
-  { g: "coupe", id: "daiquiri", color: "#e8c87a", text: { tr: "Şampanya için doğdu, artık buzsuz servis edilen sour'ların ve shaken kokteyllerin zarif evi.", en: "Born for champagne; now the elegant home of sours and drinks served up." } },
-  { g: "martini", id: "martini", color: "#eef0e6", text: { tr: "Geniş ağız aromaları açar; sap, elin ısısının içkiye geçmesini engeller.", en: "The wide mouth opens aromas; the stem keeps your hand's warmth away." } },
-  { g: "nicknora", id: "vesper", color: "#f2d57a", text: { tr: "Daha küçük, daha az dökülen; modern barların favori kadehi.", en: "Smaller and spill-proof; the modern bartender's favourite." } },
-  { g: "rocks", id: "old-fashioned", color: "#c8812e", text: { tr: "Kalın tabanlı ağır kristal. Old Fashioned ve büyük buz küresi için.", en: "Heavy crystal with a thick base. For the Old Fashioned and a big ice sphere." } },
-  { g: "highball", id: "tom-collins", color: "#f4f1d0", text: { tr: "Uzun ve dar: köpüğü daha uzun süre korur.", en: "Tall and narrow: keeps the fizz alive longer." } },
-  { g: "flute", id: "french-75", color: "#f3e7b5", text: { tr: "Dar gövde kabarcıkların yükselişini bir gösteriye dönüştürür.", en: "The narrow bowl turns rising bubbles into a show." } },
-  { g: "wine", id: "aperol-spritz", color: "#f05a1a", text: { tr: "Spritz'ler ve aromatik uzun içimler için geniş hazne.", en: "A generous bowl for spritzes and aromatic long drinks." } },
-  { g: "mug", id: "moscow-mule", color: "#efe2b0", text: { tr: "Bakır soğuğu en iyi ileten metal: Moscow Mule buz gibi kalır.", en: "Copper conducts cold best: the Moscow Mule stays icy." } },
-  { g: "tiki", id: "mai-tai", color: "#f4d35e", text: { tr: "Polinezya tanrılarından ilham alan seramik kupalar; her bar kendi kupasını yaptırır.", en: "Ceramic mugs inspired by Polynesian gods; every bar commissions its own." } },
-  { g: "toddy", id: "sicak-sarap", color: "#9a2a1e", text: { tr: "Ayaklı, saplı ve kalın camdan: sıcak şarap ve toddy elini yakmadan içilir, renk görünür kalır.", en: "Footed, handled and thick-walled: mulled wine and toddies stay hot without burning your hand, and their colour stays on show." } },
+/** The glasses every bar has, each shown with a drink of ours in it. */
+const GLASSES: [Glass, string][] = [
+  ["coupe", "daiquiri"], ["martini", "martini"], ["nicknora", "chrysanthemum"], ["rocks", "old-fashioned"], ["highball", "tom-collins"], ["flute", "french-75"],
+  ["wine", "aperol-spritz"], ["mug", "moscow-mule"], ["tiki", "zombie"], ["toddy", "sicak-sarap"], ["shot", "b-52"],
+];
+/** The vessels only one world pours in, with one of its own drinks. */
+const VESSELS: [WorldId, [Glass, string][]][] = [
+  ["anatolia", [["fincan", "kahve-fali"], ["istikan", "nar-sumak-sour"], ["raki", "bozcaada"]]],
+  ["cosmos", [["orb", "nebula"]]],
+  ["jazz", [["teacup", "bees-knees"]]],
+  ["sakura", [["ochoko", "tsuki"], ["masu", "hanami-sour"]]],
+  ["alchemist", [["beaker", "philosophers-stone"], ["flask", "night-tincture"]]],
+  ["tiki", [["coconut", "pina-colada"], ["pineapple", "painkiller"]]],
+  ["boreal", [["ryumka", "taiga"], ["kuksa", "lingon-sour"], ["iceglass", "gzhel"]]],
+  ["riviera", [["kylix", "aegean-garden"], ["terracotta", "chinotto-rosmarino"]]],
 ];
 
 const ICE: { name: L; pic: string; text: L }[] = [
@@ -34,8 +42,27 @@ const GARNISH: { name: L; pic: string; text: L }[] = [
   { name: { tr: "Nane şaplatma", en: "Spanking mint" }, pic: "g-mint", text: { tr: "Nane dalını avucunuzda bir kez şaplatın: aroması uyanır, yaprak ezilmez.", en: "Clap the mint between your palms once: it wakes the aroma without bruising." } },
 ];
 
+const VESSEL_TITLE: L = { tr: "Dünyaların kendi kadehleri", en: "The worlds' own vessels" };
+
+/** A glass: one of our drinks in it, what it is for, and that drink's recipe. */
+function GlassCard({ g, id, world }: { g: Glass; id: string; world?: WorldId }) {
+  const { pick } = usePrefs();
+  const c = COCKTAILS.find((x) => x.id === id)!;
+  return (
+    <div className="card">
+      <GlassArt id={id} glass={g} color="transparent" size={150} animate={false} />
+      <h3>{pick(GLASS_LABEL[g])}</h3>
+      {world && <small className="muted" lang="en">{pick(worldById(world).name)}</small>}
+      <p>{pick(GLASS_WHY[g])}</p>
+      <Link className="link" href={`/cocktails/${id}`} lang={nameLang(c.name)}>{pick(c.name)} →</Link>
+    </div>
+  );
+}
+
 export default function GlassIcePage() {
-  const { pick, t } = usePrefs();
+  const { pick, t, world } = usePrefs();
+  // this world's own come first
+  const vessels = [...VESSELS].sort((a, b) => Number(b[0] === world) - Number(a[0] === world));
   return (
     <>
       <header className="page-head">
@@ -46,13 +73,13 @@ export default function GlassIcePage() {
       <section className="section">
         <h2>{t("glass")}</h2>
         <div className="guide-grid">
-          {GLASSES.map(({ g, id, color, text }) => (
-            <div key={g} className="card">
-              <GlassArt id={id} glass={g} color={color} size={150} animate={false} />
-              <h3>{pick(GLASS_LABEL[g])}</h3>
-              <p>{pick(text)}</p>
-            </div>
-          ))}
+          {GLASSES.map(([g, id]) => <GlassCard key={g} g={g} id={id} />)}
+        </div>
+      </section>
+      <section className="section">
+        <h2>{pick(VESSEL_TITLE)}</h2>
+        <div className="guide-grid">
+          {vessels.flatMap(([w, list]) => list.map(([g, id]) => <GlassCard key={g} g={g} id={id} world={w} />))}
         </div>
       </section>
       <section className="section">
