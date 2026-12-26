@@ -5,19 +5,21 @@
  */
 export const GLASS_FS = `#version 300 es
 precision highp float;
-uniform sampler2D A,B,I;uniform vec4 P[41];uniform float L,T,V,O,N;uniform vec2 S;uniform vec3 C[4];uniform float E[4];uniform float Q;uniform float X;uniform float K;
+uniform sampler2D A,B,I;uniform vec4 P[41];uniform float L,T,V,O,N;uniform vec2 S;uniform vec3 C[4];uniform float E[4];uniform float Q;uniform float X;uniform float K;uniform vec2 G[41];uniform vec2 D;
 in vec2 q;out vec4 o;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec4 at(float t){t=clamp(t,0.,1.)*40.;int i=int(min(39.,floor(t)));return mix(P[i],P[i+1],t-float(i));}
+// G: the outline's half width at 41 heights, x of the liquid alone (from its lowest point D.x to its surface), y of the whole glass (from D.y)
+float wd(float t,int c){t=clamp(t,0.,1.)*40.;int i=int(min(39.,floor(t)));vec2 g=mix(G[i],G[i+1],t-float(i));return c==0?g.x:g.y;}
 void main(){
  vec4 a=texture(A,q);float v0=P[0].x,v1=P[40].x;
  float x=q.x-.5,t=(v0-q.y)/(v0-v1);
  vec4 s=at(L);float tilt=S.x*x/max(s.y,.02)*.02+S.y*sin(x*60.+T*9.)*.0016;
- float w=at(t).y,wf=at(t+at(t).z*.6/(v0-v1)).y;w=max(w,wf);
- float cy=s.x+tilt,e=x/max(s.y,.001),r=sqrt(max(0.,1.-e*e)),fr=cy+s.z*r,bk=cy-s.z*r;
+ float cy=s.x+tilt,all=wd((D.y-q.y)/(D.y-v1),1),w=q.y<cy?all:wd((D.x-q.y)/max(D.x-cy,.0001),0);
+ float e=x/max(s.y,.001),r=sqrt(max(0.,1.-e*e)),fr=cy+s.z*r,bk=cy-s.z*r;
  float px=1.2/928.;
- float side=1.-smoothstep(w-.0035,w+.0015,abs(x));
- float bot=1.-smoothstep(v0+P[0].z*.2+.004,v0+P[0].z*.2+.012,q.y);
+ float side=1.-smoothstep(w-.0035,w+.0015,abs(x)),wide=1.-smoothstep(all-.0035,all+.0015,abs(x));
+ float bot=1.-smoothstep(D.x-.002,D.x+.001,q.y);
  float body=side*bot*smoothstep(fr-px,fr+px,q.y)*step(.002,L);
  float surf=step(abs(e),1.)*smoothstep(bk-px,bk+px,q.y)*(1.-smoothstep(fr-px,fr+px,q.y))*step(.004,L);
  if(K>.5){vec2 m=vec2(x/max(P[40].y*.955,.001),(q.y-v1)/max(P[40].z*.93,.001));float mouth=1.-smoothstep(.96,1.02,length(m));body=0.;surf*=mouth;}
@@ -34,7 +36,7 @@ void main(){
  if(N>.5){vec2 u=q*vec2(640.,928.)/5.;u.y+=T*(9.+7.*h(vec2(floor(u.x),2.)));vec2 i=floor(u),z=fract(u)-.5;float b=step(.93,h(i))*smoothstep(.34,.2,length(z))*smoothstep(.1,.25,length(z));g+=b*.42;}
  vec4 ic=texture(I,q);vec3 icc=ic.rgb/max(ic.a,.001);float under=body;
  vec4 col=vec4(0.);
- col=vec4(icc,1.)*ic.a*(1.-max(under,surf))*side;
+ col=vec4(icc,1.)*ic.a*(1.-max(under,surf))*wide;
  vec3 gi=mix(g,mix(g*(.62+icc*.8),icc*tr*1.1+g*.25,.35*(1.-O)),ic.a*(1.-O*.85));
  col=mix(col,vec4(gi*mix(1.,.78,cl),1.),under*mix(.97,.62,cl));
  vec3 sc=mix(c*(.62+.3*smoothstep(-1.,.6,e))+.07,c*.98+.05,O)+pow(max(0.,1.-abs(e+.35)*1.7),3.)*.22*(1.-O);sc=mix(sc,vec3(.96,.92,.86)*(.9+.08*h(floor(q*vec2(640.,928.)/3.))),Q);
@@ -46,7 +48,7 @@ void main(){
  vec3 as=a.rgb/max(a.a,.001);float hi=max(as.r,max(as.g,as.b));float inside=max(under,surf);
  float al=mix(a.a,a.a*smoothstep(.42,.95,hi)*.85,inside);
  col=vec4(col.rgb*(1.-al)+as*al,1.*(col.a+al*(1.-col.a)));col.rgb*=1.;
- float A2=max(max(under*mix(1.,.72,cl),surf*mix(1.,.45,cl))*.985,max(a.a,ic.a*side));
- vec3 rgb=col.rgb;if(inside<.99){vec3 e2=as*a.a*(1.+1.5*(1.-a.a))+icc*ic.a*side*(1.-a.a);rgb=mix(e2,col.rgb,inside);}
+ float A2=max(max(under*mix(1.,.72,cl),surf*mix(1.,.45,cl))*.985,max(a.a,ic.a*wide));
+ vec3 rgb=col.rgb;if(inside<.99){vec3 e2=as*a.a*(1.+1.5*(1.-a.a))+icc*ic.a*wide*(1.-a.a);rgb=mix(e2,col.rgb,inside);}
  o=vec4(rgb*X,A2);
 }`;

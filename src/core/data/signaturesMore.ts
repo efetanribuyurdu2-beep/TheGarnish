@@ -39,7 +39,7 @@ export const SIGNATURES_MORE: Cocktail[] = [
     l("C. A. Tuck, Londra, 1937", "C. A. Tuck, London, 1937"),
     l("New York ile Chicago arasında koşan Art Deco treni 20th Century Limited'in adını taşır. Cin, Lillet ve beyaz kakao: limonun altında hafif bir çikolata.", "Named after the 20th Century Limited, the Art Deco train between New York and Chicago. Gin, Lillet and white cacao: a whisper of chocolate under the lemon."),
     ["celebrate", "nightcap"], { year: "1937", parent: "sidecar" }),
-  c("bobby-burns", n("Bobby Burns"), "maison", "martini", "nicknora", "none", "stir", "lemon-twist",
+  c("bobby-burns", n("Bobby Burns"), "maison", "martini", "glencairn", "none", "stir", "lemon-twist",
     [["scotch", 45], ["sweet-vermouth", 30], ["benedictine", 7.5]],
     l("New York, 1900'ler", "New York, 1900s"),
     l("İskoç şair Robert Burns'ün adını taşıyan, viskiyle yapılmış bir Manhattan. Bénédictine kenarlarını yumuşatır; Burns Gecesi'nin (25 Ocak) kadehi.", "A Manhattan made with Scotch, named after the poet Robert Burns. Bénédictine rounds its edges; the glass of Burns Night (25 January)."),

@@ -45,7 +45,7 @@ export const CLASSICS_MORE: Cocktail[] = [
     l("Peru ve Şili'nin paylaşamadığı içki. Üzüm brendisi pisco, limon ve ipeksi yumurta akı köpüğünün üstünde üç damla bitter.", "The drink Peru and Chile both claim: grape brandy, lime and a silky egg-white foam crowned with three drops of bitters."),
     ["sunset", "celebrate"], { year: "1920s", parent: "whiskey-sour",
       note: l("Bitteri çalkalama: süzdükten sonra köpüğün üstüne üç damla damlat.", "Leave the bitters out of the shaker: drop three dots on the foam once strained.") }),
-  c("mint-julep", n("Mint Julep"), "oldfashioned", "mug", "crushed", "build", "mint",
+  c("mint-julep", n("Mint Julep"), "oldfashioned", "julep", "crushed", "build", "mint",
     [["bourbon", 60], ["simple", 10], ["mint", 0]],
     l("Virginia ve Kentucky, ABD", "Virginia and Kentucky, USA"),
     l("Amerikan Güneyi'nin yaz içkisi; her mayısta Kentucky Derbisi'nde on binlercesi buğulu gümüş kupalarda dağıtılır.", "The summer drink of the American South; every May tens of thousands are handed out in frosted silver cups at the Kentucky Derby."),
@@ -273,7 +273,7 @@ export const CLASSICS_MORE: Cocktail[] = [
     l("New York", "New York"),
     l("Audrey Saunders'ın Mojito ile Moscow Mule'ü cinde buluşturduğu içki; yeni kokteyl çağının ilk klasiklerinden.", "Audrey Saunders's meeting of the Mojito and the Moscow Mule in gin; one of the first classics of the cocktail revival."),
     ["sunset", "party"], { year: "2000", parent: "moscow-mule" }),
-  c("singapore-sling", n("Singapore Sling"), "highball", "highball", "cube", "shake", "pineapple-leaf",
+  c("singapore-sling", n("Singapore Sling"), "highball", "hurricane", "cube", "shake", "pineapple-leaf",
     [["gin", 30], ["cherry-heering", 15], ["cointreau", 7.5], ["benedictine", 7.5], ["pineapple", 90], ["lime", 15], ["grenadine", 10], ["angostura", 1]],
     l("Raffles Oteli, Singapur", "Raffles Hotel, Singapore"),
     l("Barmen Ngiam Tong Boon'a atfedilir: cin, kiraz, ananas ve otlar; Raffles'ın Long Bar'ında yüz yılı aşkın süredir dökülür.", "Credited to the bartender Ngiam Tong Boon: gin, cherry, pineapple and herbs, poured in the Raffles Long Bar for more than a century."),
@@ -316,7 +316,7 @@ export const CLASSICS_MORE: Cocktail[] = [
     ["sunset", "brunch"], { year: "1830s" }),
 
   // ── tiki and punch
-  c("hurricane", n("Hurricane"), "daiquiri", "tiki", "cube", "shake", "orange-slice",
+  c("hurricane", n("Hurricane"), "daiquiri", "hurricane", "cube", "shake", "orange-slice",
     [["dark-rum", 60], ["lemon", 30], ["passion-syrup", 25]],
     l("Pat O'Brien's, New Orleans", "Pat O'Brien's, New Orleans"),
     l("Kırklarda, satılması zor romları eritmek için kasırga lambası biçimli bardaklarda sunuldu; New Orleans'ın şenlik içkisi oldu.", "Served in hurricane-lamp glasses in the forties to clear hard-to-sell rum, it became New Orleans' party drink."),

@@ -17,6 +17,10 @@ SH=dict(
  raki=dict(o=[(0,.02),(.18,.02),(.2,0),(.213,.02),(.216,.06),(.222,.7),(.228,1.42)],i=[(.216,1.42),(.21,.7),(.203,.16),(.17,.115),(0,.11)],level=1.18),
  ryumka=dict(o=[(0,.004),(.2,0),(.232,.006),(.234,.018),(.21,.03),(.08,.06),(.05,.11),(.07,.17),(.17,.25),(.225,.45),(.25,.82)],i=[(.236,.82),(.211,.45),(.155,.27),(.05,.2),(0,.195)],level=.72),
  iceglass=dict(o=[(0,0),(.3,.0),(.325,.03),(.33,.3),(.345,.86),(.335,.89)],i=[(.275,.89),(.262,.84),(.25,.3),(.22,.2),(0,.19)],level=.72),
+ snifter=dict(o=[(0,.004),(.31,0),(.35,.006),(.353,.016),(.335,.026),(.19,.043),(.085,.078),(.05,.13),(.047,.2),(.075,.265),(.19,.315),(.36,.44),(.455,.62),(.472,.78),(.43,1.0),(.352,1.2),(.31,1.34)],i=[(.298,1.342),(.34,1.2),(.418,.998),(.459,.78),(.442,.625),(.348,.455),(.18,.335),(.07,.29),(0,.284)],level=.66),
+ glencairn=dict(o=[(0,.02),(.2,.02),(.232,0),(.248,.018),(.248,.05),(.215,.105),(.172,.16),(.165,.205),(.2,.265),(.28,.36),(.332,.49),(.33,.6),(.285,.76),(.238,.94),(.222,1.08),(.226,1.2)],i=[(.214,1.202),(.21,1.08),(.226,.94),(.272,.76),(.317,.6),(.318,.495),(.266,.372),(.18,.29),(.08,.258),(0,.254)],level=.68),
+ hurricane=dict(o=[(0,.01),(.3,0),(.345,.008),(.35,.02),(.33,.035),(.17,.062),(.075,.1),(.058,.15),(.075,.2),(.17,.26),(.285,.38),(.335,.55),(.325,.74),(.272,.98),(.25,1.16),(.265,1.36),(.325,1.62),(.375,1.8),(.39,1.92)],i=[(.377,1.922),(.362,1.8),(.312,1.62),(.252,1.36),(.237,1.16),(.259,.98),(.312,.74),(.322,.55),(.273,.39),(.16,.28),(.06,.235),(0,.23)],level=1.62),
+ julep=dict(o=[(0,.02),(.25,.02),(.272,0),(.288,.01),(.29,.035),(.283,.06),(.296,.2),(.35,.7),(.378,.96),(.385,1.04)],i=[(.372,1.042),(.364,.96),(.336,.7),(.283,.2),(.262,.06),(0,.05)],level=.92),
  mug=dict(o=[(0,.0),(.3,.0),(.35,.03),(.38,.12),(.395,.5),(.38,.9),(.385,.93)],i=[(.372,.935),(.367,.9),(.38,.5),(.365,.13),(.3,.03),(0,.03)],level=.82),
  ochoko=dict(o=[(0,.02),(.15,.02),(.165,0),(.18,.02),(.2,.05),(.3,.2),(.335,.44)],i=[(.322,.442),(.285,.21),(.18,.075),(0,.06)],level=.36),
  terracotta=dict(o=[(0,.0),(.24,.0),(.27,.03),(.33,.25),(.37,.6),(.36,.88)],i=[(.325,.885),(.335,.6),(.295,.26),(.22,.08),(0,.07)],level=.76),
@@ -28,7 +32,7 @@ SH=dict(
  pineapple=dict(o=[(0,.0),(.25,.0),(.38,.1),(.5,.45),(.51,.85),(.44,1.25)],i=[(.36,1.26),(.4,1.0),(.4,.6),(.3,.4),(0,.36)],level=1.13),
  tiki=dict(o=[(0,.0),(.3,.0),(.335,.02),(.35,.1),(.35,.7),(.345,1.3),(.35,1.52)],i=[(.31,1.52),(.3,1.3),(.3,.4),(.27,.12),(0,.1)],level=1.36),
  masu=None)
-CLEAR={'coupe','nicknora','highball','rocks','wine','istikan','orb','beaker','shot','flute','martini','toddy','flask','raki','ryumka','iceglass'}
+CLEAR={'coupe','nicknora','highball','rocks','wine','istikan','orb','beaker','shot','flute','martini','toddy','flask','raki','ryumka','iceglass','snifter','glencairn','hurricane'}
 DENS=.85; CRUSH=False
 def drinkmat(c,L,op,cream,world_):
     """absorption solved so that the site's own colour comes out at this glass's mean path"""
@@ -49,6 +53,14 @@ def body(shape,g):
     if shape=='mug':
         mt=M('cu'); v=mt.co(); mt.p(col=mt.mix(mt.ramp(mt.noise(v,3,6),[(.4,0),(.75,.5)]),'#d9794a','#7a3318'),metal=1,rough=.2,nor=mt.bump(mt.vor(v,9),.25,.03)); mt=mt.m
         tube('h',[(.36,0,.76),(.6,0,.8),(.72,0,.62),(.66,0,.36),(.38,0,.22)],.035,mt)
+    elif shape=='julep':
+        # silver, its beaded bands, frosted by the ice inside: the breath thins out towards the rim and the foot
+        m=M('ag'); v=m.co(); z=m.sep(v)[2]; fr=m.math('MULTIPLY',m.ramp(m.math('ADD',m.math('DIVIDE',z,1.04),m.math('MULTIPLY',m.math('SUBTRACT',m.noise(v,5,5),.5),.16)),[(.1,.1),(.24,1),(.72,1),(.86,.05)]),m.ramp(m.noise(v,34,4),[(.3,.7),(.7,1)]))
+        dr=m.ramp(m.vor(v,46),[(.0,1),(.16,.75),(.24,0)]); m.p(col=m.mix(fr,'#d6d2cb','#e6eaec'),metal=m.math('SUBTRACT',1,m.math('MULTIPLY',fr,.12)),rough=m.math('ADD',.09,m.math('MULTIPLY',fr,m.math('SUBTRACT',.24,m.math('MULTIPLY',dr,.2)))),nor=m.bump(m.math('MULTIPLY',dr,fr),.35,.006)); mt=m.m
+        sv=brass('sv','#d9d4cb',.14,False,.2)
+        for z_,r_ in((.955,.379),(.085,.286)):
+            for dz in(-.026,.026): lathe('bd',[(r_-.004,z_+dz-.008),(r_+.006,z_+dz),(r_-.004,z_+dz+.008)],sv,128)
+            for q in range(74): a_=2*pi*q/74; ball((r_*cos(a_),r_*sin(a_),z_),.0145,sv,2)
     elif shape=='ochoko':
         m=M('po'); z=m.sep(m.co())[2]; m.p(col=m.ramp(m.math('DIVIDE',z,.44),[(0,'#f1ece2'),(.60,'#f1ece2'),(.62,'#27407e'),(.68,'#27407e'),(.70,'#f1ece2'),(.80,'#f1ece2'),(.815,'#27407e'),(.84,'#27407e'),(.86,'#f1ece2')],'CONSTANT'),rough=.2,coat=1,coatr=.03,sss=.2,ssss=.05); mt=m.m
     elif shape=='terracotta':
@@ -212,7 +224,7 @@ def laid(k,before):
         for o in cu: o.location.z+=dz
 def build(d,part='all',col=None):
     """part: all = the finished drink; shell = the empty vessel; fill = the vessel full of plain bright liquid, for the live bar"""
-    rnd=random.Random(hash(d['id'])%9999 if 0 else sum(map(ord,d['id']))); sh=d['gl']; g=SH[sh]; clear=sh in CLEAR; env(.62 if clear else 4.2 if sh in('mug','fincan') else 1.7)
+    rnd=random.Random(hash(d['id'])%9999 if 0 else sum(map(ord,d['id']))); sh=d['gl']; g=SH[sh]; clear=sh in CLEAR; env(.62 if clear else 4.2 if sh in('mug','fincan') else 3.4 if sh=='julep' else 1.7)
     if g: H=g['o'][-1][1]; R=g['o'][-1][0]; I=spline(g['i'],8); lv=g['level']
     else: H=.62; R=.37; lv=.54; I=None
     Ri=inner_r(I,lv) if I else .36; c=col or d['col']
@@ -251,6 +263,7 @@ def build(d,part='all',col=None):
         if ice=='cube':
             w=min(rb(z) for z in(lv,lv-dp*.35)); s=min(.40,w*(1.12 if w<.36 else .92)); n=max(1,int(dp/(s*.62)*(1 if w<.36 else 2.1))+2)
             if w<.26: s=w*1.15; n=max(1,int(dp/(s*.9))+1)
+            if sh=='hurricane': s=.31; n=19
             for q in range(n):
                 k=rnd.uniform(.84,1.06)*s; z=(k,k*rnd.uniform(.86,1),k*rnd.uniform(.78,.98)); o=fz.lump('ice',z,sd+q*13); o.location=(rnd.uniform(-.06,.06),rnd.uniform(-.06,.06),zb+.3+q*s*1.25); o.rotation_euler=(rnd.uniform(-.5,.5),rnd.uniform(-.5,.5),rnd.uniform(0,3)); o['s']=z; obs.append(o)
         elif ice=='sphere':
@@ -303,6 +316,9 @@ def light(d,H,lv,g,part='all'):
     if d['gl'] in CLEAR and g:
         for x,w_,e_ in((-1.25,.5,2.6),(1.35,.34,1.8)):
             st=plane('card',w_,H*1.5,(x,.35,H*.62),emit('strip','#fff4e4',e_),(pi/2,0,pi/2*(1 if x<0 else -1)+(.5 if x<0 else -.5))); st.visible_camera=st.visible_diffuse=st.visible_shadow=st.visible_volume_scatter=False
+    if d['gl']=='julep': # silver shows only what stands around it: softboxes left and right, a dim one behind the camera
+        for x,y,w_,e_,hx in((-2.1,-1.5,1.5,3.4,'#fff6ea'),(1.9,-2.3,.55,4.2,'#fff1de'),(2.4,.1,.7,2.2,a),(-.5,-4.2,1.5,.75,'#e6ecf2')):
+            st=plane('card',w_,3.4,(x,y,1.2),emit('strip',hx,e_),(pi/2,0,math.atan2(-x,y)+0)); st.visible_camera=st.visible_diffuse=st.visible_shadow=False
     if d['gl'] in CLEAR and g and part!='shell':
         zb=g['i'][-1][1]; Rm=max(p[0] for p in g['i']); h=lv-zb; card((0,Rm+.22,zb+h*.52),Rm*2.1,h*1.34,1.2 if part=='all' else .9,'#fff3e0')
         f=plane('floor',5,5,(0,0,-.012),emit('fl',a,.10)); f.visible_camera=f.visible_diffuse=f.visible_glossy=f.visible_shadow=False

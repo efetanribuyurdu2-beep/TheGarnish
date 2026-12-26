@@ -58,7 +58,7 @@ export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lan
   const logo = svgDataUri(svgString(<LogoMark size={96} />).replace(/currentColor/g, t.ink).replace(/var\(--bg\)/g, "transparent"));
   const look = (c: Cocktail): CardDrink => {
     const a = analyse(c.parts, c.method);
-    return { id: c.id, glass: c.glass, garnish: c.garnish, color: a.color, opaque: a.opaque };
+    return { id: c.id, glass: c.glass, ice: c.ice, garnish: c.garnish, color: a.color, opaque: a.opaque };
   };
   const [head, ...pics] = await Promise.all([
     cardPhoto({ world, drink: look(o.drinks[0]), w: W, h: HEAD, x: 0.76, y: 0.86, tall: 0.7, shade: t.bg, side: "left" }),

@@ -1,5 +1,7 @@
 import { glassUrl, loadPic } from "@/lib/stage/assets";
 import { GLASS_FS } from "@/lib/stage/glassShader";
+import { ICE_MID, icePlaces } from "@/lib/stage/icePlaces";
+import { outline } from "@/lib/stage/outline";
 import type { Glass, Ice } from "@/core/types";
 
 /** a vessel's measures (src/data/glass3d.json, from the model): its profile, how high it is filled, its rim */
@@ -24,8 +26,6 @@ export const glassData = () => (data ??= import("@/data/glass3d.json").then((m) 
 
 const W = 640;
 const H = 928;
-/** the picture's width in glass widths × 160: the pictures of ice and garnish are drawn on the same measure */
-const UNIT = 320;
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const ICE_PUSH: Record<IceKind, (n: number) => number> = { cube: (n) => 40 * n, sphere: () => 78, collins: (n) => 62 * n, crushed: () => 95 };
 const ICE_N: Record<IceKind, number> = { cube: 3, sphere: 1, collins: 2, crushed: 1 };
@@ -60,6 +60,8 @@ export class LiveGlass {
   private sy = 0;
   private key = "";
   private dirty = true;
+  private whole = { foot: 0, w: [] as number[] };
+  private filledAt = -1;
 
   constructor(
     readonly cv: HTMLCanvasElement,
@@ -89,7 +91,7 @@ export class LiveGlass {
     const a = g.getAttribLocation(p, "a");
     g.enableVertexAttribArray(a);
     g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
-    for (const k of ["A", "B", "I", "P", "L", "T", "O", "N", "S", "C", "E", "Q", "X", "K"]) this.u[k] = g.getUniformLocation(p, k);
+    for (const k of ["A", "B", "I", "P", "L", "T", "O", "N", "S", "C", "E", "Q", "X", "K", "G", "D"]) this.u[k] = g.getUniformLocation(p, k);
     this.tx = [0, 1, 2].map((i) => {
       const t = g.createTexture()!;
       g.activeTexture(g.TEXTURE0 + i);
@@ -116,6 +118,8 @@ export class LiveGlass {
     }
     if (this.key !== k) return false;
     this.m = m;
+    this.whole = outline(m.p, 40);
+    this.filledAt = -1;
     this.cv.parentElement?.style.setProperty("--f", (m.f / 0.38).toFixed(3));
     const g = this.g;
     [a, b].forEach((img, n) => this.upload(n, img));
@@ -191,43 +195,15 @@ export class LiveGlass {
     const p = this.m!.p;
     c.clearRect(0, 0, W, H);
     if (!this.iceN || !this.iceI) return;
-    const at = (t: number) => p[Math.max(0, Math.min(40, Math.round(t * 40)))];
-    const bottom = p[1][0] * H;
-    const half = Math.max(...p.map((r) => r[1])) * W;
-    const wide = (y: number) => {
-      let b = p[0];
-      for (const r of p) if (r[0] * H >= y) b = r;
-      return b[1] * W;
-    };
-    const top = lv > 0 ? at(lv)[0] * H : bottom;
     const drop = this.fall * this.fall * 240;
-    const put = (cx: number, cy: number, s: number, r: number) => {
-      const w = 320 * s;
-      const h = 358 * s;
+    for (const i of icePlaces(this.kind, this.iceN, p, lv, W, H)) {
+      const w = 320 * i.s;
+      const h = 358 * i.s;
       c.save();
-      c.translate(cx, cy);
-      c.rotate(r);
-      c.drawImage(this.iceI!, -w / 2, -h * 0.5536, w, h);
+      c.translate(i.x + (i.sway ? this.sx * 4 : 0), i.y - drop);
+      c.rotate(i.r + this.sx * i.sway);
+      c.drawImage(this.iceI, -w / 2, -h * ICE_MID, w, h);
       c.restore();
-    };
-    if (this.kind === "sphere") {
-      const s = Math.min(1, (half * 0.86) / (0.33 * UNIT));
-      const r = 0.33 * UNIT * s;
-      put(W / 2, Math.min(bottom - r, Math.max(top + r * 0.62, at(0.99)[0] * H + r * 0.5)) - drop, s, 0.2 + this.sx * 0.1);
-    } else if (this.kind === "crushed") {
-      const s = half / (0.46 * UNIT);
-      put(W / 2, Math.min(bottom - 0.3 * UNIT * s, top + 0.16 * UNIT * s) - drop, s, 0);
-      if (lv > 0.3) put(W / 2 + 4, Math.min(bottom - 0.26 * UNIT * s, top + 0.58 * UNIT * s) - drop, s * 0.92, 2.6);
-    } else {
-      const tall = this.kind === "collins";
-      const s = Math.min(1, (half * 1.5) / (0.44 * UNIT));
-      const size = (tall ? 0.98 : 0.42) * UNIT * s;
-      for (let i = 0; i < this.iceN; i++) {
-        const y = Math.max(at(1)[0] * H - size * 0.1, Math.min(bottom - size * 0.55 - (this.iceN - 1 - i) * size * 0.93, top + size * (0.32 + i * 0.93)));
-        if (tall && i > 0 && bottom - top < size * 1.5) break;
-        const w = wide(y + size * 0.3);
-        put(W / 2 + (i % 2 ? 1 : -1) * Math.min(Math.max(0, w - size * 0.52), 22) + this.sx * 4, y - drop, s * (w < size * 0.45 ? w / (size * 0.5) : 1), (i % 2 ? -0.16 : 0.12) + this.sx * 0.12);
-      }
     }
   }
 
@@ -254,6 +230,12 @@ export class LiveGlass {
     const g = this.g!;
     const u = this.u;
     const lv = (this.lv = this.level(this.show));
+    if (this.filledAt !== lv) {
+      const full = outline(this.m.p, Math.max(0.02, lv) * 40);
+      this.filledAt = lv;
+      g.uniform2fv(u.G!, full.w.flatMap((w, i) => [w, this.whole.w[i]]));
+      g.uniform2f(u.D!, full.foot, this.whole.foot);
+    }
     this.drawIce(lv);
     this.upload(2, this.iceCv);
     const cs: number[] = [];

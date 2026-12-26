@@ -14,7 +14,8 @@ import { Echo } from "@/components/Echo";
 /** The glasses every bar has, each shown with a drink of ours in it. */
 const GLASSES: [Glass, string][] = [
   ["coupe", "daiquiri"], ["martini", "martini"], ["nicknora", "chrysanthemum"], ["rocks", "old-fashioned"], ["highball", "tom-collins"], ["flute", "french-75"],
-  ["wine", "aperol-spritz"], ["mug", "moscow-mule"], ["tiki", "zombie"], ["toddy", "sicak-sarap"], ["shot", "b-52"],
+  ["wine", "aperol-spritz"], ["snifter", "geri-sayim"], ["glencairn", "bobby-burns"], ["julep", "mint-julep"], ["mug", "moscow-mule"], ["hurricane", "hurricane"], ["tiki", "zombie"],
+  ["toddy", "sicak-sarap"], ["shot", "b-52"],
 ];
 /** The vessels only one world pours in, with one of its own drinks. */
 const VESSELS: [WorldId, [Glass, string][]][] = [

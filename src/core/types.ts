@@ -82,6 +82,11 @@ export type Glass =
   | "mug"
   | "tiki"
   | "wine"
+  // (1.8) a silver cup for crushed ice, the lamp-shaped glass, and two that gather the aroma
+  | "julep"
+  | "hurricane"
+  | "snifter"
+  | "glencairn"
   // world vessels
   | "fincan"
   | "istikan"

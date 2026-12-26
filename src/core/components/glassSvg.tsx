@@ -30,6 +30,10 @@ const SHAPES: Record<Glass, Shape> = {
   flute: { bowl: "M43 8 C41 54 45 84 60 88 C75 84 79 54 77 8 Z", liquid: "M44.4 24 H75.6 C76.4 56 72 80 60 84 C48 80 43.6 56 44.4 24 Z", stem: "M58.5 88 V140 H61.5 V88 Z", foot: [60, 142, 19], top: 24, bottom: 84, rim: [60, 8, 17], band: [12, 18] },
   wine: { bowl: "M26 22 C24 76 42 98 60 98 C78 98 96 76 94 22 Z", liquid: "M27.4 52 H92.6 C91 82 76 94 60 94 C44 94 29 82 27.4 52 Z", stem: "M58 98 V140 H62 V98 Z", foot: [60, 142, 23], top: 52, bottom: 94, rim: [60, 22, 34], band: [30, 38] },
   mug: { bowl: "M26 46 H94 L91 146 H29 Z", liquid: "M28 52 H92 L90 144 H30 Z", top: 52, bottom: 144, rim: [60, 46, 34], band: [60, 66] },
+  julep: { bowl: "M28 52 H92 L82 146 H38 Z", liquid: "M30 58 H90 L81 144 H39 Z", top: 58, bottom: 144, rim: [60, 52, 32], band: [58, 64] },
+  hurricane: { bowl: "M30 8 C36 34 42 44 41 60 C40 74 32 82 33 98 C34 112 46 122 60 123 C74 122 86 112 87 98 C88 82 80 74 79 60 C78 44 84 34 90 8 Z", liquid: "M36 30 H84 C80 44 78 48 78 60 C79 74 86 84 85 98 C84 110 74 119 60 120 C46 119 36 110 35 98 C34 84 41 74 42 60 C42 48 40 44 36 30 Z", stem: "M57 123 C58 130 58 134 56 140 H64 C62 134 62 130 63 123 Z", foot: [60, 143, 25], top: 30, bottom: 120, rim: [60, 8, 30], band: [13, 22] },
+  snifter: { bowl: "M38 34 C30 54 20 70 21 88 C22 108 42 121 60 122 C78 121 98 108 99 88 C100 70 90 54 82 34 Z", liquid: "M23 88 H97 C96 106 78 118 60 119 C42 118 24 106 23 88 Z", stem: "M57 122 C58 129 58 134 56 140 H64 C62 134 62 129 63 122 Z", foot: [60, 143, 26], top: 88, bottom: 119, rim: [60, 34, 22], band: [40, 48] },
+  glencairn: { bowl: "M43 44 C44 66 33 78 33 98 C33 114 46 124 60 125 C74 124 87 114 87 98 C87 78 76 66 77 44 Z", liquid: "M36 88 H84 C86 104 82 119 60 121 C38 119 34 104 36 88 Z", stem: "M50 124 C51 130 46 136 43 143 H77 C74 136 69 130 70 124 Z", top: 88, bottom: 121, rim: [60, 44, 17], band: [50, 57] },
   tiki: { bowl: "M28 24 H92 L86 148 H34 Z", liquid: "M30 30 H90 L85 146 H35 Z", top: 30, bottom: 146, rim: [60, 24, 32], band: [36, 42] },
   // ── world vessels
   istikan: { bowl: "M42 48 C40 68 52 82 52 92 C52 104 40 118 44 140 H76 C80 118 68 104 68 92 C68 82 80 68 78 48 Z", liquid: "M43.6 60 H76.4 C76 74 66.6 84 66.6 92 C66.6 104 77.6 118 74.4 136 H45.6 C42.4 118 53.4 104 53.4 92 C53.4 84 44 74 43.6 60 Z", top: 60, bottom: 136, rim: [60, 48, 18], band: [52, 58] },
@@ -454,6 +458,7 @@ export function GlassSvg({
   const empty = color === "transparent";
   const tikiMug = glass === "tiki";
   const copper = glass === "mug";
+  const silver = glass === "julep";
   const gx = s.rim[0] + s.rim[2] - 6;
   const gy = s.rim[1] - 2;
   const tumbler = glass === "rocks" || glass === "highball";
@@ -569,6 +574,18 @@ export function GlassSvg({
           <path d="M34 54 V140" stroke="#fff" strokeOpacity=".35" strokeWidth="3" strokeLinecap="round" />
           {!empty && <ellipse cx="60" cy="48" rx="32" ry="4" fill={color} />}
           <ellipse cx="60" cy="46" rx="34" ry="4.4" fill="none" stroke="#f3c79a" strokeWidth="1.4" />
+        </g>
+      ) : silver ? (
+        <g>
+          <linearGradient id={`ag${uid}`} x1="0" x2="1">
+            {["#8d8780", "#f4f1ec", "#a39c94", "#c9c3ba", "#fbf9f5", "#8a847c"].map((c, i) => <stop key={i} offset={i / 5} stopColor={c} />)}
+          </linearGradient>
+          <path d={s.bowl} fill={`url(#ag${uid})`} />
+          <path d="M31 72 H89 L83 134 H37 Z" fill="#eef2f4" opacity=".34" />
+          <path d="M29 61 H91 M38 140 H82" stroke="#fff" strokeOpacity=".85" strokeWidth="2.6" strokeDasharray="0.1 3.4" strokeLinecap="round" fill="none" />
+          <path d="M29 57.6 H91 M29.6 64.4 H90.4" stroke="#7d776f" strokeWidth=".7" fill="none" />
+          {!empty && <ellipse cx="60" cy="54" rx="30" ry="3.8" fill={color} />}
+          <ellipse cx="60" cy="52" rx="32" ry="4.4" fill="none" stroke="#f6f3ee" strokeWidth="1.4" />
         </g>
       ) : tikiMug ? (
         <g>
@@ -763,7 +780,7 @@ export function GlassSvg({
       )}
 
       {/* rim */}
-      {!copper && !tikiMug && !OPAQUE_VESSELS.has(glass) && (
+      {!copper && !silver && !tikiMug && !OPAQUE_VESSELS.has(glass) && (
         <g>
           <ellipse cx={s.rim[0]} cy={s.rim[1]} rx={s.rim[2]} ry="3" fill="none" stroke={rimGold ?? (world === "cosmos" ? `url(#iri${uid})` : "#fff")} strokeOpacity={rimGold ? 1 : 0.75} strokeWidth={rimGold ? 1.6 : 1} />
           <path d={`M${s.rim[0] - s.rim[2] * 0.7} ${s.rim[1] - 1.6} Q${s.rim[0] - s.rim[2] * 0.3} ${s.rim[1] - 3} ${s.rim[0]} ${s.rim[1] - 3}`} stroke="#fff" strokeOpacity=".9" strokeWidth="1" fill="none" />
