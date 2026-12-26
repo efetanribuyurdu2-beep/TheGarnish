@@ -655,10 +655,8 @@ html.making .garland, html.making .season-layer { display: none; }
 @media (max-width: 600px) { :root[data-world="cosmos"] .page-head h1 { font-size: min(2.2rem, 8.2vw); overflow-wrap: anywhere; } }
 /* the garland's bulbs hang above the bar's name, not over it */
 @media (max-width: 859px) {
-  html[data-season] .bar-sign { padding-top: 43px; }
-  html[data-season][data-world="anatolia"] .bar-sign { padding-top: 32px; }
+  html[data-season] .bar-sign { padding-top: 48px; }
   [data-world="jazz"] .bar-sign h1 { font-size: clamp(2rem, 9.6vw, 3.3rem); } /* one line, clear of the glasses under it */
-  html[data-season]:is([data-world="boreal"], [data-world="riviera"]) .bar-sign { padding-top: 48px; } /* their capitals fill the line */
   html[data-season] .lab-head h1 { padding-top: 8px; }
 }
 /* the cover is dark in every world, also on Sakura's daylight page */
