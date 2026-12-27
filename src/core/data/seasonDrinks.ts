@@ -75,7 +75,7 @@ export const SEASON_DRINKS: Cocktail[] = [
   },
   {
     ...YB, id: "geri-sayim", name: l("Geri Sayım", "Countdown"), root: "martini", parent: "manhattan",
-    glass: "nicknora", ice: "none", method: "stir", garnish: "orange-twist",
+    glass: "snifter", ice: "none", method: "stir", garnish: "orange-twist",
     parts: p(["cognac", 45], ["px-sherry", 15], ["orange-bitters", 2], ["chocolate-bitters", 1]),
     origin: MENU,
     story: l(

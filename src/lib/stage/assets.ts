@@ -12,8 +12,11 @@ export const DRINK = data.d as Record<string, Cut>;
 export const BOTTLE = data.b as Record<string, Cut>;
 export const PLATE = data.pl as unknown as Record<string, Record<"0" | "1.8", number[]>>;
 
-export const drinkUrl = (id: string) => `${BASE}/d/${id}.webp`;
-export const drinkThumb = (id: string) => `${BASE}/t/${id}.webp`;
+/** a drink drawn again since the folder was made: its files are cached for a year, so the new picture needs a new address */
+const REV: Record<string, number> = data.n;
+const rev = (id: string) => (REV[id] ? `?${REV[id]}` : "");
+export const drinkUrl = (id: string) => `${BASE}/d/${id}.webp${rev(id)}`;
+export const drinkThumb = (id: string) => `${BASE}/t/${id}.webp${rev(id)}`;
 export const bottleUrl = (id: string) => `${BASE}/b/${id}.webp`;
 export const glassUrl = (file: string) => `${BASE}/l/${file}.webp`;
 export const roomUrl = (w: WorldId, size: "p" | "d", depth = false) => `${BASE}/r/${w}-${size}${depth ? "-z" : ""}.webp`;

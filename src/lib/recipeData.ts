@@ -1,7 +1,7 @@
 import { GARNISHES, ROOTS } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import { analyse } from "@/core/balance";
-import type { Cocktail, Lang, WorldId } from "@/core/types";
+import type { Cocktail, L, Lang, WorldId } from "@/core/types";
 import { formatAmount, GLASS_LABEL, isHot, stepsFor } from "@/lib/ui";
 import { isZeroCocktail } from "@/core/zero";
 
@@ -22,9 +22,9 @@ function minutes(c: Cocktail): number {
 /**
  * schema.org Recipe for a drink's page (Google's recipe results): the same ingredients,
  * steps, glass and calories the page shows, in the visitor's language, with the drink's
- * share card as its image. `base` is the site's address (siteUrl()). No ratings: we have none.
+ * share card as its image. `told`: the book's own steps, when the page shows those. `base` is the site's address (siteUrl()). No ratings: we have none.
  */
-export function recipeLd(c: Cocktail, lang: Lang, base: string) {
+export function recipeLd(c: Cocktail, lang: Lang, base: string, told?: L[]) {
   const a = analyse(c.parts, c.method);
   const card = (f: "wide" | "tall") => `${base}/api/card?c=${c.id}.${cardWorld(c)}.${lang}&f=${f}`;
   const family = ROOTS.find((r) => r.id === c.root);
@@ -35,7 +35,7 @@ export function recipeLd(c: Cocktail, lang: Lang, base: string) {
     const name = ing ? ing.name[lang] : p.id;
     return p.ml > 0 || ing?.category === "bitters" ? `${formatAmount(p.ml, lang, p.top, ing?.category)} ${name}` : `${name} (${formatAmount(0, lang)})`;
   });
-  const steps = [...stepsFor(c, lang), ...(c.note ? [c.note[lang]] : [])];
+  const steps = told ? told.map((x) => x[lang]) : [...stepsFor(c, lang), ...(c.note ? [c.note[lang]] : [])];
   const garnish = GARNISHES[c.garnish];
   if (garnish && c.garnish !== "none") steps.push(`${lang === "tr" ? "Garnitür" : "Garnish"}: ${garnish[lang]}.`);
   const time = `PT${minutes(c)}M`;

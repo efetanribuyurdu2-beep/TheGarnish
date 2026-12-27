@@ -72,7 +72,7 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
 
   const photo = await cardPhoto({
     world,
-    drink: { id: c.id, glass: c.glass, garnish: c.garnish, color: a.color, opaque: a.opaque },
+    drink: { id: c.id, glass: c.glass, ice: c.ice, garnish: c.garnish, color: a.color, opaque: a.opaque },
     w: W,
     h: H,
     ...(wide ? { x: 0.775, y: 0.9, tall: 0.68, side: "left" as const } : { x: 0.5, y: 0.56, tall: 0.4, side: "bottom" as const }),

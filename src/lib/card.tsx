@@ -82,7 +82,7 @@ export async function renderCard(s: Shared, format: CardFormat) {
 
   const photo = await cardPhoto({
     world,
-    drink: { id: c.id, glass: c.glass, garnish: c.garnish, color: a.color, opaque: a.opaque },
+    drink: { id: c.id, glass: c.glass, ice: c.ice, garnish: c.garnish, color: a.color, opaque: a.opaque },
     w: W,
     h: H,
     ...(wide ? { x: 0.775, y: 0.88, tall: 0.74, side: "left" as const } : { x: 0.5, y: 0.49, tall: 0.38, side: "bottom" as const }),

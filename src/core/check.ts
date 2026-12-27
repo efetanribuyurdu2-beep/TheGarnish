@@ -19,12 +19,13 @@ export const ROOM: Record<Glass, number> = {
   tiki: 420, wine: 380, fincan: 160, istikan: 200, raki: 240, ochoko: 140, masu: 180,
   teacup: 200, orb: 240, beaker: 220, flask: 220, coconut: 420, pineapple: 450, ryumka: 140,
   kuksa: 240, iceglass: 200, kylix: 200, terracotta: 280, toddy: 300, shot: 90,
+  julep: 300, hurricane: 420, snifter: 160, glencairn: 150,
 };
 
 /** A drink's kind, as the windows know it. */
 export type Kind = "short-sour" | "long-sour" | "spirit" | "long" | "creamy" | "zero" | "shot";
 
-const TALL: Glass[] = ["highball", "mug", "tiki", "wine", "coconut", "pineapple", "toddy", "raki", "terracotta"];
+const TALL: Glass[] = ["highball", "mug", "tiki", "hurricane", "wine", "coconut", "pineapple", "toddy", "raki", "terracotta"];
 
 export function kindOf(c: Cocktail, a: Analysis): Kind {
   if (c.glass === "shot") return "shot";

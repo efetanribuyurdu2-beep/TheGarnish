@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { cardWorld, firstSentence, ldJson, recipeLd } from "@/lib/recipeData";
 import { shownNow } from "@/lib/serverPrefs";
 import { siteUrl } from "@/lib/siteUrl";
+import { bookPage } from "@/lib/bookPage";
 import { CocktailDetail } from "@/app/cocktails/[id]/CocktailDetail";
 
 // user creations live in the browser, so unknown ids are drawn there (the page asks for them)
@@ -28,11 +29,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, { lang }] = await Promise.all([params, shownNow()]);
   const c = COCKTAILS.find((x) => x.id === id);
+  const book = bookPage(id);
   return (
     <>
       {/* the recipe for search engines (schema.org Recipe), in the language the page is drawn in */}
-      {c && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(recipeLd(c, lang, siteUrl())) }} />}
-      <CocktailDetail id={id} />
+      {c && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(recipeLd(c, lang, siteUrl(), book?.d.steps)) }} />}
+      <CocktailDetail id={id} book={book} />
     </>
   );
 }

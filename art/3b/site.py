@@ -4,10 +4,14 @@ from PIL import Image
 G=sys.argv[1] if len(sys.argv)>1 else '/home/user/garnish-3b'; R='../room/'; V='1'; O=f'{G}/public/3b/{V}/'
 for d in 'dtblrs': os.makedirs(O+d,exist_ok=True)
 def cp(a,b):
-    if not os.path.exists(b) or os.path.getmtime(a)>os.path.getmtime(b): shutil.copy2(a,b); return 1
+    if not os.path.exists(b) or open(a,'rb').read()!=open(b,'rb').read(): shutil.copy2(a,b); return 1
     return 0
 n=0; s=open(R+'data.js').read(); M=json.loads(s[s.index('=')+1:].rstrip(';\n'))['M']
-for f in glob.glob(R+'d/*.webp'): n+=cp(f,O+'d/'+os.path.basename(f))
+# N: a picture that replaces one already on the site gets a new address (?n), or browsers would keep the old one for a year
+J=G+'/src/data/scene3d.json'; N=json.load(open(J)).get('n',{}) if os.path.exists(J) else {}
+for f in glob.glob(R+'d/*.webp'):
+    i=os.path.basename(f); old=os.path.exists(O+'d/'+i); c=cp(f,O+'d/'+i); n+=c
+    if old and c: N[i[:-5]]=N.get(i[:-5],1)+1
 for f in glob.glob(R+'t/*.webp'): n+=cp(f,O+'t/'+os.path.basename(f))
 for f in glob.glob(R+'l/*.webp'): n+=cp(f,O+('s/' if 'shelf-' in f else 'l/')+os.path.basename(f).replace('shelf-',''))
 W='maison anatolia cosmos jazz sakura alchemist tiki boreal riviera'.split()
@@ -15,7 +19,7 @@ for w in W:
     for a,b in(('bp','p'),('bp-z','p-z'),('bd','d'),('bd-z','d-z'),('t','t')): n+=cp(R+f's/{w}-{a}.webp',O+f'r/{w}-{b}.webp')
 # bottles: the size they stand at beside a drink; lists take the same file (they are small)
 for f in glob.glob(R+'b/*.webp'): n+=cp(f,O+'b/'+os.path.basename(f))
-json.dump(dict(v=V,d=M['d'],b=M['b'],pl={k:{q:[round(x,4) for x in M['pl'][k][q]] for q in('0','1.8')} for k in M['pl']}),open(G+'/src/data/scene3d.json','w'),separators=(',',':'))
+json.dump(dict(v=V,n=N,d=M['d'],b=M['b'],pl={k:{q:[round(x,4) for x in M['pl'][k][q]] for q in('0','1.8')} for k in M['pl']}),open(G+'/src/data/scene3d.json','w'),separators=(',',':'))
 json.dump(M['l'],open(G+'/src/data/glass3d.json','w'),separators=(',',':'))
 T={}
 for f in glob.glob(O+'**/*',recursive=True):

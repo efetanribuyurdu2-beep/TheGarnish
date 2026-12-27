@@ -77,4 +77,4 @@ function OwnGlass({ world: forced, ...props }: Omit<Props, "id">) {
   );
 }
 /** how much a glass is shown holding when nobody said */
-const VOL: Partial<Record<string, number>> = { shot: 45, ryumka: 50, ochoko: 55, fincan: 60, raki: 110, iceglass: 90, flute: 130, nicknora: 110, martini: 120, wine: 190, orb: 260, highball: 230, rocks: 140 };
+const VOL: Partial<Record<string, number>> = { shot: 45, ryumka: 50, ochoko: 55, fincan: 60, raki: 110, iceglass: 90, flute: 130, nicknora: 110, martini: 120, wine: 190, orb: 260, highball: 230, rocks: 140, hurricane: 260, snifter: 95, glencairn: 90 };

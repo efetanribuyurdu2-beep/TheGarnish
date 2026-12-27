@@ -15,10 +15,13 @@ import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor } from "@/li
 import { isZeroCocktail, pour } from "@/core/zero";
 import { SharePanel } from "@/components/SharePanel";
 import { GuidedMaking } from "@/components/GuidedMaking";
+import { Reading, READ, Variations } from "@/components/BookLeaf";
+import type { BookPage } from "@/lib/bookPage";
 import { DrinkJournalLine, JW, JournalSheet, PenIcon } from "@/components/Journal";
 import { MasteryLine } from "@/components/Mastery";
-import type { Cocktail } from "@/core/types";
+import type { Cocktail, L } from "@/core/types";
 import { explain, ROLE_LABEL } from "@/lib/why";
+import { GLASS_WHY } from "@/lib/glassWhy";
 import { seasonById } from "@/lib/seasons";
 import { Servings, UnitSwitch } from "@/components/UnitSwitch";
 import { addToList } from "@/lib/bar";
@@ -30,8 +33,8 @@ import { mixOf } from "@/lib/stage/bench";
 import { useBench } from "@/lib/stage/useBench";
 import { useScene } from "@/lib/stage/useScene";
 
-/** `shared`: a recipe that arrived by link (see /r/[code]); `initialZero`: the version it was shared in. */
-export function CocktailDetail({ id, shared, initialZero }: { id: string; shared?: Cocktail; initialZero?: boolean }) {
+/** `book`: the Cocktail Book's page on this drink, sent only with the drinks that have one. `shared`: a recipe that arrived by link (see /r/[code]); `initialZero`: the version it was shared in. */
+export function CocktailDetail({ id, shared, initialZero, book }: { id: string; shared?: Cocktail; initialZero?: boolean; book?: BookPage }) {
   const { pick, t, lang, creations, favourites, toggleFav, world, zero, unit } = usePrefs();
   const [servings, setServings] = useState(1);
   const [choice, setChoice] = useState<boolean | null>(initialZero ?? null);
@@ -39,6 +42,8 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
   const closeShare = useCallback(() => setSharing(false), []);
   const [making, setMaking] = useState(false);
   const closeMaking = useCallback(() => setMaking(false), []);
+  const [reading, setReading] = useState(false);
+  const closeReading = useCallback(() => setReading(false), []);
   const [writing, setWriting] = useState(false);
   const closeWriting = useCallback(() => setWriting(false), []);
   // ?yap=1 (from the Mastery Path's lessons) opens the guide at once; the address loses it
@@ -50,6 +55,14 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
     count("make", { d: id });
     setMaking(true);
   }, [id]);
+  // ?oku=1 (from the next page of the book) opens the reading mode the same way
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!book || url.searchParams.get("oku") !== "1") return;
+    url.searchParams.delete("oku");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    setReading(true);
+  }, [book]);
   const original = shared ?? findCocktail(id, creations);
   // on the bar: the glass, its bottles behind it, the one asked for in front (src/lib/stage)
   const [front, setFront] = useState<string | null>(null);
@@ -74,6 +87,8 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
   const { c, parts, swapped } = pour(original, wantZero);
   const a = analyse(c.parts, c.method);
   const fav = favourites.includes(c.id);
+  // the book writes about the original: its steps and its reasons stay with that version
+  const told = book && !swapped ? book.d : null;
   const parent = c.parent ? findCocktail(c.parent, creations) : undefined;
   const kids = childrenOf(c.id, allCocktails(world, creations));
   const root = ROOTS.find((r) => r.id === c.root)!;
@@ -113,6 +128,7 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
         )}
       </header>
       {making && <GuidedMaking c={c} zero={wantZero && !native} servings={servings} onClose={closeMaking} />}
+      {reading && book && <Reading c={original} book={book} onClose={closeReading} />}
       {writing && <JournalSheet open={{ drink: original, zero: wantZero && !native }} onClose={closeWriting} />}
       {sharing && <SharePanel cocktail={original} zero={wantZero && !native} onClose={closeShare} />}
       <div className="detail-body">
@@ -176,6 +192,11 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
         {!shared && <MasteryLine id={c.id} />}
 
         <p className="story">{pick(c.story)}</p>
+        {book && (
+          <button className="link read-open" onClick={() => setReading(true)} aria-haspopup="dialog">
+            {pick(READ.open)} →
+          </button>
+        )}
 
         <dl className="facts">
           <div><dt>{t("origin")}</dt><dd>{pick(c.origin)}</dd></div>
@@ -186,26 +207,58 @@ export function CocktailDetail({ id, shared, initialZero }: { id: string; shared
           <div><dt>{t("calories")}</dt><dd>≈ {Math.round(a.kcal)} kcal</dd></div>
         </dl>
 
+        <div className="glass-why">
+          <h3>{lang === "tr" ? "Neden bu kadeh?" : "Why this glass?"}</h3>
+          <p>{pick(GLASS_WHY[c.glass])}</p>
+        </div>
+
         <section className="make" id="yap">
           <h2>{t("method")}</h2>
           <ol className="steps">
-            {stepsFor(c, lang).map((s) => (
+            {(told ? told.steps.map(pick) : stepsFor(c, lang)).map((s) => (
               <li key={s}>{s}</li>
             ))}
-            {c.note && <li>{pick(c.note)}</li>}
-            <li>
-              {t("garnish")}: {pick(GARNISHES[c.garnish] ?? GARNISHES.none)}.
-            </li>
+            {!told && c.note && <li>{pick(c.note)}</li>}
+            {!told && (
+              <li>
+                {t("garnish")}: {pick(GARNISHES[c.garnish] ?? GARNISHES.none)}.
+              </li>
+            )}
           </ol>
+          {told && (
+            <aside className="bar-tip">
+              <h3>{t("bookTip")}</h3>
+              <p>{pick(told.tip)}</p>
+            </aside>
+          )}
         </section>
 
-        <WhyItWorks c={c} a={a} />
+        <WhyItWorks c={c} a={a} lead={told?.why} />
+
+        {book && (
+          <section className="told">
+            <h2>{t("bookVariations")}</h2>
+            <Variations d={book.d} links={book.links} />
+          </section>
+        )}
 
         {/* on a phone the taste radar leaves the glass's side and comes here */}
         <section className="detail-taste">
           <h2>{t("tasteProfile")}</h2>
           <FlavorRadar profile={a.profile} size={230} />
         </section>
+
+        {book && (
+          <section className="told">
+            <h2>{t("bookStory")}</h2>
+            {book.d.history.map((x, i) => (
+              <p key={i}>{pick(x)}</p>
+            ))}
+            <button className="link read-open" onClick={() => setReading(true)} aria-haspopup="dialog">
+              {pick(READ.open)} →
+            </button>
+          </section>
+        )}
 
         <h2 style={{ marginTop: 32 }}>{t("nav_lineage")}</h2>
         <p>
@@ -246,13 +299,14 @@ function ShareIcon() {
 }
 
 /** "Neden işe yarıyor?": the recipe's roles as a proportion bar, then why it balances. */
-function WhyItWorks({ c, a }: { c: Cocktail; a: ReturnType<typeof analyse> }) {
+function WhyItWorks({ c, a, lead }: { c: Cocktail; a: ReturnType<typeof analyse>; lead?: L }) {
   const { pick, t } = usePrefs();
   const { segments, points } = explain(c, a);
   const total = segments.reduce((s, x) => s + x.ml, 0) || 1;
   return (
     <section className="why">
       <h2>{t("whyTitle")}</h2>
+      {lead && <p className="why-lead">{pick(lead)}</p>}
       {/* the bar only shows proportion; the words sit in a legend under it, readable at any width (0.8) */}
       <div className="why-bar" aria-hidden>
         {segments.map((s) => (
