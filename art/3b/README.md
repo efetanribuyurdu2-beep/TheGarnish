@@ -13,6 +13,7 @@ cd $W && python3 seed.py <repository>                                       # wh
 ../bv/bin/python drink.py 540 24 negroni          # the real one: dr/negroni.png (5–30 s)
 ../bv/bin/python live.py 1 28 snifter             # a vessel, empty and full, for the live glass
 ../bv/bin/python bottles.py 230 24 gin            # a bottle
+../bv/bin/python season.py 540 64 ocak            # a season's flowers: se/ocak.png
 
 python3 pack.py && python3 site.py <repository>   # crop, compress, measure, copy; `git status` shows what changed
 ```

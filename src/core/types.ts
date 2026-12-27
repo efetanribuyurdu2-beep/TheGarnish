@@ -113,7 +113,7 @@ export type Glass =
   | "shot";
 
 /** A season laid over every world (src/lib/seasons.ts). */
-export type SeasonId = "yilbasi";
+export type SeasonId = "yilbasi" | "ocak" | "sevgililer";
 
 export type Method = "shake" | "dryshake" | "stir" | "build" | "blend" | "swizzle" | "layer"; // layer: poured one on another, heaviest first (layers.ts)
 export type Ice = "none" | "cube" | "sphere" | "crushed" | "collins";

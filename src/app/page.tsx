@@ -22,6 +22,7 @@ import { SeasonTeaser } from "@/components/Season";
 import { findCocktail, isClassic } from "@/lib/catalog";
 import { homeScene, TRIO } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
+import { useSeason } from "@/lib/useSeason";
 import { FlashlightButton } from "@/components/atmos/Flashlight";
 
 const FEATURES: [string, UIKey, UIKey, string][] = [
@@ -64,7 +65,8 @@ export default function Home() {
   const featured = pool[day % pool.length];
 
   const trio = TRIO[w.id].map((id) => findCocktail(id, [])!);
-  useScene(() => homeScene(w.id, trio, (id) => router.push(`/cocktails/${id}`)), `home-${w.id}`);
+  const season = useSeason();
+  useScene(() => homeScene(w.id, trio, (id) => router.push(`/cocktails/${id}`), season?.id, () => router.push("/season")), `home-${w.id}-${season?.id}`);
   const step = (n: number) => {
     const ids = WORLDS.map((x) => x.id);
     travel(ids.at((ids.indexOf(w.id) + n) % ids.length)!);

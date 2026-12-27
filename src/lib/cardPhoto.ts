@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp, { type OverlayOptions } from "sharp";
 import glassData from "@/data/glass3d.json";
-import { DRINK, drinkUrl, glassUrl, PLATE, roomUrl } from "@/lib/stage/assets";
+import { DRINK, drinkUrl, glassUrl, PLATE, PROP, propUrl, roomUrl } from "@/lib/stage/assets";
 import { ICE_MID, icePlaces } from "@/lib/stage/icePlaces";
 import { outline } from "@/lib/stage/outline";
 import type { Glass, Ice, WorldId } from "@/core/types";
@@ -150,6 +150,8 @@ export interface Shot {
   drink?: CardDrink;
   w: number;
   h: number;
+  /** a season's flowers standing behind it (stage/assets PROP) */
+  prop?: string;
   /** where its foot stands and how tall it may be, in shares of the card */
   x: number;
   y: number;
@@ -157,6 +159,14 @@ export interface Shot {
   /** the shade the words lie on */
   shade: string;
   side: "left" | "bottom" | "all";
+}
+
+/** a picture that may reach over the card's edge, cut at it (sharp refuses an overlay larger than what is under it) */
+async function inside(img: Buffer, i: { width: number; height: number }, left: number, top: number, w: number, h: number): Promise<OverlayOptions> {
+  const x = Math.max(0, -left);
+  const y = Math.max(0, -top);
+  const box = { left: x, top: y, width: Math.max(1, Math.min(i.width - x, w - Math.max(0, left))), height: Math.max(1, Math.min(i.height - y, h - Math.max(0, top))) };
+  return { input: await sharp(img).extract(box).png().toBuffer(), left: Math.max(0, left), top: Math.max(0, top) };
 }
 
 const cache = new Map<string, Promise<string>>();
@@ -172,7 +182,7 @@ export function cardPhoto(s: Shot): Promise<string> {
   return p;
 }
 
-async function make({ world, drink, w, h, x, y, tall, shade, side }: Shot): Promise<string> {
+async function make({ world, drink, prop, w, h, x, y, tall, shade, side }: Shot): Promise<string> {
   const size = w > h ? "d" : "p";
   const [pw, ph] = size === "d" ? [1600, 1000] : [760, 1640];
   const [ax, ay, ppu] = PLATE[`${world}-${size}`]["0"];
@@ -207,6 +217,14 @@ async function make({ world, drink, w, h, x, y, tall, shade, side }: Shot): Prom
       const o = world === "maison" || world === "cosmos" ? 0.34 : world === "jazz" ? 0.2 : 0.09;
       const mask = svg(cw, rh, `<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="${o}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/>`);
       over.push({ input: await sharp(flip).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer(), left: Math.round(fx - cut.m[2] * cw), top: fy });
+    }
+    if (prop && PROP[prop]) {
+      const m = PROP[prop];
+      const k = unit * 0.7;
+      const v = await sharp(await file(propUrl(prop))).resize(Math.round(m[0] * k)).modulate({ brightness: 0.8 }).png().toBuffer({ resolveWithObject: true });
+      const vx = Math.round(fx + (w > h ? 0.92 : 1.0) * k);
+      const vy = Math.round(fy - 0.34 * k);
+      over.unshift({ input: svg(w, h, `<defs><filter id="v" x="-100%" y="-300%" width="300%" height="700%"><feGaussianBlur stdDeviation="${k * 0.05}"/></filter></defs><ellipse cx="${vx}" cy="${vy}" rx="${m[5] * k * 1.3}" ry="${m[5] * k * 0.36}" fill="#000" fill-opacity="${0.6 * dark}" filter="url(#v)"/>`) }, await inside(v.data, v.info, Math.round(vx - m[2] * v.info.width), Math.round(vy - m[3] * v.info.height), w, h));
     }
     over.push({ input: pic.data, left: Math.round(fx - cut.m[2] * cw), top: Math.round(fy - cut.m[3] * ch) });
   }

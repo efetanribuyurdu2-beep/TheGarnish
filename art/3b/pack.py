@@ -3,7 +3,7 @@ import json, os, glob, sys
 from PIL import Image, ImageFilter, ImageChops
 from post import bloom
 R='../room/'
-for d in 'dtbls': os.makedirs(R+d,exist_ok=True)
+for d in 'dtblsp': os.makedirs(R+d,exist_ok=True)
 mf='pack.json'; P=json.load(open(mf)) if os.path.exists(mf) else dict(d={},b={},pl={})
 def newer(a,b): return not os.path.exists(b) or os.path.getmtime(a)>os.path.getmtime(b)
 SHP={i['id']:i['sh'] for i in json.load(open('ings.json'))}
@@ -32,6 +32,11 @@ for i in SHP:
 for f in glob.glob('lv/*.png'):
     n=os.path.basename(f)[:-4]; o=R+f'l/{n}.webp'
     if newer(f,o): Image.open(f).convert('RGBA').save(o,quality=86,method=4,alpha_quality=90)
+P.setdefault('p',{}) # what a season leaves on the bar (season.py)
+for f in glob.glob('se/*.json'):
+    i=os.path.basename(f)[:-5]; o=R+f'p/{i}.webp'
+    if newer(f[:-5]+'.png',o) or i not in P['p']:
+        m=json.load(open(f)); im=Image.open(f[:-5]+'.png').convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=84,method=4,alpha_quality=88); u=m['u']; fx=m['bx']*m['w']-b[0]; fy=(1-m['by'])*m['h']-b[1]; P['p'][i]=[round(c.width/u,3),round(c.height/u,3),round(fx/c.width,3),round(fy/c.height,3),round(m['H'],2),.22]
 W='maison anatolia cosmos jazz sakura alchemist tiki boreal riviera'.split()
 for n in W:
     for v,k in(('phone','p'),('desk','d')):
@@ -50,5 +55,5 @@ json.dump(P,open(mf,'w'))
 L=json.load(open('lv/meta.json')) if os.path.exists('lv/meta.json') else {}
 O=json.load(open('lv0/meta.json')); L={k:({**O[k],**L.get(k,{})} if isinstance(O[k],dict) else L.get(k,O[k])) for k in O}
 for k in L['v']: L['v'][k]['f']=FT['d'][k]
-pg=json.load(open('page.json')); pg['M']=dict(d=P['d'],b=P['b'],pl=P['pl'],l=L); open(R+'data.js','w').write('window.P='+json.dumps(pg,ensure_ascii=False,separators=(',',':'))+';')
+pg=json.load(open('page.json')); pg['M']=dict(d=P['d'],b=P['b'],pl=P['pl'],l=L,p=P['p']); open(R+'data.js','w').write('window.P='+json.dumps(pg,ensure_ascii=False,separators=(',',':'))+';')
 print({k:len(P[k]) for k in P}, sum(os.path.getsize(f) for f in glob.glob(R+'**/*',recursive=True) if os.path.isfile(f))//1024,'KB')

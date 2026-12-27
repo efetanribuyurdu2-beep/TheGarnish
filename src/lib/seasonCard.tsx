@@ -1,8 +1,7 @@
 /**
- * The New Year card: a glass sent to a friend for the new year, dressed in the sender's world.
- * The same card system as the recipe card (card.tsx: the world's frame, colours and fonts),
- * with a garland across the top, a few bursts of fireworks, "Happy New Year", the year,
- * the glass, its name and who sent it. Served by /api/card?c=<code>&ny=<name>.
+ * A season's card: a glass sent to a friend, on the bar of the sender's world with the season's flowers behind it. The
+ * drink's season gives the words and the lights (seasons.ts `card`): New Year's garland, fireworks and the year; Dry
+ * January's clear drops; Valentine's petals. Served by /api/card?c=<code>&ny=<name>.
  */
 import { ImageResponse } from "next/og";
 import { cardFonts, fallbackLabel } from "@/lib/cardFonts";
@@ -11,18 +10,15 @@ import { worldById } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
 import { CARD_SIZE, finish, MAISON_PALETTE, THEMES, upper, type CardFormat, type Theme } from "@/lib/card";
 import { cleanName, newYearMoment } from "@/lib/newyear";
+import { cardSeason } from "@/lib/seasons";
+import type { SeasonId } from "@/core/types";
 import type { Shared } from "@/lib/share";
 import { cardPhoto } from "@/lib/cardPhoto";
 import { svgDataUri, svgString } from "@/lib/svgString";
 import { cos, sin } from "@/lib/trig";
 import { pour } from "@/core/zero";
 
-const WORDS = {
-  tr: { title: "Mutlu Yıllar", from: (n: string) => `${n} sana bu kadehi gönderdi`, anon: "Yeni yıla bir kadeh" },
-  en: { title: "Happy New Year", from: (n: string) => `${n} sent you this glass`, anon: "A glass for the new year" },
-};
-
-function garland(W: number, accent: string, ink: string, second: string) {
+function garland(W: number, accent: string, ink: string, second: string, look: SeasonId) {
   const swags = 4;
   const sw = W / swags;
   let path = "";
@@ -34,6 +30,13 @@ function garland(W: number, accent: string, ink: string, second: string) {
       const u = k / 8;
       const x = x0 + u * sw;
       const y = 10 + 2 * u * (1 - u) * 82;
+      if (look !== "yilbasi") {
+        // clear drops, or rose petals, on the same thread
+        const [c, r] = look === "ocak" ? ["#eaf4f6", 0] : [k % 2 ? "#b3122c" : "#8c0a20", (k * 47) % 60 - 30];
+        bulbs += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}c-7 9 -8 13 -8 16a8 8 0 0 0 16 0c0-3-1-7-8-16z" fill="${c}" fill-opacity="${look === "ocak" ? 0.42 : 0.92}" transform="rotate(${r} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+        if (look === "ocak") bulbs += `<circle cx="${(x - 2.5).toFixed(1)}" cy="${(y + 13).toFixed(1)}" r="2" fill="#fff" fill-opacity="0.9"/>`;
+        continue;
+      }
       const c = k % 3 === 0 ? "#fff4d8" : k % 3 === 1 ? accent : second;
       bulbs += `<circle cx="${x.toFixed(1)}" cy="${(y + 9).toFixed(1)}" r="16" fill="${c}" opacity="0.18"/><ellipse cx="${x.toFixed(1)}" cy="${(y + 9).toFixed(1)}" rx="5.5" ry="7.5" fill="${c}"/><rect x="${(x - 3).toFixed(1)}" y="${(y - 1).toFixed(1)}" width="6" height="4" fill="${ink}" opacity="0.6"/>`;
     }
@@ -53,7 +56,7 @@ function burst(r: number, c: string, c2: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${2 * r}" height="${2 * r}" viewBox="0 0 ${2 * r} ${2 * r}">${rays}</svg>`;
 }
 
-export async function renderNewYearCard(s: Shared, format: CardFormat, from: string) {
+export async function renderSeasonCard(s: Shared, format: CardFormat, from: string) {
   const { world, lang } = s;
   const t: Theme = { ...THEMES[world], ...(world === "maison" ? MAISON_PALETTE[s.palette] : {}) };
   const w = worldById(world);
@@ -61,13 +64,15 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
   const a = analyse(c.parts, c.method);
   const [W, H] = CARD_SIZE[format];
   const wide = format === "wide";
-  const words = WORDS[lang];
-  const year = String(newYearMoment(new Date()).getFullYear());
+  const season = cardSeason(s.cocktail);
+  const newYear = season.id === "yilbasi";
+  const words = season.card;
+  const year = words.big?.[lang] ?? String(newYearMoment(new Date()).getFullYear());
   const caps = world === "riviera" || world === "cosmos" || world === "boreal";
-  const title = caps ? words.title.toLocaleUpperCase(lang) : words.title;
+  const title = caps ? words.title[lang].toLocaleUpperCase(lang) : words.title[lang];
   const name = world === "riviera" ? upper(c.name, lang) : c.name[lang];
   const who = cleanName(from);
-  const line = who ? words.from(who) : words.anon;
+  const line = who ? words.from[lang].replace("{name}", who) : words.line[lang];
   const bar = w.bar[lang];
 
   const photo = await cardPhoto({
@@ -77,9 +82,10 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
     h: H,
     ...(wide ? { x: 0.775, y: 0.9, tall: 0.68, side: "left" as const } : { x: 0.5, y: 0.56, tall: 0.4, side: "bottom" as const }),
     shade: t.bg,
+    prop: season.id,
   });
   const logo = svgDataUri(svgString(<LogoMark size={64} />).replace(/currentColor/g, t.accent).replace(/var\(--bg\)/g, t.bg));
-  const lights = svgDataUri(garland(W, t.accent, t.ink, t.muted));
+  const lights = svgDataUri(garland(W, t.accent, t.ink, t.muted, season.id));
   const b1 = svgDataUri(burst(wide ? 70 : 110, t.accent, t.ink));
   const b2 = svgDataUri(burst(wide ? 46 : 70, t.ink, t.accent));
 
@@ -96,8 +102,8 @@ export async function renderNewYearCard(s: Shared, format: CardFormat, from: str
     (
       <div style={{ display: "flex", position: "relative", width: W, height: H, background: t.bg }}>
         <img src={photo} width={W} height={H} style={{ position: "absolute", top: 0, left: 0 }} />
-        <img src={b1} width={wide ? 150 : 210} height={wide ? 150 : 210} style={{ position: "absolute", top: wide ? 100 : 190, right: wide ? 44 : 60, opacity: 0.8 }} />
-        <img src={b2} width={wide ? 96 : 130} height={wide ? 96 : 130} style={wide ? { position: "absolute", top: 200, right: 400, opacity: 0.6 } : { position: "absolute", top: 300, left: 90, opacity: 0.6 }} />
+        {newYear && <img src={b1} width={wide ? 150 : 210} height={wide ? 150 : 210} style={{ position: "absolute", top: wide ? 96 : 150, left: wide ? 610 : 70, opacity: 0.8 }} />}
+        {newYear && <img src={b2} width={wide ? 96 : 130} height={wide ? 96 : 130} style={{ position: "absolute", top: wide ? 128 : 130, left: wide ? 480 : 300, opacity: 0.6 }} />}
         <img src={lights} width={W} height={120} style={{ position: "absolute", top: 0, left: 0 }} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", width: W, height: H, padding: `0 ${pad}px ${wide ? 48 : 60}px` }}>
           <span style={{ fontFamily: "body", fontSize: wide ? 28 : 38, color: t.muted }}>{line}</span>

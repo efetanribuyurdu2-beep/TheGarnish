@@ -22,7 +22,7 @@
 .room[data-room="drink"] .room-veil, .room[data-room="lab"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 16%); }
 @media (min-width: 860px) {
   .room[data-room="home"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.8), rgba(var(--shade), 0.5) 32%, transparent 58%), linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 18%); }
-  .room[data-room="drink"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.92), rgba(var(--shade), 0.78) 38%, rgba(var(--shade), 0.22) 54%, transparent 62%), linear-gradient(180deg, rgba(var(--shade), 0.5), transparent 16%); }
+  .room[data-room="drink"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.92), rgba(var(--shade), 0.8) 45%, rgba(var(--shade), 0.24) 56%, transparent 64%), linear-gradient(180deg, rgba(var(--shade), 0.72), rgba(var(--shade), 0.5) 7%, transparent 17%); }
   .room[data-room="lab"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.88), rgba(var(--shade), 0.66) 32%, transparent 48%), linear-gradient(180deg, rgba(var(--shade), 0.5), transparent 20%); }
 }
 
@@ -473,7 +473,7 @@ html.making .garland, html.making .season-layer { display: none; }
   .journal-ledger dt { font: 400 0.98rem/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
   .journal-ledger dd { margin: 0 0 4px; font-family: var(--font-display); font-weight: 400; }
   .lc { background: none; border: 0; box-shadow: none; padding: 0; }
-  .lc-label, .lc-h, .mp-rule small, .ny-cell small, .gm-group-title, .sp-kicker, .env-hint { font: 500 0.98rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .lc-label, .lc-h, .mp-rule small, .ny-cell small, .gm-group-title, .env-hint { font: 500 0.98rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
   .lc-verdict { font-size: 1.5rem; }
   .lc-glass { min-height: 280px; align-items: flex-end; }
 
@@ -486,13 +486,6 @@ html.making .garland, html.making .season-layer { display: none; }
   .fal-ask, .fal-step { text-align: start; justify-content: flex-start; margin-inline: 0; }
   .fal-q { max-width: 760px; margin-inline: 0; }
 
-  .season-poster { background: rgb(var(--shade)); border: 0; border-radius: 0; box-shadow: none; aspect-ratio: 3 / 4; }
-  .season-poster .door-drink { translate: 0 0; }
-  .season-poster figcaption { inset: auto 0 0; padding: 90px 22px 20px; text-align: start; align-items: flex-start; background: linear-gradient(transparent, rgba(var(--shade), 0.9) 58%); justify-content: flex-end; }
-  .sp-title { font-size: 2.2rem; }
-  .sp-year { font-family: var(--font-display); font-weight: 400; font-size: 2.2rem; }
-  .sp-foot { font: 400 0.98rem/1.4 var(--font-body); letter-spacing: 0; }
-  .sp-burst line { stroke-width: 0.7; opacity: 0.9; }
 
   .ny-cell { background: none; border: 0; box-shadow: none; padding: 0; text-align: start; }
   .ny-cell::after { content: none; }
@@ -544,6 +537,16 @@ html.making .garland, html.making .season-layer { display: none; }
 
   /* the wine, beer and coffee guide */
   .rh-host { margin: 18px 0 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--accent); font-size: 1.12rem; line-height: 1.5; max-width: 32em; }
+  .rh-host small { display: block; margin-top: 6px; color: var(--muted); font-size: var(--fs-label); }
+  .season-page .detail-head h1 { font-size: clamp(2.2rem, 3.6vw, 3.4rem); text-wrap: balance; }
+  &:is([data-world="cosmos"], [data-world="boreal"], [data-world="riviera"]) .season-page .detail-head h1 { font-size: clamp(1.8rem, 2.7vw, 2.5rem); }
+  .season-page .eyebrow { color: var(--ink); }
+  .season-page .detail-head p { max-width: 36em; line-height: 1.6; }
+  .season-page .rh-host + :is(.btn, p) { margin-top: 20px; }
+  .season-page .ny-send { margin: 40px 0 0; padding: 0; max-width: none; background: none; border: 0; text-align: start; }
+  .season-page .ny-send-grid { grid-template-columns: minmax(0, 1fr); }
+  .ny-send-form label > span, .ny-send-label { font: 500 0.98rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
+  .season-year [aria-pressed="true"] b { color: var(--accent); }
   .rh-dishes { gap: 0 22px; margin-bottom: 16px; }
   .rh-dishes button { font-size: clamp(1.12rem, 4.4vw, 1.36rem); }
   .rh-why { max-width: 36em; line-height: 1.6; margin: 0 0 12px; font-size: 1.04rem; }
@@ -613,8 +616,6 @@ html.making .garland, html.making .season-layer { display: none; }
   .season-teaser b { font-style: normal; font-family: var(--font-body); font-size: 1.1rem; }
   .season-teaser-go, .secret-teaser-go { font: 600 1rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .ny-kicker, .ny-count-to { font: 500 1rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
-  .season-host { border-left-width: 1px; }
-  .season-host p { font-style: normal; font-family: var(--font-body); }
 
   .adv-door:not(.open) .adv-niche { background: none; box-shadow: none; }
   .env-card { background: linear-gradient(180deg, #f6eddb, #e7d8bb); color: #2c2119; }
@@ -643,7 +644,6 @@ html.making .garland, html.making .season-layer { display: none; }
   /* one left edge down every page */
   .filters { align-items: flex-start; gap: 4px; }
   .filters .chips { width: 100%; justify-content: flex-start; }
-  .season-hero { max-width: none; margin-inline: 0; }
   .journal-ledger, .adv, .adv-top, .adv-state, .fal-ask, .journal-map { margin-inline: 0; }
   .adv { max-width: none; }
   .ny-count { justify-items: start; }

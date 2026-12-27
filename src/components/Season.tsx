@@ -5,19 +5,15 @@
  * tokens (--accent, --accent2, --ink, --emblem), so a season never needs nine designs:
  *  SeasonLayer  – the decoration over the world's backdrop (a garland of lights with
  *                 the world's emblem hanging from it); still apart from a slow twinkle
- *  SeasonPoster – the season's poster
  *  SeasonBadge  – the badge kept for the Journal
  *  SeasonTeaser – the home page's invitation to the season's menu
  */
 import Link from "next/link";
-import { DoorPicture } from "@/components/DoorPicture";
-import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import { badgeKey, daysToEnd, seasonYear, type Season } from "@/lib/seasons";
+import { badgeKey, daysToEnd, inSeason, seasonDates, seasonYear, type Season } from "@/lib/seasons";
 import { useSeason } from "@/lib/useSeason";
 import { useToday } from "@/lib/useToday";
-import type { Lang, WorldId } from "@/core/types";
-import { nameLang } from "@/lib/ui";
+import type { Lang, SeasonId } from "@/core/types";
 import { cos, sin } from "@/lib/trig";
 
 // ── the garland: four swags across the screen, seven lights on each
@@ -57,6 +53,34 @@ export function SeasonLayer({ off }: { off?: boolean }) {
   );
 }
 
+/** the medal's sign: a firework, a snowdrop, a rose */
+const MOTIF: Record<SeasonId, React.ReactNode> = {
+  yilbasi: (
+    <>
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i * Math.PI) / 6;
+        const r = i % 2 ? 10 : 13;
+        return <line key={i} x1={50 + cos(a) * 5} y1={32 + sin(a) * 5} x2={50 + cos(a) * r} y2={32 + sin(a) * r} stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />;
+      })}
+      <circle cx="50" cy="32" r="2" fill="currentColor" />
+    </>
+  ),
+  ocak: (
+    <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M40 46C39 34 41 21 49 18c5-2 8 1 8 5" />
+      <circle cx="57" cy="24.5" r="1.8" fill="currentColor" />
+      <path d="M57 27c-7 3-9 9-7 14 4-2 6-6 7-14zM57 27c7 3 9 9 7 14-4-2-6-6-7-14zM54.5 37.5c1 3 1.6 4.5 2.5 6.5 1-2 1.6-3.5 2.5-6.5" />
+      <path d="M40 46c-4-6-4-12-2-17" />
+    </g>
+  ),
+  sevgililer: (
+    <g fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M50 25c3-2 6 0 5 3s-6 4-8 1 1-8 6-8 9 5 7 10-8 7-13 4-6-10-2-14" />
+      <path d="M41 24c-3 6-1 13 9 15 10-2 12-9 9-15M50 39v8M50 44c3-3 6-3 8-2-1 3-4 4-8 2z" />
+    </g>
+  ),
+};
+
 /** The badge: a medal with the year, drawn in one ink (the world's accent by default). */
 export function SeasonBadge({ season, year, lang, size = 78, ink = "var(--accent)", earned = true }: { season: Season; year: number; lang: Lang; size?: number; ink?: string; earned?: boolean }) {
   const label = season.name[lang].toLocaleUpperCase(lang === "tr" ? "tr-TR" : "en-GB");
@@ -64,12 +88,7 @@ export function SeasonBadge({ season, year, lang, size = 78, ink = "var(--accent
     <svg className={`season-badge ${earned ? "" : "unearned"}`} viewBox="0 0 100 100" width={size} height={size} style={{ color: ink }} aria-hidden>
       <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="2.2" />
       <circle cx="50" cy="50" r="40.5" fill="none" stroke="currentColor" strokeWidth=".8" strokeDasharray="1.6 2.6" />
-      {Array.from({ length: 12 }, (_, i) => {
-        const a = (i * Math.PI) / 6;
-        const r = i % 2 ? 10 : 13;
-        return <line key={i} x1={50 + cos(a) * 5} y1={32 + sin(a) * 5} x2={50 + cos(a) * r} y2={32 + sin(a) * r} stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />;
-      })}
-      <circle cx="50" cy="32" r="2" fill="currentColor" />
+      {MOTIF[season.id]}
       <text x="50" y="66" textAnchor="middle" fontSize="21" fill="currentColor" style={{ fontFamily: "var(--font-brand)", fontWeight: 600 }}>
         {year}
       </text>
@@ -77,53 +96,6 @@ export function SeasonBadge({ season, year, lang, size = 78, ink = "var(--accent
         {label}
       </text>
     </svg>
-  );
-}
-
-/** Fireworks for the poster: rays and sparks from a centre, in the world's two accents. */
-function Burst({ x, y, r, rays, cls }: { x: number; y: number; r: number; rays: number; cls: string }) {
-  return (
-    <g className={cls}>
-      {Array.from({ length: rays }, (_, i) => {
-        const a = (i / rays) * Math.PI * 2;
-        const long = i % 2 === 0;
-        const r0 = r * 0.28;
-        const r1 = r * (long ? 1 : 0.72);
-        return (
-          <g key={i}>
-            <line x1={x + cos(a) * r0} y1={y + sin(a) * r0} x2={x + cos(a) * r1} y2={y + sin(a) * r1} strokeLinecap="round" />
-            <circle cx={x + cos(a) * (r1 + 4)} cy={y + sin(a) * (r1 + 4)} r={long ? 1.6 : 1.1} />
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-/** The season's poster: the year, the title and the world's bar, over fireworks and a garland. */
-export function SeasonPoster({ season, world }: { season: Season; world: WorldId }) {
-  const { pick, lang } = usePrefs();
-  const w = worldById(world);
-  const year = seasonYear(season, useToday());
-  return (
-    <figure className={`season-poster sp-${season.id}`}>
-      <DoorPicture id={world} drink="nar-royale" />
-      <svg className="sp-art" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        <Burst x={74} y={98} r={46} rays={26} cls="sp-burst a" />
-        <Burst x={236} y={70} r={34} rays={22} cls="sp-burst b" />
-        <Burst x={262} y={176} r={20} rays={16} cls="sp-burst a" />
-      </svg>
-      <figcaption>
-        <span className="sp-kicker" lang={nameLang(w.bar)}>
-          {pick(w.bar)}
-        </span>
-        <b className="sp-title" lang={lang}>
-          {pick(season.name)}
-        </b>
-        <span className="sp-year">{year}</span>
-        <span className="sp-foot">31 · 12 · 00:00</span>
-      </figcaption>
-    </figure>
   );
 }
 
@@ -140,7 +112,7 @@ export function SeasonTeaser() {
       <SeasonBadge season={season} year={seasonYear(season, today)} lang={lang} size={74} earned={earned} />
       <span>
         <span className="eyebrow" lang={lang}>
-          {pick(season.name)} · {countdown(season, t, today)}
+          {pick(season.name)} · {countdown(season, t, today, lang)}
         </span>
         <b>{pick(season.host[w])}</b>
       </span>
@@ -150,7 +122,8 @@ export function SeasonTeaser() {
 }
 
 /** "21 days left", or for New Year's Eve the days to the new year. `d` comes from useToday() while rendering. */
-export function countdown(season: Season, t: ReturnType<typeof usePrefs>["t"], d: Date): string {
+export function countdown(season: Season, t: ReturnType<typeof usePrefs>["t"], d: Date, lang: Lang): string {
+  if (!inSeason(season, d)) return seasonDates(season, lang); // previewed out of its dates (?mevsim=)
   const n = daysToEnd(season, d);
   if (season.id === "yilbasi") return n === 0 ? t("seasonNewYearDay") : n === 1 ? t("seasonNewYearEve") : t("seasonNewYear", { n });
   return n === 0 ? t("seasonLastDay") : t("seasonDays", { n });

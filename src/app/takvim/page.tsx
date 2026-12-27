@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CocktailCard } from "@/components/CocktailCard";
 import { Echo } from "@/components/Echo";
-import { Countdown, NewYearCardSender } from "@/components/NewYear";
+import { CardSender } from "@/components/CardSender";
+import { Countdown } from "@/components/NewYear";
 import { findCocktail } from "@/lib/catalog";
 import { adventKey, daysToDoor, DOORS, doorOpen, todaysDoor, type Door } from "@/lib/newyear";
 import { usePrefs } from "@/lib/prefs";
-import { SEASONS } from "@/lib/seasons";
+import { seasonById } from "@/lib/seasons";
 import { playDoorChime } from "@/lib/sfx";
 import { DRINK, drinkThumb, roomUrl } from "@/lib/stage/assets";
 import { useNow } from "@/lib/useNow";
@@ -83,7 +84,7 @@ export default function CalendarPage() {
 
   const door = chosen ? DOORS.find((d) => d.n === chosen) : undefined;
   const closedSeason = now && today === null;
-  const season = SEASONS[0];
+  const season = seasonById("yilbasi")!;
 
   return (
     <>
@@ -155,7 +156,7 @@ export default function CalendarPage() {
         </section>
       )}
 
-      <NewYearCardSender />
+      <CardSender season={season} />
     </>
   );
 }

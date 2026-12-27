@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { GlassArt } from "@/components/GlassArt";
-import { Countdown, NewYearCardSender } from "@/components/NewYear";
+import { CardSender } from "@/components/CardSender";
+import { Countdown } from "@/components/NewYear";
 import { worldById } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
 import { usePrefs } from "@/lib/prefs";
+import { cardSeason } from "@/lib/seasons";
 import { readShare } from "@/lib/share";
 import { nameLang } from "@/lib/ui";
 import { pour } from "@/core/zero";
 
-/** A New Year card that arrived by link: who sent it, the glass in the sender's world, the way to its recipe. */
-export function NewYearCardPage({ code, from }: { code: string; from: string }) {
+/** A season's card that arrived by link: who sent it, the glass in the sender's world, the way to its recipe. */
+export function CardPage({ code, from }: { code: string; from: string }) {
   const { t, pick, world, palette, travel, jazzKey } = usePrefs();
   const s = useMemo(() => readShare(code), [code]);
   if (!s || s.creation) {
@@ -20,19 +22,20 @@ export function NewYearCardPage({ code, from }: { code: string; from: string }) 
       <div className="page-head">
         <h1>404</h1>
         <p className="muted">{t("sharedMissing")}</p>
-        <Link href="/takvim" className="btn">{t("nav_advent")}</Link>
+        <Link href="/season" className="btn">{t("seasonMenu")}</Link>
       </div>
     );
   }
   const w = worldById(s.world);
+  const season = cardSeason(s.cocktail);
   const { c } = pour(s.cocktail, s.zero);
   const a = analyse(c.parts, c.method);
   const elsewhere = s.world !== world || (s.world === "maison" && s.palette !== palette);
   return (
     <>
       <section className="ny-letter">
-        <span className="ny-kicker">{from ? t("cardFor", { name: from }) : t("cardForAnon")}</span>
-        <h1>{t("openingTitle")}</h1>
+        <span className="ny-kicker">{from ? pick(season.card.from).replace("{name}", from) : pick(season.card.anon)}</span>
+        <h1>{pick(season.card.title)}</h1>
         <div className="ny-letter-glass">
           <GlassArt id={c.id} glass={c.glass} color={a.color} opaque={a.opaque} ice={c.ice} method={c.method} garnish={c.garnish} size={200} world={s.world} />
         </div>
@@ -40,7 +43,7 @@ export function NewYearCardPage({ code, from }: { code: string; from: string }) 
         <p className="muted">
           <span lang={nameLang(w.bar)}>{pick(w.bar)}</span> · <span lang={nameLang(w.name)}>{pick(w.name)}</span>
         </p>
-        <Countdown />
+        {season.id === "yilbasi" && <Countdown />}
         <div className="row-gap ny-actions">
           <Link className="btn" href={`/cocktails/${s.cocktail.id}`}>
             {t("cardOpen")}
@@ -52,7 +55,7 @@ export function NewYearCardPage({ code, from }: { code: string; from: string }) 
           )}
         </div>
       </section>
-      <NewYearCardSender title={t("cardMine")} />
+      <CardSender key={season.id} season={season} title={t("cardMine")} />
     </>
   );
 }

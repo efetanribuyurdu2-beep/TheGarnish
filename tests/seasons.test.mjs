@@ -2,12 +2,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { SEASONS, seasonById, inSeason, seasonOn, seasonYear, badgeKey, daysToEnd, daysToStart, SEASON_BOOT, seasonHere } from "@/lib/seasons";
+import { SEASONS, seasonById, inSeason, seasonOn, seasonYear, badgeKey, cardSeason, daysToEnd, daysToStart, nearestSeason, SEASON_BOOT, seasonHere } from "@/lib/seasons";
 import { WORLDS } from "@/core/data/worlds";
 import { COCKTAILS } from "@/core/data/cocktails";
 import { allCocktails, isClassic, seasonDrinks } from "@/lib/catalog";
 import { isZeroCocktail } from "@/core/zero";
+import { readFileSync } from "node:fs";
 import { analyse } from "@/core/balance";
+
+const scene = JSON.parse(readFileSync(new URL("../src/data/scene3d.json", import.meta.url)));
 
 const yilbasi = seasonById("yilbasi");
 const day = (y, m, d) => new Date(y, m - 1, d, 12);
@@ -56,7 +59,8 @@ function boot({ date, search = "", stored = null }) {
 }
 
 test("the boot script uses the same windows as inSeason", () => {
-  for (const d of [day(2026, 11, 30), day(2026, 12, 1), day(2026, 12, 24), day(2027, 1, 1), day(2027, 1, 2), day(2027, 6, 15)]) {
+  for (let i = 0; i < 366; i++) {
+    const d = day(2027, 1, 1 + i);
     assert.equal(boot({ date: d }).season, seasonOn(d)?.id, d.toDateString());
   }
 });
@@ -111,4 +115,31 @@ test("the season's drinks: shared by every world, some alcohol-free, all balance
     }
   }
   assert.deepEqual(seasonDrinks(undefined), []);
+});
+
+test("the year's seasons: one at a time, the next one named, each badge readable back", () => {
+  for (let i = 0; i < 366; i++) {
+    const d = day(2027, 1, 1 + i);
+    const on = SEASONS.filter((s) => inSeason(s, d));
+    assert.ok(on.length <= 1, `${d.toDateString()}: ${on.map((s) => s.id)}`);
+    assert.equal(nearestSeason(d).id, on[0]?.id ?? nearestSeason(d).id);
+  }
+  assert.equal(seasonOn(day(2027, 1, 2))?.id, "ocak");
+  assert.equal(seasonOn(day(2027, 2, 14))?.id, "sevgililer");
+  assert.equal(nearestSeason(day(2027, 11, 1)).id, "yilbasi");
+  // the badge's key is split at its hyphen (StampToast, /defter, /season)
+  for (const s of SEASONS) assert.deepEqual(badgeKey(s, day(2027, s.from[0], s.from[1])).split("-").length, 2, s.id);
+});
+
+test("every season sets the bar and has a card to send; Dry January is dry", () => {
+  for (const s of SEASONS) {
+    const ids = seasonDrinks(s.id).map((c) => c.id);
+    for (const id of [...s.trio, s.card.drink]) assert.ok(ids.includes(id), `${s.id}: ${id}`);
+    assert.ok(scene.p[s.id], `${s.id}: its flowers (art/3b/season.py)`);
+    for (const k of ["send", "sub", "title", "from", "anon", "line"]) assert.ok(s.card[k]?.tr && s.card[k]?.en, `${s.id}.card.${k}`);
+    for (const l of ["tr", "en"]) assert.ok(s.card.from[l].includes("{name}"), `${s.id}.card.from`);
+  }
+  assert.ok(seasonDrinks("ocak").every(isZeroCocktail));
+  assert.equal(cardSeason(COCKTAILS.find((c) => c.id === "ask-mektubu")).id, "sevgililer");
+  assert.equal(cardSeason(COCKTAILS.find((c) => c.id === "negroni")).id, "yilbasi", "the first cards were New Year's");
 });

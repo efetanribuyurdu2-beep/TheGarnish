@@ -19,7 +19,7 @@ const POURED=[P("sparkling","flute","#ecd48a",{fiz:true}),P("crisp-white","wine"
  P("lager","beer","#f2ae32",beer),P("wheat","beer","#eab04c",{...beer,op:true}),P("pale-ale","beer","#d9822b",beer),P("amber","snifter","#6a2a0c",{...beer,fh:.5}),P("stout","beer","#1c0f0a",beer),P("cider","wine","#e3b04a",{fiz:true}),
  P("espresso","shot","#2a130a",{ly:[{id:"rest",color:"#2a130a",ml:30},{id:"crema",color:"#b57a3e",ml:6}],hot:true}),P("filter","toddy","#4a2410",{hot:true}),P("cold-brew","rocks","#33180c",{ice:"cube"}),P("turkish","fincan","#5a3420",{op:true,hot:true})];
 // red wine is darker in the glass than its colour on paper; a lemon soda is clear; coffee hides what it is mixed with
-const LOOK={"sangria":{col:"#4a120f"},"claret-cup":{col:"#47101a"},"smoking-bishop":{col:"#3c0b0c"},"sicak-sarap":{col:"#430f0d"},"rebujito":{op:false,col:"#efe6b4"},"carajillo":{op:false,col:"#2e160a"}};
+const LOOK={"sangria":{col:"#4a120f"},"claret-cup":{col:"#47101a"},"smoking-bishop":{col:"#3c0b0c"},"sicak-sarap":{col:"#430f0d"},"rebujito":{op:false,col:"#efe6b4"},"carajillo":{op:false,col:"#2e160a"},"yavas-baslangic":{op:false,col:"#3a1a0a"},"kadife":{col:"#7d3540"}};
 for(const d of D)Object.assign(d,LOOK[d.id]);
 writeFileSync(S+"drinks.json",JSON.stringify([...D,...POURED]));
 writeFileSync(S+"ings.json",JSON.stringify(INGREDIENTS.map(i=>({id:i.id,n:i.name.tr,cat:i.category,sh:i.shape,col:i.color,t:i.tint,gl:i.glass,cap:i.cap??i.capColor,abv:i.abv,z:!!i.zero}))));

@@ -4,7 +4,7 @@ import type { Stage } from "@/lib/stage/engine";
 export interface StageItem {
   /** stays the same while the thing stays on the bar: a changed place is a move, not a new thing */
   k: string;
-  t: "d" | "b" | "live";
+  t: "d" | "b" | "p" | "live";
   id: string;
   x?: number;
   y?: number;

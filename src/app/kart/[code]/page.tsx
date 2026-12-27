@@ -1,25 +1,21 @@
 import type { Metadata } from "next";
 import { cleanName } from "@/lib/newyear";
+import { cardSeason } from "@/lib/seasons";
 import { readShare } from "@/lib/share";
-import { NewYearCardPage } from "@/app/kart/[code]/NewYearCardPage";
+import { CardPage } from "@/app/kart/[code]/CardPage";
 
 type Props = { params: Promise<{ code: string }>; searchParams: Promise<{ ad?: string }> };
 
-const TITLE = { tr: "Mutlu Yıllar", en: "Happy New Year" };
-const LINE = {
-  tr: (n: string, d: string) => (n ? `${n} sana yeni yıl için bir kadeh gönderdi: ${d}.` : `Yeni yıl için bir kadeh: ${d}.`),
-  en: (n: string, d: string) => (n ? `${n} has sent you a glass for the new year: ${d}.` : `A glass for the new year: ${d}.`),
-};
-
-/** Social preview: the New Year card itself (with the sender's name) as og:image. Never indexed: it is a letter. */
+/** Social preview: the season's card itself (with the sender's name) as og:image. Never indexed: it is a letter. */
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { code } = await params;
   const from = cleanName((await searchParams).ad);
   const s = readShare(code);
   if (!s) return { title: "Garnish — Cocktail Worlds", robots: { index: false } };
-  const title = `${TITLE[s.lang]} · Garnish`;
-  const description = LINE[s.lang](from, s.cocktail.name[s.lang]);
-  const image = { url: `/api/card?c=${encodeURIComponent(code)}&ny=${encodeURIComponent(from || "1")}`, width: 1200, height: 630, alt: TITLE[s.lang] };
+  const { card } = cardSeason(s.cocktail);
+  const title = `${card.title[s.lang]} · Garnish`;
+  const description = `${from ? card.from[s.lang].replace("{name}", from) : card.anon[s.lang]}: ${s.cocktail.name[s.lang]}.`;
+  const image = { url: `/api/card?c=${encodeURIComponent(code)}&ny=${encodeURIComponent(from || "1")}`, width: 1200, height: 630, alt: card.title[s.lang] };
   return {
     title,
     description,
@@ -31,5 +27,5 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function Page({ params, searchParams }: Props) {
   const { code } = await params;
-  return <NewYearCardPage code={code} from={cleanName((await searchParams).ad)} />;
+  return <CardPage code={code} from={cleanName((await searchParams).ad)} />;
 }

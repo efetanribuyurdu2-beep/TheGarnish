@@ -1,6 +1,6 @@
 import type { WorldId } from "@/core/types";
 import { WORLD_IDS } from "@/lib/prefsCookie";
-import { BOTTLE, bottleUrl, DRINK, drinkUrl, loadPic, PLATE, roomUrl, type Cut } from "@/lib/stage/assets";
+import { BOTTLE, bottleUrl, DRINK, drinkUrl, loadPic, PLATE, PROP, propUrl, roomUrl, type Cut } from "@/lib/stage/assets";
 import { ROOM_FS } from "@/lib/stage/roomShader";
 import type { StageItem, StageScene } from "@/lib/stage/store";
 
@@ -252,13 +252,13 @@ export class Stage {
     this.wake();
   }
   private add(i: StageItem) {
-    const m = i.t === "live" ? LIVE_CUT : i.t === "d" ? DRINK[i.id] : BOTTLE[i.id];
+    const m = i.t === "live" ? LIVE_CUT : { d: DRINK, b: BOTTLE, p: PROP }[i.t][i.id];
     if (!m) return;
     const el = document.createElement("div");
     el.className = `sp sp-${i.t}`;
     const w = m[0] * UNIT;
     const h = m[1] * UNIT;
-    const url = i.t === "live" ? "" : i.t === "d" ? drinkUrl(i.id) : bottleUrl(i.id);
+    const url = i.t === "live" ? "" : { d: drinkUrl, b: bottleUrl, p: propUrl }[i.t](i.id);
     const foot = `${m[2] * 100}% ${m[3] * 100}%`;
     el.style.cssText = `width:${w}px;height:${h}px;transform-origin:${foot}`;
     const F = 2 * (m[5] || 0.35) * UNIT;

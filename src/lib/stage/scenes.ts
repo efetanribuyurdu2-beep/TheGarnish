@@ -1,7 +1,7 @@
 import { analyse } from "@/core/balance";
 import { ingredientById } from "@/core/data/ingredients";
-import type { Cocktail, WorldId } from "@/core/types";
-import { BOTTLE, DRINK } from "@/lib/stage/assets";
+import type { Cocktail, SeasonId, WorldId } from "@/core/types";
+import { BOTTLE, DRINK, PROP } from "@/lib/stage/assets";
 import { DEEP } from "@/lib/stage/engine";
 import type { StageItem, StageScene } from "@/lib/stage/store";
 
@@ -27,7 +27,11 @@ export function glow(hex: string): string | undefined {
 }
 const colour = (c: Cocktail) => glow(analyse(c.parts, c.method).color);
 
-export function homeScene(world: WorldId, trio: Cocktail[], tap: (id: string) => void): StageScene {
+/** the season's flowers, far back on the bar between two glasses */
+const vase = (season: SeasonId | undefined, world: WorldId, x: number, s: number): StageItem[] =>
+  season && PROP[season] ? [{ k: `vase-${season}`, t: "p", id: season, x, y: Math.min(2.6, DEEP[world]), s, b: 0.86 }] : [];
+
+export function homeScene(world: WorldId, trio: Cocktail[], tap: (id: string) => void, season?: SeasonId, menu?: () => void): StageScene {
   return {
     at: "home",
     look: (wide) => (wide ? [0.7, 0.8, 1.08, 1] : [0.5, 0.64, 1.06, 1]),
@@ -35,23 +39,23 @@ export function homeScene(world: WorldId, trio: Cocktail[], tap: (id: string) =>
       const q = wide ? 1 : 0.78;
       const far = DEEP[world];
       const at: Partial<StageItem>[] = [{}, { x: -0.98 * q, y: Math.min(1.7, far - 0.4), b: 0.8, s: 0.95 }, { x: q, y: Math.min(2.1, far), b: 0.74, s: 0.95 }];
-      return trio.map((c, i) => ({ k: `${world}-${i}`, t: "d" as const, id: c.id, glow: colour(c), ...at[i], ...(i && !wide ? { s: Math.min(0.95, 1.8 / (DRINK[c.id]?.[4] ?? 1.4)) } : {}) })); // a flute stays under the bar's name on a phone
+      return [...trio.map((c, i) => ({ k: `${world}-${i}`, t: "d" as const, id: c.id, glow: colour(c), ...at[i], ...(i && !wide ? { s: Math.min(0.95, 1.8 / (DRINK[c.id]?.[4] ?? 1.4)) } : {}) })), ...vase(season, world, wide ? -0.3 : -0.26, wide ? 0.95 : 0.7)]; // a flute stays under the bar's name on a phone
     },
-    tap: (i) => tap(i.id),
+    tap: (i) => (i.t === "p" ? menu?.() : tap(i.id)),
   };
 }
 
-/** three glasses set side by side on the bar, the first in front: the concierge's answer, the guide's wine, beer and drink */
-export function trayScene(world: WorldId, ids: string[], tap: (id: string) => void): StageScene {
+/** three glasses set side by side on the bar, the first in front: the concierge's answer, the guide's wine, beer and drink, a season's three with its flowers */
+export function trayScene(world: WorldId, ids: string[], tap: (id: string) => void, season?: SeasonId): StageScene {
   return {
     at: "drink",
     look: (wide) => (wide ? [0.745, 0.82, 1, 1] : [0.5, 0.485, 0.94, 1]),
     items: (wide) => {
       const q = wide ? 0.88 : 0.86; // clear of the words on the left
       const at: Partial<StageItem>[] = [{}, { x: -0.98 * q, y: 0.9, b: 0.86, s: 0.95 }, { x: 0.98 * q, y: 1.2, b: 0.82, s: 0.95 }];
-      return ids.filter((id) => DRINK[id]).slice(0, 3).map((id, i) => ({ k: `${world}-${i}-${id}`, t: "d" as const, id, ...at[i], ...(wide ? {} : { s: Math.min(0.95, 1.8 / (DRINK[id][4] ?? 1.4)) }) }));
+      return [...ids.filter((id) => DRINK[id]).slice(0, 3).map((id, i) => ({ k: `${world}-${i}-${id}`, t: "d" as const, id, ...at[i], ...(wide ? {} : { s: Math.min(0.95, 1.8 / (DRINK[id][4] ?? 1.4)) }) })), ...vase(season, world, 0.3, wide ? 0.95 : 0.8)];
     },
-    tap: (i) => tap(i.id),
+    tap: (i) => i.t === "d" && tap(i.id),
   };
 }
 
