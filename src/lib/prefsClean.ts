@@ -13,7 +13,7 @@ import type { Cocktail, Glass, Ice, L, Lang, Method, Mood, PaletteId, Part, Root
 import { DEFAULT_PARTY, MAX_DRINKS, type PartyPlan } from "@/lib/party";
 
 const PALETTES: PaletteId[] = ["noir", "midnight", "bordeaux"];
-const GLASSES: Glass[] = ["coupe", "martini", "rocks", "highball", "flute", "nicknora", "mug", "tiki", "wine", "fincan", "istikan", "raki", "ochoko", "masu", "teacup", "orb", "beaker", "flask", "coconut", "pineapple", "ryumka", "kuksa", "iceglass", "kylix", "terracotta", "toddy", "shot", "julep", "hurricane", "snifter", "glencairn"];
+const GLASSES: Glass[] = ["coupe", "martini", "rocks", "highball", "flute", "nicknora", "mug", "tiki", "wine", "fincan", "istikan", "raki", "ochoko", "masu", "teacup", "orb", "beaker", "flask", "coconut", "pineapple", "ryumka", "kuksa", "iceglass", "kylix", "terracotta", "toddy", "shot", "julep", "hurricane", "snifter", "glencairn", "beer"];
 const METHODS: Method[] = ["shake", "dryshake", "stir", "build", "blend", "swizzle", "layer"];
 const ICES: Ice[] = ["none", "cube", "sphere", "crushed", "collins"];
 const ROOTS: Root[] = ["oldfashioned", "martini", "daiquiri", "sidecar", "highball", "flip"];

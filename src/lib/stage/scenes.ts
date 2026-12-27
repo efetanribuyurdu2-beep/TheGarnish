@@ -41,12 +41,26 @@ export function homeScene(world: WorldId, trio: Cocktail[], tap: (id: string) =>
   };
 }
 
+/** three glasses set side by side on the bar, the first in front: the concierge's answer, the guide's wine, beer and drink */
+export function trayScene(world: WorldId, ids: string[], tap: (id: string) => void): StageScene {
+  return {
+    at: "drink",
+    look: (wide) => (wide ? [0.745, 0.82, 1, 1] : [0.5, 0.485, 0.94, 1]),
+    items: (wide) => {
+      const q = wide ? 0.88 : 0.86; // clear of the words on the left
+      const at: Partial<StageItem>[] = [{}, { x: -0.98 * q, y: 0.9, b: 0.86, s: 0.95 }, { x: 0.98 * q, y: 1.2, b: 0.82, s: 0.95 }];
+      return ids.filter((id) => DRINK[id]).slice(0, 3).map((id, i) => ({ k: `${world}-${i}-${id}`, t: "d" as const, id, ...at[i], ...(wide ? {} : { s: Math.min(0.95, 1.8 / (DRINK[id][4] ?? 1.4)) }) }));
+    },
+    tap: (i) => tap(i.id),
+  };
+}
+
 /** the drink's bottles stand back on the bar, on both sides of the glass; the chosen one comes forward */
 export function bottleRow(ids: string[], world: WorldId, wide: boolean, front: string | null): StageItem[] {
   const u = [...new Set(ids)].filter((i) => BOTTLE[i]);
   const n = u.length;
   const half = Math.max(1, Math.ceil(n / 2) - 1);
-  const WIDE = n < 4 ? [0.72, -0.86, 1.42] : n < 5 ? [0.72, -0.72, 1.42, -1.34] : [0.62, -0.62, 1.28, -1.02, 0.96, -0.82, 1.5, -0.3, 0.34, 1.1];
+  const WIDE = n < 4 ? [0.72, -0.86, 1.42] : n < 5 ? [0.72, -0.62, 1.42, -0.98] : [0.62, -0.62, 1.28, -1.02, 0.96, -0.82, 1.5, -0.3, 0.34, 1.1];
   return u.map((id, k) => {
     const side = k % 2 ? 1 : -1;
     const j = Math.floor(k / 2);

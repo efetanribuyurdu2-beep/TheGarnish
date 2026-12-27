@@ -8,7 +8,7 @@ mf='pack.json'; P=json.load(open(mf)) if os.path.exists(mf) else dict(d={},b={},
 def newer(a,b): return not os.path.exists(b) or os.path.getmtime(a)>os.path.getmtime(b)
 SHP={i['id']:i['sh'] for i in json.load(open('ings.json'))}
 # shape: neck height, height with the stopper, where the open bottle ends
-NK=dict(tall=(2.84,3.14,2.83),squat=(2.1,2.4,2.09),round=(2.17,2.75,2.14),square=(2.36,2.6,2.05),tapered=(2.57,2.87,2.56),wine=(3.05,3.1,3.04),sparkling=(2.98,3.28,2.9),decanter=(1.86,2.36,1.85),carafe=(1.72,1.77,1.77),syrup=(1.72,1.92,1.70),soda=(1.87,1.95,1.8),jar=(.98,1.08,.86),bitters=(1.26,1.76,1.76))
+NK=dict(tall=(2.84,3.14,2.83),squat=(2.1,2.4,2.09),round=(2.17,2.75,2.14),square=(2.36,2.6,2.05),tapered=(2.57,2.87,2.56),wine=(3.05,3.1,3.04),sparkling=(2.98,3.28,2.9),decanter=(1.86,2.36,1.85),carafe=(1.72,1.77,1.77),syrup=(1.72,1.92,1.70),soda=(1.87,1.95,1.8),beer=(2.48,2.56,2.4),jar=(.98,1.08,.86),bitters=(1.26,1.76,1.76))
 FT=json.load(open('feet.json')); GL={d['id']:d['gl'] for d in json.load(open('drinks.json'))}
 def cut(im,pad=2):
     a=im.getchannel('A').point(lambda v:255 if v>6 else 0); x0,y0,x1,y1=a.getbbox(); return max(0,x0-pad),max(0,y0-pad),min(im.width,x1+pad),min(im.height,y1+pad)

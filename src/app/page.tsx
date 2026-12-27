@@ -33,6 +33,7 @@ const FEATURES: [string, UIKey, UIKey, string][] = [
   ["/glass-ice", "nav_glass", "glassSub", glassUrl("i-cube")],
   ["/fal", "nav_fal", "falSub", glassUrl("g-star-anise")],
   ["/shot", "nav_shot", "shotSub", drinkThumb("b-52")],
+  ["/rehber", "nav_guide", "guideSub", drinkThumb("pour-full-red")],
   ["/ustalik", "nav_mastery", "masterySub", drinkThumb("old-fashioned")],
 ];
 

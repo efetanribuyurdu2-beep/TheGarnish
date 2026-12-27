@@ -542,6 +542,47 @@ html.making .garland, html.making .season-layer { display: none; }
   .cg-list b { display: block; font: 400 1.5rem/1.2 var(--font-display); }
   .cg-list span { color: var(--muted); }
 
+  /* the wine, beer and coffee guide */
+  .rh-host { margin: 18px 0 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--accent); font-size: 1.12rem; line-height: 1.5; max-width: 32em; }
+  .rh-dishes { gap: 0 22px; margin-bottom: 16px; }
+  .rh-dishes button { font-size: clamp(1.12rem, 4.4vw, 1.36rem); }
+  .rh-why { max-width: 36em; line-height: 1.6; margin: 0 0 12px; font-size: 1.04rem; }
+  .rh-three, .rh-list { list-style: none; margin: 0; padding: 0; }
+  .rh-three > li, .rh-list > li { border-top: 1px solid var(--line); }
+  .rh-list { margin-top: 16px; border-bottom: 1px solid var(--line); }
+  .rh-three a, .rh-three button, .rh-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 8px 0; background: none; border: 0; color: var(--ink); font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+  .rh-three b, .rh-row b { display: block; font: 400 1.42rem/1.2 var(--font-display); }
+  .rh-three small { display: block; color: var(--muted); font-size: var(--fs-label); }
+  .rh-three i, .rh-row i { font-style: normal; color: var(--ink); font-size: 0.98rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rh-three a:hover b, .rh-three button:hover b, .rh-row:hover b, .rh-list .on .rh-row b { color: var(--accent); }
+  .rh-thumb { display: flex; justify-content: center; align-items: flex-end; height: 66px; }
+  .rh-thumb img { max-width: 58px; max-height: 66px; object-fit: contain; }
+  .rh-taste { display: block; color: var(--muted); font-size: 0.98rem; line-height: 1.4; margin-top: 3px; }
+  .rh-more { padding: 2px 0 26px 72px; }
+  .rh-more[hidden] { display: none; }
+  .rh-more dl { margin: 0; }
+  .rh-more dt { color: var(--muted); font-size: var(--fs-label); margin-top: 14px; }
+  .rh-more dd { margin: 2px 0 0; max-width: 34em; line-height: 1.55; font-size: 1.04rem; }
+  .rh-big { display: none; }
+  .rh-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .rh-links .link { padding-inline: 0; min-height: 40px; display: inline-flex; align-items: center; }
+  .rh-from { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+  .rh-from b { min-width: 3.4em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rh-from button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--ink); font-size: 1.2rem; cursor: pointer; }
+  .rh-from button:disabled { opacity: 0.35; cursor: default; }
+  .rh-cold { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 10px 0 6px; font-variant-numeric: tabular-nums; }
+  .rh-cold small { display: block; color: var(--muted); font-size: var(--fs-label); }
+  .rh-model { display: block; color: var(--muted); font-size: var(--fs-small); line-height: 1.45; }
+  .rh-list > li { scroll-margin-top: 96px; }
+  @media (max-width: 860px) {
+    /* three rows to swipe, so the answer stands right under the question */
+    .rh-dishes { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); justify-content: start; justify-items: start; gap: 0 24px; margin-inline: -20px; padding-inline: 20px; scroll-padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+    .rh-dishes::-webkit-scrollbar { display: none; }
+    .rh-dishes button { white-space: nowrap; }
+    .rh-more { padding-left: 0; }
+    .rh-big { display: block; height: 250px; max-width: 100%; margin: 0 auto 6px; object-fit: contain; }
+  }
+
   .tree li a { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; font-size: 1.05rem; }
   .tree li a img { flex: none; }
   .family { background: none; border: 0; box-shadow: none; padding: 0; }

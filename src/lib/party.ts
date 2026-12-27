@@ -13,6 +13,7 @@
  *      layer   never batched: each layer poured into every glass in turn
  *  - Shopping: totals with a 10% margin, in bottles, fruit and packs.
  */
+import { BEERS, FIZZY } from "@/core/layers";
 import { GARNISHES } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import { analyse } from "@/core/balance";
@@ -39,7 +40,7 @@ export function servingsFor(plan: PartyPlan): number[] {
 }
 
 const PER_SERVE = new Set(["egg-white", "aquafaba", "cream", "coconut-milk", "mint", "basil", "espresso"]);
-const SPARKLING = new Set(["soda", "tonic", "champagne", "prosecco", "ginger-beer", "ginger-ale", "zero-sparkling"]);
+const SPARKLING = FIZZY;
 
 export type Role = "batch" | "fresh" | "serve" | "top";
 export interface BatchLine {
@@ -112,6 +113,7 @@ function buyAs(ing: Ingredient, ml: number, handfuls: number): L {
     const l = n(ml / 1000);
     return { tr: `${l} × 1 l`, en: `${l} × 1 l` };
   }
+  if (BEERS.has(ing.id) || ing.id === "cider") return { tr: `${n(ml / 330)} × 33 cl`, en: `${n(ml / 330)} × 33 cl` };
   const size = ing.category === "wine" ? 750 : 700;
   const b = n(ml / size);
   return { tr: `${b} şişe (${size / 10} cl) · ${Math.round(ml)} ml`, en: `${b} bottle${b > 1 ? "s" : ""} (${size / 10} cl) · ${Math.round(ml)} ml` };

@@ -17,12 +17,15 @@ const EW: [number, number][] = [[0, 0.998], [0.1, 0.985], [0.2, 0.973], [0.3, 0.
 const SUGAR = 0.0037;
 
 /** Liquids that are not sugar and alcohol in water: fat makes them lighter than their sugar says. */
-const MEASURED: Record<string, number> = { cream: 0.994, "coconut-milk": 1.0, baileys: 1.07, coconut: 1.05 };
+const MEASURED: Record<string, number> = { cream: 0.994, "coconut-milk": 1.0, baileys: 1.07, coconut: 1.05, "condensed-milk": 1.29 };
 
 /** Things that cannot be a layer: foams, leaves, bubbles. */
 const NOT_A_LAYER = new Set(["egg-white", "aquafaba", "mint", "basil"]);
-const FIZZY = new Set(["soda", "tonic", "ginger-beer", "ginger-ale", "cola", "lemonade", "pink-tonic", "kombucha", "kvass", "champagne", "prosecco", "sparkling-rose", "zero-sparkling"]);
-const CREAMY = new Set(["cream", "coconut-milk", "baileys", "coconut", "ayran"]);
+/** What sparkles: poured last, never shaken, no layer. */
+export const FIZZY = new Set(["soda", "tonic", "ginger-beer", "ginger-ale", "cola", "lemonade", "pink-tonic", "kombucha", "kvass", "champagne", "prosecco", "sparkling-rose", "zero-sparkling", "lager", "wheat-beer", "stout", "cider", "zero-beer", "zero-stout"]);
+/** Beers wear a head of foam. */
+export const BEERS = new Set(["lager", "wheat-beer", "stout", "zero-beer", "zero-stout"]);
+const CREAMY = new Set(["cream", "coconut-milk", "baileys", "coconut", "ayran", "condensed-milk"]);
 
 function ethanolWater(abv: number): number {
   for (let i = 1; i < EW.length; i++) {

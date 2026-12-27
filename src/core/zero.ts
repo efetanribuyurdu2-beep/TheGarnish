@@ -40,9 +40,11 @@ const MAP: Record<string, Sub> = {
   "cacao-blanc": ONE("chocolate-syrup"), "cacao-dark": ONE("chocolate-syrup"), "apricot-liqueur": [["peach-puree", 0.5], ["simple", 0.5]],
   "peach-schnapps": [["peach-puree", 0.6], ["simple", 0.4]], "yuzu-liqueur": [["yuzu", 0.4], ["simple", 0.6]], "sakura-liqueur": ONE("sakura"),
   "matcha-liqueur": [["matcha", 0.5], ["simple", 0.5]], "allspice-dram": ONE("cinnamon-syrup"), "cloudberry-liqueur": [["sea-buckthorn", 0.4], ["honey", 0.6]],
-  // wine & aromatised wine
+  "vanilla-liqueur": [["zero-orange", 0.5], ["vanilla-syrup", 0.5]],
+  // wine & aromatised wine, beer, cider
   sake: ONE("zero-white"), "sweet-vermouth": ONE("zero-rosso"), "dry-vermouth": ONE("zero-dry"), lillet: ONE("zero-dry"), "lillet-rose": ONE("zero-dry"), fino: ONE("zero-dry"),
   champagne: ONE("zero-sparkling"), prosecco: ONE("zero-sparkling"), "sparkling-rose": ONE("zero-sparkling"), "rose-wine": ONE("zero-white"),
+  lager: ONE("zero-beer"), "wheat-beer": ONE("zero-beer"), stout: ONE("zero-stout"), cider: [["apple", 0.6], ["soda", 0.4]], "white-port": [["zero-white", 0.85], ["simple", 0.15]],
   "white-wine": ONE("zero-white"), "red-wine": ONE("zero-red"), port: [["zero-red", 0.8], ["demerara", 0.2]], "px-sherry": [["zero-red", 0.5], ["demerara", 0.5]],
 };
 

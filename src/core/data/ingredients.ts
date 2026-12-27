@@ -375,7 +375,7 @@ export const ingredientById = (id: string) => BY_ID.get(id);
 export const CATEGORY_LABEL: Record<IngredientCategory, L> = {
   spirit: { tr: "Ana İçkiler", en: "Spirits" },
   liqueur: { tr: "Likörler", en: "Liqueurs" },
-  wine: { tr: "Şarap & Aperitif", en: "Wine & Aperitifs" },
+  wine: { tr: "Şarap, Bira & Aperitif", en: "Wine, Beer & Aperitifs" },
   citrus: { tr: "Narenciye & Meyve Suları", en: "Citrus & Juices" },
   syrup: { tr: "Şuruplar", en: "Syrups" },
   mixer: { tr: "Karışımlar", en: "Mixers" },

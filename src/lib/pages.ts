@@ -17,6 +17,7 @@ export const GROUPS: { title: L; items: Item[] }[] = [
       ["/takvim", "nav_advent", l("31 kapı, her gün bir sürpriz", "31 doors, a surprise every day")],
       ["/book", "nav_book", l("Herkesin bildiği klasikler", "The classics everyone knows")],
       ["/shot", "nav_shot", l("Küçük kadehler ve katman hesaplayıcı", "Small glasses and the layer calculator")],
+      ["/rehber", "nav_guide", l("Stiller, dereceler ve masadakine göre öneri", "Styles, temperatures and what suits the table")],
       ["/atelier", "nav_atelier", l("Kendi kokteylini yap", "Make your own cocktail")],
       ["/bar", "nav_bar", l("Evdeki şişelerle ne yapılır", "What your bottles can make")],
       ["/party", "nav_party", l("Kalabalığa toplu tarif ve alışveriş listesi", "Batches and a shopping list for a crowd")],
@@ -25,7 +26,7 @@ export const GROUPS: { title: L; items: Item[] }[] = [
   {
     title: l("Keşif", "Discover"),
     items: [
-      ["/cellar", "nav_cellar", l("212 malzeme, tadım notlarıyla", "212 ingredients, with tasting notes")],
+      ["/cellar", "nav_cellar", l("227 malzeme, tadım notlarıyla", "227 ingredients, with tasting notes")],
       ["/lineage", "nav_lineage", l("Kokteyllerin soy ağacı", "The family tree of cocktails")],
       ["/glass-ice", "nav_glass", l("Kadeh, buz ve garnitür", "Glass, ice and garnish")],
       ["/fal", "nav_fal", l("Üç soru, bir kart: bu akşamın içkisi", "Three questions, one card: tonight's drink")],
