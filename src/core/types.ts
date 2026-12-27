@@ -42,6 +42,7 @@ export type BottleShape =
   | "round"
   | "wine"
   | "sparkling"
+  | "beer"
   | "syrup"
   | "bitters"
   | "carafe"
@@ -87,6 +88,8 @@ export type Glass =
   | "hurricane"
   | "snifter"
   | "glencairn"
+  // (2.3) beer, with room for its head
+  | "beer"
   // world vessels
   | "fincan"
   | "istikan"

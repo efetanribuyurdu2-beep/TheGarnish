@@ -19,17 +19,20 @@ export const ROOM: Record<Glass, number> = {
   tiki: 420, wine: 380, fincan: 160, istikan: 200, raki: 240, ochoko: 140, masu: 180,
   teacup: 200, orb: 240, beaker: 220, flask: 220, coconut: 420, pineapple: 450, ryumka: 140,
   kuksa: 240, iceglass: 200, kylix: 200, terracotta: 280, toddy: 300, shot: 90,
-  julep: 300, hurricane: 420, snifter: 160, glencairn: 150,
+  julep: 300, hurricane: 420, snifter: 160, glencairn: 150, beer: 420,
 };
 
 /** A drink's kind, as the windows know it. */
-export type Kind = "short-sour" | "long-sour" | "spirit" | "long" | "creamy" | "zero" | "shot";
+export type Kind = "short-sour" | "long-sour" | "spirit" | "long" | "creamy" | "zero" | "shot" | "beer";
 
-const TALL: Glass[] = ["highball", "mug", "tiki", "hurricane", "wine", "coconut", "pineapple", "toddy", "raki", "terracotta"];
+const TALL: Glass[] = ["highball", "mug", "tiki", "hurricane", "wine", "coconut", "pineapple", "toddy", "raki", "terracotta", "beer"];
+const BEER = new Set(["lager", "wheat-beer", "stout", "cider"]);
 
 export function kindOf(c: Cocktail, a: Analysis): Kind {
   if (c.glass === "shot") return "shot";
   if (isZeroCocktail(c)) return "zero";
+  // beer or cider is most of it: weaker than any cocktail, and right so
+  if (c.parts.reduce((s, p) => s + (BEER.has(p.id) ? p.ml : 0), 0) >= a.volume * 0.45) return "beer";
   const topped = c.parts.some((p) => p.top);
   // stirred and built spirit drinks: their acid comes from wine, not citrus (Bamboo, Adonis)
   if (c.root === "martini" || c.root === "oldfashioned") return topped ? "long" : "spirit";
@@ -47,11 +50,12 @@ interface Window { abv: [number, number]; sugar: [number, number]; acid?: [numbe
 // build by a fifth), hence the acid ceilings.
 export const WINDOWS: Record<Kind, Window> = {
   "short-sour": { abv: [9, 22], sugar: [2.5, 13], acid: [0.25, 1.35], ratio: [4, 18] },
-  "long-sour": { abv: [4, 20], sugar: [0.5, 14], acid: [0.25, 1.5], ratio: [1.5, 27] },
+  "long-sour": { abv: [4, 20], sugar: [0.1, 14], acid: [0.25, 1.5], ratio: [1.5, 27] },
   spirit: { abv: [11, 36], sugar: [0, 11] },
   long: { abv: [4, 16], sugar: [0, 13] },
   creamy: { abv: [5, 22], sugar: [3, 18] },
   zero: { abv: [0, 0.5], sugar: [0, 19], acid: [0, 1.6] },
+  beer: { abv: [2, 11], sugar: [0, 10], acid: [0, 0.9] },
   // a small glass sipped slowly: liqueurs make it sweeter than a cocktail, never stronger than a spirit drink
   shot: { abv: [0, 30], sugar: [0, 42], acid: [0, 1.8] },
 };

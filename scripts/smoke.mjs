@@ -6,6 +6,7 @@
 //  - the back button: back after an in-site visit, up to the parent page after an outside link
 //  - a visitor on another day than the server (UTC+14, UTC-11): no hydration error, the season kept
 //  - Guided Making ("Yap"): opens over the drink, every step fits the screen, back closes it
+//  - the wine, beer and coffee guide (2.3): a dish brings three glasses, a style opens, nothing gets wider
 //  - the reading mode (1.9): opens on the book's drink, larger text still fits, the next page follows, back closes it
 //  - the Mastery Path: a lesson's drink made and written down is stamped
 //  - My Bar 2.0: the next bottle onto the list, bought onto the shelf; a recipe in oz, kept after a reload
@@ -31,7 +32,7 @@ const only = process.argv.indexOf("--world") > 0 ? process.argv[process.argv.ind
 const WORLDS = ["maison", "anatolia", "cosmos", "jazz", "sakura", "alchemist", "tiki", "boreal", "riviera"].filter((w) => !only || only.includes(w));
 const PAGES = QUICK
   ? ["/", "/worlds", "/cocktails", "/cocktails/martini", "/atelier", "/ustalik", "/season", "/takvim", "/defter"]
-  : ["/", "/worlds", "/cocktails", "/cocktails/martini", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/shot", "/bar", "/party", "/secret", "/season", "/takvim", "/offline", "/glass-ice", "/ustalik", "/defter", "/collection"];
+  : ["/", "/worlds", "/cocktails", "/cocktails/martini", "/r/negroni.jazz.en", "/book", "/cellar", "/cellar/gin", "/atelier", "/lineage", "/concierge", "/fal", "/shot", "/rehber", "/bar", "/party", "/secret", "/season", "/takvim", "/offline", "/glass-ice", "/ustalik", "/defter", "/collection"];
 const VIEWPORTS = QUICK ? [{ width: 1440, height: 900 }] : [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
 
 // English names that must never show a dotted İ: world names and cocktail names written with n("…")
@@ -193,6 +194,32 @@ for (const world of QUICK ? ["riviera"] : ["riviera", "sakura"]) {
   await ctx.close();
 }
 
+// The wine, beer and coffee guide (roadmap 2.3), in every world on a phone: the longest dish, its answers, a style from them
+await Promise.all((REST ? WORLDS : []).map(async (world) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(e.message));
+  p.on("console", (m) => { if (m.type() === "error" && !/net::ERR/.test(m.text())) errs.push(m.text()); });
+  const say = (detail) => report(world, "/rehber", 390, "guide", detail);
+  await p.goto(BASE + "/offline", { waitUntil: "domcontentloaded" });
+  await setPrefs(p, world);
+  await p.goto(BASE + "/rehber", { waitUntil: "networkidle" });
+  await p.locator(".rh-dishes button").nth(2).click();
+  const answers = await p.locator(".rh-three li").count();
+  if (answers !== 4) say(`${answers} answers for a dish, not 4`);
+  else {
+    await p.locator(".rh-three button").first().click();
+    if (!(await p.locator(".rh-list .on .rh-more dl").waitFor({ timeout: 4000 }).then(() => true, () => false))) say("the wine did not open");
+    if (await p.locator(".rh-list .on .rh-cold > span").count() !== 3) say("no cooling times");
+  }
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if (wide > 1) say(`${wide}px wider than the screen`);
+  const broken = await p.evaluate(() => [...document.querySelectorAll(".rehber img")].filter((i) => i.complete && !i.naturalWidth).length);
+  if (broken) say(`${broken} pictures missing`);
+  for (const e of errs) report(world, "/rehber", 390, "console", e.slice(0, 200));
+  await ctx.close();
+}));
 // The reading mode (roadmap 1.9), in every world on a phone: the largest text, the next page of the book, back
 await Promise.all((REST ? WORLDS : []).map(async (world) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });

@@ -73,7 +73,7 @@ export type Batch = {
 
 /* ─────────────── pages */
 
-const PAGES = new Set(["cocktails", "cellar", "atelier", "lineage", "concierge", "bar", "party", "secret", "season", "takvim", "glass-ice", "ustalik", "defter", "worlds", "book", "collection", "offline", "fal"]);
+const PAGES = new Set(["cocktails", "cellar", "atelier", "lineage", "concierge", "bar", "party", "secret", "season", "takvim", "glass-ice", "ustalik", "defter", "worlds", "book", "collection", "offline", "fal", "shot", "rehber"]);
 const ID = /^[a-z0-9-]{1,48}$/;
 
 /**

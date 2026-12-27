@@ -20,7 +20,7 @@ export const ROLE_LABEL: Record<RoleId, L> = {
   texture: { tr: "Doku", en: "Texture" },
 };
 
-const TEXTURE = new Set(["egg-white", "aquafaba", "cream", "coconut-milk", "coconut", "espresso", "cold-brew"]);
+const TEXTURE = new Set(["egg-white", "aquafaba", "cream", "coconut-milk", "coconut", "espresso", "cold-brew", "condensed-milk"]);
 
 export function roleOf(ing: Ingredient, top?: boolean): RoleId {
   if (top || ing.category === "mixer") return "length";

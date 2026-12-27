@@ -3917,6 +3917,7 @@ a.mp-name:hover { color: var(--accent); }
 .in-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: -6px 0 18px; font-size: var(--fs-small); color: var(--muted); }
 .in-bar > .link { font-size: var(--fs-label); letter-spacing: 0.14em; text-transform: uppercase; }
 .in-bar.all span { color: var(--ink); }
+.in-bar span { max-width: 34em; }
 .guide-unit { margin: 12px auto 0; }
 
 /* the page */

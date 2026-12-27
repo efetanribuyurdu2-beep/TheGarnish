@@ -22,7 +22,7 @@ def label(i,dark):
         if all(d.textlength(l,font=f)<=800 for l in L) and len(L)*s*.92<=500: best=(s,f,L); break
     s,f,L=best or (76,F_('cg',76),[i['n']]); y=590-len(L)*s*.92/2
     for l in L: d.text((cx,y+s*.46),l,font=f,fill=ink,anchor='mm',stroke_width=2,stroke_fill=ink); y+=s*.92
-    f=F_('fg',46); t=CAT[i['cat']]+(f"  %{round(i['abv']*100)}" if i['abv']>.004 else ('  %0' if i['z'] else '')); d.text((cx,905),t,font=f,fill=ink,anchor='mm')
+    f=F_('fg',46); t=('elma şarabı' if i['id']=='cider' else 'bira' if i['sh']=='beer' else CAT[i['cat']])+(f"  %{round(i['abv']*100)}" if i['abv']>.004 else ('  %0' if i['z'] else '')); d.text((cx,905),t,font=f,fill=ink,anchor='mm')
     p=f'lab/{i["id"]}.png'; im.save(p); return p
 def labmat(path,cx,w,h,z0):
     """projected from the front, wrapped by angle: x of the picture = angle"""
@@ -41,6 +41,7 @@ P=dict(
  carafe=([(0,.02),(.3,.02),(.38,0),(.44,.08),(.46,.45),(.36,.95),(.22,1.25),(.2,1.45),(.27,1.72)],(.2,.72),1.12,'none'),
  syrup=([(0,.02),(.24,.02),(.3,0),(.315,.05),(.315,1.05),(.27,1.22),(.14,1.36),(.11,1.45),(.11,1.62),(.135,1.64),(.135,1.72)],(.22,.92),1.1,'swing'),
  soda=([(0,.02),(.22,.02),(.27,0),(.285,.05),(.285,.95),(.22,1.25),(.12,1.5),(.105,1.65),(.105,1.8),(.125,1.81),(.125,1.87)],(.25,.9),1.35,'crown'),
+ beer=([(0,.02),(.25,.02),(.305,0),(.32,.05),(.32,1.25),(.285,1.48),(.165,1.82),(.125,2.05),(.118,2.38),(.138,2.4),(.138,2.48)],(.3,1.12),1.7,'crown'),
  jar=([(0,.02),(.34,.02),(.4,0),(.42,.05),(.42,.72),(.4,.84),(.36,.88),(.36,.98)],(.16,.68),.8,'lid'),
  bitters=([(0,.02),(.18,.02),(.22,0),(.235,.04),(.235,.78),(.2,.9),(.1,1.0),(.085,1.06),(.085,1.2),(.1,1.21),(.1,1.26)],(.14,.74),.84,'drop'))
 def build_b(i):
@@ -54,7 +55,7 @@ def build_b(i):
     if sh=='bitters': gm=glass('g','#7a3c10',2.2)
     lathe('g',o+inn,gm,128,mod=mod)
     zs=[(r,z) for r,z in sorted(inn,key=lambda p:p[1])]; solid=i['id'] in('mint','basil','matcha')
-    c=i['col']; milky=i['id'] in('cream','coconut','coconut-milk','egg-white','ayran','baileys','aquafaba') or (sh=='jar')
+    c=i['col']; milky=i['id'] in('cream','coconut','coconut-milk','egg-white','ayran','baileys','aquafaba','condensed-milk') or (sh=='jar')
     if i['id'] in('mint','basil'):
         mt=leafmat('m','#2a6b25','#67ad42','#bfe07a',.5,8,.25); rnd=random.Random(3)
         for q in range(9): a=q*2.4; mint((.14*cos(a),.14*sin(a),.3+.05*(q%3)),(.35*cos(a),.35*sin(a),1),1.0+.1*(q%3),q,mt)

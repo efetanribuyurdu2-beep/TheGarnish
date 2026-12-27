@@ -91,6 +91,16 @@ export const JA: Record<string, string> = {
   "melon-ball": "メロン・ボール", "alabama-slammer": "アラバマ・スラマー", "green-tea-shot": "緑茶ショット", "chocolate-cake-shot": "チョコレートケーキ",
   "apple-pie-shot": "アップルパイ", "scooby-snack": "スクービー・スナック", "oatmeal-cookie": "オートミール・クッキー", "caffe-corretto": "カフェ・コレット",
   "mavi-saat": "青の時間", "tiramisu-shot": "ティラミス", "zencefil-shot": "生姜ショット", "kizilcik-shot": "山茱萸ショット",
+  // beer, coffee, wine (麦酒・珈琲・葡萄酒)
+  "michelada": "ミチェラーダ", "radler": "ラドラー", "shandy-gaff": "シャンディ・ガフ", "black-velvet": "ブラック・ベルベット",
+  "beermosa": "ビアモーサ", "lagerita": "ラガリータ", "beers-knees": "ビアーズ・ニーズ", "berliner-weisse": "ベルリーナー・ヴァイセ",
+  "monaco": "モナコ", "spaghett": "スパゲット", "kir-normand": "キール・ノルマン", "stone-fence": "ストーン・フェンス",
+  "carajillo": "カラヒージョ", "revolver": "リボルバー", "spanish-coffee": "スパニッシュ・コーヒー", "cafe-brulot": "カフェ・ブリュロ",
+  "pharisaer": "ファリゼーア", "mudslide": "マッドスライド", "ca-phe-sua-da": "ベトナム・アイスコーヒー", "cafe-bombon": "カフェ・ボンボン",
+  "mazagran": "マサグラン", "freddo-espresso": "フレッド・エスプレッソ", "new-york-sour": "ニューヨーク・サワー", "kalimotxo": "カリモーチョ",
+  "rebujito": "レブヒート", "porto-tonico": "ポルト・トニック", "sangria-blanca": "白いサングリア", "claret-cup": "クラレット・カップ",
+  "spritzer": "スプリッツァー", "airmail": "エアメール", "russian-spring-punch": "ロシアン・スプリング・パンチ", "twinkle": "トゥインクル",
+  "up-to-date": "アップ・トゥ・デイト", "vermut-sifon": "ベルモット・ソーダ", "smoking-bishop": "スモーキング・ビショップ",
 };
 
 /** Section titles on Sakura's menu. */
