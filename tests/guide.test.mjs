@@ -3,7 +3,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { glassUrl } from "@/lib/stage/assets";
 import { WORLD_IDS } from "@/lib/prefsCookie";
 import { COCKTAILS } from "@/core/data/cocktails.ts";
 import { ingredientById } from "@/core/data/ingredients.ts";
@@ -50,7 +49,7 @@ test("fractions the eye knows, and the ml line otherwise", () => {
 
 test("the tools on the bar: every world its shaker, and a jigger that fills as a cone does", () => {
   const { v } = JSON.parse(readFileSync(new URL("../src/data/glass3d.json", import.meta.url), "utf8"));
-  const pic = (n) => assert.ok(existsSync(new URL(`../public${glassUrl(n)}`, import.meta.url)), n);
+  const pic = (n) => assert.ok(existsSync(new URL(`../public/3b/2/l/${n}.webp`, import.meta.url)), n);
   for (const k of ["jig30", "jig60", "jug", "mixing"]) {
     assert.ok(v[k].clear, k);
     pic(`${k}-shell`);
