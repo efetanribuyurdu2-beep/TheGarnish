@@ -33,7 +33,7 @@ def city(ph_):
 def build(ph_):
     world('#1a2748',.5); b=brass('ab','#c98f45',.24,True,.5); cu=copper()
     box('table',(40,8,.5),(0,1.2,-.27),ph.tex('wood_table_worn',9,'2k',gain=.8,rough=.75,coat=.35,coatr=.18),.05)
-    kw=2.7 if ph_ else 3.3; km,im=imgmat('kilim.png',rough=.95,bump=.6,sheen=.25,sheenr=.5); o=uvmesh('runner',lambda u,v:((u-.5)*kw,-4+v*9.2,.012+.012*noise.noise(Vector((u*4,v*9,2)))+.02*max(0,noise.noise(Vector((u*2,v*6,5))))),90,300,km.m)
+    kw=2.7 if ph_ else 3.3; km,im=imgmat('kilim.png',rough=.95,sheen=.25,sheenr=.5); kh=km.n('ShaderNodeTexImage'); kh.image=bpy.data.images.load(os.path.abspath('kilim-h.png'),check_existing=True); kh.image.colorspace_settings.name='Non-Color'; km.t.links.new(km.n('ShaderNodeTexCoord').outputs['UV'],kh.inputs[0]); km.p(nor=km.bump(kh.outputs[0],.8,.012)); o=uvmesh('runner',lambda u,v:((u-.5)*kw,-4+v*9.2,.012+.012*noise.noise(Vector((u*4,v*9,2)))+.02*max(0,noise.noise(Vector((u*2,v*6,5))))),90,300,km.m)
     with outside(pick(.47,.40)): city(ph_)
     Y=11; u=pick(.52,.62); w=pick(5.0,7.4); h=pick(9.6,7.6); p,A=arch(u,pick(.60,.585),w,h,Y); cx,z0=p.x,p.z; r=w/2
     # the head of the opening drawn as an Ottoman arch: shoulders, then a point
