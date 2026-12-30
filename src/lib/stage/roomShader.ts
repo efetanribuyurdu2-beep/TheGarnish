@@ -4,7 +4,7 @@
  * place in WORLD_IDS, L how much light is on, K how close we stand.
  */
 export const ROOM_FS = `precision highp float;
-uniform sampler2D A,Z;uniform vec2 R,I,C,S,M;uniform float K,L,T,W;uniform vec3 G;uniform vec2 F;
+uniform sampler2D A,Z;uniform vec2 R,I,C,S,M;uniform float K,L,T,W;uniform vec3 G;uniform vec2 F;uniform vec3 H;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return .5*n(p)+.3*n(p*2.1+3.)+.2*n(p*4.3+7.);}
@@ -26,5 +26,6 @@ void main(){
  if(is(3.)){float sm=fb(vec2(q.x*4.+T*.05,q.y*5.*(1./ia)*.5+T*.12));c+=vec3(1.,.5,.32)*.11*smoothstep(.46,.8,sm)*(1.-smoothstep(.2,.5,d))*smoothstep(.62,.2,q.y);}
  c*=1.+M.x*18.*(s.x-.5)*smoothstep(.45,1.,l);
  float gl=s.x*.8+s.y*.45-G.x;c+=c*smoothstep(.09,0.,abs(gl))*smoothstep(.42,.6,d)*1.1;
- float k=mix(smoothstep(1.02-L*1.25,1.45-L*1.25,l+.12),1.,L*L);c*=k*min(1.,L*1.6);
+ vec3 o=c;float k=mix(smoothstep(1.02-L*1.25,1.45-L*1.25,l+.12),1.,L*L);c*=k*min(1.,L*1.6);
+ if(H.z>0.){vec2 e=(s-H.xy)*vec2(ca,1.);float w=exp(-dot(e,e)*9.)*H.z;c=max(c,o*w*(1.1+.9*smoothstep(0.,.5,d))*vec3(1.08,1.,.86));}
  gl_FragColor=vec4(c,1.);}`;

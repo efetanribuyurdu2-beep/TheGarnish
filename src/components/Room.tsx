@@ -22,7 +22,7 @@ const BUSY = "a,button,input,select,textarea,label,summary,dialog,[role=dialog],
  * The world's room, behind every page (src/lib/stage/engine.ts). The server draws its picture, so the first paint is
  * already the room; the canvas takes over once it can and the things on the bar follow.
  */
-export function Room({ world, path, off }: { world: WorldId; path: string; off: boolean }) {
+export function Room({ world, path, off, covered }: { world: WorldId; path: string; off: boolean; covered: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -62,6 +62,13 @@ export function Room({ world, path, off }: { world: WorldId; path: string; off: 
     void engine?.room(world);
   }, [engine, world]);
   useEffect(() => engine?.lights(!off), [engine, off]);
+  // while the entry stands over it (its own rooms are drawn there) nothing is drawn here; it hands over a lit room
+  const was = useRef(covered);
+  useEffect(() => {
+    engine?.sleep(covered);
+    if (engine && was.current && !covered && !off) engine.arrive();
+    was.current = covered;
+  }, [engine, covered, off]);
 
   return (
     <div ref={root} className="room" data-room={kind} aria-hidden>

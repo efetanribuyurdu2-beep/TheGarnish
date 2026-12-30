@@ -29,6 +29,9 @@ const LIFE: Record<WorldId, { p: number[]; d: number[] }> = {
 };
 /** css pixels per glass width a thing is laid out at; the transform does the rest */
 export const UNIT = 180;
+/** how much the depth of a room opens as it slides past, and how far a light in the hand reaches */
+const SLIDE = 0.15;
+const REACH = 9;
 const LIVE_CUT: Cut = [2, 2.9, 0.5, 0.937, 1.6, 0.38];
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
@@ -59,7 +62,7 @@ export interface Sprite extends Pose {
   last: { z?: number; b?: string; on?: number };
 }
 
-const GL_NAMES = ["A", "Z", "R", "I", "C", "S", "M", "K", "L", "T", "W", "G", "F"] as const;
+const GL_NAMES = ["A", "Z", "R", "I", "C", "S", "M", "K", "L", "T", "W", "G", "F", "H"] as const;
 
 export class Stage {
   world: WorldId;
@@ -86,6 +89,13 @@ export class Stage {
   private turn = 0;
   private dark = false;
   private off: (() => void)[] = [];
+  /** the entry's rooms stand side by side (Gate.tsx): how far this one is from the middle of the screen, in screens */
+  private side: number | null = null;
+  private drawn = 0;
+  /** a light carried in the hand while the lamps are out: where (0–1 of the screen) and how strong */
+  private hand = { x: 0.5, y: 0.5, on: 0, to: 0 };
+  /** nothing is drawn while something else covers this room */
+  private asleep = false;
 
   constructor(
     private root: HTMLElement,
@@ -176,6 +186,10 @@ export class Stage {
     const my = ++this.turn;
     const changed = world !== this.world || !this.pic;
     this.world = world;
+    if (changed && this.side !== null) {
+      this.drawn = 0;
+      this.root.dataset.on = "0"; // until it is here, the slide's own picture shows
+    }
     const size = this.size;
     let a: HTMLImageElement, z: HTMLImageElement;
     try {
@@ -310,6 +324,28 @@ export class Stage {
     this.to.L = on ? L : 0;
     this.wake();
   }
+  /** the lights are simply on: the entry hands over a room that is already lit */
+  arrive() {
+    this.dark = false;
+    this.now.L = this.to.L = this.scene?.look(this.wide, innerHeight)[3] ?? 1;
+    this.wake();
+  }
+  /** covered by something else: stop drawing */
+  sleep(on: boolean) {
+    this.asleep = on;
+    if (!on) this.wake();
+  }
+  /** where this room is while the entry slides from one to the next (0: in front of us, ±1: beside the screen) */
+  slide(o: number) {
+    if (o === this.side) return;
+    this.side = o;
+    this.wake();
+  }
+  /** the light in the visitor's hand (0–1 of the screen; `on` 0 puts it out) */
+  lantern(x: number, y: number, on: number) {
+    Object.assign(this.hand, { x, y, to: on });
+    this.wake();
+  }
   /** a glint passes over the bar */
   glint() {
     this.now.g = -0.6;
@@ -353,7 +389,7 @@ export class Stage {
     });
     const T = this.last / 1000;
     const idle = this.calm || this.still ? 0 : 1;
-    this.cam = { W, H, sp, C, S: s, K: n.K, M: [0.022 * (n.x + idle * Math.sin(T * 0.31) * 0.45), 0.014 * (n.y + idle * Math.sin(T * 0.23) * 0.4)] };
+    this.cam = { W, H, sp, C, S: s, K: n.K, M: [0.022 * (n.x + idle * Math.sin(T * 0.31) * 0.45) - SLIDE * (this.side ?? 0), 0.014 * (n.y + idle * Math.sin(T * 0.23) * 0.4)] };
   }
   /** where a place on the bar is on the screen */
   at(x: number, y: number): [number, number, number] {
@@ -374,7 +410,10 @@ export class Stage {
 
   private frame = (t: number) => {
     this.raf = 0;
-    if (document.hidden) return;
+    if (document.hidden || this.asleep) return;
+    // a room beside the screen: once drawn it waits there
+    const beside = this.side !== null && Math.abs(this.side) > 0.995;
+    if (beside && this.drawn > 8) return;
     if (!this.pic) {
       this.raf = requestAnimationFrame(this.frame);
       return;
@@ -405,7 +444,9 @@ export class Stage {
     // Sakura is written in dark ink on daylight: its room never goes dark, not while it opens nor under the page
     const day = this.world === "sakura";
     if (day && to.L) n.L = Math.max(n.L, 0.72 * to.L);
-    const goal = day || this.still || (this.wide && this.scene?.at !== "home") ? to.L : to.L * (1 - 0.68 * down);
+    // the next room along is dim; its lamps come up as it is pulled in
+    const near = this.side === null ? 1 : 1 - 0.62 * Math.min(1, Math.abs(this.side));
+    const goal = near * (day || this.still || (this.wide && this.scene?.at !== "home") ? to.L : to.L * (1 - 0.68 * down));
     move = Math.max(move, Math.abs(goal - n.L));
     n.L = this.calm ? goal : n.L < goal ? Math.min(goal, n.L + real / 1.5) : Math.max(goal, n.L - real / 0.34);
     (["K", "sx", "sy", "x", "y"] as const).forEach((k) => ease(k, 3));
@@ -416,7 +457,12 @@ export class Stage {
     const W = this.box.clientWidth;
     const H = this.box.clientHeight;
     this.aim(W, H);
-    const lift = this.near && !this.wide ? -Math.min(y * 0.3, 240) : 0;
+    let lift = this.near && !this.wide ? -Math.min(y * 0.3, 240) : 0;
+    if (this.scene?.at === "gate" && !this.wide) {
+      const up = this.scene.rise ? Math.min(0, n.sy * H - this.at(0, 0)[1]) : 0;
+      lift = Math.abs(up - n.f) < 0.3 || beside || this.calm ? up : n.f + (up - n.f) * (1 - Math.exp(-dt * 4));
+      move = Math.max(move, Math.abs(up - lift) / H);
+    }
     if (lift !== n.f) {
       n.f = lift;
       this.box.style.transform = lift ? `translate3d(0,${lift}px,0)` : "";
@@ -426,8 +472,12 @@ export class Stage {
     if (this.gl && (move > 0.002 || this.ticks.size || this.odd)) this.draw(W, H, t);
     // on the home page the drinks make room for what is written below
     const fade = this.scene?.at === "home" ? 1 - clamp((y / vh - 0.12) / 0.4, 0, 1) : 1;
-    const lit = Math.min(1, (to.L ? n.L / Math.max(0.3, to.L) : n.L) * 1.25) * fade;
-    const k = this.calm ? 1 : 1 - Math.exp(-dt * 6);
+    const hand = this.hand;
+    hand.on += (hand.to - hand.on) * (1 - Math.exp(-dt * 4));
+    move = Math.max(move, Math.abs(hand.to - hand.on));
+    const lit = this.scene?.at === "gate" ? 1 : Math.min(1, (to.L ? n.L / Math.max(0.3, to.L) : n.L) * 1.25) * fade;
+    const k = this.calm || beside ? 1 : 1 - Math.exp(-dt * 6);
+    this.drawn++;
     for (const s of this.sprites) move = Math.max(move, this.stand(s, k, lit));
     this.ticks.forEach((f) => f(dt, t / 1000));
     if (this.still && !this.ticks.size && move < 0.0015) {
@@ -452,7 +502,18 @@ export class Stage {
     st.opacity = (n.o * lit).toFixed(3);
     const z = s.z ?? Math.round(100 - n.y * 10);
     if (z !== s.last.z) st.zIndex = String((s.last.z = z));
-    const b = n.b.toFixed(2);
+    // in the entry the lamps are out or coming up: a thing takes the light that falls on it (a cup of china does not turn to glass)
+    let lamp = 1;
+    if (this.scene?.at === "gate") {
+      lamp = 0.1 + 0.9 * this.now.L ** 1.3;
+      const h = this.hand;
+      if (h.on > 0.01) {
+        const ex = (X / this.cam.W - h.x) * (this.cam.W / this.cam.H);
+        const ey = (Y - s.m[1] * s.ppu * 0.5) / this.cam.H - h.y;
+        lamp = Math.max(lamp, h.on * 1.1 * Math.exp(-(ex * ex + ey * ey) * REACH));
+      }
+    }
+    const b = (n.b * lamp).toFixed(2);
     if (b !== s.last.b) st.setProperty("--b", (s.last.b = b));
     const up = Math.round(n.lift + Math.abs(n.r));
     if (up !== s.last.on) {
@@ -485,6 +546,7 @@ export class Stage {
     gl.uniform1f(U.W!, WORLD_IDS.indexOf(this.world));
     gl.uniform3f(U.G!, this.calm ? -1 : this.now.g, 0, hz);
     gl.uniform2f(U.F!, fu, fv);
+    gl.uniform3f(U.H!, this.hand.x, this.hand.y, this.hand.on);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (this.root.dataset.on !== "1") this.root.dataset.on = "1";
   }

@@ -354,22 +354,16 @@ button:hover > .door-pic .door-in, button:focus-visible > .door-pic .door-in { s
   .portals { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
   .portal { background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; min-height: 0; overflow: visible; }
   .portal::before, .portal::after { content: none; }
-  .portal-face, .world-card { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: rgb(var(--shade)); cursor: pointer; box-shadow: none; }
-  .world-card::before, .world-card::after { content: none; }
-  .world-card:hover { transform: none; box-shadow: none; }
-  .portal .wc-name, .world-card .wc-name { color: var(--ink); text-shadow: none; font-size: 2rem; line-height: 1.1; }
-  .portal .wc-cosmos .wc-name, .wc-cosmos .wc-name { font-size: 1.35rem; letter-spacing: 0; }
-  .portal-tag, .wc-tag { color: var(--muted); font: 400 1rem/1.4 var(--font-body); opacity: 1; max-width: none; margin-top: 4px; }
+  .portal-face { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: rgb(var(--shade)); cursor: pointer; box-shadow: none; }
+  .portal .wc-name { color: var(--ink); text-shadow: none; font-size: 2rem; line-height: 1.1; }
+  .portal .wc-cosmos .wc-name { font-size: 1.35rem; letter-spacing: 0; }
+  .portal-tag { color: var(--muted); font: 400 1rem/1.4 var(--font-body); opacity: 1; max-width: none; margin-top: 4px; }
   .portal-foot { margin-top: 10px; justify-content: space-between; font-family: var(--font-body); }
   .portal-foot b { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
   .portal.here .portal-foot b { text-decoration: none; color: var(--accent); }
   .portal-stamps { color: var(--ink); }
   .portal-step { background: rgba(var(--shade), 0.7); border: 0; border-top: 1px solid var(--line); }
   .portal-step .hint { color: var(--muted); opacity: 1; }
-  .gate { background: rgba(var(--shade), 0.86); }
-  .gate-inner { max-width: 1240px; }
-  .world-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
-  .gate-title { letter-spacing: 0; text-transform: none; }
 
   /* glass, ice, garnish */
   .card.craft { padding: 0 0 20px; }
@@ -399,10 +393,6 @@ button:hover > .door-pic .door-in, button:focus-visible > .door-pic .door-in { s
   :root[data-world] {
     .bottles .tile-glass { height: 162px; }
     .portals { grid-template-columns: 1fr; }
-    .world-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .world-card .wc-name { font-size: 1.45rem; }
-    .world-card .wc-tag { font-size: 0.88rem; }
-    .world-card .door-words { padding: 60px 12px 12px; }
   }
 }
 

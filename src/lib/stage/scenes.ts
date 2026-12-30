@@ -45,6 +45,12 @@ export function homeScene(world: WorldId, trio: Cocktail[], tap: (id: string) =>
   };
 }
 
+/** the same bar from the entry (WorldGate): a step further back, the glasses higher so the bar's name fits under them (`out`: the lamps are not on yet; `inside`: the home page's own place, where we end up) */
+export function gateScene(world: WorldId, trio: Cocktail[], light: number, at: "out" | "lit" | "inside"): StageScene {
+  const home = homeScene(world, trio, () => {});
+  return { at: "gate", look: (wide, h) => (at === "inside" ? home.look(wide, h) : wide ? [0.7, 0.8, 1, light] : [0.5, at === "out" ? 0.645 : h < 700 ? 0.5 : 0.535, 1, light]), items: home.items, rise: at !== "inside" };
+}
+
 /** three glasses set side by side on the bar, the first in front: the concierge's answer, the guide's wine, beer and drink, a season's three with its flowers */
 export function trayScene(world: WorldId, ids: string[], tap: (id: string) => void, season?: SeasonId): StageScene {
   return {

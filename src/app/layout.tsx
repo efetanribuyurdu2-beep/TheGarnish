@@ -12,6 +12,7 @@ import { siteUrl } from "@/lib/siteUrl";
 import "@/app/globals.css";
 import "@/app/oda.css";
 import "@/app/gecis.css";
+import "@/app/giris.css";
 
 const BASE_META: Metadata = {
   // absolute URLs for social previews (og:image) and recipe data

@@ -25,6 +25,8 @@ export interface StageScene {
   look: (wide: boolean, h: number) => Look;
   items: (wide: boolean) => StageItem[];
   tap?: (item: StageItem) => void;
+  /** on a phone the picture may leave the foot of the screen, so the glasses stand as high as `look` asks (the words cover the gap) */
+  rise?: boolean;
 }
 
 /** the rooms that are dim by nature keep more of their light behind a page */
