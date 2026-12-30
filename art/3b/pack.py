@@ -35,11 +35,15 @@ for i in SHP:
     p=f[:-5]+'.png'; o=R+f'b/{i}.webp'
     if newer(p,o) or i not in P['b']:
         m=json.load(open(f)); im=Image.open(p).convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=82,method=4,alpha_quality=88); fx=m['w']/2-b[0]; fy=m['h']-m['b']-b[1]; P['b'][i]=[round(c.width/m['u'],3),round(c.height/m['u'],3),round(fx/c.width,3),round(fy/c.height,3)]
+def endless(im,k=200):
+    """a shelf's board, its end led into its beginning: it runs on along the row"""
+    import numpy as np
+    a=np.asarray(im).astype(float); w=a.shape[1]; t=np.linspace(0,1,k)[None,:,None]; b=a[:,:w-k].copy(); b[:,:k]=a[:,w-k:]*(1-t)+a[:,:k]*t; return Image.fromarray(b.round().astype('uint8'))
 CLEAR={k:v['clear'] for d in('lv0','lv') if os.path.exists(d+'/meta.json') for k,v in json.load(open(d+'/meta.json'))['v'].items()}
 for f in glob.glob('lv/*.png'):
     n=os.path.basename(f)[:-4]; o=R+f'l/{n}.webp'
     if newer(f,o):
-        im=Image.open(f).convert('RGBA'); (lite(im) if n.endswith('-shell') and CLEAR.get(n[:-6]) else snow(im,.5,.34) if n=='i-crushed' else snow(im,.55,.16) if n[:2]=='i-' else im).save(o,quality=86,method=4,alpha_quality=90)
+        im=Image.open(f).convert('RGBA'); im=endless(im) if n[:6]=='shelf-' else im; (lite(im) if n.endswith('-shell') and CLEAR.get(n[:-6]) else snow(im,.5,.34) if n=='i-crushed' else snow(im,.55,.16) if n[:2]=='i-' else im).save(o,quality=86,method=4,alpha_quality=90)
 P.setdefault('p',{}); FOOT=dict(book=.66,secret=.42,shaker=.285,tool=.40) # what else stands on a bar: a season's flowers (season.py), the Cocktail Book (book.py), the secret's wrapped bottle (secret.py), the shut shakers (tools.py)
 for f in glob.glob('se/*.json'):
     i=os.path.basename(f)[:-5]; o=R+f'p/{i}.webp'

@@ -105,7 +105,7 @@ html.on-bar { cursor: pointer; }
   .cocktail-card .card-glass .glass-pic img { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .cocktail-card:hover .glass-pic img { transform: translateY(-7px); }
   .cocktail-card h3 { font-size: 1.3rem; margin: 0 0 3px; padding: 0 12px; }
-  .cocktail-card .card-glass::after { content: ""; position: absolute; left: 0; right: 0; bottom: -18px; height: 26px; background: var(--shelf) 50% 0 / auto 100%; z-index: -1; box-shadow: 0 16px 22px -4px rgba(0, 0, 0, 0.42); }
+  .cocktail-card .card-glass::after { content: ""; position: absolute; left: 0; right: 0; bottom: -18px; height: 26px; background: var(--shelf) var(--plank) 0 / auto 100%; z-index: -1; box-shadow: 0 16px 22px -4px rgba(0, 0, 0, 0.42); }
   .cocktail-card .card-link { display: flex; flex-direction: column; }
   .cocktail-card .card-glass { margin-bottom: 36px; }
   .cocktail-card .card-ings { font-size: 0.95rem; line-height: 1.35; padding: 0 14px; margin: 0 0 2px; order: 3; }
@@ -240,7 +240,7 @@ html[data-season] .bar-sign { padding-top: 34px; }
   .tile a { display: flex; flex-direction: column; color: var(--ink); height: 100%; }
   .tile-glass { height: 150px; display: flex; align-items: flex-end; justify-content: center; position: relative; margin-bottom: 30px; }
   .rack.big .tile-glass { height: 194px; }
-  .tile-glass::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: -17px; height: 24px; background: var(--shelf) 50% 0 / auto 100%; box-shadow: 0 16px 20px -4px rgba(0, 0, 0, 0.42); }
+  .tile-glass::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: -17px; height: 24px; background: var(--shelf) var(--plank) 0 / auto 100%; box-shadow: 0 16px 20px -4px rgba(0, 0, 0, 0.42); }
   .tile img { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .tile a:hover img, .tile a:focus-visible img { transform: translateY(-7px); }
   .tile-name { font-family: var(--font-display); font-size: 1.14rem; line-height: 1.2; padding: 0 8px; }
@@ -280,8 +280,28 @@ html[data-season] .bar-sign { padding-top: 34px; }
 }
 
 :root[data-world] .rack, :root[data-world] .grid:not(.wide) { overflow-x: clip; }
+/* one board along the row: every place on the shelf shows its own stretch of it, so the grain and the veins run on (--place: the place, a number where the browser can count) */
+@property --place { syntax: "<integer>"; inherits: true; initial-value: 0; }
+:root[data-world] {
+  .tile, .grid > .cocktail-card { container-type: inline-size; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 2) { --place: 1; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 3) { --place: 2; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 4) { --place: 3; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 5) { --place: 4; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 6) { --place: 5; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 7) { --place: 6; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 8) { --place: 7; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 9) { --place: 8; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 10) { --place: 9; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 11) { --place: 10; }
+  :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick):nth-child(12n + 12) { --place: 11; }
+  @supports (order: sibling-index()) { :is(.tile, .grid > .cocktail-card, .lab-bottle, .pt-pick) { --place: calc(sibling-index() - 1); } }
+  .tile-glass::after, .card-glass::after { --plank: calc(var(--place) * -100cqw); }
+  .lab-bottle::after { --plank: calc(var(--place) * -92px); }
+  .pt-pick::after { --plank: calc(var(--place) * -104px); }
+}
 /* a row that is not full: the shelf goes on */
-.tile:last-child .tile-glass::after, .grid > .cocktail-card:last-child .card-glass::after { right: -200vw !important; background-position: 0 0 !important; }
+.tile:last-child .tile-glass::after, .grid > .cocktail-card:last-child .card-glass::after { right: -200vw !important; }
 html[data-season][data-world] .main:not(:has(.bar-hero, .drinkpage)) { padding-top: 84px; }
 
 /* ── the live glass (src/lib/stage/liveGlass.ts), its garnish, what is being poured */
@@ -311,7 +331,7 @@ html[data-season][data-world] .main:not(:has(.bar-hero, .drinkpage)) { padding-t
   .lab-bottle { flex: 0 0 92px; position: relative; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 12px 0 0; color: var(--ink); cursor: pointer; font: 400 0.92rem/1.25 var(--font-body); }
   .lab-bottle .bottle-pic { z-index: 1; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .lab-bottle span:last-child { padding: 30px 5px 0; }
-  .lab-bottle::after { content: ""; position: absolute; left: 0; right: 0; top: 134px; height: 24px; background: var(--shelf) 50% 0 / auto 100%; box-shadow: 0 16px 20px -4px rgba(0, 0, 0, 0.42); }
+  .lab-bottle::after { content: ""; position: absolute; left: 0; right: 0; top: 134px; height: 24px; background: var(--shelf) var(--plank) 0 / auto 100%; box-shadow: 0 16px 20px -4px rgba(0, 0, 0, 0.42); }
   .lab-bottle:hover .bottle-pic { transform: translateY(-5px); }
   .lab-bottle[aria-pressed="true"] .bottle-pic { transform: translateY(-9px); }
   .lab-bottle[aria-pressed="true"] span:last-child { color: var(--accent); font-weight: 600; }
@@ -397,6 +417,7 @@ button:hover > .door-pic .door-in, button:focus-visible > .door-pic .door-in { s
   .mb-ledger, .mb-stats, .pp-stats { justify-content: flex-start; }
   .mb-stats { gap: 18px 44px; }
   .mb-stats .stat, .pp-stats .stat { min-width: 0; }
+  .mb-stats .stat small, .pp-stats .stat small { color: color-mix(in srgb, var(--ink) 86%, transparent); }
 }
 @media (max-width: 859px) {
   :root[data-world] {
@@ -651,7 +672,7 @@ html.making .garland, html.making .season-layer { display: none; }
   .pt-pick { flex: 0 0 104px; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; color: var(--ink); font: 400 0.95rem/1.25 var(--font-body); cursor: pointer; position: relative; }
   .pt-pick .glass-pic { height: 112px; z-index: 1; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .pt-pick:hover .glass-pic { transform: translateY(-5px); }
-  .pt-pick::after { content: ""; position: absolute; left: 0; right: 0; top: 104px; height: 22px; background: var(--shelf) 50% 0 / auto 100%; box-shadow: 0 14px 18px -4px rgba(0, 0, 0, 0.42); }
+  .pt-pick::after { content: ""; position: absolute; left: 0; right: 0; top: 104px; height: 22px; background: var(--shelf) var(--plank) 0 / auto 100%; box-shadow: 0 14px 18px -4px rgba(0, 0, 0, 0.42); }
   .pt-pick > span:last-child { padding: 26px 6px 0; }
   .pt-group .eyebrow { font-size: 1.05rem; color: var(--ink); }
 }
