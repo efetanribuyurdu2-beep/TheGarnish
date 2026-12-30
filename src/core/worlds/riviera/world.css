@@ -5,8 +5,8 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="riviera"] {
   --bg: #261812;
-  --veil: 0.72;
-  --shade: 38, 24, 18;
+  --veil: 0.66;
+  --shade: 28, 16, 28;
   --surface: color-mix(in srgb, #261812 92%, #fff3e0);
   --surface2: color-mix(in srgb, #261812 85%, #fff3e0);
   --ink: #fff3e0;
@@ -19,7 +19,7 @@
   --display-spacing: 0;
   --display-case: none;
   --glow: none;
-  --shelf: url("/3b/1/s/riviera.webp");
+  --shelf: url("/3b/2/s/riviera.webp");
   --gold: #e3b341;
   --font-display: "Aboreto", Georgia, serif;
   --font-body: "Lora", Georgia, serif;
@@ -42,9 +42,7 @@
 }
 
 /* ── Riviera: a cellar notebook bound in linen, with a pressed lemon leaf */
-.cbook-riviera { --cb-cover: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 5px), linear-gradient(160deg, #3b4a2a, #1f2a16); --cb-cover-ink: #f1e6cc; --cb-paper: #f6efdc; --cb-ink: #2a2014; --cb-rule: #536026; }
-.cbook-riviera .cb-cover { border-radius: 4px 12px 12px 4px; box-shadow: inset 0 0 0 12px rgba(0, 0, 0, 0.15), inset 0 0 0 13px rgba(227, 179, 65, 0.6), -10px 0 0 -4px #141c0e, 0 50px 90px -40px #000; }
-.cbook-riviera .cb-title { font-family: "Lora", serif; font-style: italic; text-transform: none; letter-spacing: 0.02em; }
+.cbook-riviera { --cb-paper: #f6efdc; --cb-ink: #2a2014; --cb-rule: #536026; }
 .cbook-riviera .cb-right::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--band) repeat-x left center / auto 8px; opacity: 0.8; }
 .gm-riviera .gm-panel { background: radial-gradient(120% 80% at 30% 20%, #2f3a33, #1d2521 70%); }
 [data-world="riviera"] .back-glyph .bk-2.line { stroke: #2f5ba8; }

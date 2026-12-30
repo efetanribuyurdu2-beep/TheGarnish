@@ -19,7 +19,7 @@
   --display-spacing: 0;
   --display-case: none;
   --glow: none;
-  --shelf: url("/3b/1/s/boreal.webp");
+  --shelf: url("/3b/2/s/boreal.webp");
   --gold: #b7d4ff;
   --font-display: "Ruslan Display", Georgia, serif;
   --font-body: "Jost", system-ui, sans-serif;
@@ -45,10 +45,7 @@
 }
 
 /* ── Boreal: birch-bark boards with a Selbu-star clasp */
-.cbook-boreal { --cb-cover: linear-gradient(90deg, #f1efe8, #e2ded2 50%, #f4f2ec); --cb-cover-ink: #2a5d9f; --cb-paper: #f7f6f1; --cb-ink: #10233a; --cb-soft: #4b5d70; --cb-rule: #2a5d9f; }
-.cbook-boreal .cb-cover { color: #10233a; box-shadow: inset 0 0 0 1px rgba(40, 40, 40, 0.15), -10px 0 0 -4px #b9b4a6, 0 50px 90px -40px #000; }
-.cbook-boreal .cb-cover::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 22px 3px at 18% 22%, rgba(30, 30, 30, 0.45), transparent), radial-gradient(ellipse 16px 3px at 76% 14%, rgba(30, 30, 30, 0.4), transparent), radial-gradient(ellipse 26px 3px at 84% 70%, rgba(30, 30, 30, 0.4), transparent), radial-gradient(ellipse 14px 3px at 12% 84%, rgba(30, 30, 30, 0.4), transparent), radial-gradient(ellipse 20px 3px at 52% 92%, rgba(30, 30, 30, 0.35), transparent); pointer-events: none; }
-.cbook-boreal .cb-title { color: #2a5d9f; }
+.cbook-boreal { --cb-paper: #f7f6f1; --cb-ink: #10233a; --cb-soft: #4b5d70; --cb-rule: #2a5d9f; }
 .gm-boreal .gm-panel { background: linear-gradient(90deg, #f1efe8, #e2ded2 50%, #f4f2ec); color: #10233a; --ink: #10233a; --muted: #4b5d70; --accent: #2a5d9f; --line: rgba(42, 93, 159, 0.3); }
 [data-world="boreal"] .pt-host { max-width: 34em; }
 

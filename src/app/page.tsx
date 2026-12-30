@@ -11,8 +11,7 @@ import type { Cocktail, L, WorldId } from "@/core/types";
 import type { UIKey } from "@/lib/ui";
 import { nameLang } from "@/lib/ui";
 import { GlassArt } from "@/components/GlassArt";
-import { bottleUrl, drinkThumb, glassUrl, roomThumb } from "@/lib/stage/assets";
-import { SecretSeal } from "@/components/SecretSeal";
+import { bottleUrl, drinkThumb, glassUrl, propUrl, roomThumb } from "@/lib/stage/assets";
 import { daysLeft, weekId } from "@/lib/secret";
 import { useToday } from "@/lib/useToday";
 import { GREETING, HOUR_LINE } from "@/lib/daytime";
@@ -133,7 +132,8 @@ export default function Home() {
       <SeasonTeaser />
 
       <Link href="/secret" className={`secret-teaser ${secrets?.[week] ? "done" : ""}`}>
-        <SecretSeal week={week} world={w.id} size={74} uid="home" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="secret-wrap" src={secrets?.[week] ? bottleUrl(secrets[week].ing) : propUrl(`secret-${w.id}`)} alt="" loading="lazy" height={120} />
         <span>
           <span className="eyebrow">{t("nav_secret")}</span>
           <b>{secrets?.[week] ? t("secretDone") : t("secretTeaser")}</b>

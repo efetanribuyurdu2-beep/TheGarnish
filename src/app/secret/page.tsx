@@ -1,22 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
-import { Bottle } from "@/components/Bottle";
 import { CocktailCard } from "@/components/CocktailCard";
 import { Echo } from "@/components/Echo";
 import { SecretSeal } from "@/components/SecretSeal";
 import { CATEGORY_LABEL, ingredientById } from "@/core/data/ingredients";
 import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
+import { playDoorChime } from "@/lib/sfx";
 import { cluesFor, cocktailsWith, daysLeft, secretFor, weekId } from "@/lib/secret";
+import { bottleScene, secretScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 import { useToday } from "@/lib/useToday";
 import { nameLang } from "@/lib/ui";
 
 const OPENED = "garnish:secret-open";
 
 export default function SecretPage() {
-  const { t, pick, world, secrets } = usePrefs();
+  const { t, pick, world, secrets, sfx } = usePrefs();
+  const router = useRouter();
   const uid = useId().replace(/:/g, "");
   const today = useToday();
   const week = weekId(today);
@@ -30,87 +34,89 @@ export default function SecretPage() {
     try {
       if (localStorage.getItem(OPENED) === week || sealed) setOpen(true);
     } catch {
-      /* private mode: the envelope simply starts closed */
+      /* private mode: the bottle simply starts wrapped */
     }
   }, [week, sealed]);
 
   const breakSeal = () => {
+    if (breaking || open) return;
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // the button is under the clues: up to the bottle, where it happens
+    window.scrollTo({ top: 0, behavior: still ? "instant" : "smooth" });
     setBreaking(true);
+    if (sfx) playDoorChime();
     try {
       localStorage.setItem(OPENED, week);
     } catch {
       /* ignore */
     }
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => setOpen(true), still ? 0 : 1100);
+    setTimeout(() => setOpen(true), still ? 0 : 900);
   };
 
   const drinks = cocktailsWith(ing.id).sort((a, b) => Number(b.world === world) - Number(a.world === world));
   const days = daysLeft(today);
+  useScene(() => (open ? bottleScene(ing.id, drinks.slice(0, 2), w.id, (d) => router.push(`/cocktails/${d}`)) : secretScene(w.id, breaking, breakSeal)), `${w.id}|${ing.id}|${open}|${breaking}`);
   const past = Object.entries(secrets ?? {}).filter(([k]) => k !== week).sort().reverse();
 
   return (
     <>
-      <header className="page-head">
-        <h1>{t("secretTitle")}</h1>
-        <Echo text={t("secretTitle")} />
-        <p>{t("secretSub")}</p>
-        <p className="muted secret-week">
-          {week.replace("-W", " · ")} · {t(days === 1 ? "secretLastDay" : "secretDays", { n: days })}
-        </p>
-      </header>
+      <article className="drinkpage secret-page">
+        <header className="detail-head">
+          <span className="eyebrow secret-week">
+            {open ? t("secretTitle") : week.replace("-W", " · ")} · {t(days === 1 ? "secretLastDay" : "secretDays", { n: days })}
+          </span>
+          {open ? (
+            <>
+              <h1 lang={nameLang(ing.name)}>{pick(ing.name)}</h1>
+              <p className="muted">{pick(CATEGORY_LABEL[ing.category])} · {pick(ing.origin)}</p>
+              <p className="story">{pick(ing.story)}</p>
+            </>
+          ) : (
+            <>
+              <h1>{t("secretTitle")}</h1>
+              <Echo text={t("secretTitle")} />
+              <p>{t("secretSub")}</p>
+            </>
+          )}
+        </header>
 
-      {!open ? (
-        <section className={`envelope ${breaking ? "breaking" : ""}`} aria-label={t("secretTitle")}>
-          <div className="env-back" aria-hidden />
-          <div className="env-card">
-            <span className="eyebrow">{t("secretClues")}</span>
-            <ol className="env-clues">
+        {!open ? (
+          <>
+            <h2>{t("secretClues")}</h2>
+            <ol className="steps">
               {cluesFor(ing).map((c, i) => (
                 <li key={i}>{pick(c)}</li>
               ))}
             </ol>
-          </div>
-          <div className="env-front" aria-hidden />
-          <div className="env-flap" aria-hidden />
-          <button className="env-seal" onClick={breakSeal} disabled={breaking} aria-label={t("secretBreak")}>
-            <SecretSeal week={week} world={w.id} size={112} uid={uid} broken={breaking} />
-          </button>
-          <p className="env-hint">{t("secretBreak")}</p>
-        </section>
-      ) : (
-        <section className="secret-reveal">
-          <div className="secret-bottle">
-            <Bottle ing={ing} size={120} />
-          </div>
-          <div className="secret-text">
-            <span className="eyebrow">{pick(CATEGORY_LABEL[ing.category])} · {pick(ing.origin)}</span>
-            <h2 lang={nameLang(ing.name)}>{pick(ing.name)}</h2>
-            <p className="secret-story">{pick(ing.story)}</p>
-            <dl className="secret-notes">
+            <div className="detail-actions">
+              <button type="button" className="btn" onClick={breakSeal} disabled={breaking}>{t("secretBreak")}</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <dl className="facts">
               <div><dt>{t("nose")}</dt><dd>{pick(ing.notes.nose)}</dd></div>
               <div><dt>{t("palate")}</dt><dd>{pick(ing.notes.palate)}</dd></div>
               <div><dt>{t("finish")}</dt><dd>{pick(ing.notes.finish)}</dd></div>
             </dl>
             <Link className="link" href={`/cellar/${ing.id}`}>{t("nav_cellar")} →</Link>
-          </div>
-
-          <div className={`secret-challenge family ${sealed ? "done" : ""}`}>
-            <SecretSeal week={week} world={w.id} size={96} uid={`c${uid}`} />
-            <div>
-              <span className="eyebrow">{t("secretChallenge")}</span>
-              {sealed ? (
-                <p>{t("secretDone")}</p>
-              ) : (
-                <>
-                  <p>{t("secretTask", { name: pick(ing.name), bar: pick(w.bar) })}</p>
-                  <Link className="btn" href="/atelier?secret=1">{t("secretGo")} →</Link>
-                </>
-              )}
+            <div className={`secret-challenge ${sealed ? "done" : ""}`}>
+              <SecretSeal week={week} world={w.id} size={96} uid={`c${uid}`} />
+              <div>
+                <h2>{t("secretChallenge")}</h2>
+                {sealed ? (
+                  <p>{t("secretDone")}</p>
+                ) : (
+                  <>
+                    <p>{t("secretTask", { name: pick(ing.name), bar: pick(w.bar) })}</p>
+                    <Link className="btn" href="/atelier?secret=1">{t("secretGo")} →</Link>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        </section>
-      )}
+          </>
+        )}
+      </article>
 
       {open && drinks.length > 0 && (
         <section className="section">

@@ -158,7 +158,7 @@ function measure(phone) {
     if (Number(cs.zIndex) < 0) continue;
     if (el.closest(".backdrop, .world-backdrop, .daylight, .wt, .transition, .gate")) continue;
     // by design: the sign's marquee bulbs, the season's poster, a room seen behind a door's words (it has its own veil)
-    if (el.matches(".sign-bulbs, .sp-art, .env-back, .door-pic") || el.closest(".gm")) continue;
+    if (el.matches(".sign-bulbs, .sp-art, .door-pic") || el.closest(".gm")) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 6 || r.height < 6 || r.width * r.height > innerWidth * innerHeight * 0.6) continue;
     if (opacityOf(el) < 0.08) continue;

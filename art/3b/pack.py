@@ -32,22 +32,12 @@ for i in SHP:
 for f in glob.glob('lv/*.png'):
     n=os.path.basename(f)[:-4]; o=R+f'l/{n}.webp'
     if newer(f,o): Image.open(f).convert('RGBA').save(o,quality=86,method=4,alpha_quality=90)
-P.setdefault('p',{}) # what a season leaves on the bar (season.py)
+P.setdefault('p',{}); FOOT=dict(book=.66,secret=.42) # what else stands on a bar: a season's flowers (season.py), the Cocktail Book (book.py), the secret's wrapped bottle (secret.py)
 for f in glob.glob('se/*.json'):
     i=os.path.basename(f)[:-5]; o=R+f'p/{i}.webp'
     if newer(f[:-5]+'.png',o) or i not in P['p']:
-        m=json.load(open(f)); im=Image.open(f[:-5]+'.png').convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=84,method=4,alpha_quality=88); u=m['u']; fx=m['bx']*m['w']-b[0]; fy=(1-m['by'])*m['h']-b[1]; P['p'][i]=[round(c.width/u,3),round(c.height/u,3),round(fx/c.width,3),round(fy/c.height,3),round(m['H'],2),.22]
-W='maison anatolia cosmos jazz sakura alchemist tiki boreal riviera'.split()
-for n in W:
-    for v,k in(('phone','p'),('desk','d')):
-        j=f'pl/{n}-{v}.json'; 
-        if os.path.exists(j): P['pl'][n+'-'+k]=json.load(open(j))
-        f=f'pl/{n}-{v}.png'; z=f'pl/{n}-{v}-depth.png'
-        if not(os.path.exists(f) and os.path.exists(z)): f=f'pl/{n}-{v}-q.png'; z=f'out/{n}-{v}-dq.png'
-        o=R+f's/{n}-b{k}.webp'
-        if os.path.exists(f) and newer(f,o):
-            im=Image.open(f).convert('RGB'); sz=(760,1640) if k=='p' else (1600,1000); im=im if im.size==sz else im.resize(sz,Image.LANCZOS); bloom(im).save(o,quality=82,method=5)
-            Image.open(z).convert('L').resize((190,410) if k=='p' else (400,250),Image.LANCZOS).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.6)).save(o.replace('.webp','-z.webp'),quality=80)
+        m=json.load(open(f)); im=Image.open(f[:-5]+'.png').convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=84,method=6,alpha_quality=88); u=m['u']; fx=m['bx']*m['w']-b[0]; fy=(1-m['by'])*m['h']-b[1]; P['p'][i]=[round(c.width/u,3),round(c.height/u,3),round(fx/c.width,3),round(fy/c.height,3),round(m['H'],2),FOOT.get(i.split('-')[0],.22)]
+# the rooms: rooms.py
 for i,b in P['b'].items():
     h,t,o=NK[SHP[i]]; b[4:]=[round((t-o)/(t+.17),3),FT['b'][SHP[i]]]
 for i,b in P['d'].items(): b[5:]=[FT['d'][GL[i]]]
@@ -55,5 +45,5 @@ json.dump(P,open(mf,'w'))
 L=json.load(open('lv/meta.json')) if os.path.exists('lv/meta.json') else {}
 O=json.load(open('lv0/meta.json')); L={k:({**O[k],**L.get(k,{})} if isinstance(O[k],dict) else L.get(k,O[k])) for k in O}
 for k in L['v']: L['v'][k]['f']=FT['d'][k]
-pg=json.load(open('page.json')); pg['M']=dict(d=P['d'],b=P['b'],pl=P['pl'],l=L,p=P['p']); open(R+'data.js','w').write('window.P='+json.dumps(pg,ensure_ascii=False,separators=(',',':'))+';')
+pg=json.load(open('page.json')); pg['M']=dict(d=P['d'],b=P['b'],l=L,p=P['p']); open(R+'data.js','w').write('window.P='+json.dumps(pg,ensure_ascii=False,separators=(',',':'))+';')
 print({k:len(P[k]) for k in P}, sum(os.path.getsize(f) for f in glob.glob(R+'**/*',recursive=True) if os.path.isfile(f))//1024,'KB')

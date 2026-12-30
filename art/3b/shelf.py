@@ -2,7 +2,7 @@
 import sys, importlib, kit
 from kit import *
 for name in sys.argv[1:]:
-    m=importlib.import_module('s_'+name); kit.reset(3); m.build('desk'); S=bpy.context.scene
+    m=importlib.import_module('n_'+name); kit.reset(3); m.build(False); S=bpy.context.scene
     o=next(o for o in S.objects if o.name in('bar','top','table','runner','hinoki','counter','desk','bench') or o.name.startswith(('bar','top','tab'))); mt=o.data.materials[0]; mt.use_fake_user=True; print('MAT',name,o.name,mt.name)
     for q in list(S.objects): bpy.data.objects.remove(q)
     box('b',(9,1.3,.17),(0,0,-.085),mt,.02); 

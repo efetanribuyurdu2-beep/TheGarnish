@@ -65,6 +65,31 @@ export function trayScene(world: WorldId, ids: string[], tap: (id: string) => vo
   };
 }
 
+/** the world's own Cocktail Book standing on its bar (art/3b/book.py), two of its signatures behind; the book opens at its contents */
+export function bookScene(world: WorldId, tap: (id: string | null) => void): StageScene {
+  const [, a, b] = TRIO[world];
+  return {
+    at: "drink",
+    look: (wide) => (wide ? [0.735, 0.82, 1, 1] : [0.5, 0.485, 0.94, 1]),
+    items: (wide) => [
+      { k: "book", t: "p", id: `book-${world}`, s: wide ? 0.88 : 0.78 },
+      { k: `${world}-1-${a}`, t: "d", id: a, x: wide ? -1.12 : -0.92, y: 1.3, s: 0.86, b: 0.8 },
+      { k: `${world}-2-${b}`, t: "d", id: b, x: wide ? 1.16 : 0.94, y: 1.6, s: 0.86, b: 0.76 },
+    ],
+    tap: (i) => tap(i.t === "p" ? null : i.id),
+  };
+}
+
+/** the secret of the week: a bottle wrapped in the world's own paper or cloth, tied and sealed (art/3b/secret.py). While the seal breaks it is lifted; then bottleScene takes its place */
+export function secretScene(world: WorldId, breaking: boolean, tap: () => void): StageScene {
+  return {
+    at: "drink",
+    look: (wide) => (wide ? [0.735, 0.84, breaking ? 1.08 : 1.02, 1] : [0.5, 0.485, breaking ? 1.02 : 0.96, 1]),
+    items: (wide) => [{ k: "wrap", t: "p", id: `secret-${world}`, s: wide ? 0.74 : 0.63, ...(breaking ? { lift: 14, r: -4 } : {}) }],
+    tap,
+  };
+}
+
 /** the drink's bottles stand back on the bar, on both sides of the glass; the chosen one comes forward */
 export function bottleRow(ids: string[], world: WorldId, wide: boolean, front: string | null): StageItem[] {
   const u = [...new Set(ids)].filter((i) => BOTTLE[i]);

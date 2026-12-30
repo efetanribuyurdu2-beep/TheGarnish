@@ -19,7 +19,7 @@
   --display-spacing: 0;
   --display-case: none;
   --glow: none;
-  --shelf: url("/3b/1/s/tiki.webp");
+  --shelf: url("/3b/2/s/tiki.webp");
   --font-display: "Kavoon", Georgia, serif;
   --font-body: "Karla", system-ui, sans-serif;
   --display-weight: 400;
@@ -42,9 +42,7 @@
 }
 
 /* ── Tiki: a bamboo-bound scrapbook with lashed spine */
-.cbook-tiki { --cb-cover: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 24px), linear-gradient(160deg, #3a2412, #1e1209); --cb-cover-ink: #f0a04b; --cb-paper: #f2e6cc; --cb-ink: #2a1807; --cb-rule: #8f3f1e; }
-.cbook-tiki .cb-cover { border-left: 22px solid transparent; border-image: repeating-linear-gradient(180deg, #d39a43 0 60px, #7a5a26 60px 64px) 22; box-shadow: 0 50px 90px -40px #000; }
-.cbook-tiki .cb-title { font-family: var(--font-display); text-shadow: 3px 3px 0 #4a2f10; }
+.cbook-tiki { --cb-paper: #f2e6cc; --cb-ink: #2a1807; --cb-rule: #8f3f1e; }
 .cbook-tiki .cb-spread { border-radius: 14px; }
 .cbook-tiki .cb-left::after { content: ""; position: absolute; top: 14px; left: 50%; width: 90px; height: 26px; transform: translateX(-50%) rotate(-3deg); background: rgba(240, 220, 170, 0.75); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
 .gm-tiki .gm-panel { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 22px), linear-gradient(180deg, #3a2412, #24160a); }

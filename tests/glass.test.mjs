@@ -26,14 +26,14 @@ test("every glass can be kept, shared and drawn: allow lists, room, the live gla
     for (const f of ["src/lib/share.ts", "src/lib/prefsClean.ts"]) assert.ok(src(f).match(/const GLASSES: Glass\[\] = \[(.*)\]/)[1].includes(`"${g}"`), `${g} missing in ${f}`);
     assert.ok(ROOM[g] > 0, `${g}: no room`);
     assert.ok(live[g], `${g}: not modelled`);
-    for (const part of live[g].clear ? ["shell", "fill"] : ["shell"]) assert.ok(existsSync(new URL(`../public/3b/1/l/${g}-${part}.webp`, import.meta.url)), `${g}-${part}`);
+    for (const part of live[g].clear ? ["shell", "fill"] : ["shell"]) assert.ok(existsSync(new URL(`../public/3b/2/l/${g}-${part}.webp`, import.meta.url)), `${g}-${part}`);
   }
 });
 
 test("a drink drawn again has a new address, and every address is a file", () => {
   const scene = JSON.parse(readFileSync(new URL("../src/data/scene3d.json", import.meta.url), "utf8"));
   for (const [id, n] of Object.entries(scene.n)) assert.ok(scene.d[id] && n > 1, id);
-  for (const c of COCKTAILS) for (const d of ["d", "t"]) assert.ok(existsSync(new URL(`../public/3b/1/${d}/${c.id}.webp`, import.meta.url)), `${d}/${c.id}`);
+  for (const c of COCKTAILS) for (const d of ["d", "t"]) assert.ok(existsSync(new URL(`../public/3b/2/${d}/${c.id}.webp`, import.meta.url)), `${d}/${c.id}`);
 });
 
 test("the live glass follows every vessel's outline: no liquid outside the wall, round floors stay round", async () => {

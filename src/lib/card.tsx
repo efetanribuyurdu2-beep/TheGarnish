@@ -42,7 +42,7 @@ export const THEMES: Record<WorldId, Theme> = {
   alchemist: { bg: "#0a0804", ink: "#f3e9cd", muted: "#d3c6a0", accent: "#c9d774", display: { family: "Grenze Gotisch", weight: 500 }, body: { family: "Alegreya", weight: 400 }, prose: { family: "Alegreya", weight: 400 }, wall: 0.25 },
   tiki: { bg: "#180814", ink: "#fff0dc", muted: "#f6cfb2", accent: "#ffb067", display: { family: "Kavoon" }, body: { family: "Karla", weight: 400 }, prose: { family: "Karla", weight: 300 }, wall: 0.28 },
   boreal: { bg: "#04121c", ink: "#eef8f6", muted: "#c2dbdc", accent: "#ffc074", display: { family: "Ruslan Display" }, body: { family: "Jost", weight: 400 }, prose: { family: "Forum" }, wall: 0.25 },
-  riviera: { bg: "#261812", ink: "#fff3e0", muted: "#f1dcc2", accent: "#f6dc62", display: { family: "Aboreto" }, body: { family: "Lora", weight: 400 }, prose: { family: "Lora", weight: 400 }, wall: 0.3 },
+  riviera: { bg: "#1f1218", ink: "#fff3e0", muted: "#f1dcc2", accent: "#f6dc62", display: { family: "Aboreto" }, body: { family: "Lora", weight: 400 }, prose: { family: "Lora", weight: 400 }, wall: 0.3 },
 };
 export const MAISON_PALETTE: Record<PaletteId, Partial<Theme>> = {
   noir: {},

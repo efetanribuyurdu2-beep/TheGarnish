@@ -1,0 +1,3 @@
+# the finished plates, one after another: bash fin.sh <samples> <world-view>…
+cd "$(dirname "$0")"; s=$1; shift
+for x in "$@"; do nice -n 3 ../bv/bin/python room.py ${x%-*} ${x#*-} 1 $s > pn/$x.log 2>&1; grep -h "RENDER\|Error" pn/$x.log; date +%T; done

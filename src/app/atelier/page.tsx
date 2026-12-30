@@ -55,7 +55,7 @@ export default function AtelierPage() {
   const [root, setRoot] = useState<Root>("daiquiri");
   const [parent, setParent] = useState<string | undefined>();
   const [shelf, setShelf] = useState<IngredientCategory | "zero">(zero ? "zero" : "spirit");
-  // arriving from the secret envelope: open the shelf it stands on
+  // arriving from the sealed bottle: open the shelf it stands on
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("secret")) setShelf(secretFor(weekId()).category);
   }, []);

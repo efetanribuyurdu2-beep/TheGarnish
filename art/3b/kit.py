@@ -1,7 +1,8 @@
+import os
 # Garnish 3D kit: 1 unit = 10 cm. Everything is modelled here in code.
 import bpy, bmesh, math, random, sys, time
 from math import sin, cos, pi, radians, sqrt, exp
-from mathutils import Vector, Matrix, noise
+from mathutils import Vector, Matrix, Euler, noise
 S = None
 def lin(h, k=1.0):
     h = h.lstrip('#'); v = [int(h[i:i+2],16)/255 for i in (0,2,4)]
@@ -281,7 +282,7 @@ def depth(path,w,h,near=5.0):
     m=bpy.data.materials.new('dp'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); cd=t.nodes.new('ShaderNodeCameraData'); dv=t.nodes.new('ShaderNodeMath'); dv.operation='DIVIDE'; dv.inputs[0].default_value=near; t.links.new(cd.outputs['View Z Depth'],dv.inputs[1])
     e=t.nodes.new('ShaderNodeEmission'); t.links.new(dv.outputs[0],e.inputs[0]); o=t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(e.outputs[0],o.inputs[0])
     for ob in list(S.objects):
-        if ob.type=='LIGHT' or ob.name.split('.')[0] in ('card','hz','air','cu','st','stars','flame'): ob.hide_render=True
+        if ob.type=='LIGHT' or ob.name.split('.')[0] in ('card','hz','air','cu','st','stars','flame','pane','sprite','fall','bfall'): ob.hide_render=True
     S.world.node_tree.nodes['Background'].inputs[1].default_value=0
     S.view_layers[0].material_override=m; S.camera.data.dof.use_dof=False; c=S.cycles; c.samples=6; c.use_denoising=False; c.use_guiding=False
     S.view_settings.view_transform='Raw'; S.view_settings.look='None'; S.view_settings.exposure=0; S.render.resolution_x=int(w); S.render.resolution_y=int(h); S.render.image_settings.color_mode='BW'; S.render.filepath=path; bpy.ops.render.render(write_still=True)
@@ -290,6 +291,17 @@ def card(loc,w,h,strength,col='#ffffff',edge=.0):
     m=M('card'); s=m.sep(m.co()); q=m.math('ADD',m.math('POWER',m.math('ABSOLUTE',m.math('DIVIDE',s[0],w/2)),2.6),m.math('POWER',m.math('ABSOLUTE',m.math('DIVIDE',s[1],h/2)),2.6))
     f=m.ramp(q,[(0,1),(.45,.75),(1,0)]); e=m.n('ShaderNodeEmission',i={0:col,1:m.math('MULTIPLY',f,strength)}); t=m.n('ShaderNodeBsdfTransparent'); x=m.n('ShaderNodeMixShader',i={0:f,1:t.outputs[0],2:e.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface'])
     o=plane('card',w,h,loc,m.m,(pi/2,0,0)); o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False; o.visible_shadow=False; o.visible_volume_scatter=False; return o
+RAMP=eval(os.environ.get('RAMP','None'))
+def backlight(R,zb,lv,strength,by=1.25,col='#ffffff'):
+    """the bar behind the glass, as drink and ice see it: lamps and gaps, fading downwards, which ice and drink bend into highlights and darks. It ends where the drink ends, so nothing shows above it (the camera looks down by 1 in 4). Opaque: a see-through card would leave speckles in the picture's own transparency"""
+    n='far'; by_=by; k=strength
+    if 1:
+        y=R+by_; w=R*(2.3+by_*.8) if by_>.8 else R*2.75; top=lv-.25*by_-.03; bot=zb-.25*by_-.02-(.36*R if by_>.8 else 0); h=top-bot
+        m=M('card'); s=m.sep(m.co()); u=m.math('DIVIDE',s[0],w/2); v=m.math('DIVIDE',s[1],h/2)
+        g=m.math('POWER',m.math('MAXIMUM',m.math('SUBTRACT',1,m.math('MULTIPLY',u,u)),0),1.5 if by>.8 else .8); t=m.ramp(m.math('ADD',.5,m.math('MULTIPLY',v,.5)),(RAMP or [(0,.14),(.45,.42),(.8,.78),(1,.62)]) if by>.8 else [(0,.5),(.5,.8),(.85,1),(1,.7)] if n=='far' else [(0,.55),(.7,1),(.9,.8),(1,0)]); g=m.math('MULTIPLY',g,t)
+        if n=='far': bar=m.noise(m.comb(m.math('MULTIPLY',s[0],1/max(R,.2)),0,m.math('MULTIPLY',s[1],.22)),2.6,2,.5); g=m.math('MULTIPLY',g,m.ramp(bar,[(.34,.22),(.50,1),(.60,1.0),(.70,.40)]))
+        e=m.n('ShaderNodeEmission',i={0:col,1:m.math('MULTIPLY',g,k)}); m.t.links.new(e.outputs[0],m.out.inputs['Surface'])
+        o=plane('card',w,h,(0,y,(top+bot)/2),m.m,(pi/2,0,0)); o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False; o.visible_shadow=False; o.visible_volume_scatter=False
 def merge(prefix,voxel,mat):
     obs=[o for o in S.objects if o.name.split('.')[0]==prefix]; bm=bmesh.new(); dg=bpy.context.evaluated_depsgraph_get()
     for o in obs:

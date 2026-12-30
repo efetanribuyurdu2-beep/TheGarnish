@@ -31,7 +31,7 @@ export const GROUPS: { title: L; items: Item[] }[] = [
       ["/glass-ice", "nav_glass", l("Kadeh, buz ve garnitür", "Glass, ice and garnish")],
       ["/fal", "nav_fal", l("Üç soru, bir kart: bu akşamın içkisi", "Three questions, one card: tonight's drink")],
       ["/concierge", "nav_concierge", l("Ruh haline göre öneri", "A suggestion for your mood")],
-      ["/secret", "nav_secret", l("Mühürlü zarf, her pazartesi yenisi", "A sealed envelope, a new one every Monday")],
+      ["/secret", "nav_secret", l("Sarılı ve mühürlü bir şişe, her pazartesi yenisi", "A wrapped and sealed bottle, a new one every Monday")],
     ],
   },
   {

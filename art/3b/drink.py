@@ -34,16 +34,16 @@ SH=dict(
  tiki=dict(o=[(0,.0),(.3,.0),(.335,.02),(.35,.1),(.35,.7),(.345,1.3),(.35,1.52)],i=[(.31,1.52),(.3,1.3),(.3,.4),(.27,.12),(0,.1)],level=1.36),
  masu=None)
 CLEAR={'coupe','nicknora','highball','rocks','wine','istikan','orb','beaker','shot','flute','martini','toddy','flask','raki','ryumka','iceglass','snifter','glencairn','hurricane','beer'}
-DENS=.85; CRUSH=False
+DENS=.85; CRUSH=False; HAZE=False
 def drinkmat(c,L,op,cream,world_):
     """absorption solved so that the site's own colour comes out at this glass's mean path"""
-    if op and (cream or sum(w*x for w,x in zip((.3,.59,.11),s2(c)))>.42):
+    if op and not HAZE and (cream or sum(w*x for w,x in zip((.3,.59,.11),s2(c)))>.42):
         m=M('milk').p(col=c,rough=.18,sss=.9,sssr=(1,.8,.6),ssss=.12,coat=.6,coatr=.03); return m.m
-    v=s2(c); mx=max(v); l=[max(.006,min(.97,x**2.25*max(mx,.3)**-.95)) for x in v]; t=[-math.log(x)/L for x in l]; d=max(max(t),.02)*(1 if op else DENS)
+    v=s2(c); mx=max(v); l=[max(.006,min(.97,x**2.25*max(mx,.3)**-.95)) for x in v]; t=[-math.log(x)/L for x in l]; d=max(max(t),.02)*(.6 if HAZE else 1 if op else DENS)
     m=M('drink').p(col='#ffffff',trans=1,rough=0,ior=1.345); col=tuple(max(0,1-a/d) for a in t)+(1,)
-    m.t.links.new(m.math('SUBTRACT',1.345,m.math('MULTIPLY',m.n('ShaderNodeAttribute',attribute_name='cav').outputs['Fac'],.295)),m.b.inputs['IOR']); CRUSH and m.p(rough=m.math('MULTIPLY',m.n('ShaderNodeAttribute',attribute_name='cav').outputs['Fac'],.05)); ab=m.n('ShaderNodeVolumeAbsorption',i={'Density':d}); ab.inputs['Color'].default_value=col
-    if op or max(v)-min(v)<.0: sc_=m.n('ShaderNodeVolumeScatter',i={'Color':c,'Density':7,'Anisotropy':.2}); m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:sc_.outputs[0]}))
-    else: m.vol(ab)
+    m.t.links.new(m.math('SUBTRACT',1.345,m.math('MULTIPLY',m.n('ShaderNodeAttribute',attribute_name='cav').outputs['Fac'],.262)),m.b.inputs['IOR']); CRUSH and m.p(rough=m.math('MULTIPLY',m.n('ShaderNodeAttribute',attribute_name='cav').outputs['Fac'],.05)); ab=m.n('ShaderNodeVolumeAbsorption',i={'Density':d}); ab.inputs['Color'].default_value=col
+    if op or max(v)-min(v)<.0: sc_=m.n('ShaderNodeVolumeScatter',i={'Color':c,'Density':1.5 if HAZE else 7,'Anisotropy':.55 if HAZE else .2}); m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:sc_.outputs[0]}))
+    else: m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:m.n('ShaderNodeEmission',i={'Color':c,'Strength':GLOW/L}).outputs[0]}))
     return m.m
 def crackle(name,base,dark,s=9,rough=.3,**k):
     m=M(name); v=m.co(); m.p(col=m.mix(m.ramp(m.noise(v,s,6,.7),[(.35,0),(.7,1)]),dark,base),rough=rough,**k); return m
@@ -116,10 +116,10 @@ def sprigleaf(base,v,l,w,mt,**k):
     v=Vector(v).normalized(); xa=v.cross(Vector((0,0,1))).normalized(); za=xa.cross(v); o=leaf(l,w,mt,**k); o.matrix_world=Matrix.Translation(Vector(base))@Matrix((xa,v,za)).transposed().to_4x4(); return o
 def mint(base,dirv,s,seed,mt):
     r=random.Random(seed); d=Vector(dirv).normalized(); tube('ms',[base,Vector(base)+d*.25*s,Vector(base)+d*.5*s],.013,plain('msg','#5b7a34'))
-    for k in range(5):
-        p=Vector(base)+d*(.10+.075*k)*s
+    for k in range(6): # pairs, each a quarter turn on from the last, big and drooping below, small and upright at the tip
+        p=Vector(base)+d*(.08+.078*k)*s
         for q in(0,1):
-            a=k*pi/2+q*pi+r.uniform(-.25,.25); e=.95-.17*k; l=(.44-.05*k)*s; sprigleaf(p,Vector((cos(a),sin(a),0))*e+d*(.35+.22*k),l,l*.74,mt,bend=.7,fold=.35,serr=.5,wave=.09,peak=.4)
+            a=k*pi/2+q*pi+r.uniform(-.3,.3); e=.98-.155*k; l=(.44-.045*k)*s*r.uniform(.9,1.08); sprigleaf(p,Vector((cos(a),sin(a),0))*e+d*(.30+.24*k),l,l*r.uniform(.80,.92),mt,bend=r.uniform(.75,1.15) if k<4 else .5,fold=.30,serr=.20,wave=.05,ph=r.random()*6,peak=.4)
 def drape(kind,I,O,H,lv,ph,f=1,op=False):
     rd=Vector((cos(ph),sin(ph),0)); tg=Vector((-sin(ph),cos(ph),0)); z0=max(lv-.03,H-.34*f); ro=max(p[0] for p in O if p[1]>H-.02); ri=inner_r(I,H-.02)
     P=[(max(.02,inner_r(I,z0)-.10*f),z0-.02)]+[(inner_r(I,z0+(H-z0)*q)-.026,z0+(H-z0)*q) for q in(.35,.75)]+[(ri-.012,H+.012),((ri+ro)/2,H+.032),(ro+.03,H+.006),(ro+.05,H-.07*f)]
@@ -148,8 +148,8 @@ def garnish(k,R,Ri,H,lv,sol,rnd,opaque,I,O,foam):
         a=-.42; w=wheel(kd,r,.05,(0,0,0),(0,0,0)); c=box('slit',(.034,r*1.04,.2),(0,-r*.5,0),plain('wh2','#f8efcf',.4,sss=.3,ssss=.04)); m=w.modifiers.new('c','BOOLEAN'); m.operation='DIFFERENCE'; m.solver='EXACT'; m.object=c; me=fz.real(w); w.modifiers.clear(); w.data=me; bpy.data.objects.remove(c)
         w.location=((R-.008)*cos(a),(R-.008)*sin(a),H+r*.06); w.rotation_euler=(pi/2,0,a+.0); w.rotation_euler=(Matrix.Rotation(a+.12,4,'Z')@Matrix.Rotation(.10,4,'Y')@Matrix.Rotation(pi/2,4,'X')).to_euler()
     elif k=='mint' or k=='basil':
-        mt=leafmat('mint','#2a6b25','#67ad42','#bfe07a',.5,8,.25) if k=='mint' else leafmat('bas','#235a1c','#4f9a38','#a8d86a',.3,6,.25); b=top-.16 if iced else lv-.2
-        if k=='mint': x=R*.22; q=1 if iced else .72; mint((x,-.05,b),(.12,-.22,1),1.02*q,3,mt); mint((x-.12,.05,b),(-.32,.05,1),.86*q,5,mt); mint((x+.12,.04,b),(.5,.05,1),.84*q,6,mt)
+        mt=leafmat('mint','#2f7a2a','#6fb545','#c9e88a',.42,7,.32,.9) if k=='mint' else leafmat('bas','#235a1c','#4f9a38','#a8d86a',.3,6,.25); b=top-.16 if iced else lv-.2
+        if k=='mint': x=R*.22; q=1 if iced else .72; b+=.06; mint((x,-.06,b),(.10,-.24,1),1.12*q,3,mt); mint((x-.13,.05,b),(-.30,.05,1),1.0*q,5,mt); mint((x+.13,.04,b),(.42,.05,1),.96*q,6,mt); mint((x+.01,.12,b),(.02,.25,1),1.05*q,8,mt)
         else:
             for a,l in((.2,.42),(1.9,.38),(3.6,.34),(5.0,.36)): sprigleaf((R*.2,-.03,b+.13),(cos(a),sin(a),.7),l,l*.62,mt,bend=.9,fold=.3)
     elif k=='shiso':
@@ -228,7 +228,7 @@ def build(d,part='all',col=None):
     rnd=random.Random(hash(d['id'])%9999 if 0 else sum(map(ord,d['id']))); sh=d['gl']; g=SH[sh]; clear=sh in CLEAR; env(.62 if clear else 4.2 if sh in('mug','fincan') else 3.4 if sh=='julep' else 1.7)
     if g: H=g['o'][-1][1]; R=g['o'][-1][0]; I=spline(g['i'],8); lv=g['level']
     else: H=.62; R=.37; lv=.54; I=None
-    Ri=inner_r(I,lv) if I else .36; c=col or d['col']
+    lv=lv-(.13 if d['ice']=='sphere' and part=='all' and sh=='rocks' else 0); Ri=inner_r(I,lv) if I else .36; c=col or d['col']
     if clear:
         gm=glass('g',ior=1.5)
         if sh=='ryumka': m=M('fr'); z=m.sep(m.co())[2]; m.p(col='#f4fbff',trans=1,ior=1.45,rough=m.math('MULTIPLY',m.ramp(m.math('DIVIDE',z,.86),[(.25,.1),(.5,1),(.86,1),(.95,.15)]),.42),nor=m.bump(m.noise(m.co(),40,4),.2,.006)); gm=m.m
@@ -243,7 +243,7 @@ def build(d,part='all',col=None):
         if sh=='flask': lathe('ck',spline([(.24,0),(.33,.0),(.35,.05),(.31,.1),(.24,.09),(.24,0)],5),plain('cork','#a5794a',.9),80)
     else: body(sh,g)
     if part=='shell': return light(d,H,lv,g,'shell')
-    global DENS,CRUSH; CRUSH=d['ice']=='crushed' and part=='all'; DENS=dict(cube=1.55,sphere=1.35,collins=2.3,crushed=2.7).get(d['ice'] if part=='all' else '',1.0); ly=d.get('ly') if part=='all' else None; ice=d['ice'] if part=='all' else 'none'; foam=part=='all' and (d['foam']); cream=d['cream'] or (d['op'] and d['m']!='x' and not d.get('fiz') and False)
+    global DENS,CRUSH,HAZE; HAZE=bool(d['op'] and d['fiz'] and not d['cream']); CRUSH=d['ice']=='crushed' and part=='all'; DENS=dict(cube=1.55,sphere=1.35,collins=2.3,crushed=2.7).get(d['ice'] if part=='all' else '',1.0); ly=d.get('ly') if part=='all' else None; ice=d['ice'] if part=='all' else 'none'; foam=part=='all' and (d['foam']); cream=d['cream'] or (d['op'] and d['m']!='x' and not d.get('fiz') and False)
     L=max(.3,Ri*1.5); sol=0
     if not I:
         box('mq',(.72,.72,lv-.06),(0,0,.06+(lv-.06)/2),drinkmat(c,.6,d['op'],cream,0),0)
@@ -262,15 +262,15 @@ def build(d,part='all',col=None):
         zb=I[-1][1]; rb=lambda z:inner_r(I,max(zb+.02,min(z,H-.02)))
         dp=lv-zb; obs=[]; liq=[o for o in bpy.context.scene.objects if o.name.split('.')[0] in('liquid','ly','foam')]; sd=sum(map(ord,d['id'])); seen=max(zb,lv-.55) if not clear else zb
         if ice=='cube':
-            w=min(rb(z) for z in(lv,lv-dp*.35)); s=min(.40,w*(1.12 if w<.36 else .92)); n=max(1,int(dp/(s*.62)*(1 if w<.36 else 2.1))+2)
+            w=min(rb(z) for z in(lv,lv-dp*.35)); s=min(.40,w*(1.12 if w<.36 else .92)); n=max(1,int(dp/(s*.62)*(1 if w<.36 else 2.1))+4)
             if w<.26: s=w*1.15; n=max(1,int(dp/(s*.9))+1)
             if sh=='hurricane': s=.31; n=19
             for q in range(n):
-                k=rnd.uniform(.84,1.06)*s; z=(k,k*rnd.uniform(.86,1),k*rnd.uniform(.78,.98)); o=fz.lump('ice',z,sd+q*13); o.location=(rnd.uniform(-.06,.06),rnd.uniform(-.06,.06),zb+.3+q*s*1.25); o.rotation_euler=(rnd.uniform(-.5,.5),rnd.uniform(-.5,.5),rnd.uniform(0,3)); o['s']=z; obs.append(o)
+                k=rnd.uniform(.84,1.06)*s; z=(k,k*rnd.uniform(.86,1),k*rnd.uniform(.78,.98)); o=fz.clear('ice',z,sd+q*13); o.location=(rnd.uniform(-.06,.06),rnd.uniform(-.06,.06),zb+.3+q*s*1.25); o.rotation_euler=(rnd.uniform(-.5,.5),rnd.uniform(-.5,.5),rnd.uniform(0,3)); o['s']=z; obs.append(o)
         elif ice=='sphere':
-            r=min(.285,rb(lv*.6)*.72); o=fz.lump('ice',(2*r,2*r,2*r),sd,2.05,0,.022,17,0); o['s']=(1.5*r,1.5*r,1.5*r); o.location=(.02,.01,max(zb+r+.012,min(lv-r*.62,zb+r+.05))); obs=[o]
+            r=min(.31,rb(lv*.6)*.80); o=fz.carved('ice',r,sd); o['s']=(1.5*r,1.5*r,1.5*r); o.location=(.02,.01,zb+r+.014); obs=[o]
         elif ice=='collins':
-            r=rb(lv*.5); q=r*1.2; o=fz.lump('ice',(q,q*.94,dp+.13),sd,9,.02,.03,17,2); o['s']=(q,q,dp*.8); o.location=(.02,0,zb+(dp+.13)/2+.01); o.rotation_euler=(.02,.03,.55); obs=[o]
+            r=rb(lv*.5); q=r*1.2; o=fz.lump('ice',(q,q*.94,dp+.13),sd,14,.01,.012,25,1); o['s']=(q,q,dp*.8); o.location=(.02,0,zb+(dp+.13)/2+.01); o.rotation_euler=(.02,.03,.55); obs=[o]
         elif ice=='crushed':
             w=rb(lv*.8); hh=min(dp,1.0 if clear else .5)+.24; n=int(min(230,max(14,3.14*w*w*hh*.62/.00150))); z0=zb if dp<1.05 and clear else max(zb,lv-(1.05 if clear else .5))
             for q in range(n):
@@ -279,14 +279,14 @@ def build(d,part='all',col=None):
             if ice in('cube','crushed'):
                 fz.settle_in(obs,I,lv,H,rnd,55); keep=[]
                 for o in obs:
-                    c=o.matrix_world.translation; lim=lv+(.10 if ice=='cube' else .20+R*.18*(1-(c.x**2+c.y**2)/max(.01,R*R)))
+                    c=o.matrix_world.translation; lim=lv+(s*.42 if ice=='cube' else .20+R*.18*(1-(c.x**2+c.y**2)/max(.01,R*R)))
                     if c.z>lim or c.z<seen-.2 or sqrt(c.x**2+c.y**2)>R: bpy.data.objects.remove(o)
                     else: keep.append(o)
                 obs=keep
             sol=max((max((o.matrix_world@v.co).z for v in o.data.vertices) for o in obs),default=lv)
             if ice!='crushed':
-                cm=fz.core_mat(5 if ice=='cube' else 2.2); ck=fz.crack_mat()
-                for q,o in enumerate(obs): fz.heart(o,o['s'],sd+q*5,cm,(ck,3 if ice!='sphere' else 2))
+                bpy.context.view_layer.update(); ck=fz.crack_mat(); sk=fz.streak_mat()
+                for q,o in enumerate(obs): fz.heart(o,o['s'],sd+q*5,None,(ck,1 if random.Random(sd+q*37).random()<.45 else 0)); fz.air(o,o['s'],sd+q*5,sk)
             else:
                 pass
             fz.displace(liq,obs,I,lv)
@@ -321,8 +321,16 @@ def light(d,H,lv,g,part='all'):
         for x,y,w_,e_,hx in((-2.1,-1.5,1.5,3.4,'#fff6ea'),(1.9,-2.3,.55,4.2,'#fff1de'),(2.4,.1,.7,2.2,a),(-.5,-4.2,1.5,.75,'#e6ecf2')):
             st=plane('card',w_,3.4,(x,y,1.2),emit('strip',hx,e_),(pi/2,0,math.atan2(-x,y)+0)); st.visible_camera=st.visible_diffuse=st.visible_shadow=False
     if d['gl'] in CLEAR and g and part!='shell':
-        zb=g['i'][-1][1]; Rm=max(p[0] for p in g['i']); h=lv-zb; card((0,Rm+.22,zb+h*.52),Rm*2.1,h*1.34,1.2 if part=='all' else .9,'#fff3e0')
-        f=plane('floor',5,5,(0,0,-.012),emit('fl',a,.10)); f.visible_camera=f.visible_diffuse=f.visible_glossy=f.visible_shadow=False
+        zb=g['i'][-1][1]; Rm=max(p[0] for p in g['i']); h=lv-zb; backlight(Rm,zb,lv,FAR*FS if d['ice']=='sphere' else FAR if d['ice'] not in('none','crushed') else FN,BY if d['ice'] not in('none','crushed') else BN,'#fff0dc') if part=='all' else card((0,Rm+.22,zb+h*.52),Rm*2.1,h*1.34,.9,'#fff3e0')
+        if 'nofloor' in X_: return
+        if d['ice']=='sphere': # a lamp over the bar, for the knife's flat strokes to catch
+            for x_,y_,w_,h_,e_ in((-.55,.25,.9,.5,SL),(.75,.75,.5,.7,SL*.7),(.1,1.5,1.6,.35,SL*.8)): st=plane('card',w_,h_,(x_,y_,H+1.5),emit('top','#fff2e0',e_),(pi,0,.2)); st.visible_camera=st.visible_diffuse=st.visible_shadow=st.visible_transmission=st.visible_volume_scatter=False
+        fl=M('fl'); fy=fl.sep(fl.co())[1]; FE=FLO if d['ice'] in('sphere','cube','collins') and part=='all' else .10; e_=fl.n('ShaderNodeEmission',i={0:a if FE==.10 else '#ffe9d0',1:.10 if FE==.10 else fl.math('ADD',.10,fl.math('MULTIPLY',fl.math('MULTIPLY',FE,fl.ramp(fl.noise(fl.co(),FNS,2,.55),[(.36,.10),(.47,.62),(.56,1),(.66,.34)])),fl.ramp(fl.math('DIVIDE',fy,2.5),[(0,.12),(.2,.55),(.45,1),(1,.8)])))}); fl.t.links.new(e_.outputs[0],fl.out.inputs['Surface'])
+        f=plane('floor',5,5,(0,0,-.012),fl.m); f.visible_camera=f.visible_diffuse=f.visible_glossy=f.visible_shadow=False
+def calm(a,b):
+    from PIL import Image, ImageFilter, ImageChops
+    im=Image.open(a).convert('RGBA'); r,g,bl,al=im.split(); m=al.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.2)); e=al.point(lambda v:255 if v>14 else 0).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(1)); hard=ImageChops.difference(al.filter(ImageFilter.GaussianBlur(1.6)),m).point(lambda v:0 if v<26 else 255).filter(ImageFilter.MaxFilter(3)); e=ImageChops.subtract(e,hard)
+    Image.merge('RGBA',(r,g,bl,Image.composite(m,al,e))).save(b); os.remove(a)
 def shoot(d,out,w=520,samples=40,part='all',col=None):
     kit.reset(3); build(d,part,col); S=S_(); sh=d['gl']; g=SH[sh]; H=g['o'][-1][1] if g else .62
     ext=.56 if d['g'] in('orange-slice','lemon-wheel') else .62 if d['g'] in('mint','basil','rosemary','spruce','pineapple-leaf','shiso') else .34; 
@@ -341,13 +349,15 @@ def shoot(d,out,w=520,samples=40,part='all',col=None):
     S.render.film_transparent=True; S.cycles.film_transparent_glass=True; S.cycles.film_transparent_roughness=.1
     S.render.image_settings.color_mode='RGBA'
     import kit as K; r=K.render
-    S.render.engine='CYCLES'; c=S.cycles; c.samples=samples; c.use_adaptive_sampling=True; c.adaptive_threshold=.06; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='ACCURATE'; c.max_bounces=13; c.transmission_bounces=12; c.glossy_bounces=4; c.diffuse_bounces=3; c.volume_bounces=1; c.transparent_max_bounces=14; c.caustics_reflective=False; c.caustics_refractive=True; c.blur_glossy=1; c.sample_clamp_indirect=6; c.use_guiding=False
+    S.render.engine='CYCLES'; c=S.cycles; c.samples=samples; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='ACCURATE'; c.max_bounces=13; c.transmission_bounces=12; c.glossy_bounces=4; c.diffuse_bounces=3; c.volume_bounces=1; c.transparent_max_bounces=14; c.caustics_reflective=False; c.caustics_refractive=True; c.blur_glossy=1; c.sample_clamp_indirect=6; c.use_guiding=False
     if d['ice']=='crushed' and part=='all' and sh in CLEAR: c.max_bounces=44; c.transmission_bounces=44
     S.render.resolution_x=w; S.render.resolution_y=hp; S.render.resolution_percentage=100; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=.12; S.render.image_settings.file_format='PNG'; S.render.filepath=out+'.tmp.png'
-    t=time.time(); bpy.ops.render.render(write_still=True); os.replace(out+'.tmp.png',out)
+    t=time.time(); bpy.ops.render.render(write_still=True); calm(out+'.tmp.png',out)
     from bpy_extras.object_utils import world_to_camera_view as wv; p=wv(S,cam,Vector((0,0,0)))
     json.dump(dict(w=w,h=hp,u=w/wu,bx=p.x,by=p.y,H=H),open(out[:-4]+'.json','w')); print('DRINK',d['id'],round(time.time()-t,1),flush=True)
 W_=bool(os.environ.get('BB'))
+FAR=float(os.environ.get('FAR','3.4')); FLO=float(os.environ.get('FLO','.62')); FNS=float(os.environ.get('FNS','3.4')); FS=float(os.environ.get('FS','.5')); SL=float(os.environ.get('SL','4')); FN=float(os.environ.get('FN','1.8')); GLOW=float(os.environ.get('GLOW','.25')); BY=float(os.environ.get('BY','1.25')); BN=float(os.environ.get('BN','.2'))
+X_=os.environ.get('XX','')
 T0=os.path.getmtime('fz.py') if os.path.exists('fz.py') else 0
 if __name__=='__main__':
     os.makedirs('dr',exist_ok=True); w=int(sys.argv[1]); sm=int(sys.argv[2]); ids=sys.argv[3:]

@@ -19,7 +19,7 @@
 .room-tint.bordeaux { background: #7c1228; }
 .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.5), transparent 46%), rgba(var(--shade), var(--veil, 0.45)); }
 .room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.76), rgba(var(--shade), 0.6) 13%, transparent 27%, transparent 52%, rgba(var(--shade), 0.6) 72%, rgba(var(--shade), 0.92)); }
-.room[data-room="drink"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 16%); }
+.room[data-room="drink"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.72), rgba(var(--shade), 0.5) 7%, transparent 17%); }
 .room[data-room="lab"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.78), rgba(var(--shade), 0.62) 13%, transparent 25%); }
 @media (min-width: 860px) {
   .room[data-room="home"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.66), rgba(var(--shade), 0.36) 30%, transparent 55%), linear-gradient(180deg, rgba(var(--shade), 0.78), rgba(var(--shade), 0.6) 7%, transparent 19%); }
@@ -188,7 +188,7 @@ html.on-bar { cursor: pointer; }
   .bar-recipe .nm small { display: block; font-size: 0.92rem; font-weight: 400; color: var(--muted); }
   .bar-recipe .ml { white-space: nowrap; font-size: 1.3rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
   .drinkpage .story { border: 0; padding: 0; font-style: normal; font-family: var(--font-body); font-size: 1.16rem; line-height: 1.55; margin: 26px 0 0; max-width: 34em; }
-  .drinkpage .detail-actions { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 24px 0 0; }
+  .drinkpage .detail-actions { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; justify-content: flex-start; margin: 24px 0 0; }
   .drinkpage .steps { list-style: none; counter-reset: s; padding: 0; }
   .drinkpage .steps li { counter-increment: s; position: relative; padding: 6px 0 6px 34px; margin: 0; font-size: 1.08rem; max-width: 36em; }
   .drinkpage .steps li::before { content: counter(s); position: absolute; left: 4px; color: var(--accent); font-weight: 600; background: none; width: auto; height: auto; }
@@ -466,7 +466,7 @@ html.making .garland, html.making .season-layer { display: none; }
   .journal-ledger dt { font: 400 0.98rem/1.3 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
   .journal-ledger dd { margin: 0 0 4px; font-family: var(--font-display); font-weight: 400; }
   .lc { background: none; border: 0; box-shadow: none; padding: 0; }
-  .lc-label, .lc-h, .mp-rule small, .ny-cell small, .gm-group-title, .env-hint { font: 500 0.98rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .lc-label, .lc-h, .mp-rule small, .ny-cell small, .gm-group-title { font: 500 0.98rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
   .lc-verdict { font-size: 1.5rem; }
   .lc-glass { min-height: 280px; align-items: flex-end; }
 
@@ -531,6 +531,8 @@ html.making .garland, html.making .season-layer { display: none; }
   /* the wine, beer and coffee guide */
   .rh-host { margin: 18px 0 0; padding: 2px 0 2px 18px; border-left: 2px solid var(--accent); font-size: 1.12rem; line-height: 1.5; max-width: 32em; }
   .rh-host small { display: block; margin-top: 6px; color: var(--muted); font-size: var(--fs-label); }
+  .secret-page .secret-challenge h2 { margin: 0 0 4px; font-size: 1.4rem; }
+  .book-page .bk-title { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.3; margin: 10px 0 14px; color: var(--accent); }
   .season-page .detail-head h1 { font-size: clamp(2.2rem, 3.6vw, 3.4rem); text-wrap: balance; }
   &:is([data-world="cosmos"], [data-world="boreal"], [data-world="riviera"]) .season-page .detail-head h1 { font-size: clamp(1.8rem, 2.7vw, 2.5rem); }
   .season-page .eyebrow { color: var(--ink); }
@@ -611,9 +613,6 @@ html.making .garland, html.making .season-layer { display: none; }
   .ny-kicker, .ny-count-to { font: 500 1rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); }
 
   .adv-door:not(.open) .adv-niche { background: none; box-shadow: none; }
-  .env-card { background: linear-gradient(180deg, #f6eddb, #e7d8bb); color: #2c2119; }
-  .env-card .eyebrow { color: #6d5230; }
-  .env-clues { font-style: normal; font-family: var(--font-body); }
   .craft img { transform: scale(1.7); margin: 24px 0; height: 150px; }
   .craft { background: none; border: 0; overflow: hidden; }
   .chips { justify-content: flex-start; }
@@ -669,7 +668,7 @@ html.making .garland, html.making .season-layer { display: none; }
   .lab-head.aside { opacity: 0; }
 }
 :root[data-world] {
-  .echo { opacity: 1; color: var(--muted); }
+  .echo { opacity: 1; text-align: left; color: var(--muted); }
   .footer .logo, .footer svg { opacity: 0.9; }
 }
 /* what is under the first screen is read on the room's own dusk */
@@ -693,8 +692,6 @@ html.making .garland, html.making .season-layer { display: none; }
   [data-world="jazz"] .bar-sign h1 { font-size: clamp(2rem, 9.6vw, 3.3rem); } /* one line, clear of the glasses under it */
   html[data-season] .lab-head h1 { padding-top: 8px; }
 }
-/* the cover is dark in every world, also on Sakura's daylight page */
-:root[data-world] .cb-cover .btn.ghost { color: var(--cb-cover-ink); }
 .footer .count-note { max-width: 34em; }
 .page-head .pt-host { max-width: 32em; }
 /* the flashlight stands beside the drink's name on a phone, so the bar keeps its room */

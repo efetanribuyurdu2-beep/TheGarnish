@@ -17,6 +17,20 @@ def lump(name,size,seed,round_=6.5,dish=.05,rough=.03,cuts=13,chips=2):
     me=bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o=link(bpy.data.objects.new(name,me))
     for f in me.polygons: f.use_smooth=True
     return o
+def carved(name,r,seed,n=54):
+    """a ball of ice cut by hand: small flat strokes of the knife, softened by the first melt"""
+    q=random.Random(seed); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=5,radius=1); pl=[]
+    for i in range(n):
+        z=1-2*(i+.5)/n; t=i*2.399963+q.uniform(-.35,.35); z=max(-1,min(1,z+q.uniform(-.05,.05))); k=sqrt(1-z*z); pl.append((Vector((k*cos(t),k*sin(t),z)),q.uniform(.945,.985)))
+    for v in bm.verts:
+        p=v.co.copy()
+        for m,d in pl:
+            e=p.dot(m)-d
+            if e>0: p-=m*e*.97
+        v.co=p*r*(1+.008*nz(p,2.2,seed))
+    me=bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o=link(bpy.data.objects.new(name,me))
+    for f in me.polygons: f.use_smooth=True
+    return o
 def pebble(name,r,seed):
     q=random.Random(seed); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1); pl=[(Vector((q.gauss(0,1),q.gauss(0,1),q.gauss(0,1))).normalized(),q.uniform(.5,.82)) for _ in range(9)]; s=(1,q.uniform(.65,1),q.uniform(.6,.95))
     for v in bm.verts:
@@ -42,6 +56,27 @@ def settle_in(obs,I,lv,H,rnd,frames=60):
     bpy.ops.rigidbody.world_remove(); S.frame_set(1)
     for o,m in zip(obs,ms): o.matrix_world=m
     bpy.data.objects.remove(c)
+def clear(name,size,seed,cuts=17):
+    """cut bar ice: flat faces, crisp edges a little melted, one corner chipped off"""
+    return lump(name,size,seed,13,.018,.010,cuts,1)
+def streaks(o,size,seed,n,mat):
+    """air frozen in: fine needles running out from where the water froze last"""
+    r=random.Random(seed*11+3); V=[];F=[]; c=Vector((r.uniform(-.12,.12)*size[0],r.uniform(-.12,.12)*size[1],r.uniform(-.2,.05)*size[2]))
+    for _ in range(n):
+        d=Vector((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1.1))).normalized(); a=min(size)*r.uniform(.04,.30); L=min(size)*r.uniform(.02,.11); w=r.uniform(.0018,.0042); p=c+d*a; u=d.cross(Vector((.3,.7,.2))).normalized()*w; v=d.cross(u).normalized()*w; b=len(V)
+        V+=[p-d*L*.2,p+u,p+v,p-u,p-v,p+d*L]; F+=[(b,b+1,b+2),(b,b+2,b+3),(b,b+3,b+4),(b,b+4,b+1),(b+5,b+2,b+1),(b+5,b+3,b+2),(b+5,b+4,b+3),(b+5,b+1,b+4)]
+    k=obj('strk',V,F,mat); k.matrix_world=o.matrix_world
+def air(o,size,seed,mat):
+    """what freezing left inside, never twice the same: mostly nothing, now and then a thin plume of air running one way"""
+    r=random.Random(seed*131+17)
+    if r.random()<.5: return
+    V=[];F=[]; m=min(size); ax=Vector((r.gauss(0,.5),r.gauss(0,.5),r.choice((-1,1)))).normalized(); st=Vector((r.uniform(-.26,.26)*size[0],r.uniform(-.26,.26)*size[1],r.uniform(-.2,.2)*size[2]))-ax*m*.2; s1=ax.cross(Vector((.4,.8,.1))).normalized(); s2=ax.cross(s1); n=r.randint(9,20); fan=r.uniform(.12,.3); L0=m*r.uniform(.25,.5)
+    for _ in range(n):
+        a,b=r.gauss(0,1),r.gauss(0,1); t=r.random()**.7*L0; d=(ax+s1*a*fan+s2*b*fan).normalized(); p=st+s1*a*m*.025+s2*b*m*.025+d*t; L=m*r.uniform(.02,.12); w=r.uniform(.0009,.0024); u=d.cross(Vector((.3,.7,.2))).normalized()*w; v=d.cross(u).normalized()*w; k=len(V)
+        V+=[p-d*L*.3,p+u,p+v,p-u,p-v,p+d*L]; F+=[(k,k+1,k+2),(k,k+2,k+3),(k,k+3,k+4),(k,k+4,k+1),(k+5,k+2,k+1),(k+5,k+3,k+2),(k+5,k+4,k+3),(k+5,k+1,k+4)]
+    k=obj('strk',V,F,mat); k.matrix_world=o.matrix_world
+def streak_mat():
+    m=M('strk'); g=m.n('ShaderNodeBsdfGlossy',i={0:'#ffffff','Roughness':.12}); d=m.n('ShaderNodeBsdfTranslucent',i={0:'#ffffff'}); a=m.n('ShaderNodeMixShader',i={0:.45,1:g.outputs[0],2:d.outputs[0]}); t=m.n('ShaderNodeBsdfTransparent'); x=m.n('ShaderNodeMixShader',i={0:.62,1:t.outputs[0],2:a.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface']); return m.m
 def heart(o,size,seed,mat,crk):
     """what one sees in ice: the clouded middle and a few hair cracks, never the surface"""
     r=random.Random(seed*7+1)
@@ -63,10 +98,11 @@ def core_mat(d=5):
     m=M('core'); v=m.co(); n=m.noise(v,9,5,.7); e=m.n('ShaderNodeVolumeScatter',i={'Color':'#ffffff','Density':m.math('MULTIPLY',m.ramp(n,[(.42,0),(.72,1)]),d),'Anisotropy':.3})
     m.vol(e); t=m.n('ShaderNodeBsdfTransparent'); m.t.links.new(t.outputs[0],m.out.inputs['Surface']); return m.m
 def crack_mat():
-    m=M('crk'); v=m.co(); n=m.noise(v,11,5,.65); g=m.n('ShaderNodeBsdfGlossy',i={0:'#ffffff','Roughness':.22}); d=m.n('ShaderNodeBsdfTranslucent',i={0:'#ffffff'}); a=m.n('ShaderNodeMixShader',i={0:.5,1:g.outputs[0],2:d.outputs[0]}); t=m.n('ShaderNodeBsdfTransparent'); f=m.math('MULTIPLY',m.ramp(n,[(.46,0),(.62,1)]),.42); x=m.n('ShaderNodeMixShader',i={0:f,1:t.outputs[0],2:a.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface']); return m.m
+    m=M('crk'); v=m.co(); n=m.noise(v,8,7,.72,.6); fine=m.noise(m.co(scale=(1,6,1)),14,4,.6); g=m.n('ShaderNodeBsdfGlossy',i={0:'#ffffff','Roughness':.06,'Normal':m.bump(n,.6,.03)}); d=m.n('ShaderNodeBsdfTranslucent',i={0:'#ffffff'}); a=m.n('ShaderNodeMixShader',i={0:.25,1:g.outputs[0],2:d.outputs[0]}); t=m.n('ShaderNodeBsdfTransparent')
+    f=m.math('MULTIPLY',m.math('MULTIPLY',m.ramp(n,[(.47,0),(.56,1),(.60,.25),(.8,.1)]),m.ramp(fine,[(.3,.35),(.7,1)])),.7); x=m.n('ShaderNodeMixShader',i={0:f,1:t.outputs[0],2:a.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface']); return m.m
 def dry_mat():
     """ice above the drink; its cut face at the drink's surface bends nothing"""
-    m=M('icetop'); v=m.co(); at=m.n('ShaderNodeAttribute',attribute_name='cut').outputs['Fac']; m.p(col='#ffffff',trans=1,rough=m.ramp(m.noise(v,5,5),[(.35,.02),(.75,.2)]),nor=m.bump(m.noise(v,7,4,.5),.22,.012)); m.b.inputs['IOR'].default_value=1.31; m.t.links.new(m.math('SUBTRACT',1.31,m.math('MULTIPLY',at,.309)),m.b.inputs['IOR']); return m.m
+    m=M('icetop'); v=m.co(); at=m.n('ShaderNodeAttribute',attribute_name='cut').outputs['Fac']; m.p(col='#ffffff',trans=1,rough=m.ramp(m.noise(v,5,5),[(.45,.0),(.8,.07)]),nor=m.bump(m.noise(v,3.2,3,.5),.16,.012)); m.b.inputs['IOR'].default_value=1.31; m.t.links.new(m.math('SUBTRACT',1.31,m.math('MULTIPLY',at,.309)),m.b.inputs['IOR']); return m.m
 def real(o):
     dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); return me
 import time
