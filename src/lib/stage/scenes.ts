@@ -144,15 +144,45 @@ export function bottleScene(id: string, drinks: Cocktail[], world: WorldId, tap:
   };
 }
 
-/** a drink being made: the glass it goes into (or the finished one), its bottles behind, the one to pour from beside it */
-export function makingScene(id: string, parts: string[], world: WorldId, front: string | null, live: boolean): StageScene {
-  const m = DRINK[id];
+/** What Guided Making has on the bar at a step (useMaking.ts). */
+export interface Making {
+  /** the bottle being poured, at the front */
+  front: string | null;
+  /** the glass is the live one: false = the finished drink's own picture */
+  live: boolean;
+  /** ready: the tools beside the drink · measure: bottle, jigger, glass · pour: bottle, glass · shake: the shut shaker alone · strain: from the hand into the glass */
+  at: "ready" | "measure" | "pour" | "shake" | "strain" | "glass";
+  /** what mixes this drink */
+  tool: "shaker" | "mixing" | "jug" | null;
+  /** the measuring jug instead of the jigger */
+  jug?: boolean;
+  /** where the words begin on a phone (0–1 of the screen): the bar stands above them */
+  top: number;
+}
+/** Guided Making: the glass as far as it is filled, the bottles behind it, and at each step the tool in the hand. */
+export function makingScene(id: string, parts: string[], world: WorldId, m: Making): StageScene {
+  const d = DRINK[id];
+  const shaker = `shaker-${world}`;
   return {
     at: "lab",
-    look: (wide, h) => (wide ? [0.71, 0.84, 1.08, 1] : [0.5, h < 740 ? 0.4 : 0.445, 1.02, 1]),
-    items: (wide) => [
-      live || !m ? { k: "glass", t: "live", id: "live", s: wide ? 0.95 : 0.8 } : { k: "glass", t: "d", id, s: Math.min(1, (wide ? 1.3 : 0.9) / m[0], (wide ? 2 : 1.5) / m[1]) },
-      ...bottleRow(parts, world, wide, front),
-    ],
+    look: (wide) => (wide ? [m.at === "measure" || m.at === "strain" ? 0.765 : 0.72, 0.84, 1.08, 1] : [0.5, Math.min(0.55, m.top - 0.05), 0.96 + 0.16 * Math.max(0, Math.min(1, (m.top - 0.46) / 0.12)), 1]),
+    items: (wide) => {
+      const s = wide ? 0.95 : 0.8;
+      const beside = m.at === "measure" || m.at === "strain";
+      const x = beside ? (wide ? 0.66 : 0.6) : m.at === "pour" ? 0.2 : 0;
+      const glass: StageItem = m.live || !d ? { k: "glass", t: "live", id: "live", x, s: m.tool === "jug" && m.at !== "strain" ? s * 0.86 : s } : { k: "glass", t: "d", id, x, s: Math.min(1, (wide ? 1.3 : 0.9) / d[0], (wide ? 2 : 1.5) / d[1]) };
+      const hand: StageItem[] = [];
+      if (m.at === "measure") hand.push({ k: "hand", t: "live", id: "hand", x: wide ? -0.06 : -0.09, y: -0.14, s: s * (m.jug ? 0.9 : 0.74), z: 103 });
+      if (m.at === "shake") hand.push({ k: "hand", t: "p", id: shaker, x: 0, s });
+      if (m.at === "strain" && m.tool) hand.push({ k: "hand", ...(m.tool === "shaker" ? { t: "p", id: shaker } : { t: "live", id: "hand" }), x: wide ? -0.5 : -0.5, y: 0.1, s });
+      if (m.at === "ready") {
+        if (m.tool) hand.push({ k: "hand", t: "p", id: m.tool === "shaker" ? shaker : `tool-${m.tool}`, x: wide ? -0.98 : -0.82, y: 0.85, s: s * 0.92, b: 0.95 });
+        hand.push({ k: "jig", t: "p", id: "tool-jigger", x: wide ? 0.98 : 0.84, y: 0.7, s: s * 0.66, b: 0.95 });
+      }
+      const row = bottleRow(parts, world, wide, m.front);
+      const f = row.find((b) => b.id === m.front);
+      if (f) f.x = beside ? (wide ? -0.86 : -0.76) : wide ? -0.72 : -0.66;
+      return [...(m.at === "shake" ? [] : [glass]), ...hand, ...row];
+    },
   };
 }

@@ -2,6 +2,10 @@
    stylesheet. Its face seen from outside (the transition into it .wt-anatolia, its card .wc-anatolia) stays in globals.css:
    those show before this file has loaded. */
 
+/* ş, ğ and İ, which Aref Ruqaa has not (art/fonts/turkish.py) */
+@font-face { font-family: "Garnish Anatolia"; src: url("/fonts/anatolia-400.ttf") format("truetype"); font-weight: 400; font-display: swap; unicode-range: U+11E-11F, U+130, U+15E-15F; }
+@font-face { font-family: "Garnish Anatolia"; src: url("/fonts/anatolia-700.ttf") format("truetype"); font-weight: 700; font-display: swap; unicode-range: U+11E-11F, U+130, U+15E-15F; }
+
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="anatolia"] {
   --bg: #1c0e0a;
@@ -21,7 +25,7 @@
   --glow: none;
   --shelf: url("/3b/2/s/anatolia.webp");
   --gold: #d4a94a;
-  --font-display: "Aref Ruqaa", Georgia, serif;
+  --font-display: "Garnish Anatolia", "Aref Ruqaa", Georgia, serif;
   --font-body: "Jost", system-ui, sans-serif;
   --display-weight: 700;
 }

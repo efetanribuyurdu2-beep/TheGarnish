@@ -381,7 +381,7 @@ export class Stage {
     const z = 1.035 * (1 + (n.K - 1) * 0.84);
     const b = PLATE[`${this.world}-${this.size}`]["0"];
     const s = [n.sx, n.sy];
-    const low = !this.wide && this.near ? 0.22 : 0;
+    const low = !this.wide && this.near ? (this.scene?.at === "lab" ? 0.32 : 0.22) : 0;
     const C = [0, 1].map((i) => {
       const lo = (s[i] * sp[i]) / z + 0.012;
       const hi = 1 - ((1 - s[i]) * sp[i]) / z - 0.012 + (i ? low : 0);

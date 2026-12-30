@@ -11,7 +11,7 @@
  *
  * The page can ask for everything up front: postMessage({ type: "precache", urls }).
  */
-const VERSION = "garnish-v3";
+const VERSION = "garnish-v4";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const FONTS = `${VERSION}-fonts`;
@@ -79,7 +79,7 @@ self.addEventListener("fetch", (e) => {
   }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/theme/") || url.pathname.startsWith("/3b/") || url.pathname.startsWith("/pwa-icon/") || url.pathname === "/icon.svg") {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/theme/") || url.pathname.startsWith("/3b/") || url.pathname.startsWith("/fonts/") || url.pathname.startsWith("/pwa-icon/") || url.pathname === "/icon.svg") {
     e.respondWith(cacheFirst(req, ASSETS));
     return;
   }
@@ -109,7 +109,7 @@ self.addEventListener("message", (e) => {
           const u = queue.shift();
           try {
             // a picture: kept once, never read
-            if (u.startsWith("/3b/")) {
+            if (u.startsWith("/3b/") || u.startsWith("/fonts/")) {
               const a = await caches.open(ASSETS);
               if (!(await a.match(u))) await a.add(u);
               done++;

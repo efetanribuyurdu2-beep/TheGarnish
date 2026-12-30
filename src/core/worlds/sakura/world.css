@@ -2,6 +2,11 @@
    stylesheet. Its face seen from outside (the transition into it .wt-sakura, its card .wc-sakura) stays in globals.css:
    those show before this file has loaded. */
 
+/* ş, ğ and İ, which Zen Antique and Zen Kaku Gothic New have not (art/fonts/turkish.py) */
+@font-face { font-family: "Garnish Sakura"; src: url("/fonts/sakura.ttf") format("truetype"); font-display: swap; unicode-range: U+11E-11F, U+130, U+15E-15F; }
+@font-face { font-family: "Garnish Sakura Body"; src: url("/fonts/sakura-body-400.ttf") format("truetype"); font-weight: 300 400; font-display: swap; unicode-range: U+11E-11F, U+130, U+15E-15F; }
+@font-face { font-family: "Garnish Sakura Body"; src: url("/fonts/sakura-body-500.ttf") format("truetype"); font-weight: 500; font-display: swap; unicode-range: U+11E-11F, U+130, U+15E-15F; }
+
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="sakura"] {
   --bg: #f6e2d8;
@@ -20,8 +25,8 @@
   --display-case: none;
   --glow: none;
   --shelf: url("/3b/2/s/sakura.webp");
-  --font-display: "Zen Antique", Georgia, serif;
-  --font-body: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --font-display: "Garnish Sakura", "Zen Antique", Georgia, serif;
+  --font-body: "Garnish Sakura Body", "Zen Kaku Gothic New", system-ui, sans-serif;
   --display-weight: 400;
 }
 [data-world="sakura"] {

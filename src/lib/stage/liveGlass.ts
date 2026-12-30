@@ -41,6 +41,12 @@ export class LiveGlass {
   foam = 0;
   fizz = 0;
   bands: [string, number][] | null = null;
+  /** how far it is tipped (radians, to the right): the drink stays level while the glass turns */
+  lean = 0;
+  /** a spoon turns the ice (radians a second) */
+  spin = 0;
+  private turned = 0;
+  private leant = 0;
   private g: WebGL2RenderingContext | null;
   private u: Record<string, WebGLUniformLocation | null> = {};
   private tx: WebGLTexture[] = [];
@@ -58,7 +64,9 @@ export class LiveGlass {
   private sx = 0;
   private vx = 0;
   private sy = 0;
-  private key = "";
+  /** the vessel it is, or is about to be */
+  key = "";
+  private iceTurn = 0;
   private dirty = true;
   private whole = { foot: 0, w: [] as number[] };
   private filledAt = -1;
@@ -105,10 +113,11 @@ export class LiveGlass {
     this.ok = true;
   }
 
+  /** `tin-jazz`: the shape "tin" in Jazz's own metal */
   async vessel(k: Glass | string): Promise<boolean> {
     this.key = k;
     const d = await glassData();
-    const m = d.v[k];
+    const m = d.v[k] ?? d.v[k.split("-")[0]];
     if (!m || !this.g) return false;
     let a: HTMLImageElement, b: HTMLImageElement;
     try {
@@ -155,13 +164,14 @@ export class LiveGlass {
     return ICE_PUSH[this.kind](this.iceN) * Math.min(1, this.vol / 60) * Math.min(1, this.m.p[Math.round(this.m.lv * 40)][3] / 300);
   }
   async setIce(kind: Ice, n?: number) {
+    const my = ++this.iceTurn;
     this.kind = kind;
     this.iceN = 0;
     this.iceI = null;
     if (kind !== "none") {
       try {
         const i = await loadPic(glassUrl(`i-${kind}`));
-        if (this.kind !== kind) return;
+        if (my !== this.iceTurn) return;
         this.iceI = i;
         this.iceN = n ?? ICE_N[kind];
         this.fall = 1;
@@ -196,12 +206,20 @@ export class LiveGlass {
     c.clearRect(0, 0, W, H);
     if (!this.iceN || !this.iceI) return;
     const drop = this.fall * this.fall * 240;
-    for (const i of icePlaces(this.kind, this.iceN, p, lv, W, H)) {
+    // stirred ice goes round: the piece in front is a little larger and drawn last
+    const places = icePlaces(this.kind, this.iceN, p, lv, W, H).map((i, n) => {
+      const a = this.turned + (n >> 1) * 0.9 * Math.sin(this.turned);
+      const z = Math.sin(a) * (i.x < W / 2 ? 1 : -1);
+      return this.turned ? { ...i, x: W / 2 + (i.x - W / 2) * Math.cos(a), s: i.s * (1 + z * 0.07), r: i.r + a * 0.25, z } : { ...i, z: 0 };
+    });
+    if (this.turned) places.sort((a, b) => a.z - b.z);
+    if (!this.m!.clear) places.forEach((i) => (i.y -= this.kind === "crushed" ? 62 : 34)); // a cup you cannot see into: its ice shows over the drink
+    for (const i of places) {
       const w = 320 * i.s;
       const h = 358 * i.s;
       c.save();
       c.translate(i.x + (i.sway ? this.sx * 4 : 0), i.y - drop);
-      c.rotate(i.r + this.sx * i.sway);
+      c.rotate(i.r + this.sx * i.sway - this.lean * 0.6);
       c.drawImage(this.iceI, -w / 2, -h * ICE_MID, w, h);
       c.restore();
     }
@@ -218,13 +236,22 @@ export class LiveGlass {
     this.sy *= Math.exp(-dt * 2.6);
     this.fall = this.calm ? 0 : Math.max(0, this.fall - dt * 3.2);
     const k = this.calm ? 1 : 1 - Math.exp(-dt * 5);
+    // the ice goes round with the spoon and settles where it stood
+    if (this.spin) this.turned += this.spin * dt;
+    else if (this.turned) {
+      const rest = Math.round(this.turned / (2 * Math.PI)) * 2 * Math.PI;
+      this.turned += (rest - this.turned) * k;
+      if (Math.abs(rest - this.turned) < 0.01) this.turned = 0;
+    }
+    const tipped = Math.abs(this.lean - this.leant) > 0.002;
+    this.leant = this.lean;
     let cd = 0;
     this.col = this.col.map((v, i) => {
       cd += Math.abs(this.to[i] - v);
       return v + (this.to[i] - v) * k;
     });
     this.op += (this.opTo - this.op) * k;
-    const moving = Math.abs(d) > 0.15 || Math.abs(this.sx) + Math.abs(this.vx) > 0.004 || this.sy > 0.02 || cd > 0.01 || this.fall > 0 || (this.fizz > 0 && !this.calm);
+    const moving = Math.abs(d) > 0.15 || Math.abs(this.sx) + Math.abs(this.vx) > 0.004 || this.sy > 0.02 || tipped || !!this.turned || !!this.spin || cd > 0.01 || this.fall > 0 || (this.fizz > 0 && !this.calm);
     if (!moving && !this.dirty) return;
     this.dirty = false;
     const g = this.g!;
@@ -260,7 +287,8 @@ export class LiveGlass {
     g.uniform1f(u.T!, this.calm ? 1 : t % 500);
     g.uniform1f(u.O!, B?.length ? 0.55 : this.op);
     g.uniform1f(u.N!, this.fizz);
-    g.uniform2f(u.S!, this.sx, this.sy);
+    const tan = Math.tan(Math.max(-1.15, Math.min(1.15, this.lean)));
+    g.uniform2f(u.S!, this.sx - (tan * (W / H) * this.m.p[Math.round(lv * 40)][1]) / 0.02, this.sy);
     g.uniform1f(u.Q!, this.foam);
     g.uniform1f(u.X!, 1.08);
     g.uniform1f(u.K!, this.m.clear ? 0 : 1);

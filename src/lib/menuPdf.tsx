@@ -80,8 +80,8 @@ export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lan
                 <img src={logo} width={76} height={76} />
                 <span style={{ fontFamily: "brand", fontSize: 38, letterSpacing: 12, color: t.ink, marginLeft: 20 }}>GARNISH</span>
               </div>
-              <span style={{ fontFamily: "display", fontSize: bar.length > 16 ? 82 : 100, lineHeight: 1.05, color: t.ink, marginTop: 110 }}>{fonts ? bar : fallbackLabel(bar)}</span>
-              <span style={{ fontFamily: "prose", fontSize: 30, lineHeight: 1.4, color: t.muted, marginTop: 20, maxWidth: 560 }}>{fonts || o.by ? sign : fallbackLabel(sign)}</span>
+              <span style={{ fontFamily: "display, display-tr", fontSize: bar.length > 16 ? 82 : 100, lineHeight: 1.05, color: t.ink, marginTop: 110 }}>{fonts ? bar : fallbackLabel(bar)}</span>
+              <span style={{ fontFamily: "prose, prose-tr", fontSize: 30, lineHeight: 1.4, color: t.muted, marginTop: 20, maxWidth: 560 }}>{fonts || o.by ? sign : fallbackLabel(sign)}</span>
             </div>
           </div>
         )}
@@ -90,15 +90,15 @@ export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lan
             <div key={i} style={{ display: "flex", alignItems: "center", height: 166, borderTop: i || !first ? `1px solid ${t.muted}44` : "none" }}>
               <img src={pics[k++]} width={120} height={140} />
               <div style={{ display: "flex", flexDirection: "column", marginLeft: 36, width: W - 2 * SIDE - 156 }}>
-                <span style={{ fontFamily: "display", fontSize: it.name.length > 26 ? 38 : 46, color: t.ink, lineHeight: 1.1 }}>{it.name}</span>
-                <span style={{ fontFamily: "body", fontSize: 24, color: t.muted, marginTop: 10, lineHeight: 1.35 }}>{it.line}</span>
+                <span style={{ fontFamily: "display, display-tr", fontSize: it.name.length > 26 ? 38 : 46, color: t.ink, lineHeight: 1.1 }}>{it.name}</span>
+                <span style={{ fontFamily: "body, body-tr", fontSize: 24, color: t.muted, marginTop: 10, lineHeight: 1.35 }}>{it.line}</span>
               </div>
             </div>
           ))}
         </div>
         <div style={{ display: "flex", padding: `0 ${SIDE}px 56px` }}>
-          <span style={{ fontFamily: "body", fontSize: 21, color: t.muted }}>{foot}</span>
-          <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: 21, color: t.muted }}>{`${n + 1} / ${pages.length}`}</span>
+          <span style={{ fontFamily: "body, body-tr", fontSize: 21, color: t.muted }}>{foot}</span>
+          <span style={{ marginLeft: "auto", fontFamily: "body, body-tr", fontSize: 21, color: t.muted }}>{`${n + 1} / ${pages.length}`}</span>
         </div>
       </div>
     );

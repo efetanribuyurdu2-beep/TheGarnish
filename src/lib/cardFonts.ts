@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 /** Server-side type for the PNG cards and the PDF menu. */
 export interface Font {
   family: string;
@@ -36,6 +39,15 @@ function loadFont(f: Font, text: string) {
   return pending;
 }
 
+/** the Turkish letters some faces lack (art/fonts/turkish.py), beside them as `<role>-tr`: `fontFamily: "display, display-tr"` */
+const TURKISH: Record<string, string> = { "Aref Ruqaa": "anatolia-700", "Zen Antique": "sakura", "Zen Kaku Gothic New": "sakura-body-400", Kavoon: "tiki" };
+async function turkish(role: Role, f: Font, text: string) {
+  const file = TURKISH[f.family];
+  if (!file || !/[ğĞşŞİ]/.test(text)) return null;
+  const data = await readFile(join(process.cwd(), "public/fonts", `${file}.ttf`)).catch(() => null);
+  return data && { name: `${role}-tr`, data, weight: 400 as const, style: "normal" as const };
+}
+
 type Role = "display" | "body" | "prose";
 const brand = { family: "Cormorant Garamond", weight: 500 };
 
@@ -49,7 +61,10 @@ export async function cardFonts(theme: Record<Role, Font>, text: Record<Role, st
   }));
   // Each subset covers just its own text. With even one missing, let next/og
   // supply its bundled font for the whole image. An empty array disables it.
-  if (fonts.every((font) => font !== null)) return fonts;
+  if (fonts.every((font) => font !== null)) {
+    const own = await Promise.all((["display", "body", "prose"] as const).map((r) => turkish(r, theme[r], text[r])));
+    return [...fonts, ...own.filter((font) => font !== null)];
+  }
   return undefined;
 }
 

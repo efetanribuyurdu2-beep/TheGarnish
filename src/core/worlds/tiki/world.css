@@ -2,6 +2,9 @@
    stylesheet. Its face seen from outside (the transition into it .wt-tiki, its card .wc-tiki) stays in globals.css:
    those show before this file has loaded. */
 
+/* ğ, which Kavoon has not (art/fonts/turkish.py) */
+@font-face { font-family: "Garnish Tiki"; src: url("/fonts/tiki.ttf") format("truetype"); font-display: swap; unicode-range: U+11E-11F; }
+
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="tiki"] {
   --bg: #180814;
@@ -20,7 +23,7 @@
   --display-case: none;
   --glow: none;
   --shelf: url("/3b/2/s/tiki.webp");
-  --font-display: "Kavoon", Georgia, serif;
+  --font-display: "Garnish Tiki", "Kavoon", Georgia, serif;
   --font-body: "Karla", system-ui, sans-serif;
   --display-weight: 400;
 }

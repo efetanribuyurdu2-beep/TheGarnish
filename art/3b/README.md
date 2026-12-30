@@ -13,6 +13,7 @@ cd $W && python3 seed.py <repository>                                       # wh
 ../bv/bin/python drink.py 300 10 negroni          # a quick look: dr/negroni-q.png
 ../bv/bin/python drink.py 640 48 negroni          # the real one: dr/negroni.png (30–90 s); part=0/4 draws a quarter of what is missing
 ../bv/bin/python live.py 2 64 snifter             # a vessel, empty and full, for the live glass (`i` = the ice)
+../bv/bin/python tools.py 2 64                    # what the guide works with: jigger, jug, mixing glass, spoon, a shaker per world
 ../bv/bin/python bottles.py 230 24 gin            # a bottle
 ../bv/bin/python season.py 540 64 ocak            # a season's flowers: se/ocak.png
 node covers.cjs && ../bv/bin/python book.py 700 48                          # the nine Cocktail Books (covers drawn flat, then pressed into leather, cloth, bark)

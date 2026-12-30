@@ -106,14 +106,14 @@ export async function renderSeasonCard(s: Shared, format: CardFormat, from: stri
         {newYear && <img src={b2} width={wide ? 96 : 130} height={wide ? 96 : 130} style={{ position: "absolute", top: wide ? 128 : 130, left: wide ? 480 : 300, opacity: 0.6 }} />}
         <img src={lights} width={W} height={120} style={{ position: "absolute", top: 0, left: 0 }} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", width: W, height: H, padding: `0 ${pad}px ${wide ? 48 : 60}px` }}>
-          <span style={{ fontFamily: "body", fontSize: wide ? 28 : 38, color: t.muted }}>{line}</span>
-          <span style={{ fontFamily: "display", fontSize: wide ? 84 : 124, lineHeight: 1.04, color: t.ink, marginTop: 10 }}>{title}</span>
+          <span style={{ fontFamily: "body, body-tr", fontSize: wide ? 28 : 38, color: t.muted }}>{line}</span>
+          <span style={{ fontFamily: "display, display-tr", fontSize: wide ? 84 : 124, lineHeight: 1.04, color: t.ink, marginTop: 10 }}>{title}</span>
           <span style={{ fontFamily: yearFont, fontSize: wide ? 84 : 124, lineHeight: 1.04, color: t.accent }}>{year}</span>
-          <span style={{ fontFamily: "display", fontSize: wide ? 36 : 50, color: t.ink, marginTop: 14 }}>{name}</span>
+          <span style={{ fontFamily: "display, display-tr", fontSize: wide ? 36 : 50, color: t.ink, marginTop: 14 }}>{name}</span>
           <div style={{ display: "flex", alignItems: "center", marginTop: wide ? 26 : 40 }}>
             <img src={logo} width={wide ? 42 : 58} height={wide ? 42 : 58} />
             <span style={{ fontFamily: "brand", fontSize: wide ? 24 : 34, letterSpacing: 7, color: t.ink, marginLeft: 12 }}>GARNISH</span>
-            <span style={{ fontFamily: "body", fontSize: wide ? 21 : 28, color: t.muted, marginLeft: 26 }}>{fonts ? bar : fallbackLabel(bar)}</span>
+            <span style={{ fontFamily: "body, body-tr", fontSize: wide ? 21 : 28, color: t.muted, marginLeft: 26 }}>{fonts ? bar : fallbackLabel(bar)}</span>
           </div>
         </div>
       </div>

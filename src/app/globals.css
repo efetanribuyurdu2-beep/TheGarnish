@@ -3313,9 +3313,6 @@ html[data-season="yilbasi"] .cocktail-card:has(.badge.season) {
 .guide-label { margin: 10px 0 0; font-size: var(--fs-label); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .guide-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .guide-tools li { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: var(--fs-small); }
-.guide-pic { width: min(150px, 40vw); height: auto; }
-.guide-pic .p-line { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; opacity: 0.8; }
-.guide-pic .p-line.thin { stroke-width: 0.8; opacity: 0.5; }
 
 /* the servings stepper */
 .guide-servings { display: flex; align-items: center; gap: 22px; margin: 6px 0 4px; }
@@ -3329,26 +3326,6 @@ html[data-season="yilbasi"] .cocktail-card:has(.badge.season) {
 .guide-n b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 3.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .guide-n small { font-size: var(--fs-small); color: var(--muted); }
 
-/* the jigger: steel lines in the world's ink, the liquid in the bottle's colour */
-.guide-jiggers { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.guide-jigger { margin: 0; display: grid; justify-items: center; gap: 4px; }
-.guide-jigger svg { width: min(150px, 38vw); height: auto; overflow: visible; }
-.guide-jiggers > :only-child svg { width: min(190px, 48vw); }
-.guide-jigger figcaption { font-size: var(--fs-small); color: var(--muted); }
-.guide-jigger figcaption b { color: var(--accent); font-weight: 600; }
-.guide-jigger .j-cup { fill: color-mix(in srgb, var(--ink) 7%, transparent); stroke: none; }
-.guide-jigger .j-cup.other { fill: color-mix(in srgb, var(--ink) 5%, transparent); stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.4; stroke-linejoin: round; }
-.guide-jigger .j-liquid { opacity: 0.9; }
-.guide-jigger .j-surface { opacity: 1; stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 0.6; }
-.guide-jigger .j-wall { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-.guide-jigger .j-rim { fill: none; stroke: var(--ink); stroke-width: 2; }
-.guide-jigger .j-rim.other { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1.4; }
-.guide-jigger .j-shine { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; opacity: 0.16; }
-.guide-jigger .j-mark { stroke: var(--ink); stroke-width: 1.2; opacity: 0.55; }
-.guide-jigger .j-waist { fill: color-mix(in srgb, var(--ink) 60%, var(--bg)); }
-.guide-jigger .j-lead { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.guide-jigger .j-ml { fill: var(--accent); font-size: 15px; font-weight: 600; font-family: var(--font-body); }
-
 /* the timer */
 .guide-timer { display: grid; justify-items: center; gap: 14px; margin: 4px 0; }
 .guide-timer svg { grid-area: 1 / 1; width: min(300px, 62vw, 32vh); height: auto; aspect-ratio: 1; }
@@ -3361,10 +3338,6 @@ html[data-season="yilbasi"] .cocktail-card:has(.badge.season) {
 .guide-timer .t-face b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(3rem, 15vw, 4.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
 .guide-timer.on .t-face b { color: var(--accent); }
 .guide-timer .t-btn { min-width: 10em; justify-content: center; }
-.guide-jug { width: min(230px, 56vw); overflow: visible; }
-.guide-jug .jug-n { fill: var(--muted); font-size: 12px; font-family: var(--font-body); }
-.guide-jug .j-lead { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 3 3; }
-.guide-jug .j-ml { fill: var(--accent); font-size: 15px; font-weight: 600; font-family: var(--font-body); }
 
 .guide-list { list-style: none; margin: 0; padding: 0; width: min(420px, 100%); }
 .guide-list li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 1.05rem; text-align: start; }
@@ -3388,7 +3361,6 @@ html[data-season="yilbasi"] .cocktail-card:has(.badge.season) {
   .guide-awake.hint-only { display: none; }
 }
 @media (max-height: 640px) {
-  .guide-jiggers > :only-child svg { width: min(150px, 40vw); }
   .guide-timer svg { width: min(180px, 50vw); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -39,9 +39,11 @@ async function pictures(): Promise<string[]> {
     ...Object.keys(DRINK).flatMap((id) => [drinkThumb(id), drinkUrl(id)]),
     ...Object.keys(BOTTLE).map(bottleUrl),
     ...Object.keys(PROP).map(propUrl),
-    ...Object.entries(g.v).flatMap(([k, v]) => [glassUrl(`${k}-shell`), ...(v.clear ? [glassUrl(`${k}-fill`)] : [])]),
+    ...Object.entries(g.v).flatMap(([k, v]) => (k === "tin" ? WORLDS.map((w) => glassUrl(`tin-${w.id}-shell`)) : [glassUrl(`${k}-shell`), ...(v.clear ? [glassUrl(`${k}-fill`)] : [])])),
+    glassUrl("spoon"),
     ...Object.keys(g.g).map((k) => glassUrl(`g-${k}`)),
     ...["cube", "sphere", "collins", "crushed"].map((k) => glassUrl(`i-${k}`)),
+    ...["anatolia-400", "anatolia-700", "sakura", "sakura-body-400", "sakura-body-500", "tiki"].map((f) => `/fonts/${f}.ttf`),
   ];
 }
 

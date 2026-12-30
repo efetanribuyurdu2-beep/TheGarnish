@@ -73,8 +73,8 @@ html.on-bar { cursor: pointer; }
   .btn:hover { transform: none; box-shadow: none; background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
   .btn:active { transform: scale(0.97); }
   .btn:disabled { opacity: 0.45; cursor: default; }
-  .btn.ghost { background: none; color: var(--ink); padding: 0 4px; min-height: 48px; font-weight: 500; border-radius: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
-  .btn.ghost:hover { background: none; text-decoration-color: var(--accent); }
+  .btn.ghost { color: var(--ink); padding: 0 4px; min-height: 48px; font-weight: 500; border-radius: 0; --rule: color-mix(in srgb, currentColor 45%, transparent); background: linear-gradient(var(--rule), var(--rule)) 0 calc(50% + 0.92em) / 100% 1px no-repeat content-box; }
+  .btn.ghost:hover { --rule: var(--accent); background: linear-gradient(var(--rule), var(--rule)) 0 calc(50% + 0.92em) / 100% 1px no-repeat content-box; }
   .btn.ghost[aria-pressed="true"], .btn.ghost.on { color: var(--accent); }
   .btn.small { min-height: 44px; padding: 0 18px; font-size: 0.94rem; }
   .btn.ghost.small { padding: 0 2px; }
@@ -290,6 +290,12 @@ html[data-season][data-world] .main:not(:has(.bar-hero, .drinkpage)) { padding-t
 .stream.on { opacity: 1; }
 .stream path { fill: none; stroke-linecap: round; filter: brightness(1.12); }
 .stream.on path { animation: pour-run 0.3s linear infinite; }
+/* what the jigger holds, said at its line */
+.measured { position: absolute; left: 0; top: 0; z-index: 106; padding: 3px 9px 3px 10px; border-radius: 3px; background: rgba(var(--shade), 0.82); color: var(--accent); font: 600 0.95rem/1.35 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity 0.25s; }
+.measured::after { content: ""; position: absolute; left: 100%; top: 50%; width: 16px; border-top: 1px dashed var(--accent); }
+.measured.on { opacity: 1; }
+.sp .spoon { inset: auto; left: 0; top: 0; width: 57.6px; height: 583px; transform-origin: 50% 98.8%; animation: spoon-in 0.3s ease-out; }
+@keyframes spoon-in { from { opacity: 0; } }
 @keyframes pour-run { to { stroke-dashoffset: -20; } }
 
 /* ── the visitor's own bar (/atelier) */
@@ -401,7 +407,8 @@ button:hover > .door-pic .door-in, button:focus-visible > .door-pic .door-in { s
 
 /* ── guided making: on the bar itself; the page steps aside */
 html.making .site > :not(.room):not(.stamp-toast) { visibility: hidden; }
-.guide { background: linear-gradient(180deg, rgba(var(--shade), 0.7), transparent 15%, transparent 34%, rgba(var(--shade), 0.78) 50%, rgba(var(--shade), 0.96) 74%); }
+@property --hem { syntax: "<percentage>"; inherits: true; initial-value: 66%; }
+.guide { background: linear-gradient(180deg, rgba(var(--shade), 0.7), transparent 15%, transparent calc(var(--hem) - 16%), rgba(var(--shade), 0.82) var(--hem), rgba(var(--shade), 0.96) calc(var(--hem) + 16%)); transition: --hem 0.5s ease; }
 .guide::before { content: none; }
 :root[data-world] {
   .guide-top { max-width: none; padding: calc(14px + var(--safe-top, 0px)) 20px 8px; }
@@ -423,10 +430,6 @@ html.making .site > :not(.room):not(.stamp-toast) { visibility: hidden; }
   .guide-servings { gap: 14px; }
   .guide-step-btn { border: 1px solid var(--line); color: var(--ink); }
   .guide-n b { font-size: 2.6rem; }
-  .guide-jiggers { justify-content: flex-start; }
-  .guide-jigger svg, .guide-jiggers > :only-child svg { width: auto; height: min(150px, 19vh); }
-  .guide-jug { width: auto; height: min(150px, 19vh); }
-  .guide-ice { height: 92px; width: auto; margin-left: -10px; }
   .guide-timer { grid-template-columns: auto auto; justify-items: start; align-items: center; gap: 18px; }
   .guide-timer svg { width: min(170px, 21vh); }
   .guide-timer .t-btn { min-width: 9em; }
@@ -437,13 +440,12 @@ html.making .site > :not(.room):not(.stamp-toast) { visibility: hidden; }
   .guide-foot { max-width: none; border: 0; background: none; padding: 10px 20px calc(16px + var(--safe-bottom, 0px)); }
 }
 @media (min-width: 860px) {
-  .guide { background: linear-gradient(90deg, rgba(var(--shade), 0.92), rgba(var(--shade), 0.74) 34%, transparent 56%); }
+  .guide { background: linear-gradient(90deg, rgba(var(--shade), 0.92), rgba(var(--shade), 0.78) 32%, transparent 50%); }
   :root[data-world] {
     .guide-top, .guide-progress, .guide-stage, .guide-foot { padding-left: 80px; }
     .guide-progress, .guide-foot { width: min(46vw, 640px); padding-right: 0; margin: 0; }
     .guide-stage { width: min(46vw, 640px); margin: 0; }
     .guide-stage > :last-child { margin-bottom: auto; }
-    .guide-jigger svg, .guide-jiggers > :only-child svg, .guide-jug { height: 200px; }
     .guide-timer svg { width: 220px; }
   }
 }
@@ -451,9 +453,11 @@ html.making .garland, html.making .season-layer { display: none; }
 :root[data-world] {
   .guide-tools { display: block; }
   .guide-tools li { display: inline; }
-  .guide-unit { align-self: flex-start; }
+  .guide-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; width: 100%; max-width: 26em; }
+  .guide .guide-unit { margin: 0; }
   .guide-foot { grid-template-columns: auto 1fr auto; }
   .guide-prev { white-space: nowrap; }
+  .guide-mastery { text-align: start; }
 }
 
 /* ── the smaller pages in the same hand: words, lines, pictures; no boxes inside boxes */

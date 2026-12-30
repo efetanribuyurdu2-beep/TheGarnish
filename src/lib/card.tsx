@@ -101,12 +101,12 @@ export async function renderCard(s: Shared, format: CardFormat) {
   const recipe = (
     <div style={{ display: "flex", flexDirection: "column", width, marginTop: wide ? 24 : 30 }}>
       {shown.map((r, i) => (
-        <div key={i} style={{ display: "flex", justifyContent: "space-between", fontFamily: "body", fontSize: wide ? 25 : 34, color: t.ink, padding: wide ? "7px 0" : "11px 0", borderTop: `1px solid ${t.muted}55` }}>
+        <div key={i} style={{ display: "flex", justifyContent: "space-between", fontFamily: "body, body-tr", fontSize: wide ? 25 : 34, color: t.ink, padding: wide ? "7px 0" : "11px 0", borderTop: `1px solid ${t.muted}55` }}>
           <span style={{ maxWidth: width - 170 }}>{r.name}</span>
           <span style={{ color: t.accent }}>{r.amount}</span>
         </div>
       ))}
-      {more > 0 && <div style={{ display: "flex", fontFamily: "body", fontSize: wide ? 21 : 28, color: t.muted }}>{`+${more} ${lang === "tr" ? "malzeme daha" : "more"}`}</div>}
+      {more > 0 && <div style={{ display: "flex", fontFamily: "body, body-tr", fontSize: wide ? 21 : 28, color: t.muted }}>{`+${more} ${lang === "tr" ? "malzeme daha" : "more"}`}</div>}
     </div>
   );
 
@@ -119,11 +119,11 @@ export async function renderCard(s: Shared, format: CardFormat) {
             <img src={logo} width={wide ? 46 : 62} height={wide ? 46 : 62} />
             <span style={{ fontFamily: "brand", fontSize: wide ? 27 : 38, letterSpacing: 7, color: t.ink, marginLeft: 14 }}>GARNISH</span>
           </div>
-          <span style={{ fontFamily: "body", fontSize: wide ? 23 : 30, color: t.muted, maxWidth: width }}>{fonts || s.by ? byLine : fallbackLabel(byLine)}</span>
-          <span style={{ fontFamily: "display", fontSize: nameSize, lineHeight: 1.04, color: t.ink, marginTop: 8, maxWidth: wide ? 640 : width }}>{name}</span>
-          {zeroTag && <span style={{ fontFamily: "body", fontSize: wide ? 23 : 30, color: t.accent, marginTop: 8 }}>{zeroTag}</span>}
+          <span style={{ fontFamily: "body, body-tr", fontSize: wide ? 23 : 30, color: t.muted, maxWidth: width }}>{fonts || s.by ? byLine : fallbackLabel(byLine)}</span>
+          <span style={{ fontFamily: "display, display-tr", fontSize: nameSize, lineHeight: 1.04, color: t.ink, marginTop: 8, maxWidth: wide ? 640 : width }}>{name}</span>
+          {zeroTag && <span style={{ fontFamily: "body, body-tr", fontSize: wide ? 23 : 30, color: t.accent, marginTop: 8 }}>{zeroTag}</span>}
           {recipe}
-          <span style={{ fontFamily: "body", fontSize: wide ? 20 : 27, color: t.muted, marginTop: wide ? 12 : 18, maxWidth: width }}>{facts}</span>
+          <span style={{ fontFamily: "body, body-tr", fontSize: wide ? 20 : 27, color: t.muted, marginTop: wide ? 12 : 18, maxWidth: width }}>{facts}</span>
         </div>
       </div>
     ),
