@@ -17,13 +17,14 @@
 .room-tint { mix-blend-mode: color; opacity: 0.55; }
 .room-tint.midnight { background: #1c3a86; }
 .room-tint.bordeaux { background: #7c1228; }
-.room-veil { background: rgba(var(--shade), var(--veil, 0.45)); }
-.room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.62), transparent 24%, transparent 52%, rgba(var(--shade), 0.6) 72%, rgba(var(--shade), 0.92)); }
-.room[data-room="drink"] .room-veil, .room[data-room="lab"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 16%); }
+.room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.5), transparent 46%), rgba(var(--shade), var(--veil, 0.45)); }
+.room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.76), rgba(var(--shade), 0.6) 13%, transparent 27%, transparent 52%, rgba(var(--shade), 0.6) 72%, rgba(var(--shade), 0.92)); }
+.room[data-room="drink"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 16%); }
+.room[data-room="lab"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.78), rgba(var(--shade), 0.62) 13%, transparent 25%); }
 @media (min-width: 860px) {
-  .room[data-room="home"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.8), rgba(var(--shade), 0.5) 32%, transparent 58%), linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 18%); }
+  .room[data-room="home"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.66), rgba(var(--shade), 0.36) 30%, transparent 55%), linear-gradient(180deg, rgba(var(--shade), 0.78), rgba(var(--shade), 0.6) 7%, transparent 19%); }
   .room[data-room="drink"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.92), rgba(var(--shade), 0.8) 45%, rgba(var(--shade), 0.24) 56%, transparent 64%), linear-gradient(180deg, rgba(var(--shade), 0.72), rgba(var(--shade), 0.5) 7%, transparent 17%); }
-  .room[data-room="lab"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.88), rgba(var(--shade), 0.66) 32%, transparent 48%), linear-gradient(180deg, rgba(var(--shade), 0.5), transparent 20%); }
+  .room[data-room="lab"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.88), rgba(var(--shade), 0.78) 38%, rgba(var(--shade), 0.4) 47%, transparent 56%), linear-gradient(180deg, rgba(var(--shade), 0.72), rgba(var(--shade), 0.5) 7%, transparent 18%), linear-gradient(0deg, rgba(var(--shade), 0.72), rgba(var(--shade), 0.4) 9%, transparent 18%); }
 }
 
 /* ── what stands on the bar: the dark line where it touches, the dimness around it, its shadow away from the light,
@@ -136,17 +137,19 @@ html.on-bar { cursor: pointer; }
 /* ── home: the first screen is the bar itself */
 .bar-hero { position: relative; height: calc(100svh - 78px); min-height: 520px; margin-top: -34px; }
 .bar-sign h1 { font-size: clamp(2.4rem, 11.4vw, 3.8rem); margin: 0; }
-.bar-sign p { margin: 8px 0 0; font-size: 1.04rem; line-height: 1.45; color: var(--muted); max-width: 25em; }
+.bar-sign p { display: none; } /* a phone's first screen is the bar and its name; the host speaks under it */
 .bar-now { position: absolute; left: 0; bottom: 26px; }
 .bar-now h2 { font-size: 1.9rem; margin: 0; }
-.bar-now p { margin: 4px 0 16px; color: var(--muted); }
+.bar-now p { margin: 4px 0 16px; color: var(--ink); }
 .bar-acts { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; }
 .bar-turn { position: absolute; right: 0; bottom: 26px; display: flex; gap: 4px; }
 .bar-turn button { width: 52px; height: 52px; font-size: 2rem; line-height: 1; background: none; border: 0; color: var(--ink); cursor: pointer; }
 @media (min-width: 860px) {
   .bar-sign { position: absolute; left: 0; top: 12%; width: 46%; }
   .bar-sign h1 { font-size: clamp(3.4rem, 6.6vw, 6.6rem); }
-  .bar-sign p { font-size: 1.16rem; margin-top: 14px; }
+  .bar-sign p { display: block; margin: 14px 0 0; font-size: 1.16rem; line-height: 1.45; color: var(--ink); max-width: 25em; }
+  /* a pool of dusk behind the words alone, so the rest of the room keeps its light */
+  .bar-sign::before, .bar-now::before { content: ""; position: absolute; z-index: -1; inset: -70px -60px -70px -12vw; background: radial-gradient(closest-side, rgba(var(--shade), 0.72), rgba(var(--shade), 0.52) 55%, transparent); pointer-events: none; }
   .bar-now h2 { font-size: 2.4rem; }
   .bar-now p { max-width: 22em; }
   [data-world="cosmos"] .bar-sign h1 { font-size: clamp(2.4rem, 4.4vw, 4.3rem); }
@@ -222,7 +225,7 @@ html.on-bar { cursor: pointer; }
 /* ── the season's garland keeps clear of the words */
 html[data-season] .bar-sign { padding-top: 34px; }
 .bar-sign, .bar-now { text-align: left; }
-:root[data-world="sakura"] { --tb-bg: linear-gradient(180deg, #fbece4, #f3dacd); --tb-ink: #5b4048; --tb-edge: rgba(34, 20, 26, 0.16); --tab-on: #b3192b; }
+:root[data-world="sakura"] { --tb-bg: linear-gradient(180deg, #fbece4, #f3dacd); --tb-ink: #5b4048; --tb-edge: rgba(34, 20, 26, 0.16); --tab-on: #9c1224; }
 
 /* ── the bar's shelves (/cocktails) */
 :root[data-world] {
@@ -328,7 +331,7 @@ html[data-season][data-world] .main:not(:has(.bar-hero, .drinkpage)) { padding-t
 }
 @media (max-width: 859px) {
   .lab { padding-top: calc(47svh - 20px); }
-  .lab-head { position: absolute; top: 14px; left: 20px; right: 20px; }
+  .lab-head { position: absolute; top: 2px; left: 20px; right: 20px; }
   html[data-season] .lab-head { top: 48px; }
   :root[data-world] .lab-head p { display: none; }
   .lab::before { content: ""; position: absolute; z-index: -1; inset: calc(47svh - 40px) 0 0; background: linear-gradient(180deg, transparent, rgba(var(--shade), 0.7) 70px, rgba(var(--shade), 0.93) 200px, rgb(var(--shade)) 380px); }
@@ -637,7 +640,8 @@ html.making .garland, html.making .season-layer { display: none; }
   .journal-ledger, .adv, .adv-top, .adv-state, .fal-ask, .journal-map { margin-inline: 0; }
   .adv { max-width: none; }
   .ny-count { justify-items: start; }
-  .page-head p { text-shadow: 0 0 18px rgb(var(--shade)); }
+  .page-head p { color: var(--ink); text-shadow: 0 0 18px rgb(var(--shade)); }
+  .page-head .eyebrow { text-shadow: 0 0 14px rgb(var(--shade)); }
 }
 :root[data-world] {
   .pt-row { display: flex; overflow-x: auto; scrollbar-width: none; margin: 6px 0 22px; padding-top: 6px; }
@@ -672,15 +676,14 @@ html.making .garland, html.making .season-layer { display: none; }
 .below { position: relative; }
 .below::before { content: ""; position: absolute; z-index: -1; inset: -90px calc(50% - 50vw) 0; background: linear-gradient(180deg, transparent, rgba(var(--shade), calc(var(--veil, 0.45) + 0.12)) 170px); pointer-events: none; }
 @media (max-width: 859px) {
-  [data-world="riviera"] .room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.72) 16%, rgba(var(--shade), 0.36) 26%, transparent 34%, transparent 52%, rgba(var(--shade), 0.6) 72%, rgba(var(--shade), 0.92)); }
-  [data-world="sakura"] .room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.8) 14%, transparent 34%, transparent 50%, rgba(var(--shade), 0.7) 72%, rgba(var(--shade), 0.94)); }
+  [data-world="sakura"] .room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.8) 12%, transparent 28%, transparent 50%, rgba(var(--shade), 0.7) 72%, rgba(var(--shade), 0.94)); }
 }
 :root[data-world] .mp-line { flex-direction: row; flex-wrap: wrap; }
 :root[data-world] .mp-line > * { font-size: 1rem; }
 :root[data-world] .mp-line small { text-align: start; color: var(--muted); }
 :root[data-world] .mp-line > span:nth-child(2) { color: var(--ink); }
 @media (min-width: 860px) {
-  [data-world="sakura"] .room[data-room="lab"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.94), rgba(var(--shade), 0.86) 40%, transparent 56%), linear-gradient(180deg, rgba(var(--shade), 0.6), transparent 20%); }
+  [data-world="sakura"] .room[data-room="lab"] .room-veil { background: linear-gradient(90deg, rgba(var(--shade), 0.94), rgba(var(--shade), 0.86) 40%, transparent 58%), linear-gradient(180deg, rgba(var(--shade), 0.82), rgba(var(--shade), 0.6) 7%, transparent 18%); }
 }
 /* Syncopate runs very wide: a long Turkish title has to fit a phone */
 @media (max-width: 600px) { :root[data-world="cosmos"] .page-head h1 { font-size: min(2.2rem, 8.2vw); overflow-wrap: anywhere; } }

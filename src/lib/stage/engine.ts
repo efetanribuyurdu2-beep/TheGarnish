@@ -14,18 +14,18 @@ import type { StageItem, StageScene } from "@/lib/stage/store";
  */
 
 /** how far back the bar reaches in each room, in glass widths */
-export const DEEP: Record<WorldId, number> = { maison: 3.2, anatolia: 3.2, cosmos: 2.3, jazz: 1.9, sakura: 3.2, alchemist: 3.2, tiki: 2.1, boreal: 2.3, riviera: 2.7 };
+export const DEEP: Record<WorldId, number> = { maison: 3.2, anatolia: 3.2, cosmos: 2.8, jazz: 3.2, sakura: 3.2, alchemist: 3.2, tiki: 3.2, boreal: 3.2, riviera: 3.2 };
 /** the horizon, and the flame or lamp that breathes, per picture (phone, desktop) */
 const LIFE: Record<WorldId, { p: number[]; d: number[] }> = {
-  maison: { p: [0, 0.06, 0.16], d: [0, 0.82, 0.1] },
-  anatolia: { p: [0, 0, 0], d: [0, 0, 0] },
-  cosmos: { p: [0.46, 0, 0], d: [0.4, 0, 0] },
-  jazz: { p: [0, 0.85, 0.24], d: [0, 0.88, 0.13] },
+  maison: { p: [0, 0.82, 0.07], d: [0, 0.17, 0.17] },
+  anatolia: { p: [0.47, 0, 0], d: [0.4, 0, 0] },
+  cosmos: { p: [0, 0, 0], d: [0, 0, 0] },
+  jazz: { p: [0, 0.07, 0.28], d: [0, 0.09, 0.1] },
   sakura: { p: [0, 0, 0], d: [0, 0, 0] },
-  alchemist: { p: [0, 0, 0], d: [0, 0, 0] },
-  tiki: { p: [0.42, 0.1, 0.1], d: [0.32, 0.91, 0.06] },
-  boreal: { p: [0.4, 0.95, 0.5], d: [0.42, 0.47, 0.5] },
-  riviera: { p: [0.44, 0, 0], d: [0.32, 0, 0] },
+  alchemist: { p: [0, 0.15, 0.4], d: [0, 0.25, 0.3] },
+  tiki: { p: [0.46, 0, 0], d: [0.4, 0.026, 0.01] },
+  boreal: { p: [0.47, 0.19, 0.5], d: [0.395, 0.177, 0.5] },
+  riviera: { p: [0.47, 0, 0], d: [0.405, 0, 0] },
 };
 /** css pixels per glass width a thing is laid out at; the transform does the rest */
 export const UNIT = 180;

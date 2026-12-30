@@ -154,7 +154,7 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
     const key = `${world}:${kind}`;
     setPrefs((p) => {
       if (p.stamps?.[key]) return p;
-      setTimeout(() => setFresh({ world, kind }), 0);
+      if (kind !== "arrival") setTimeout(() => setFresh({ world, kind }), 0); // coming in is stamped without a word: a notice would lie over the bar's first button
       return { ...p, stamps: { ...p.stamps, [key]: new Date().toISOString() } };
     });
   }, []);
