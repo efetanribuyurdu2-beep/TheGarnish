@@ -1,6 +1,6 @@
 import { analyse } from "@/core/balance";
 import { ingredientById } from "@/core/data/ingredients";
-import type { Cocktail, SeasonId, WorldId } from "@/core/types";
+import type { Cocktail, Glass, SeasonId, WorldId } from "@/core/types";
 import { BOTTLE, DRINK, PROP } from "@/lib/stage/assets";
 import { DEEP } from "@/lib/stage/engine";
 import type { StageItem, StageScene } from "@/lib/stage/store";
@@ -122,12 +122,16 @@ export function drinkScene(c: Cocktail, parts: string[], world: WorldId, front: 
   };
 }
 
+/** a small cup is held closer to the eye, or it is lost on the counter */
+const NEAR: Partial<Record<Glass, number>> = { ochoko: 1.75, kuksa: 1.45, fincan: 1.45, masu: 1.42, teacup: 1.3, kylix: 1.25, ryumka: 1.3, shot: 1.3, terracotta: 1.2, iceglass: 1.2, coconut: 1.15, rocks: 1.15, mug: 1.15, julep: 1.1, wine: 0.95, flute: 0.95 };
+
 /** the visitor's own bar: the glass being filled, what is in it behind, the bottle in hand beside it */
-export function labScene(parts: string[], world: WorldId, front: string | null): StageScene {
+export function labScene(parts: string[], world: WorldId, front: string | null, glass: Glass): StageScene {
+  const near = NEAR[glass] ?? 1;
   return {
     at: "lab",
     look: (wide, h) => (wide ? [0.73, 0.84, 1.06, 1] : [0.5, h < 740 ? 0.44 : 0.47, 1.02, 1]),
-    items: (wide) => [{ k: "glass", t: "live", id: "live", s: wide ? 0.95 : 0.8 }, ...bottleRow(parts, world, wide, front)],
+    items: (wide) => [{ k: "glass", t: "live", id: "live", s: (wide ? 0.95 : 0.8) * near }, ...bottleRow(parts, world, wide, front)],
   };
 }
 

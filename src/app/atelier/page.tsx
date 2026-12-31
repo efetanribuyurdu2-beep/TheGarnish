@@ -71,7 +71,7 @@ export default function AtelierPage() {
   const [front, setFront] = useState<string | null>(null);
   const vol = parts.reduce((n, p) => n + (ingredientById(p.id)?.category === "bitters" ? 0.5 : p.ml), 0);
   const bench = useBench(mixOf({ glass, ice, garnish, parts, method, ml: vol }));
-  useScene(() => labScene(parts.map((p) => p.id), w.id, front), `${w.id}|${front}|${parts.map((p) => p.id).join()}`);
+  useScene(() => labScene(parts.map((p) => p.id), w.id, front, glass), `${w.id}|${glass}|${front}|${parts.map((p) => p.id).join()}`);
   const line = useRef(Promise.resolve());
   const pourInto = (id: string, ml: number) => {
     if (!bench) return;
