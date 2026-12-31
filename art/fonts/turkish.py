@@ -2,7 +2,8 @@
 # each made from the face's own letters: its s with the cedilla of its ç, its g under a breve drawn to its stroke, its I
 # under the dot of its i. Only these letters, a few kilobytes a face, under a name of their own (SIL Open Font Licence;
 # "Kavoon" and "EURM10" are reserved names). The site puts them before the face in --font-display (world.css) and hands
-# them to the share cards (src/lib/card.tsx).
+# them to the share cards (src/lib/card.tsx). Aref Ruqaa's space is a hair (0.146 em, made for Arabic): Anatolia's files carry a
+# word's space of their own.
 #   pip install fonttools brotli · python turkish.py ../../public/fonts
 import re, subprocess, sys, io, math
 from fontTools.ttLib import TTFont
@@ -22,6 +23,7 @@ FACES=[('Aref Ruqaa',400,'anatolia-400','Garnish Anatolia','ğĞşŞİ',(112,112
        ('Zen Kaku Gothic New',400,'sakura-body-400','Garnish Sakura Body','ğĞşŞİ',(106,112,50,48),(566,782)),
        ('Zen Kaku Gothic New',500,'sakura-body-500','Garnish Sakura Body','ğĞşŞİ',(110,116,62,58),(566,782)),
        ('Kavoon',400,'tiki','Garnish Tiki','ğĞ',(330,330,205,120),(1300,1655))]
+SPACE={'Aref Ruqaa':250}
 def paths(gs,g):
     r=DecomposingRecordingPen(gs); gs[g].draw(r); out=[]; cur=[]
     for op in r.value:
@@ -53,11 +55,13 @@ for fam,wt,file,name,want,bv,(lo,hi) in FACES:
             if ch=='ğ': mid-=(b[2]-b[0])*.045 # the ear of the g leans it to the right
             breve(p,mid,lo if ch=='ğ' else hi,*bv)
         G[ch]=p.glyph(); adv[ch]=(f['hmtx'][src][0],src)
+    if fam in SPACE: adv[' ']=(SPACE[fam],cm[32])
     o=subset.Options(); o.layout_features=[]; o.notdef_outline=True; o.name_IDs=['*']; o.hinting=False; o.drop_tables+=['GSUB','GPOS','GDEF']
-    s=subset.Subsetter(o); s.populate(glyphs=[adv[c][1] for c in want]); s.subset(f)
+    s=subset.Subsetter(o); s.populate(glyphs=[a[1] for a in adv.values()]); s.subset(f)
     for ch in want:
         g=adv[ch][1]; f['glyf'][g]=G[ch]; G[ch].recalcBounds(f['glyf']); f['hmtx'][g]=(adv[ch][0],G[ch].xMin)
-    for t in f['cmap'].tables: t.cmap={ord(c):adv[c][1] for c in want}
+    if ' ' in adv: f['hmtx'][adv[' '][1]]=(adv[' '][0],0)
+    for t in f['cmap'].tables: t.cmap={ord(c):a[1] for c,a in adv.items()}
     f['cmap'].tables=[t for t in f['cmap'].tables if t.isUnicode()]
     for n in f['name'].names:
         if n.nameID in(1,3,4,6,16): n.string=name.replace(' ','') if n.nameID==6 else name

@@ -39,11 +39,11 @@ function loadFont(f: Font, text: string) {
   return pending;
 }
 
-/** the Turkish letters some faces lack (art/fonts/turkish.py), beside them as `<role>-tr`: `fontFamily: "display, display-tr"` */
+/** the Turkish letters some faces lack, and Aref Ruqaa's word space (art/fonts/turkish.py), before them as `<role>-tr`: `fontFamily: "display-tr, display"` */
 const TURKISH: Record<string, string> = { "Aref Ruqaa": "anatolia-700", "Zen Antique": "sakura", "Zen Kaku Gothic New": "sakura-body-400", Kavoon: "tiki" };
 async function turkish(role: Role, f: Font, text: string) {
   const file = TURKISH[f.family];
-  if (!file || !/[ğĞşŞİ]/.test(text)) return null;
+  if (!file || !(f.family === "Aref Ruqaa" ? / |[ğĞşŞİ]/ : /[ğĞşŞİ]/).test(text)) return null;
   const data = await readFile(join(process.cwd(), "public/fonts", `${file}.ttf`)).catch(() => null);
   return data && { name: `${role}-tr`, data, weight: 400 as const, style: "normal" as const };
 }
