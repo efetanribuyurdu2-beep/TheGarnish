@@ -272,7 +272,7 @@ def garnish(k,R,Ri,H,lv,sol,rnd,opaque,I,O,foam):
         m=plain('ol','#8a8f2e',.25,sss=.3,ssss=.05,coat=.6,coatr=.05); a,b=lean(R,H,I,lv); pick(a,b)
         for t in(.26,.44): p=a.lerp(b,t); ball(p,.085,m,4,.85); ball(p+Vector((.0,-.075,.02)),.022,plain('pm','#c0301c',.3))
     elif k=='evil-eye':
-        a,b=lean(R,H,I or [(R,H),(R,.1)],lv,.45); pick(a,b); p=b+(b-a).normalized()*.1; m=M('naz'); s=m.sep(m.co()); q=m.math('SQRT',m.math('ADD',m.math('MULTIPLY',s[0],s[0]),m.math('MULTIPLY',s[2],s[2]))); m.p(col=m.ramp(m.math('DIVIDE',q,.13),[(0,'#0a0f1e'),(.24,'#4aa3dc'),(.44,'#f4f4f0'),(.66,'#12389a')],'CONSTANT'),rough=.05,coat=1); ball(p,.13,m.m,4)
+        a,b=lean(R,H,I or [(R,H),(R,.1)],lv,.2); pick(a,b); tube('naz-pick',[a,b],.017,plain('naz-gold','#d9a441',.2,metal=1)); p=b+(b-a).normalized()*.11; m=M('naz'); s=m.sep(m.co()); q=m.math('SQRT',m.math('ADD',m.math('MULTIPLY',s[0],s[0]),m.math('MULTIPLY',s[2],s[2]))); m.p(col=m.ramp(m.math('DIVIDE',q,.15),[(0,'#0a0f1e'),(.24,'#4aa3dc'),(.44,'#f4f4f0'),(.66,'#12389a')],'CONSTANT'),rough=.05,coat=1); ball(p,.15,m.m,4)
     elif k in('grapes','blackberry','lingonberry'):
         a,b=lean(R,H,I or [(R,H),(R,.1)],lv,.35)
         if k=='grapes':
