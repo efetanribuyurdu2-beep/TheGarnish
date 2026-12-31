@@ -15,7 +15,7 @@ cd $W && python3 seed.py <repository>                                       # wh
 ../bv/bin/python drink.py 640 48 negroni          # the real one: dr/negroni.png (30–90 s); part=0/4 draws a quarter of what is missing
 ../bv/bin/python live.py 2 64 snifter             # a vessel, empty and full, for the live glass (`i` = the ice)
 ../bv/bin/python tools.py 2 64                    # what the guide works with: jigger, jug, mixing glass, spoon, a shaker per world
-../bv/bin/python bottles.py 230 24 gin            # a bottle
+../bv/bin/python bottles.py 300 36 gin            # a bottle (AGAIN=1: draw it although it is there)
 ../bv/bin/python season.py 540 64 ocak            # a season's flowers: se/ocak.png
 node covers.cjs && ../bv/bin/python book.py 700 48                          # the nine Cocktail Books (covers drawn flat, then pressed into leather, cloth, bark)
 node seals.cjs && node tiles.cjs && ../bv/bin/python secret.py 520 48       # the secret of the week: nine wrapped bottles, their wax and printed cloth
@@ -61,6 +61,8 @@ cloudy sparkling drink (beer, a spritz with juice: `HAZE`) keeps its colour by a
 **What is in a bottle** (`build_b()` in `bottles.py`): three kinds. A clear one (`clr`: gin, vodka, soda) has nothing behind it but two thin strips of light at its sides
 and one down its front, so the room is seen through it; a photographer's card there made vodka look like milk. A pale one (`pale`: white wine, vermouth, rosé) has its own
 colour behind it, half seen through. A juice, cream or coconut milk (`cloudy()`, the ids in `JUICE`) is a body lit from the front. `AGAIN=1` draws over what is there.
+A coloured one goes through `seen()`: a drink's own glow washed whisky out to peach, so a bottle glows little, an amber not at all, and an amber takes
+more of the light the yellower it is (scotch, beer, honey); a lemon yellow (limoncello) stays bright.
 
 **Garnishes** (`garnish()` in `drink.py`): they have a light of their own (`lamp()`, light linking: it reaches the garnish and nothing else, so the
 glass keeps its dark edges). What a recipe presses in the glass stays in it (`MUDDLE`, `muddle()`: mint, basil, limes laid along the wall).
