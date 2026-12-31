@@ -1,4 +1,5 @@
 # ice the way it lies in a glass: every piece its own, dropped in and left to settle, pushing the drink aside where it sits
+import os
 from props import *
 import bmesh
 from mathutils import Euler
@@ -100,6 +101,13 @@ def core_mat(d=5):
 def crack_mat():
     m=M('crk'); v=m.co(); n=m.noise(v,8,7,.72,.6); fine=m.noise(m.co(scale=(1,6,1)),14,4,.6); g=m.n('ShaderNodeBsdfGlossy',i={0:'#ffffff','Roughness':.06,'Normal':m.bump(n,.6,.03)}); d=m.n('ShaderNodeBsdfTranslucent',i={0:'#ffffff'}); a=m.n('ShaderNodeMixShader',i={0:.25,1:g.outputs[0],2:d.outputs[0]}); t=m.n('ShaderNodeBsdfTransparent')
     f=m.math('MULTIPLY',m.math('MULTIPLY',m.ramp(n,[(.47,0),(.56,1),(.60,.25),(.8,.1)]),m.ramp(fine,[(.3,.35),(.7,1)])),.7); x=m.n('ShaderNodeMixShader',i={0:f,1:t.outputs[0],2:a.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface']); return m.m
+SE=float(os.environ.get('SE','.32'))
+def snow(obs,seed,k=.6):
+    """crushed ice is ice full of cracks and air: every piece carries its own white, thick here and gone there"""
+    m=M('snw'); v=m.co(kind='Object'); w=m.co(); n=m.noise(w,11,5,.68,.5); fine=m.noise(w,46,4,.7); f=m.math('MULTIPLY',m.ramp(n,[(.38,0),(.52,.55),(.68,1)]),m.ramp(fine,[(.28,.35),(.62,1)])); d=m.n('ShaderNodeBsdfDiffuse',i={0:'#f7fafc'}); t=m.n('ShaderNodeBsdfTranslucent',i={0:'#ffffff'}); a=m.n('ShaderNodeMixShader',i={0:.6,1:d.outputs[0],2:t.outputs[0]}); a=m.n('ShaderNodeAddShader',i={0:a.outputs[0],1:m.n('ShaderNodeEmission',i={0:'#fffaf2',1:SE}).outputs[0]}); x=m.n('ShaderNodeMixShader',i={0:m.math('MULTIPLY',f,k),1:m.n('ShaderNodeBsdfTransparent').outputs[0],2:a.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface'])
+    for q,o in enumerate(obs):
+        me=o.data.copy(); me.materials.clear(); me.materials.append(m.m); c=link(bpy.data.objects.new('snw',me)); c.matrix_world=o.matrix_world@Matrix.Scale(.80,4); c.visible_shadow=False
+        for f_ in me.polygons: f_.use_smooth=True
 def dry_mat():
     """ice above the drink; its cut face at the drink's surface bends nothing"""
     m=M('icetop'); v=m.co(); at=m.n('ShaderNodeAttribute',attribute_name='cut').outputs['Fac']; m.p(col='#ffffff',trans=1,rough=m.ramp(m.noise(v,5,5),[(.45,.0),(.8,.07)]),nor=m.bump(m.noise(v,3.2,3,.5),.16,.012)); m.b.inputs['IOR'].default_value=1.31; m.t.links.new(m.math('SUBTRACT',1.31,m.math('MULTIPLY',at,.309)),m.b.inputs['IOR']); return m.m

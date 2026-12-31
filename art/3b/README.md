@@ -10,6 +10,7 @@ node --import ./tests/support/alias.mjs art/3b/export.mjs $W               # dri
 cd $W && python3 seed.py <repository>                                       # what the site already has
 ../bv/bin/python feet.py                                                    # how wide every vessel and bottle stands
 
+(cd mo && node r.cjs *.svg)                                                # the painted motifs: tulips for the fincan, gold suns, the bee, lemons…
 ../bv/bin/python drink.py 300 10 negroni          # a quick look: dr/negroni-q.png
 ../bv/bin/python drink.py 640 48 negroni          # the real one: dr/negroni.png (30–90 s); part=0/4 draws a quarter of what is missing
 ../bv/bin/python live.py 2 64 snifter             # a vessel, empty and full, for the live glass (`i` = the ice)
@@ -44,10 +45,19 @@ glass stands at the origin, 1 = 10 cm). Things on the counter are set down with 
 counter empty (the page's drinks stand there) and the left of the desktop plate quiet (the words).
 
 **Ice** (`fz.py`): `clear` (a cube: half of them flawless, the others with one thin plume of trapped air), `carved` (the big ball, cut by hand into
-flat strokes), `lump` (a collins spear), crushed by the hundred. Clouds, dense cores and the same crack in every cube are what made it look false.
+flat strokes), `lump` (a collins spear), crushed by the hundred. Clouds, dense cores and the same crack in every cube are what made it look false. Crushed ice is the
+other way round: `snow()` gives every piece its own white, thick here and gone there, or a glass of it reads as crumpled foil. In an opaque
+cup it lies on a false floor just under the drink, so that it heaps over the rim.
+
+**Garnishes** (`garnish()` in `drink.py`): they have a light of their own (`lamp()`, light linking: it reaches the garnish and nothing else, so the
+glass keeps its dark edges). What a recipe presses in the glass stays in it (`MUDDLE`, `muddle()`: mint, basil, limes laid along the wall).
 
 Bottle labels need five Google Fonts as `fonts/<name>.ttf` in the work folder: `bm` Bodoni Moda 500, `cg` Cormorant Garamond 600, `fg` Figtree 600,
 `r` Ruslan Display, `t` Aref Ruqaa. Drinks and vessels need none.
+
+**What is painted on a cup** (`mo/*.svg`, one tile each): `decal()` in `drink.py` lays a tile round a turned vessel n times between two heights
+(İznik tulips, the Deco band and the bee, majolica lemons, reindeer burnt into birch, a sea of waves), `gilt()` fires one onto clear glass in gold
+(the tulips of the tea glass); 花 is burnt into the masu.
 
 **A new vessel**: its outer and inner profile in `SH` (`drink.py`, 1 = 10 cm; clear ones also in `CLEAR`, others get a body in
 `body()`), then `live.py`, then in the site: `Glass`, `GLASS_LABEL`, `GLASS_WHY`, `ROOM`, the two `GLASSES` allow lists

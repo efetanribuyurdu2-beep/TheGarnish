@@ -59,13 +59,14 @@ if not what or 'i' in what:
         elif k=='sphere': o=fz.carved('icetop',.33,12); o['s']=(.5,.5,.5); obs=[o]
         elif k=='collins': o=fz.lump('icetop',(.36,.35,.92),13,14,.01,.012,25,1); o['s']=(.36,.35,.8); o.rotation_euler=(.02,.03,.55); obs=[o]
         else:
-            for w in range(150):
-                a=rnd.uniform(0,6.28); r=.42*sqrt(rnd.random()); z=rnd.uniform(-.34,.30*(1-(r/.42)**2*.8)); o=fz.pebble('icetop',rnd.uniform(.075,.12),w); o.location=(r*cos(a),r*sin(a),z); o.rotation_euler=(rnd.uniform(0,3),rnd.uniform(0,3),0); obs.append(o)
+            for w in range(260):
+                a=rnd.uniform(0,6.28); r=.42*sqrt(rnd.random()); z=rnd.uniform(-.34,.30*(1-(r/.42)**2*.8)); o=fz.pebble('icetop',rnd.uniform(.055,.095),w); o.location=(r*cos(a),r*sin(a),z); o.rotation_euler=(rnd.uniform(0,3),rnd.uniform(0,3),0); obs.append(o)
         for n,o in enumerate(obs): 
             o.data.materials.append(mt); fz.crease(o.data,.9)
             at=o.data.attributes.new('cut','FLOAT','FACE')
         bpy.context.view_layer.update()
-        if k!='crushed':
+        if k=='crushed': fz.snow(obs,5,.44)
+        else:
             sk=fz.streak_mat(); [(fz.heart(o,o['s'],20+n,None,(ck,1)),fz.air(o,o['s'],AIR,sk)) for n,o in enumerate(obs)]
         lamps(1.15); S,cam=view(sm,q,IW)
         S.cycles.film_transparent_roughness=.3

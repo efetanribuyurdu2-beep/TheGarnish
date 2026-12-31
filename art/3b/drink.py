@@ -24,15 +24,16 @@ SH=dict(
  julep=dict(o=[(0,.02),(.25,.02),(.272,0),(.288,.01),(.29,.035),(.283,.06),(.296,.2),(.35,.7),(.378,.96),(.385,1.04)],i=[(.372,1.042),(.364,.96),(.336,.7),(.283,.2),(.262,.06),(0,.05)],level=.92),
  mug=dict(o=[(0,.0),(.3,.0),(.35,.03),(.38,.12),(.395,.5),(.38,.9),(.385,.93)],i=[(.372,.935),(.367,.9),(.38,.5),(.365,.13),(.3,.03),(0,.03)],level=.82),
  ochoko=dict(o=[(0,.02),(.15,.02),(.165,0),(.18,.02),(.2,.05),(.3,.2),(.335,.44)],i=[(.322,.442),(.285,.21),(.18,.075),(0,.06)],level=.36),
- terracotta=dict(o=[(0,.0),(.24,.0),(.27,.03),(.33,.25),(.37,.6),(.36,.88)],i=[(.325,.885),(.335,.6),(.295,.26),(.22,.08),(0,.07)],level=.76),
+ terracotta=dict(o=[(0,.02),(.2,.02),(.235,.0),(.262,.02),(.265,.05),(.262,.075),(.31,.17),(.365,.36),(.385,.58),(.378,.76),(.392,.85),(.396,.88)],i=[(.366,.885),(.352,.76),(.357,.58),(.337,.37),(.28,.19),(.2,.10),(0,.09)],level=.765),
  kylix=dict(o=[(0,.0),(.28,.0),(.31,.02),(.29,.045),(.12,.09),(.06,.16),(.06,.3),(.1,.38),(.4,.46),(.6,.62),(.65,.8)],i=[(.625,.805),(.575,.64),(.385,.5),(.1,.43),(0,.425)],level=.72),
- fincan=dict(o=[(0,.1),(.12,.1),(.15,.12),(.27,.3),(.315,.6)],i=[(.302,.602),(.255,.31),(.14,.145),(0,.13)],level=.51),
+ fincan=dict(o=[(0,.12),(.12,.12),(.17,.15),(.27,.27),(.318,.42),(.345,.60),(.372,.70)],i=[(.358,.702),(.331,.60),(.304,.42),(.255,.285),(.155,.17),(0,.15)],level=.635),
  teacup=dict(o=[(0,.13),(.2,.13),(.235,.09),(.26,.12),(.25,.16),(.36,.26),(.47,.45),(.52,.65),(.565,.77)],i=[(.545,.775),(.503,.65),(.452,.455),(.34,.275),(.2,.19),(0,.18)],level=.665),
  coconut=dict(o=[(0,.03),(.2,.05),(.45,.2),(.585,.5),(.55,.8),(.5,.9)],i=[(.41,.905),(.47,.78),(.495,.5),(.37,.26),(.15,.14),(0,.13)],level=.78),
  kuksa=dict(o=[(0,.0),(.2,.0),(.3,.03),(.45,.2),(.5,.42),(.49,.56)],i=[(.44,.565),(.45,.42),(.4,.23),(.25,.09),(0,.08)],level=.47),
  pineapple=dict(o=[(0,.0),(.25,.0),(.38,.1),(.5,.45),(.51,.85),(.44,1.25)],i=[(.36,1.26),(.4,1.0),(.4,.6),(.3,.4),(0,.36)],level=1.13),
  tiki=dict(o=[(0,.0),(.3,.0),(.335,.02),(.35,.1),(.35,.7),(.345,1.3),(.35,1.52)],i=[(.31,1.52),(.3,1.3),(.3,.4),(.27,.12),(0,.1)],level=1.36),
  masu=None)
+CREMA={'pour-espresso','pour-turkish','espresso-martini','carajillo','freddo-espresso','kahve-fali','dark-matter','caffe-corretto','cafe-bombon'}
 CLEAR={'coupe','nicknora','highball','rocks','wine','istikan','orb','beaker','shot','flute','martini','toddy','flask','raki','ryumka','iceglass','snifter','glencairn','hurricane','beer'}
 DENS=.85; CRUSH=False; HAZE=False
 def drinkmat(c,L,op,cream,world_):
@@ -47,6 +48,19 @@ def drinkmat(c,L,op,cream,world_):
     return m.m
 def crackle(name,base,dark,s=9,rough=.3,**k):
     m=M(name); v=m.co(); m.p(col=m.mix(m.ramp(m.noise(v,s,6,.7),[(.35,0),(.7,1)]),dark,base),rough=rough,**k); return m
+def decal(m,name,n,z0,z1,turn=0,once=False,out=True):
+    """a picture (mo/<name>.png) round a turned vessel n times between z0 and z1: its colour and where it is"""
+    s=m.sep(m.co()); a=m.math('DIVIDE',m.math('ADD',m.math('ARCTAN2',s[1],s[0]),pi/2+turn),2*pi); u=m.math('MULTIPLY',a,n); v=m.math('DIVIDE',m.math('SUBTRACT',s[2],z0),z1-z0)
+    if once: u=m.math('ADD',u,.5)
+    im=bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mo',name+'.png'),check_existing=True); t=m.n('ShaderNodeTexImage',image=im,interpolation='Cubic',extension='EXTEND' if once else 'REPEAT'); m.set(t,0,m.comb(u,v,0))
+    on=m.math('MULTIPLY',m.math('GREATER_THAN',v,0),m.math('LESS_THAN',v,1))
+    if once: on=m.math('MULTIPLY',on,m.math('MULTIPLY',m.math('GREATER_THAN',u,0),m.math('LESS_THAN',u,1)))
+    nr=m.sep(m.n('ShaderNodeNewGeometry').outputs['True Normal']); on=m.math('MULTIPLY',on,m.math('GREATER_THAN',m.math('ADD',m.math('MULTIPLY',nr[0],s[0]),m.math('MULTIPLY',nr[1],s[1])),0)) if out else on
+    return t.outputs[0],m.math('MULTIPLY',t.outputs[1],on)
+def gilt(o,name,n,z0,z1,col='#e2b04e',turn=0,once=False):
+    """gold leaf fired onto clear glass: a skin a hair outside it, gold where the picture is, nothing elsewhere"""
+    m=M('gilt'); c,a=decal(m,name,n,z0,z1,turn,once,False); m.p(col=col,metal=.62,rough=.34,em='#d9962e',ems=.16,nor=m.bump(m.noise(m.co(),60,3),.12,.004)); t=m.n('ShaderNodeBsdfTransparent'); x=m.n('ShaderNodeMixShader',i={0:a,1:t.outputs[0],2:m.b.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface'])
+    P=sorted([p for p in o if z0-.03<p[1]<z1+.03],key=lambda p:p[1]); k=lathe('gilt',[(r+.0025,z) for r,z in P],m.m,160); k.visible_shadow=False; return k
 def body(shape,g):
     """opaque vessels"""
     if g: o=spline(g['o'],10); i=spline(g['i'],8); (a,b),(c,d)=o[-1],i[0]; rim=[(a+(c-a)*(.5-.5*cos(pi*t/6)),b+.012*sin(pi*t/6)) for t in range(1,6)]
@@ -63,26 +77,55 @@ def body(shape,g):
             for dz in(-.026,.026): lathe('bd',[(r_-.004,z_+dz-.008),(r_+.006,z_+dz),(r_-.004,z_+dz+.008)],sv,128)
             for q in range(74): a_=2*pi*q/74; ball((r_*cos(a_),r_*sin(a_),z_),.0145,sv,2)
     elif shape=='ochoko':
-        m=M('po'); z=m.sep(m.co())[2]; m.p(col=m.ramp(m.math('DIVIDE',z,.44),[(0,'#f1ece2'),(.60,'#f1ece2'),(.62,'#27407e'),(.68,'#27407e'),(.70,'#f1ece2'),(.80,'#f1ece2'),(.815,'#27407e'),(.84,'#27407e'),(.86,'#f1ece2')],'CONSTANT'),rough=.2,coat=1,coatr=.03,sss=.2,ssss=.05); mt=m.m
+        # white porcelain, a sea of waves in cobalt between two rings, a gold-mended rim
+        m=M('po'); c,a=decal(m,'seigaiha',9,.075,.315); z=m.sep(m.co())[2]; w=m.mix(m.ramp(m.math('DIVIDE',z,.44),[(0,0),(.135,0),(.14,1),(.17,1),(.175,0),(.71,0),(.715,1),(.745,1),(.75,0),(.80,0),(.803,1),(.812,1),(.815,0)],'CONSTANT'),'#f3efe6','#21397a')
+        m.p(col=m.mix(a,w,m.mix(m.ramp(m.noise(m.co(),9,4),[(.35,0),(.7,.35)]),c,'#e9e6e0')),rough=.16,coat=1,coatr=.03,sss=.12,ssss=.03); mt=m.m; R=g['i'][0][0]; lathe('rm',spline([(a_-.003,b_-.012),(a_+.004,b_),(a_-.007,b_+.011),(c_-.001,b_)] if 0 else [(R+.010,.428),(R+.0165,.44),(R+.006,.4545),(R-.002,.443)],5),brass('gd','#e0b25c',.16,False,.15),144)
     elif shape=='terracotta':
-        m=crackle('tc','#c4683c','#9a4524',7,.85); m.p(nor=m.bump(m.noise(m.co(),30,4),.25,.01)); mt=m.m; mod=lambda r,z,a:r*(1+.008*sin(z*70))
+        # turned clay, its rings under the fingers, and a band of tin glaze with lemons painted on it
+        m=M('tc'); v=m.co(); s_=m.sep(v); c,a=decal(m,'majolica',5,.30,.70); clay=m.mix(m.ramp(m.noise(v,7,6,.7),[(.35,0),(.7,1)]),'#a9502a','#cb7444'); clay=m.mix(m.ramp(m.vor(v,60),[(0,.55),(.12,0)]),clay,'#7c3216')
+        turn=m.math('SINE',m.math('ADD',m.math('MULTIPLY',s_[2],210),m.math('MULTIPLY',m.noise(v,3,2),3))); up=m.math('GREATER_THAN',s_[2],.845); gz=m.math('MAXIMUM',a,up); glz=m.mix(up,m.mix(m.ramp(m.noise(v,14,4),[(.4,0),(.8,.22)]),c,'#fff8e8'),'#1f4296')
+        m.p(col=m.mix(gz,clay,glz),rough=m.math('SUBTRACT',.82,m.math('MULTIPLY',gz,.68)),coat=m.math('MULTIPLY',gz,1),coatr=.04,nor=m.bump(m.math('ADD',m.math('MULTIPLY',turn,m.math('SUBTRACT',.5,m.math('MULTIPLY',gz,.42))),m.math('MULTIPLY',gz,2.4)),.35,.006)); mt=m.m
     elif shape=='kylix':
         m=M('ky'); s=m.sep(m.co()); an=m.math('ARCTAN2',s[1],s[0]); band=m.math('MULTIPLY',m.math('GREATER_THAN',s[2],.62),m.math('LESS_THAN',s[2],.745)); key=m.math('GREATER_THAN',m.math('SINE',m.math('MULTIPLY',an,34)),0); q=m.math('MULTIPLY',band,m.math('MAXIMUM',key,m.math('GREATER_THAN',m.math('ABSOLUTE',m.math('SUBTRACT',s[2],.682)),.045)))
         m.p(col=m.mix(q,'#0d0a09','#c8642c'),rough=.28,coat=.5,coatr=.1); mt=m.m
         for sg in(-1,1): tube('h',[(sg*.56,0,.62),(sg*.78,-.1,.68),(sg*.92,-.06,.80),(sg*.92,.06,.80),(sg*.78,.1,.68),(sg*.56,.02,.62)],.032,plain('kh','#0d0a09',.28))
-    elif shape in('fincan','teacup'):
-        mt=M('porc').p(col='#ece2cd',rough=.22,coat=1,coatr=.03,sss=.25,sssr=(1,.7,.4),ssss=.1).m; gd=brass('gd','#e0b25c',.16,False,.15); R=g['i'][0][0]; lathe('rm',spline([(a-.002,b-.03),(a+.007,b),(a-.008,b+.016),(c-.001,b)],5),gd,144)
-        if shape=='fincan':
-            zf=brass('zarf','#d5a04a',.22,False,.6); lathe('zf',spline([(0,.0),(.2,.0),(.235,.02),(.2,.05),(.07,.08),(.07,.1),(.16,.12),(.285,.3),(.325,.47),(.335,.48),(.318,.485),(.27,.31),(.14,.135),(0,.12)],9),zf,240,mod=lambda r,z,a:r*(1+(.035*abs(sin(a*8+z*9))*abs(sin(a*8-z*9))**.5 if .13<z<.46 else 0)))
-            tube('h',[(.3,0,.42),(.46,0,.46),(.52,0,.34),(.4,0,.22),(.24,0,.22)],.02,zf)
-        else:
-            tube('hd',[(.46,0,.71),(.66,0,.79),(.80,0,.64),(.68,0,.45),(.40,0,.43)],.035,mt,taper=lambda t:1.1-.3*sin(pi*t)); lathe('sau',spline([(0,.03),(.3,.03),(.38,.045),(.62,.1),(.82,.155),(.835,.165),(.82,.17),(.6,.12),(.36,.07),(.28,.055),(0,.055)],8),mt,160); lathe('sr',spline([(.80,.150),(.838,.163),(.815,.176)],5),gd,160)
+    elif shape=='fincan':
+        # Kutahya porcelain, painted with tulips and carnations, in a pierced brass zarf
+        m=M('porc'); c,a=decal(m,'iznik',7,.415,.680); m.p(col=m.mix(a,'#f6f0e2',m.mix(m.ramp(m.noise(m.co(),16,4),[(.4,0),(.8,.18)]),c,'#ffffff')),rough=.14,coat=1,coatr=.02,sss=.12,sssr=(1,.8,.6),ssss=.03,nor=m.bump(a,.12,.004)); mt=m.m
+        gd=brass('gd','#e0b25c',.16,False,.15); R=g['i'][0][0]; lathe('rm',spline([(a_-.0025,b_-.018),(a_+.006,b_),(a_-.007,b_+.012),(R-.001,b_)] if 0 else [(R+.0095,.682),(R+.0205,.70),(R+.007,.714),(R-.002,.702)],5),gd,144)
+        zf=brass('zarf','#d9a44c',.2,False,.55); T=[(.150,.115),(.205,.165),(.262,.235),(.302,.315),(.326,.40)]; zr=lambda z:inner_r(spline(T,8),z)
+        lathe('zft',spline([(0,.0),(.205,.0),(.238,.012),(.240,.026),(.215,.040),(.12,.052),(.062,.070),(.050,.088),(.085,.100),(.150,.112),(.156,.120),(.150,.128),(.06,.122),(0,.118)],7),zf,160)
+        for z_ in(.128,.402): lathe('zr',[(zr(z_)+.013*cos(q*pi/6)+.003,z_+.011*sin(q*pi/6)) for q in range(13)],zf,160)
+        for z_ in(.232,): lathe('zr',[(zr(z_)+.007*cos(q*pi/5)+.004,z_+.007*sin(q*pi/5)) for q in range(11)],zf,160)
+        N=18
+        for q in range(N):
+            for d_ in(-1,1):
+                P=[]; 
+                for k in range(15): t=k/14; z_=.128+(.402-.128)*t; a_=2*pi*q/N+d_*t*2*pi/N*1.5; r_=zr(z_)+.010; P.append((r_*cos(a_),r_*sin(a_),z_))
+                tube('zw',P,.0066,zf,4)
+            a_=2*pi*(q+.5)/N; r_=zr(.402)+.012; P=[]
+            for k in range(9): b_=pi*k/8; w_=pi/N*.98*cos(b_); P.append((r_*cos(a_+w_),r_*sin(a_+w_),.405+.040*sin(b_)))
+            tube('zs',P,.0068,zf,4); ball((r_*cos(a_),r_*sin(a_),.454),.0105,zf,2)
+            for z_ in(.215,.31): ball(((zr(z_)+.014)*cos(a_+(0 if z_<.3 else pi/N)),(zr(z_)+.014)*sin(a_+(0 if z_<.3 else pi/N)),z_),.0105,zf,2)
+        lathe('zin',[(zr(.13+k*.03)-.004,.13+k*.03) for k in range(9)],plain('zi','#3a1410',.6),96)
+    elif shape=='teacup':
+        # ivory porcelain of 1927: a black band with gold suns, the bee on its side, gold where lips and fingers go
+        m=M('porc'); c,a=decal(m,'deco',13,.560,.735); e,f=decal(m,'bee',8.2,.285,.545,0,True); iv=m.mix(a,'#f2e8d2','#120f0e'); au=m.math('MAXIMUM',m.math('MULTIPLY',a,m.math('GREATER_THAN',m.sep(c)[0],.4)),f); m.p(col=m.mix(au,iv,'#e3b254'),metal=au,rough=m.math('ADD',.13,m.math('MULTIPLY',au,.08)),coat=m.math('SUBTRACT',1,m.math('MULTIPLY',au,.7)),coatr=.02,sss=m.math('MULTIPLY',m.math('SUBTRACT',1,m.math('MAXIMUM',a,au)),.15),sssr=(1,.7,.4),ssss=.03); mt=m.m
+        gd=brass('gd','#e0b25c',.16,False,.15); R=g['i'][0][0]; (a_,b_),(c_,d_)=o[-1],i[0]; lathe('rm',spline([(a_-.004,b_-.018),(a_+.007,b_),(a_-.008,b_+.016),(c_-.001,b_)],5),gd,144)
+        tube('hd',[(.46,0,.71),(.66,0,.79),(.80,0,.64),(.68,0,.45),(.40,0,.43)],.035,gd,taper=lambda t:1.1-.3*sin(pi*t))
+        n=M('sau'); s_=n.sep(n.co()); r_=n.math('SQRT',n.math('ADD',n.math('MULTIPLY',s_[0],s_[0]),n.math('MULTIPLY',s_[1],s_[1]))); an=n.math('ARCTAN2',s_[1],s_[0]); q=n.math('DIVIDE',r_,.85); ring=n.ramp(q,[(0,0),(.70,0),(.705,1),(.925,1),(.93,0)],'CONSTANT'); ray=n.math('GREATER_THAN',n.math('COSINE',n.math('MULTIPLY',an,36)),.35); gl=n.math('MAXIMUM',n.math('MULTIPLY',n.ramp(q,[(0,0),(.745,0),(.75,1),(.885,1),(.89,0)],'CONSTANT'),ray),n.ramp(q,[(0,0),(.66,0),(.665,1),(.68,1),(.685,0)],'CONSTANT'))
+        n.p(col=n.mix(gl,n.mix(ring,'#f2e8d2','#120f0e'),'#e3b254'),metal=gl,rough=.15,coat=.8,coatr=.02); lathe('sau',spline([(0,.03),(.3,.03),(.38,.045),(.62,.1),(.82,.155),(.835,.165),(.82,.17),(.6,.12),(.36,.07),(.28,.055),(0,.055)],8),n.m,192); lathe('sr',spline([(.80,.150),(.838,.163),(.815,.176)],5),gd,192)
     elif shape=='coconut':
         m=M('coco'); v=m.co(scale=(1,1,.35)); n=m.noise(v,22,6,.75,1.2); m.p(col=m.ramp(n,[(.3,'#1f1209'),(.55,'#51331b'),(.8,'#8d6a42')]),rough=.9,nor=m.bump(n,.9,.03)); mt=m.m; fl=M('fl').p(col='#f4efe2',rough=.45,sss=.5,ssss=.1).m
         lathe('fl',spline([(.505,.9),(.47,.925),(.41,.91),(.465,.78),(.49,.5),(.36,.27),(.15,.15),(0,.14)],8),fl,120); lathe('ring',spline([(.3,.0),(.36,.03),(.3,.1),(.24,.05),(.3,0)],6),wood('rw','#4a2d14','#8a5e32',1.5,.6),80); mod=lambda r,z,a:r*(1+.012*sin(a*3)+.006*noise.noise(Vector((cos(a)*9,sin(a)*9,z*3))))
     elif shape=='kuksa':
-        mt=wood('ku','#7a4f28','#d2a468',1.6,.5,'x',.25,.3,.8); 
-        V=[]; box('hd',(.52,.2,.075),(.68,0,.44),mt,.035); lathe('ho',[(.0,-.045),(.045,-.045),(.045,.045),(0,.045)],plain('dk','#1b100a'),30,loc=(.83,0,.44)); mod=lambda r,z,a:r*(1+.02*sin(a*2+1)+.01*noise.noise(Vector((cos(a)*4,sin(a)*4,z*4))))
+        # birch burl, hollowed with a knife: reindeer and stars burnt round it, a reindeer-hide thong through the handle
+        m=M('ku'); v=m.co(); w=m.noise(m.co((1.1,2.2,2.2)),1.5,4,.55,2.6); fine=m.noise(m.co((3,26,26)),2,4,.7,.6); eye=m.vor(v,5.5); f_=m.math('ADD',m.math('MULTIPLY',w,.72),m.math('MULTIPLY',fine,.2)); col=m.ramp(m.math('ADD',f_,m.math('MULTIPLY',m.ramp(eye,[(0,1),(.16,0)]),-.16)),[(.26,'#7a4a24'),(.44,'#b17c46'),(.62,'#d9ab70')]); c,a=decal(m,'kuksa',4.6,.185,.475); a=m.math('MULTIPLY',a,m.math('GREATER_THAN',m.math('SUBTRACT',.53,m.math('SQRT',m.math('ADD',m.math('MULTIPLY',m.sep(v)[0],m.sep(v)[0]),m.math('MULTIPLY',m.sep(v)[1],m.sep(v)[1])))),0))
+        burn=m.math('MULTIPLY',a,m.ramp(m.noise(v,22,3),[(.25,.72),(.6,1)])); facet=m.vor(m.co((1,1,1.4)),7.5); m.p(col=m.mix(burn,col,'#24120a'),rough=m.math('ADD',.36,m.math('MULTIPLY',burn,.4)),coat=.35,coatr=.2,nor=m.bump(m.math('SUBTRACT',m.math('MULTIPLY',facet,.35),m.math('MULTIPLY',burn,.5)),.3,.012)); mt=m.m
+        h_=uvmesh('hd',lambda u,q:((lambda t,a_:(.44+.52*t+.02*cos(a_),(.115+.045*sin(pi*min(1,t*1.15))-.075*max(0,t-.8)/.2)*cos(a_),.455-.10*t*t+(.045-.012*t)*sin(a_)))(q,2*pi*u)),40,40,mt); fixn(h_); obj('hc',[(.96+.02*0,0,.355)]+[(.96+.02*cos(2*pi*k/40),.085*cos(2*pi*k/40),.355+.033*sin(2*pi*k/40)) for k in range(40)],[(0,k+1,(k+1)%40+1) for k in range(40)],mt)
+        co_=lathe('ho',[(0,-.2),(.042,-.2),(.042,.2),(0,.2)],plain('dk','#1b100a'),30,loc=(.82,0,.41)); mo_=h_.modifiers.new('h','BOOLEAN'); mo_.operation='DIFFERENCE'; mo_.solver='EXACT'; mo_.object=co_; me_=fz.real(h_); h_.modifiers.clear(); h_.data=me_; bpy.data.objects.remove(co_)
+        th=plain('thong','#5a2c18',.7); tube('tg',[(.82,.0,.46),(.80,-.10,.44),(.86,-.17,.34),(.95,-.19,.18),(.99,-.17,.05),(.95,-.20,.015),(.87,-.24,.012),(.80,-.27,.012)],.0125,th); tube('tg',[(.82,.0,.35),(.85,-.08,.33),(.92,-.15,.27),(.985,-.19,.13),(1.03,-.21,.03),(1.0,-.26,.013),(.93,-.31,.012)],.0125,th); ball((.915,-.172,.262),.026,plain('ant','#e9dcc0',.4,sss=.2,ssss=.03),3)
+        mod=lambda r,z,a:r*(1+.02*sin(a*2+1)+.01*noise.noise(Vector((cos(a)*4,sin(a)*4,z*4))))
     elif shape=='pineapple':
         m=M('pine'); s=m.sep(m.co()); an=m.math('MULTIPLY',m.math('ARCTAN2',s[1],s[0]),13/(2*pi)); u=m.math('ADD',an,m.math('MULTIPLY',s[2],5.2)); w=m.math('SUBTRACT',an,m.math('MULTIPLY',s[2],5.2))
         def tr_(x): return m.math('ABSOLUTE',m.math('SUBTRACT',m.math('FRACT',x),.5))
@@ -104,14 +147,39 @@ def body(shape,g):
             return f
         mod=lambda r,z,a:r+.038*face((((a+pi/2+pi)%(2*pi))-pi),z) if r>.34 and .08<z<1.46 else r
     elif shape=='masu':
-        mt=wood('hi','#cfa46a','#f0d6a4',1.2,.55,'x',.1,.4,.6); w=.42; h=.62; t=.05
-        box('b',(2*w,2*w,.05),(0,0,.03),mt,.006)
-        for k in(0,1):
-            box('s',(2*w,t,h),(0,(-1)**k*(w-t/2),h/2),mt,.006); box('s',(t,2*w-2*t-.004,h),((-1)**k*(w-t/2),0,h/2),mt,.006)
+        # hinoki boards locked at the corners, finger by finger, the bar's mark burnt into the front
+        X=wood('hx','#cfa268','#f1d9ac',1.15,.5,'x',.12,.35,.7); Y=wood('hy','#c99a60','#ecd09f',1.15,.5,'y',.12,.35,.7); w=.42; h=.62; t=.058; K=5; e=.0016
+        box('b',(2*w-.01,2*w-.01,.05),(0,0,.045),X,.004)
+        for k in(-1,1): box('s',(2*(w-t),t,h),(0,k*(w-t/2),h/2),X,.0035); box('s',(t,2*(w-t),h),(k*(w-t/2),0,h/2),Y,.0035)
+        for p in(-1,1):
+            for q in(-1,1):
+                for k in range(K): z=h*(k+.5)/K; box('f',(t+(.0 if k%2 else .006),t+(.006 if k%2 else .0),h/K-e),(p*(w-t/2-(0 if k%2 else .003)),q*(w-t/2-(.003 if k%2 else 0)),z),Y if k%2 else X,.003)
+        m=M('brand'); im=bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'mo','hana.png'),check_existing=True); tx=m.n('ShaderNodeTexImage',image=im,interpolation='Cubic',extension='CLIP'); m.set(tx,0,m.co((1/.36,1/.36,1),loc=(.5,.5,0))); m.p(col='#2a140a',rough=.9); tr=m.n('ShaderNodeBsdfTransparent'); mx=m.n('ShaderNodeMixShader',i={0:m.math('MULTIPLY',tx.outputs[1],m.ramp(m.noise(m.co(),30,4),[(.25,.6),(.55,.95)])),1:tr.outputs[0],2:m.b.outputs[0]}); m.t.links.new(mx.outputs[0],m.out.inputs['Surface']); b_=plane('brand',.4,.4,(0,-w-.0015,.30),m.m,(pi/2,0,0)); b_.visible_shadow=False
         return
     ob=lathe('body',o+rim+i,mt,seg,mod=mod)
     if shape=='tiki':
         at=ob.data.attributes.new('cv','FLOAT','POINT'); at.data.foreach_set('value',[max(0,min(1,(.352-sqrt(v.co.x**2+v.co.y**2))/.045)) if .08<v.co.z<1.46 and sqrt(v.co.x**2+v.co.y**2)>.31 else 0 for v in ob.data.vertices])
+def bean(l,mt):
+    """a roasted bean, flat side up, with the crease that wanders down its middle"""
+    def fn(u,v):
+        a=2*pi*u; b=pi*(v-.5); x=cos(b)*cos(a); y=cos(b)*sin(a); z=sin(b); c=.10*sin(x*2.6); g=exp(-((y-c)/.085)**2)*max(0,1-abs(x)**5) if z>0 else 0
+        z=z*.42+.10*(1-y*y)-.40*g if z>0 else z*.62; return(x*l,y*l*.72,z*l*.72)
+    o=fixn(uvmesh('bean',fn,72,56,mt)); return o
+def rosemat():
+    m=M('rp'); s=m.sep(m.n('ShaderNodeTexCoord').outputs['UV']); u=m.math('ABSOLUTE',m.math('SUBTRACT',s[0],.5)); vn=m.n('ShaderNodeTexNoise',i={'Vector':m.comb(m.math('MULTIPLY',m.math('SUBTRACT',s[0],.5),34),m.math('MULTIPLY',s[1],2.2),0),'Scale':1.4,'Detail':3}).outputs[0]
+    col=m.ramp(m.math('ADD',s[1],m.math('MULTIPLY',vn,.10)),[(.05,'#f6dcb4'),(.22,'#e0677a'),(.50,'#c42a48'),(1,'#a3163a')]); m.p(col=col,rough=.52,sheen=.7,sheenr=.4,sss=.18,sssr=(1,.12,.18),ssss=.03,nor=m.bump(vn,.22,.006)); tr=m.n('ShaderNodeBsdfTranslucent',i={0:'#e0405e'}); mx=m.n('ShaderNodeMixShader',i={0:.30,1:m.b.outputs[0],2:tr.outputs[0]}); m.t.links.new(mx.outputs[0],m.out.inputs['Surface']); return m.m
+def rosepetal(l,mt,seed=0):
+    """broad, cupped, its lip curling back, as it lies on a drink"""
+    p=seed*1.7
+    def fn(u,v):
+        x=u*2-1; t=.07+.93*v; w=l*.64*(sin(pi*min(1,t*.80))**.62)*(1-.10*max(0,t-.8)/.2); top=1-.10*x*x-.05*exp(-(x/.16)**2); y=l*(t*top-.45); r=max(0,t-.66)/.34
+        z=l*(.34*x*x*(.35+.65*sin(pi*min(1,t*.9)))+.16*(t-.45)**2-.075*r*r*(1-.3*x*x)+.022*sin(x*6+p)*t*t); return(x*w*(1-.06*r),y,z)
+    o=uvmesh('rp',fn,36,36,mt); return o
+def shisofn(L,W):
+    def fn(u,v):
+        x=u*2-1; b=W/2*(max(0,sin(pi*min(1,v**.74)))**.74)*(1-.12*v); tt=(v*17+.15)%1; saw=(1+.115*(tt**.75)*(1-max(0,tt-.88)/.12)-.05) if .04<v<.98 else 1; a=.62*v; y=L*v*sin(a)/max(a,1e-4); z=-L*v*(1-cos(a))/max(a,1e-4); ax=abs(x)
+        return(x*max(b,.004)*(1+(saw-1)*ax**3), y+.10*W*ax**2*sin(pi*v), z+ax*b*.20+.028*W*ax**3*sin(v*21+(0 if x>0 else 1.7))*sin(pi*v))
+    return fn
 def sprigleaf(base,v,l,w,mt,**k):
     v=Vector(v).normalized(); xa=v.cross(Vector((0,0,1))).normalized(); za=xa.cross(v); o=leaf(l,w,mt,**k); o.matrix_world=Matrix.Translation(Vector(base))@Matrix((xa,v,za)).transposed().to_4x4(); return o
 def mint(base,dirv,s,seed,mt):
@@ -148,13 +216,20 @@ def garnish(k,R,Ri,H,lv,sol,rnd,opaque,I,O,foam):
         a=-.42; w=wheel(kd,r,.05,(0,0,0),(0,0,0)); c=box('slit',(.034,r*1.04,.2),(0,-r*.5,0),plain('wh2','#f8efcf',.4,sss=.3,ssss=.04)); m=w.modifiers.new('c','BOOLEAN'); m.operation='DIFFERENCE'; m.solver='EXACT'; m.object=c; me=fz.real(w); w.modifiers.clear(); w.data=me; bpy.data.objects.remove(c)
         w.location=((R-.008)*cos(a),(R-.008)*sin(a),H+r*.06); w.rotation_euler=(pi/2,0,a+.0); w.rotation_euler=(Matrix.Rotation(a+.12,4,'Z')@Matrix.Rotation(.10,4,'Y')@Matrix.Rotation(pi/2,4,'X')).to_euler()
     elif k=='mint' or k=='basil':
-        mt=leafmat('mint','#2f7a2a','#6fb545','#c9e88a',.42,7,.32,.9) if k=='mint' else leafmat('bas','#235a1c','#4f9a38','#a8d86a',.3,6,.25); b=top-.16 if iced else lv-.2
+        mt=leafmat('mint','#2f7a2a','#6fb545','#c9e88a',.42,7,.32,.9) if k=='mint' else leafmat('bas','#1f5f1a','#3f8f2e','#a5d768',.26,6,.28,1.5); b=top-.16 if iced else lv-.2
         if k=='mint': x=R*.22; q=1 if iced else .72; b+=.06; mint((x,-.06,b),(.10,-.24,1),1.12*q,3,mt); mint((x-.13,.05,b),(-.30,.05,1),1.0*q,5,mt); mint((x+.13,.04,b),(.42,.05,1),.96*q,6,mt); mint((x+.01,.12,b),(.02,.25,1),1.05*q,8,mt)
         else:
-            for a,l in((.2,.42),(1.9,.38),(3.6,.34),(5.0,.36)): sprigleaf((R*.2,-.03,b+.13),(cos(a),sin(a),.7),l,l*.62,mt,bend=.9,fold=.3)
+            q=1 if R>.3 else .8; p=Vector((R*.10,-.02,b+(.17 if iced else .22))); tube('bs',[p+Vector((-.03,.02,-.22)),p+Vector((-.01,.0,-.08)),p+Vector((0,.01,.09*q))],.015,plain('bsg','#7d9a4a'))
+            for v,l,w,bd,h in(((.16,.42,1),.46,.70,.55,.03),((-.86,.10,.62),.42,.70,.95,.0),((.90,-.02,.58),.41,.70,.95,.01),((-.30,-.80,.62),.32,.74,1.35,.03),((.42,-.62,.80),.26,.72,1.1,.06),((-.32,.18,1),.25,.60,.45,.09),((.10,-.10,1),.15,.55,.3,.10)): sprigleaf(p+Vector((0,0,h*q)),v,l*q,l*w*q,mt,bend=bd,fold=-.16,wave=.035,ph=l*40,peak=.45)
     elif k=='shiso':
-        mt=leafmat('shi','#2f6f35','#69a94c','#b9dc84',.5,8,.3); sprigleaf((R*.1,-.02,top-.14),(.42,-.22,1),.66,.58,mt,bend=.6,fold=.3,serr=.32,wave=.1)
-    elif k in('rosemary','spruce'):
+        mt=leafmat('shi','#2c6a30','#5fa246','#b4da80',.42,7,.32,.5); q=1 if H>.8 else .86; o=uvmesh('shi',shisofn(.60*q,.54*q),24,272,mt); v=Vector((.24,.46,1)).normalized(); xa=v.cross(Vector((0,0,1))).normalized(); o.matrix_world=Matrix.Translation(Vector((R*.10,.05,top-.055*q)))@Matrix((xa,v,xa.cross(v))).transposed().to_4x4()@Matrix.Rotation(-.22,4,'Y')
+    elif k=='rosemary':
+        IN=I or [(R-.05,H),(R-.05,0)]; b=Vector((-R*.25 if R<.5 else R*.35,.0,max(IN[-1][1]+.06,(top-.22 if iced else lv-.4)))); e_=Vector((R*.93,-R*.28,H+.03)); d=(e_-b).normalized(); L=(e_-b).length+.56; t0=((e_-b).length-.05)/L; mt=M('ndl'); bf=mt.n('ShaderNodeNewGeometry').outputs['Backfacing']; uv=mt.sep(mt.n('ShaderNodeTexCoord').outputs['UV']); mid=mt.ramp(mt.math('ABSOLUTE',mt.math('SUBTRACT',uv[0],.5)),[(0,1),(.12,0)]); mt.p(col=mt.mix(bf,mt.mix(mt.math('MULTIPLY',mid,.55),mt.mix(mt.noise(mt.co(),9,3),'#456b3f','#6f9360'),'#a9bf8c'),'#b9c4a4'),rough=.5,coat=.12,sss=.08,ssss=.02)
+        sg=wood('sg','#5d4a2c','#8c7a4e',3,.7); P=[b+d*L*t+Vector((0,0,.07*t*t-.02)) for t in(0,.25,.5,.75,.97)]; tube('st',P,.015,sg,taper=lambda t:1.1-.6*t); s1=d.cross(Vector((0,1,0))).normalized(); s2_=d.cross(s1); n=34
+        for q in range(n):
+            t=t0+(1-t0)*(q/(n-1))**.92; p=b+d*L*t+Vector((0,0,.07*t*t-.02)); o_=max(0,1-(q/(n-1))**3); l=(.20-.075*(q/(n-1))**2)*rnd.uniform(.88,1.1)
+            for z in range(3 if q%2 else 2): a=q*2.399+z*2*pi/(3 if q%2 else 2)+rnd.uniform(-.2,.2); v=((s1*cos(a)+s2_*sin(a))*(.30+.72*o_)+d*(.95-.15*o_)+Vector((0,0,.12))).normalized(); w=v.cross(d).normalized(); u=w.cross(v); lf=uvmesh('ndl',lambda x,y,l=l:((x*2-1)*.0125*sin(pi*min(1,.10+.86*y))**.5,l*y,.05*l*sin(pi*y)*1.2+abs(x*2-1)*-.006),4,9,mt.m); lf.matrix_world=Matrix.Translation(p)@Matrix((w,v,u)).transposed().to_4x4()
+    elif k=='spruce':
         IN=I or [(R-.05,H),(R-.05,0)]; b=Vector((-R*.25 if R<.5 else R*.35,.0,max(IN[-1][1]+.06,(top-.22 if iced else lv-.4)))); d=(Vector((R*.93,-R*.28,H+.03))-b).normalized(); L=(Vector((R*.93,-R*.28,H+.03))-b).length+(.52 if k=='rosemary' else .42); mt=plain('ndl','#5d8f5e' if k=='rosemary' else '#3f7a4c',.55); tube('st',[b,b+d*L*.5,b+d*L+Vector((.06,0,0))],.014,plain('sg','#6b5a34'))
         V=[];F=[]
         for q in range(150):
@@ -163,8 +238,20 @@ def garnish(k,R,Ri,H,lv,sol,rnd,opaque,I,O,foam):
     elif k=='pineapple-leaf':
         mt=leafmat('pl','#1f4a22','#4f8a3c','#9cc45a',.45,3,.2)
         for a,l in((-.45,.95),(.05,1.12),(.5,.9)): sprigleaf((R*.1+a*.10,.10,top-.16),(.25+a*.8,.05,1),l,.17,mt,bend=.35,fold=.5)
-        m=M('pw'); s=m.sep(m.co()); n=m.noise(m.co(scale=(1,1,5)),7,5); m.p(col=m.mix(m.math('GREATER_THAN',s[2],.17),m.mix(n,'#f3c637','#fbe487'),'#8a5a1c'),rough=.35,sss=.5,sssr=(1,.8,.3),ssss=.08,coat=.3)
-        V=[(0,-.035,-.2),(-.2,-.035,.2),(.2,-.035,.2),(0,.035,-.2),(-.2,.035,.2),(.2,.035,.2),(0,-.035,.235),(0,.035,.235)]; o=fixn(obj('w',V,[(0,2,6,1),(3,4,7,5),(0,1,4,3),(1,6,7,4),(6,2,5,7),(2,0,3,5)],m.m,False)); o.modifiers.new('b','BEVEL').width=.012; o.location=(R*.94,-R*.3,H+.03); o.rotation_euler=(0,.16,-.30)
+        # a wedge cut from the ring: fibres run from the core to the skin, and the skin is left on
+        m=M('pw'); v=m.co(); s_=m.sep(v); z_=m.math('ADD',s_[2],.24); an=m.math('ARCTAN2',s_[0],z_); rr=m.math('SQRT',m.math('ADD',m.math('MULTIPLY',s_[0],s_[0]),m.math('MULTIPLY',z_,z_))); fb=m.noise(m.comb(m.math('MULTIPLY',an,17),m.math('MULTIPLY',rr,2.4),s_[1]),1.6,4,.6,.4); eye=m.ramp(m.vor(m.comb(m.math('MULTIPLY',an,1.4),0,rr),6.5),[(.0,1),(.35,0)])
+        m.p(col=m.mix(m.math('MULTIPLY',eye,.45),m.mix(m.ramp(rr,[(.08,.85),(.22,0)]),m.ramp(fb,[(.3,'#e9a81a'),(.5,'#f8cd3c'),(.7,'#fde58a')]),'#fdf0b8'),'#e79a16'),rough=.30,sss=.55,sssr=(1,.75,.25),ssss=.06,coat=.55,coatr=.12,nor=m.bump(fb,.55,.014))
+        sk=M('sk'); s2q=sk.sep(sk.co()); sk.p(col=sk.ramp(sk.vor(sk.co((1,1,1)),13),[(0,'#c9922e'),(.4,'#7d6a22'),(.8,'#3d3a14')]),rough=.7,nor=sk.bump(sk.vor(sk.co(),13),-.9,.02)); A_=.46; T_=.042
+        def sect(name,r0,r1,mt_,bump=0,na=26):
+            V=[];F=[]; 
+            for side in(-1,1):
+                for q in range(na+1):
+                    a=-A_+2*A_*q/na
+                    for rr_ in(r0,r1): r2=rr_+(bump*abs(sin(a*17)) if rr_==r1 else 0); V.append((r2*sin(a),side*(T_+(.007 if bump else 0)*abs(sin(a*17))),r2*cos(a)-.24))
+            n=2*(na+1)
+            for q in range(na): c=2*q; F+=[(c,c+1,c+3,c+2),(n+c,n+c+2,n+c+3,n+c+1),(c+1,n+c+1,n+c+3,c+3),(c,c+2,n+c+2,n+c)]
+            F+=[(0,n,n+1,1),(2*na,2*na+1,n+2*na+1,n+2*na)]; o=fixn(obj(name,V,F,mt_,False)); b_=o.modifiers.new('b','BEVEL'); b_.width=.009; b_.segments=3; b_.limit_method='ANGLE'; return o
+        for o in(sect('w',.07,.455,m.m),sect('wk',.452,.482,sk.m,.012)): o.location=(R*.94,-R*.3,H+.045); o.rotation_euler=(0,.16,-.30)
     elif k=='cherry':
         if opaque or iced or foam: cherry((R*.1,-Ri*.42,top+.09),.1,(.2,-.04,.34))
         else: zb=I[-1][1]+.115; cherry((.03,-.02,zb),.1,(R*.96-.03,-.1,H+.03-zb))
@@ -190,30 +277,39 @@ def garnish(k,R,Ri,H,lv,sol,rnd,opaque,I,O,foam):
         m=M('pg').p(col='#b80f1e',rough=.08,sss=.6,sssr=(1,.1,.1),ssss=.08,coat=.8).m
         for q in range(11): an=q*2.4; r=Ri*.62*sqrt((q+.5)/11); o=ball((r*cos(an),r*sin(an)-.03,top+.02),.036,m,2,1.35); o.rotation_euler=(rnd.random()*3,rnd.random()*3,0)
     elif k in('nutmeg','sumac','pistachio'):
-        c,n,r={'nutmeg':('#6b3a1a',120,.007),'sumac':('#7a1420',150,.008),'pistachio':('#8fa548',70,.018)}[k]; mt=plain('sp',c,.8); V=[];F=[]
+        c,n,r={'nutmeg':('#6b3a1a',120,.007),'sumac':('#7a1420',150,.008),'pistachio':('#9db24e',300,.0105)}[k]; mt=plain('sp',c,.8) if k!='pistachio' else (lambda m:m.p(col=m.ramp(m.noise(m.co(),16,3),[(.35,'#6f8a2e'),(.5,'#a9bd58'),(.66,'#d8d79a'),(.75,'#8a5a5e')]),rough=.75).m)(M('sp')); V=[];F=[]
         for q in range(n):
-            a=rnd.uniform(0,2*pi); rr=Ri*.8*rnd.random()**.7; s=r*rnd.uniform(.5,1.4); p=Vector((rr*cos(a),rr*sin(a),lv+.004)); b0=len(V); V+=[p+Vector((s,0,0)),p+Vector((-s*.6,s*.8,0)),p+Vector((-s*.5,-s*.8,0)),p+Vector((0,0,s))]; F+=[(b0,b0+1,b0+3),(b0+1,b0+2,b0+3),(b0+2,b0,b0+3)]
+            a=rnd.uniform(0,2*pi); rr=Ri*(.8 if k!='pistachio' else .62)*rnd.random()**.7; s=r*rnd.uniform(.5,1.4); p=Vector((rr*cos(a),rr*sin(a),lv+.004)); b0=len(V); V+=[p+Vector((s,0,0)),p+Vector((-s*.6,s*.8,0)),p+Vector((-s*.5,-s*.8,0)),p+Vector((0,0,s))]; F+=[(b0,b0+1,b0+3),(b0+1,b0+2,b0+3),(b0+2,b0,b0+3)]
         obj('sp',V,F,mt,False)
     elif k=='coffee-beans':
-        m=plain('cf','#2a140a',.35,coat=.3)
+        m=M('cf'); v=m.co(); m.p(col=m.mix(m.ramp(m.noise(v,18,4),[(.35,0),(.75,1)]),'#3f1e0e','#754526'),rough=.36,coat=.3,coatr=.25,nor=m.bump(m.noise(v,60,3),.25,.004)); q_=min(1.12,max(.72,Ri/.40))
         for q in range(3):
-            a=q*2.094+.4; p=(Ri*.24*cos(a),Ri*.24*sin(a)-.02,top+.02); o=ball(p,.062,m,4); o.scale=(1.25,.85,.5); o.rotation_euler=(0,0,a); g_=tube('gv',[(p[0]-.07*cos(a),p[1]-.07*sin(a),p[2]+.026),(p[0],p[1],p[2]+.034),(p[0]+.07*cos(a),p[1]+.07*sin(a),p[2]+.026)],.006,plain('gvv','#0c0502',.8))
+            a=q*2.094+.55; o=bean(.108*q_,m.m); o.location=(Ri*.02+.118*q_*cos(a),.118*q_*sin(a)-.02,top+.03); o.rotation_euler=(Matrix.Rotation(.34,4,'X')@Matrix.Rotation(a+.12,4,'Z')).to_euler()
     elif k in('rose-petal','cherry-blossom'):
         if k=='rose-petal':
-            m=M('rp').p(col='#b3173a',rough=.5,sheen=.4,sss=.2,sssr=(1,.1,.2),ssss=.04).m
-            for a,p in((.3,(.06,-.1)),(2.4,(-.12,.02))): uvmesh('rp',lambda u,v:((u*2-1)*.13*sin(pi*min(1,.12+v*.75))**.6,.24*v-.1,.07*((u*2-1)**2)+.05*v*v),10,12,m,(p[0]*Ri/.4,p[1],top+.012),(.05,0,a))
-        else: blossom((Ri*.1,-.04,top+.02),(.12,.1,.3),petalmat(),plain('sf','#e8b7a0'),plain('an','#e0a13a'),.2,.25,2)
+            q_=min(1.05,max(.62,Ri/.40)); m=rosemat()
+            for q,(a,p,s_) in enumerate(((.5,(.10,-.12),1),(2.75,(-.13,-.02),.88),(4.6,(.04,.14),.8))[:3 if Ri>.3 else 2]): rosepetal(.235*q_*s_,m,q).location=(p[0]*q_,p[1]*q_,top+.012); bpy.context.scene.objects[-1].rotation_euler=(Matrix.Rotation(.24,4,'X')@Matrix.Rotation(a,4,'Z')).to_euler()
+        else: blossom((Ri*.1,-.02,top+.05),(.62,.06,.3),petalmat(),plain('sf','#e8b7a0'),plain('an','#e0a13a'),.2,.25,2)
     elif k=='star-anise':
-        m=plain('sa','#5a2c14',.55); p=Vector((Ri*.05,-Ri*.2,top+.02))
+        m=M('sa'); v=m.co(); bf=m.n('ShaderNodeNewGeometry').outputs['Backfacing']; w=m.noise(m.co((3,1,1)),14,5,.65); m.p(col=m.mix(bf,m.ramp(w,[(.3,'#4a2410'),(.7,'#8a4d24')]),'#b9743a'),rough=.6,nor=m.bump(w,.5,.01)); sd=plain('sd','#8a3d12',.12,coat=.8,coatr=.05); q_=min(1.1,max(.66,Ri/.36)); T=Matrix.Translation(Vector((Ri*.05,-Ri*.12,top+.05)))@Matrix.Rotation(.62,4,'X')@Matrix.Rotation(.2,4,'Z')
         for q in range(8):
-            a=q*pi/4; o=ball(p+Vector((.085*cos(a),.085*sin(a),0)),.05,m,3); o.scale=(1.5,.55,.5); o.rotation_euler=(0,-.2,a); s=ball(p+Vector((.09*cos(a),.09*sin(a),.022)),.016,plain('sd','#c07a35',.15),2)
-        ball(p,.03,m,2)
+            a=q*pi/4; e=rnd.uniform(.88,1.1)
+            def fn(u,v,e=e):
+                h=.044*sin(pi*min(1,.06+.90*v))**.7; ph=(u*2-1)*(2.35 if .2<v<.9 else 2.75); return((.018+.15*v)*e,h*.62*sin(ph),-h*1.05*cos(ph)+.030*v*v+.012)
+            o=uvmesh('pod',fn,18,26,m.m); so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.005; o.scale=(q_,)*3; o.matrix_world=T@Matrix.Rotation(a,4,'Z')@Matrix.Scale(q_,4)
+            o=ball((0,0,0),.017,sd,3); o.matrix_world=T@Matrix.Rotation(a,4,'Z')@Matrix.Translation(Vector((.098*e*q_,0,.016*q_)))@Matrix.Diagonal((1.5*q_,.9*q_,.8*q_,1))
+        o=ball((0,0,0),.022,m.m,3); o.matrix_world=T@Matrix.Translation(Vector((0,0,.012)))
     elif k in('salt-rim','sugar-rim'):
-        mt=plain('sl','#fbf8f0',.5,em='#fff3e0',ems=.28); V=[];F=[]
-        for q in range(2800):
-            a=rnd.uniform(0,2*pi); z=H-.06*rnd.random()**1.4+.008; p=Vector(((R+.004)*cos(a),(R+.004)*sin(a),z)) if z<H else Vector(((R-.012*rnd.random())*cos(a),(R-.012*rnd.random())*sin(a),H+.006)); s=rnd.uniform(.0035,.0075); b0=len(V)
-            for v in((1,1,1),(-1,-1,1),(-1,1,-1),(1,-1,-1)): V.append(p+Vector([x*s for x in v]))
-            F+=[(b0,b0+1,b0+2),(b0,b0+3,b0+1),(b0,b0+2,b0+3),(b0+1,b0+3,b0+2)]
+        # crystals pressed on by hand: thick here, thin there, some fallen over the edge
+        sg=k=='sugar-rim'; mt=plain('sl','#fdfbf6' if not sg else '#fffaf0',.28,em='#fff3e0',ems=.10,coat=.6,coatr=.1); V=[];F=[]; ph=[rnd.uniform(0,6.28) for _ in range(4)]
+        for q in range(9000):
+            a=rnd.uniform(0,2*pi); th=.5+.22*sin(a*3+ph[0])+.16*sin(a*7+ph[1])+.12*sin(a*13+ph[2]); d_=.026+.062*max(0,th); t_=rnd.random()
+            if rnd.random()>.35+.9*th: continue
+            if t_<.62: z=H-d_*rnd.random()**1.7+.006; rr=R+.003+rnd.random()*.006
+            else: z=H+.004+rnd.random()*.010*(.6+th); rr=R-.016*rnd.random()+.004
+            p=Vector((rr*cos(a),rr*sin(a),z)); s_=rnd.uniform(.0022,.0052)*(.8 if sg else 1.1); M3=Euler((rnd.uniform(0,3),rnd.uniform(0,3),rnd.uniform(0,3))).to_matrix(); b0=len(V)
+            for x in((1,1,1),(1,1,-1),(1,-1,1),(1,-1,-1),(-1,1,1),(-1,1,-1),(-1,-1,1),(-1,-1,-1)): V.append(p+M3@(Vector(x)*s_))
+            F+=[(b0,b0+1,b0+3,b0+2),(b0+4,b0+6,b0+7,b0+5),(b0,b0+4,b0+5,b0+1),(b0+2,b0+3,b0+7,b0+6),(b0,b0+2,b0+6,b0+4),(b0+1,b0+5,b0+7,b0+3)]
         obj('salt',V,F,mt,False)
 def laid(k,before):
     if k not in('cherry','lingonberry','pomegranate','coffee-beans','rose-petal','cherry-blossom','star-anise'): return
@@ -234,6 +330,7 @@ def build(d,part='all',col=None):
         if sh=='ryumka': m=M('fr'); z=m.sep(m.co())[2]; m.p(col='#f4fbff',trans=1,ior=1.45,rough=m.math('MULTIPLY',m.ramp(m.math('DIVIDE',z,.86),[(.25,.1),(.5,1),(.86,1),(.95,.15)]),.42),nor=m.bump(m.noise(m.co(),40,4),.2,.006)); gm=m.m
         if sh=='iceglass': gm=ice_mat(1.2,'ig')
         o=spline(g['o'],8); i=I; (a,b),(e,f)=o[-1],i[0]; rim=[(a+(e-a)*(.5-.5*cos(pi*t/6)),b+.007*sin(pi*t/6)) for t in range(1,6)]; lathe('glass',o+rim+i,gm,144)
+        if sh=='istikan': gilt(o,'lale',11,.80,1.235)
         if sh=='toddy': tube('h',[(.345,0,1.12),(.58,0,1.14),(.66,0,.86),(.56,0,.58),(.335,0,.56)],.034,gm)
         if sh=='beaker':
             w=plain('mk','#efe9da',.6)
@@ -243,7 +340,7 @@ def build(d,part='all',col=None):
         if sh=='flask': lathe('ck',spline([(.24,0),(.33,.0),(.35,.05),(.31,.1),(.24,.09),(.24,0)],5),plain('cork','#a5794a',.9),80)
     else: body(sh,g)
     if part=='shell': return light(d,H,lv,g,'shell')
-    global DENS,CRUSH,HAZE; HAZE=bool(d['op'] and d['fiz'] and not d['cream']); CRUSH=d['ice']=='crushed' and part=='all'; DENS=dict(cube=1.55,sphere=1.35,collins=2.3,crushed=2.7).get(d['ice'] if part=='all' else '',1.0); ly=d.get('ly') if part=='all' else None; ice=d['ice'] if part=='all' else 'none'; foam=part=='all' and (d['foam']); cream=d['cream'] or (d['op'] and d['m']!='x' and not d.get('fiz') and False)
+    global DENS,CRUSH,HAZE; HAZE=bool(d['op'] and d['fiz'] and not d['cream']); CRUSH=d['ice']=='crushed' and part=='all'; DENS=dict(cube=1.55,sphere=1.35,collins=2.3,crushed=2.7).get(d['ice'] if part=='all' else '',1.0); ly=d.get('ly') if part=='all' else None; ice=d['ice'] if part=='all' else 'none'; cre=part=='all' and d['id'] in CREMA; foam=part=='all' and (d['foam'] or cre); cream=d['cream'] or (d['op'] and d['m']!='x' and not d.get('fiz') and False)
     L=max(.3,Ri*1.5); sol=0
     if not I:
         box('mq',(.72,.72,lv-.06),(0,0,.06+(lv-.06)/2),drinkmat(c,.6,d['op'],cream,0),0)
@@ -253,10 +350,12 @@ def build(d,part='all',col=None):
             z1=z+(lv-z0)*x['ml']/tot; cr=max(s2(x['color']))>.75 and max(s2(x['color']))-min(s2(x['color']))<.25 or 'cream' in x.get('id','')
             pour(I,z1,drinkmat(x['color'],L,cr,cr,0),bottom=None if n==0 else z+.002,men=.012 if n==len(ly)-1 else .001,name='ly'); z=z1
     else:
-        opq=d['op'] or not clear; lf=lv-(.12*(H/1.4)**.5*d.get('fh',1) if foam else 0)
+        opq=d['op'] or not clear; lf=lv-(.12*(H/1.4)**.5*(d.get('fh',1) if not cre else .62) if foam else 0)
         pour(I,lf,drinkmat(c,L,d['op'],cream or (d['op'] and not d['fiz']),0) if clear else (M('sf').p(col=c,rough=.05,coat=1,coatr=.02,sss=.3,ssss=.05).m),men=.02 if not foam else .002)
         if foam:
-            f=M('foam'); v=f.co(); fc=[min(1,.80+.2*x) for x in s2(c)]; hx='#%02x%02x%02x'%tuple(int(255*(x*.55+y*.45)) for x,y in zip((.97,.95,.90),fc)); f.p(em=hx,ems=.30,col=hx,rough=.65,sss=.6,sssr=(1,.8,.6),ssss=.05,nor=f.bump(f.vor(v,70),.3,.005)); pour(I,lv,f.m,men=.012,bottom=lf+.004,name='foam'); sol=lv+.012
+            f=M('foam'); v=f.co(); fc=[min(1,.80+.2*x) for x in s2(c)]; hx='#%02x%02x%02x'%tuple(int(255*(x*.55+y*.45)) for x,y in zip((.97,.95,.90),fc)); tone=hx
+            if cre: tone=f.mix(f.ramp(f.noise(v,5.5,5,.62,1.2),[(.34,0),(.62,1)]),'#c08a4e','#e2bd86'); tone=f.mix(f.ramp(f.vor(v,44),[(0,.55),(.10,0)]),tone,'#8a5527')
+            f.p(em=tone,ems=.30 if not cre else .16,col=tone,rough=.65,sss=.6,sssr=(1,.8,.6),ssss=.05,nor=f.bump(f.vor(v,70),.3,.005)); pour(I,lv,f.m,men=.012,bottom=lf+.004,name='foam'); sol=lv+.012
     # ice
     if I and clear or ice!='none' and I:
         zb=I[-1][1]; rb=lambda z:inner_r(I,max(zb+.02,min(z,H-.02)))
@@ -272,12 +371,12 @@ def build(d,part='all',col=None):
         elif ice=='collins':
             r=rb(lv*.5); q=r*1.2; o=fz.lump('ice',(q,q*.94,dp+.13),sd,14,.01,.012,25,1); o['s']=(q,q,dp*.8); o.location=(.02,0,zb+(dp+.13)/2+.01); o.rotation_euler=(.02,.03,.55); obs=[o]
         elif ice=='crushed':
-            w=rb(lv*.8); hh=min(dp,1.0 if clear else .5)+.24; n=int(min(230,max(14,3.14*w*w*hh*.62/.00150))); z0=zb if dp<1.05 and clear else max(zb,lv-(1.05 if clear else .5))
+            w=rb(lv*.8); hh=min(dp,1.0 if clear else .5)+.24; n=int(min(230 if clear else 330,max(14,3.14*w*w*hh*.62/(.00150 if clear else .00068)))); z0=zb if dp<1.05 and clear else max(zb,lv-(1.05 if clear else .5))
             for q in range(n):
-                o=fz.pebble('ice',rnd.uniform(.085,.14),sd*3+q); a=rnd.uniform(0,6.28); rr=(w-.12)*sqrt(rnd.random()); o.location=(rr*cos(a),rr*sin(a),z0+.15+q*(3.4/n)); o['s']=(.13,.13,.13); obs.append(o)
+                o=fz.pebble('ice',rnd.uniform(.085,.14) if clear else rnd.uniform(.062,.112),sd*3+q); a=rnd.uniform(0,6.28); rr=(w-.12)*sqrt(rnd.random()); o.location=(rr*cos(a),rr*sin(a),z0+.15+q*(3.4/n)); o['s']=(.13,.13,.13); obs.append(o)
         if obs:
             if ice in('cube','crushed'):
-                fz.settle_in(obs,I,lv,H,rnd,55); keep=[]
+                fl_=lv-.44; fz.settle_in(obs,I if clear or ice=='cube' or fl_<zb else [p for p in I if p[1]>fl_]+[(inner_r(I,fl_)*.98,fl_),(0,fl_)],lv,H,rnd,55); keep=[]
                 for o in obs:
                     c=o.matrix_world.translation; lim=lv+(s*.42 if ice=='cube' else .20+R*.18*(1-(c.x**2+c.y**2)/max(.01,R*R)))
                     if c.z>lim or c.z<seen-.2 or sqrt(c.x**2+c.y**2)>R: bpy.data.objects.remove(o)
@@ -287,13 +386,16 @@ def build(d,part='all',col=None):
             if ice!='crushed':
                 bpy.context.view_layer.update(); ck=fz.crack_mat(); sk=fz.streak_mat()
                 for q,o in enumerate(obs): fz.heart(o,o['s'],sd+q*5,None,(ck,1 if random.Random(sd+q*37).random()<.45 else 0)); fz.air(o,o['s'],sd+q*5,sk)
-            else:
-                pass
+            elif SNOW: fz.snow(obs,sd,SNOW)
             fz.displace(liq,obs,I,lv)
     if d['fiz'] and part=='all' and clear and not d['op']:
         bm=glass('bb',ior=1.0/1.345+.0); V=[]
         for q in range(70):
             z=rnd.uniform(I[-1][1]+.05,lv-.02); r=inner_r(I,z)*.985-rnd.random()**3*.16; a=rnd.uniform(-pi,0); o=ball((r*cos(a),r*sin(a),z),rnd.uniform(.005,.013),bm,1)
+    if part=='all' and I and d['id'] in MUDDLE: muddle(MUDDLE[d['id']],I,lv,rnd,'swizzle' in d['id'])
+    if sh=='masu' and part=='all':
+        bpy.context.view_layer.update(); T=Matrix.Rotation(-.36,4,'Z')
+        for o in list(bpy.context.scene.objects): o.matrix_world=T@o.matrix_world
     if part=='all':
         if d['g']=='edible-glitter' and clear:
             gm=M('glit').p(col='#f1ecff',metal=1,rough=.12,em='#e8dcff',ems=.9).m; V=[];F=[]
@@ -303,9 +405,27 @@ def build(d,part='all',col=None):
         elif d['g'] not in('none','edible-glitter'):
             before=set(bpy.context.scene.objects); garnish(d['g'],R,Ri,H,lv,sol,rnd,not clear,I,g['o'] if g else None,foam)
             if not(d['g']=='cherry' and clear and not sol): laid(d['g'],before)
+            if clear and GAR: lamp(H,[o for o in bpy.context.scene.objects if o not in before and o.name.split('.')[0] not in('pick','salt')])
         if sh in('tiki','pineapple','coconut') : 
             st=M('straw'); z=st.sep(st.co())[2]; tube('straw',[(-R*.35,.05,lv-.1),(-R*.75,.12,H+.62)],.035,plain('bam','#d9b36a',.5))
     light(d,H,lv,g,part)
+MUDDLE={'mojito':'mint','nojito':'mint','queens-park-swizzle':'mint','chartreuse-swizzle':'mint','limonana':'mint','mint-lemonade':'mint','caipirinha':'lime','basilico-smash':'basil','gin-basil-smash':'basil'}
+def muddle(k,I,lv,rnd,sw):
+    """what was pressed in the glass stays in it: leaves and limes caught between the ice and the wall"""
+    zb=I[-1][1]; mt=leafmat('mud','#3a8a30','#6cb544','#cfe98e',.42,7,.42,.5) if k!='lime' else None; new=[]
+    for q in range(9 if k=='mint' else 6 if k=='basil' else 5):
+        a=-pi/2+(q*.77%1*2-1)*1.15+rnd.uniform(-.1,.1); z=zb+.13+(lv-zb-.40)*((q*.618+.1)%1)**(1.5 if sw else 1.05); r=inner_r(I,z)-.022; o_=Vector((cos(a),sin(a),0)); t=Vector((-sin(a),cos(a),0)); b=rnd.uniform(0,6.28); u=t*cos(b)+Vector((0,0,1))*sin(b); v=o_.cross(u)
+        if k=='lime': old=set(bpy.context.scene.objects); o=wheel('lime',.165,.045,(0,0,0),(0,0,0)); o.matrix_world=Matrix.Translation(o_*(sqrt(max(.01,(r-.012)**2-.165**2)))+Vector((0,0,z+.08)))@Matrix((u,v,o_)).transposed().to_4x4(); new+=[x for x in bpy.context.scene.objects if x not in old]; continue
+        l=rnd.uniform(.20,.28) if k=='mint' else rnd.uniform(.24,.31); lf=leaf(l,l*.66,mt,bend=.0,fold=-.05,serr=.18 if k=='mint' else 0,wave=.03,ph=q,peak=.42)
+        for p in lf.data.vertices: # laid against the round of the wall
+            x,y,h=p.co; y-=l*.45; w=u*x+v*y; zz=z+w.z; rr=inner_r(I,max(zb+.01,min(lv,zz)))-.024+h*.6; a2=a+w.dot(t)/r; p.co=Vector((rr*cos(a2),rr*sin(a2),zz))
+        lf.matrix_world=Matrix(); new.append(lf)
+    lamp((zb+lv)/2,new,1.5)
+def lamp(H,obs,k_=1):
+    """the light a bartender's hand catches: it reaches the garnish alone, never the glass"""
+    c=bpy.data.collections.new('gar')
+    for o in obs: c.objects.link(o)
+    for p,q,k,s_ in(((1.5,-3.0,H+2.2),(0,0,H),GAR*k_,1.5),((-2.2,-1.4,H+1.0),(0,0,H),GAR*.42*k_,1.2)): l=area(p,q,s_,k,'#fff4e6'); l.light_linking.receiver_collection=c; l.light_linking.blocker_collection=c
 def env(k):
     world('#30261c',1); t=bpy.context.scene.world.node_tree; tc=t.nodes.new('ShaderNodeTexCoord'); sp=t.nodes.new('ShaderNodeSeparateXYZ'); rp=t.nodes.new('ShaderNodeValToRGB'); t.links.new(tc.outputs['Generated'],sp.inputs[0]); mp=t.nodes.new('ShaderNodeMapRange'); mp.inputs[1].default_value=-1; t.links.new(sp.outputs[2],mp.inputs[0]); t.links.new(mp.outputs[0],rp.inputs[0])
     e=rp.color_ramp.elements; e[0].color=lin('#3a2c20'); e[1].color=lin('#d9bd9c'); e[0].position=.36; t.links.new(rp.outputs[0],t.nodes['Background'].inputs[0]); t.nodes['Background'].inputs[1].default_value=k
@@ -356,7 +476,7 @@ def shoot(d,out,w=520,samples=40,part='all',col=None):
     from bpy_extras.object_utils import world_to_camera_view as wv; p=wv(S,cam,Vector((0,0,0)))
     json.dump(dict(w=w,h=hp,u=w/wu,bx=p.x,by=p.y,H=H),open(out[:-4]+'.json','w')); print('DRINK',d['id'],round(time.time()-t,1),flush=True)
 W_=bool(os.environ.get('BB'))
-FAR=float(os.environ.get('FAR','3.4')); FLO=float(os.environ.get('FLO','.62')); FNS=float(os.environ.get('FNS','3.4')); FS=float(os.environ.get('FS','.5')); SL=float(os.environ.get('SL','4')); FN=float(os.environ.get('FN','1.8')); GLOW=float(os.environ.get('GLOW','.25')); BY=float(os.environ.get('BY','1.25')); BN=float(os.environ.get('BN','.2'))
+FAR=float(os.environ.get('FAR','3.4')); FLO=float(os.environ.get('FLO','.62')); FNS=float(os.environ.get('FNS','3.4')); FS=float(os.environ.get('FS','.5')); SL=float(os.environ.get('SL','4')); FN=float(os.environ.get('FN','1.8')); GAR=float(os.environ.get('GAR','70')); SNOW=float(os.environ.get('SNOW','.44')); GLOW=float(os.environ.get('GLOW','.25')); BY=float(os.environ.get('BY','1.25')); BN=float(os.environ.get('BN','.2'))
 X_=os.environ.get('XX','')
 T0=os.path.getmtime('fz.py') if os.path.exists('fz.py') else 0
 if __name__=='__main__':

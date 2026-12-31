@@ -3597,7 +3597,7 @@ a.mp-name:hover { color: var(--accent); }
   padding: 6px 13px;
   border: 0;
   background: transparent;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--ink) 88%, transparent);
   font: inherit;
   font-size: var(--fs-small);
   letter-spacing: 0.04em;
