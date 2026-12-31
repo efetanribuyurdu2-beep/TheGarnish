@@ -34,8 +34,8 @@ def wheel(kind,r,th,loc,rot):
     m.p(col=col,rough=.3,sss=.35,sssr=(1,.8,.25),ssss=.05,nor=m.bump(n,.25,.02),coat=.25,coatr=.12)
     return_ob=lathe('wh',[(0,-th/2),(r*.985,-th/2),(r,-th/4),(r,th/4),(r*.985,th/2),(0,th/2)],m.m,96,loc=loc); return_ob.rotation_euler=rot; return return_ob
 def citrus(kind,loc,r=.32,rot=(0,1.3,.4)):
-    out={'lemon':'#f0cc14','orange':'#e2710c'}[kind]; m=M('ct'); v=m.co()
-    m.p(col=m.mix(m.noise(v,2,4),out,'#d9a00a' if kind=='lemon' else out),rough=.38,sss=.15,sssr=(1,.6,.1),ssss=.05,coat=.2,coatr=.3,nor=m.bump(m.ramp(m.vor(v,15),[(0,0),(.4,1)]),.35,.012))
+    out={'lemon':'#f0cc14','orange':'#e2710c','grapefruit':'#eeb04a'}[kind]; m=M('ct'); v=m.co()
+    m.p(col=m.mix(m.noise(v,2,4),out,{'lemon':'#d9a00a','grapefruit':'#e2683c'}.get(kind,out)),rough=.38,sss=.15,sssr=(1,.6,.1),ssss=.05,coat=.2,coatr=.3,nor=m.bump(m.ramp(m.vor(v,15),[(0,0),(.4,1)]),.35,.012))
     p=[(0,-r*1.42),(r*.13,-r*1.36),(r*.22,-r*1.2),(r*.62,-r*.9),(r*.96,-r*.3),(r*.96,r*.3),(r*.62,r*.9),(r*.26,r*1.18),(r*.14,r*1.27),(0,r*1.28)] if kind=='lemon' else [(0,-r*.95),(r*.6,-r*.78),(r,0),(r*.62,r*.78),(0,r*.93)]
     ob=lathe('c',spline(p,8),m.m,80,loc=loc); ob.rotation_euler=rot; return ob
 def flame(loc,h=.34,power=30,k=11):

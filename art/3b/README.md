@@ -55,6 +55,13 @@ foot). How white the ice comes out of `pack.py` is the two numbers of `snow(im, 
 read as grey plaster. `FADES`: the drinks whose recipe leaves two colours in the glass (Tequila Sunrise, Bramble, Dark 'n' Stormy, White Russian,
 Queen's Park Swizzle): the colour at the foot, the one on top, and between which heights they meet.
 
+**Froth** (`drinkmat`'s foam): warm cream, never white; its bubbles are small on top and larger at the foot, where it sinks into the drink instead of ending in a line. A
+cloudy sparkling drink (beer, a spritz with juice: `HAZE`) keeps its colour by absorption and glows a little, or it turns to grey mist.
+
+**What is in a bottle** (`build_b()` in `bottles.py`): three kinds. A clear one (`clr`: gin, vodka, soda) has nothing behind it but two thin strips of light at its sides
+and one down its front, so the room is seen through it; a photographer's card there made vodka look like milk. A pale one (`pale`: white wine, vermouth, rosé) has its own
+colour behind it, half seen through. A juice, cream or coconut milk (`cloudy()`, the ids in `JUICE`) is a body lit from the front. `AGAIN=1` draws over what is there.
+
 **Garnishes** (`garnish()` in `drink.py`): they have a light of their own (`lamp()`, light linking: it reaches the garnish and nothing else, so the
 glass keeps its dark edges). What a recipe presses in the glass stays in it (`MUDDLE`, `muddle()`: mint, basil, limes laid along the wall).
 
