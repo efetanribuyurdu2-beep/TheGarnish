@@ -189,6 +189,16 @@ export function labScene(parts: string[], world: WorldId, front: string | null, 
   };
 }
 
+/** a page that is not there (Lost.tsx): one of this world's own glasses, empty */
+export function emptyScene(glass: Glass): StageScene {
+  const near = NEAR[glass] ?? 1;
+  return {
+    at: "drink",
+    look: (wide) => (wide ? [0.735, 0.82, 1.04, 1] : [0.5, 0.485, 1, 1]),
+    items: (wide) => [{ k: "glass", t: "live", id: "live", s: (wide ? 0.95 : 0.8) * near }],
+  };
+}
+
 /** a bottle of the cellar in front, two drinks made with it behind */
 export function bottleScene(id: string, drinks: Cocktail[], world: WorldId, tap: (id: string) => void): StageScene {
   return {

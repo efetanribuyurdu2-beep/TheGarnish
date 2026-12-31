@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CocktailCard } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
+import { Lost } from "@/components/Lost";
 import { bottleScene } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
 import { CATEGORY_LABEL, ingredientById } from "@/core/data/ingredients";
@@ -20,7 +21,7 @@ export function IngredientDetail({ id }: { id: string }) {
   // two drinks made with it stand behind the bottle
   const near = ing ? allCocktails(world, creations).filter((c) => !c.author && c.parts.some((p) => p.id === id && p.ml >= 10)).slice(0, 2) : [];
   useScene(() => (ing ? bottleScene(id, near, w, (d) => router.push(`/cocktails/${d}`)) : null), `${id}|${w}|${near.map((c) => c.id).join()}`);
-  if (!ing) return <div className="page-head"><h1>404</h1></div>;
+  if (!ing) return <Lost />;
   const used = allCocktails(world, creations).filter((c) => c.parts.some((p) => p.id === ing.id));
 
   return (

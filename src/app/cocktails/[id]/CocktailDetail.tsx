@@ -24,6 +24,7 @@ import { explain, ROLE_LABEL } from "@/lib/why";
 import { GLASS_WHY } from "@/lib/glassWhy";
 import { seasonById } from "@/lib/seasons";
 import { Servings, UnitSwitch } from "@/components/UnitSwitch";
+import { Lost } from "@/components/Lost";
 import { addToList } from "@/lib/bar";
 import { inUnit, pct } from "@/lib/units";
 import { BOTTLE, bottleUrl } from "@/lib/stage/assets";
@@ -75,12 +76,7 @@ export function CocktailDetail({ id, shared, initialZero, book }: { id: string; 
   const own = !!shown && !DRINK[shown.c.id];
   useBench(own && !making ? mixOf({ ...shown.c, ml: analyse(shown.c.parts, shown.c.method).finalVolume }) : null);
   if (!original) {
-    return (
-      <div className="page-head">
-        <h1>404</h1>
-        <Link href="/cocktails" className="btn">{t("nav_cocktails")}</Link>
-      </div>
-    );
+    return <Lost />;
   }
   const native = isZeroCocktail(original);
   const wantZero = choice ?? zero;

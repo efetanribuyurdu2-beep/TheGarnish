@@ -695,6 +695,12 @@ html.making .garland, html.making .season-layer { display: none; }
 :root[data-world] {
   .gm-panel { outline: 0; box-shadow: none; } /* waiting off the screen, its shadow lay over the page's left edge */
   .gm.open .gm-panel { box-shadow: 30px 0 80px -30px #000; }
+  /* sheets over the bar (share, the journal's page) and the music's panel: the world's darkness under its band, no frame, no corners */
+  .share-panel, .music-pop { background: rgb(var(--shade)); border: 0; }
+  .share-panel::after { content: none; }
+  .share-panel .share-close { border: 0; background: none; }
+  .share-panel .share-format { margin-inline: 0; }
+  .music-vol { letter-spacing: 0; text-transform: none; font-size: var(--fs-label); color: var(--muted); }
   .gm-panel::before, .gm-panel::after { content: none; }
   .row-gap, .page-actions, .ny-actions { justify-content: flex-start; }
   .ny-open-card .ny-actions, .ny-fw-card .ny-actions { justify-content: center; }
