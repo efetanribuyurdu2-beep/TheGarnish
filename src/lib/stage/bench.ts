@@ -36,8 +36,6 @@ export function mixOf({ glass, ice, garnish, parts, method, ml }: { glass: strin
     bands: method === "layer" ? parts.filter((p) => p.ml > 3).map((p) => [ingredientById(p.id)?.color ?? "#ffffff", p.ml]) : null,
   };
 }
-/** a garnish that floats lies on the drink; the others hang on the rim */
-export const FLOATS = new Set(["cherry", "coffee-beans", "rose-petal", "cherry-blossom", "star-anise", "sumac", "nutmeg", "pistachio", "pomegranate", "lingonberry"]);
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const RAD = Math.PI / 180;
 
@@ -147,7 +145,10 @@ export class Bench {
     const ice = `${m.glass} ${m.ice} ${m.n ?? ""}`;
     if (this.iced !== ice) {
       this.iced = ice;
-      void L.setIce(m.ice, m.n).then(() => first || L.nudge(0.4));
+      void L.setIce(m.ice, m.n).then(() => {
+        if (!first) L.nudge(0.4);
+        void this.dress(); // what stands in the ice waits for it
+      });
     }
     L.liquid(m.color, m.opaque);
     L.fizz = m.fizz ? 1 : 0;
@@ -183,8 +184,7 @@ export class Bench {
   /** the garnish in its place */
   private async dress() {
     const m = this.mix;
-    const V = this.live.m;
-    if (!m || !V) return;
+    if (!m || !this.live.m) return;
     const g = (await glassData()).g[m.garnish];
     // nothing in the glass yet: the garnish waits for the drink
     this.orn.hidden = !g || !(m.vol > 0);
@@ -192,13 +192,9 @@ export class Bench {
     if (this.orn.hidden || !g || !s) return;
     const url = glassUrl(`g-${m.garnish}`);
     if (!this.orn.src.endsWith(url)) this.orn.src = url;
-    const fl = FLOATS.has(m.garnish);
-    const w = s.w;
-    const U = w / 2;
-    const row = V.p[fl ? Math.round(Math.max(0.12, this.live.lv) * 40) : 40];
-    const x = V.rim[0] * w + (fl ? 0 : (V.p[40][1] * 2 - 0.44) * U);
-    const y = row[0] * s.h;
-    this.orn.style.cssText = `width:${w}px;left:${x - g.o[0] * w}px;top:${y - g.o[1] * 1.74 * U}px`;
+    const { left, top, cut } = this.live.dress(m.garnish, g.o);
+    const k = s.w / this.live.cv.width;
+    this.orn.style.cssText = `width:${s.w}px;left:${left * k}px;top:${top * k}px;clip-path:${cut < 1 ? `inset(0 0 ${((1 - cut) * 100).toFixed(1)}% 0)` : "none"}`;
   }
 
   /** the thread from the mouth of what is tipped to the surface of what is filled */

@@ -1,5 +1,4 @@
 import type { Mix } from "@/lib/stage/bench";
-import { FLOATS } from "@/lib/stage/bench";
 import { glassUrl, loadPic } from "@/lib/stage/assets";
 import { glassData, LiveGlass } from "@/lib/stage/liveGlass";
 
@@ -43,10 +42,8 @@ async function take(m: Mix): Promise<Snap | null> {
   const g = (await glassData()).g[m.garnish];
   if (g) {
     const pic = await loadPic(glassUrl(`g-${m.garnish}`)).catch(() => null);
-    const fl = FLOATS.has(m.garnish);
-    const row = L.m.p[fl ? Math.round(Math.max(0.12, L.lv) * 40) : 40];
-    const x = L.m.rim[0] * W + (fl ? 0 : (L.m.p[40][1] * 2 - 0.44) * U);
-    if (pic) c.drawImage(pic, x - g.o[0] * W, row[0] * H - g.o[1] * 1.74 * U - dy, W, (W * pic.naturalHeight) / pic.naturalWidth);
+    const { left, top, cut } = L.dress(m.garnish, g.o);
+    if (pic) c.drawImage(pic, 0, 0, pic.naturalWidth, pic.naturalHeight * cut, left, top - dy, W, ((W * pic.naturalHeight) / pic.naturalWidth) * cut);
   }
   const blob = await new Promise<Blob | null>((ok) => cv.toBlob(ok, "image/webp", 0.9));
   return blob && { url: URL.createObjectURL(blob), w: 2, h };

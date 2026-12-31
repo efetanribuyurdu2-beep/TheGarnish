@@ -1,5 +1,6 @@
 import { glassUrl, loadPic } from "@/lib/stage/assets";
 import { GLASS_FS } from "@/lib/stage/glassShader";
+import { garnishPlace } from "@/lib/stage/garnishPlace";
 import { ICE_MID, icePlaces } from "@/lib/stage/icePlaces";
 import { outline } from "@/lib/stage/outline";
 import type { Glass, Ice } from "@/core/types";
@@ -27,6 +28,7 @@ export const glassData = () => (data ??= import("@/data/glass3d.json").then((m) 
 const W = 640;
 const H = 928;
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+/** ml the ice takes in a glass filled as its recipe says */
 const ICE_PUSH: Record<IceKind, (n: number) => number> = { cube: (n) => 40 * n, sphere: () => 78, collins: (n) => 62 * n, crushed: () => 95 };
 const ICE_N: Record<IceKind, number> = { cube: 3, sphere: 1, collins: 2, crushed: 1 };
 
@@ -99,7 +101,7 @@ export class LiveGlass {
     const a = g.getAttribLocation(p, "a");
     g.enableVertexAttribArray(a);
     g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
-    for (const k of ["A", "B", "I", "P", "L", "T", "O", "N", "S", "C", "E", "Q", "X", "K", "G", "D"]) this.u[k] = g.getUniformLocation(p, k);
+    for (const k of ["V", "A", "B", "I", "P", "L", "T", "O", "N", "S", "C", "E", "Q", "X", "K", "G", "D"]) this.u[k] = g.getUniformLocation(p, k);
     this.tx = [0, 1, 2].map((i) => {
       const t = g.createTexture()!;
       g.activeTexture(g.TEXTURE0 + i);
@@ -146,9 +148,13 @@ export class LiveGlass {
     g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, src);
   }
+  /** where the garnish lies over it once what is in it stands still (garnishPlace.ts, in this picture's pixels) */
+  dress(id: string, o: number[]) {
+    return garnishPlace(id, o, this.m!, this.kind, this.iceN, this.level(this.vol), W, H);
+  }
   /** how many ml it holds under the lip, ice inside */
   get room() {
-    return this.m ? this.m.p[39][3] - this.push() - 2 : 0;
+    return this.m ? this.m.p[39][3] - this.solid() - 2 : 0;
   }
   /** ml of liquid → how high it stands (ice pushes it up) */
   private level(ml: number) {
@@ -156,13 +162,19 @@ export class LiveGlass {
     if (ml <= 0) return 0;
     // a cup you cannot see into: the drink shows only through its mouth, so it stands just under the rim
     if (!this.m!.clear) return this.m!.lv + 0.035 - 0.05 * Math.max(0, 1 - ml / Math.min(120, p[39][3] * 0.6));
-    const want = Math.min(ml + this.push(), p[39][3]);
+    const want = Math.min(ml + this.push(ml), p[39][3]);
     for (let i = 1; i < 41; i++) if (p[i][3] >= want) return (i - 1 + (want - p[i - 1][3]) / Math.max(1, p[i][3] - p[i - 1][3])) / 40;
     return 0.975;
   }
-  private push() {
+  private solid() {
     if (!this.iceN || !this.m || this.kind === "none") return 0;
-    return ICE_PUSH[this.kind](this.iceN) * Math.min(1, this.vol / 60) * Math.min(1, this.m.p[Math.round(this.m.lv * 40)][3] / 300);
+    return ICE_PUSH[this.kind](this.iceN) * Math.min(1, this.m.p[Math.round(this.m.lv * 40)][3] / 300);
+  }
+  private push(ml: number) {
+    const s = this.solid();
+    // a glass packed with crushed ice: the drink only has the gaps, half of it, until it nears the lip
+    if (s && this.kind === "crushed" && this.iceN === 1) return Math.min(ml, Math.max(s, this.m!.p[39][3] * 0.9 - ml));
+    return s * Math.min(1, this.vol / 60);
   }
   async setIce(kind: Ice, n?: number) {
     const my = ++this.iceTurn;
@@ -208,13 +220,12 @@ export class LiveGlass {
     if (!this.iceN || !this.iceI) return;
     const drop = this.fall * this.fall * 240;
     // stirred ice goes round: the piece in front is a little larger and drawn last
-    const places = icePlaces(this.kind, this.iceN, p, lv, W, H).map((i, n) => {
+    const places = icePlaces(this.kind, this.iceN, p, lv, W, H, this.m!.clear).map((i, n) => {
       const a = this.turned + (n >> 1) * 0.9 * Math.sin(this.turned);
       const z = Math.sin(a) * (i.x < W / 2 ? 1 : -1);
       return this.turned ? { ...i, x: W / 2 + (i.x - W / 2) * Math.cos(a), s: i.s * (1 + z * 0.07), r: i.r + a * 0.25, z } : { ...i, z: 0 };
     });
     if (this.turned) places.sort((a, b) => a.z - b.z);
-    if (!this.m!.clear) places.forEach((i) => (i.y -= this.kind === "crushed" ? 62 : 34)); // a cup you cannot see into: its ice shows over the drink
     for (const i of places) {
       const w = 320 * i.s;
       const h = 358 * i.s;
@@ -293,6 +304,7 @@ export class LiveGlass {
     g.uniform1f(u.Q!, this.foam);
     g.uniform1f(u.X!, 1.08);
     g.uniform1f(u.K!, this.m.clear ? 0 : 1);
+    g.uniform1f(u.V!, this.kind === "crushed" && this.iceN ? 1 : 0);
     g.viewport(0, 0, W, H);
     g.clearColor(0, 0, 0, 0);
     g.clear(g.COLOR_BUFFER_BIT);

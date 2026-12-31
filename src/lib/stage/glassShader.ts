@@ -25,7 +25,7 @@ void main(){
  float bot=1.-smoothstep(D.x-.002,D.x+.001,q.y);
  float body=side*bot*smoothstep(fr-px,fr+px,q.y)*step(.002,L)*lip;
  float surf=step(abs(e),1.)*smoothstep(bk-px,bk+px,q.y)*(1.-smoothstep(fr-px,fr+px,q.y))*step(.004,L)*bot*wide*lip;
- if(K>.5){vec2 m=vec2(x/max(P[40].y*.955,.001),(q.y-v1)/max(P[40].z*.93,.001));float mouth=1.-smoothstep(.96,1.02,length(m));body=0.;surf*=mouth;}
+ float mouth=0.;if(K>.5){vec2 m=vec2(x/max(P[40].y*.955,.001),(q.y-v1)/max(P[40].z*.93,.001));mouth=1.-smoothstep(.96,1.02,length(m));body=0.;surf*=mouth;}
  float R=max(w,.01),th=2.*sqrt(max(0.,1.-min(1.,(x/R)*(x/R))))*R/.2;
  int k=0;for(int i=0;i<3;i++)if(t>E[i])k=i+1;vec3 c=C[k];
  vec3 ab=-log(clamp(c,vec3(.012),vec3(.985)));
@@ -41,19 +41,26 @@ void main(){
  vec4 col=vec4(0.);
  col=vec4(icc,1.)*ic.a*(1.-max(under,surf))*wide;
  vec3 gi=mix(g,mix(g*(.5+icc*.6),icc*tr*1.05+g*.2,.42*(1.-O)),ic.a*(1.-O*.85));gi=mix(gi,.78+.2*(1.-exp((.78-gi)/.2)),step(.78,gi));
- // in a clear drink ice all but vanishes: bright edges, no grey
- gi=mix(gi,mix(g*.92,icc*.42+.6,ic.a*.62),cl);
- col=mix(col,vec4(gi*mix(1.,.9,cl),1.),under*mix(.97,.56,cl));
- vec3 sc=mix(c*(.62+.3*smoothstep(-1.,.6,e))+.07,c*.98+.05,O)+pow(max(0.,1.-abs(e+.35)*1.7),3.)*.22*(1.-O);sc=mix(sc,vec3(.96,.92,.86)*(.9+.08*h(floor(q*vec2(640.,928.)/3.))),Q);
- sc=mix(sc,sc*mix(.55+icc*.7,.8+icc*.3,cl),ic.a*.6*(1.-Q));
+ // crushed ice (V) fills the glass: white against the wall, the drink in its gaps and between it and the eye
+ vec3 thin=exp(-ab*(.3+.4*th));
+ gi=mix(gi,mix(g*.55,min(icc*1.12,1.)*mix(thin,c*1.05,O*.8),ic.a*(1.-O*.55)),V);
+ // a clear drink is seen by its edges and the light it gathers at the foot, never as a grey veil; ice in it keeps its bright edges
+ float ed=min(1.,abs(x)/R),ib=ic.a*mix(smoothstep(.3,.9,dot(icc,vec3(.33))),1.,V),ca=clamp(.17+.4*ed*ed*ed*ed+.2*dep*dep+.25*pow(lum,6.)+ib*mix(.5,.78,V),0.,.97);
+ vec3 cw=mix(vec3(.97,.96,.93)*c*(.8+.2*ed),mix(icc*.42+.58,icc*1.1,V),ib*.8);
+ gi=mix(gi,cw,cl);
+ col=mix(col,vec4(gi,1.),under*mix(.97,ca,cl));
+ vec3 sc=mix(c*(.76+.22*smoothstep(-1.,.6,e))+.07,c*.98+.05,O)+pow(max(0.,1.-abs(e+.35)*1.7),3.)*.22*(1.-O);sc=mix(sc,vec3(.96,.92,.86)*(.9+.08*h(floor(q*vec2(640.,928.)/3.))),Q);
+ sc=mix(sc,sc*mix(.55+icc*.7,.8+icc*.3,cl),ic.a*.6*(1.-Q)*(1.-V));sc=mix(sc,min(icc*1.12,1.)*mix(mix(vec3(1.),thin,.5),c,O*.35),ic.a*V*(1.-Q));
  float rim=smoothstep(.86,1.,length(vec2(e,(q.y-cy)/max(s.z,.001))));sc+=rim*.13;
- col=mix(col,vec4(sc*mix(1.,.8,cl),1.),surf*mix(mix(.66,.34,cl)+rim*.34,1.,max(O,Q)));
+ col=mix(col,vec4(sc*mix(1.,.8,cl),1.),surf*mix(mix(mix(.66,.15,cl)+rim*.34,1.,max(O,Q)),max(.9*ic.a,.25),V*(1.-Q)));
  if(Q>.5){float fb=side*smoothstep(fr-px,fr+px,q.y)*(1.-smoothstep(fr+.028,fr+.034,q.y))*step(.03,L);col=mix(col,vec4(vec3(.95,.905,.84)*(.62+.42*sqrt(max(0.,1.-pow(x/R,2.)))),1.),fb);}
  // the vessel's own light lies over everything
  vec3 as=a.rgb/max(a.a,.001);float hi=max(as.r,max(as.g,as.b));float inside=max(under,surf);
  float al=mix(a.a,a.a*smoothstep(.42,.95,hi)*.85,inside);
  col=vec4(col.rgb*(1.-al)+as*al,1.*(col.a+al*(1.-col.a)));col.rgb*=1.;
- float A2=max(max(under*mix(1.,.6,cl),surf*mix(1.,.45,cl))*.985,max(a.a,ic.a*wide));
+ float A2=max(max(under*mix(1.,ca,cl),surf*mix(mix(1.,.22,cl),.7,V))*.985,max(a.a,ic.a*wide*(1.-inside*cl)));
  vec3 rgb=col.rgb;if(inside<.99){vec3 e2=as*a.a*(1.+1.5*(1.-a.a))+icc*ic.a*wide*(1.-a.a);rgb=mix(e2,col.rgb,inside);}
+ // a cup you cannot see into: its ice stands in the mouth, behind the front of the rim
+ if(K>.5){float up=ic.a*max(mouth,step(q.y,v1)*step(abs(x),P[40].y*.97));vec3 wet=mix(vec3(1.),mix(thin,c,.45),(1.-Q)*smoothstep(v1-P[40].z*.6,v1+P[40].z,q.y)*.8);rgb=mix(rgb,min(icc*1.08,1.)*wet,up);A2=max(A2,up);}
  o=vec4(rgb*X,A2);
 }`;
