@@ -19,6 +19,7 @@ cd $W && python3 seed.py <repository>                                       # wh
 ../bv/bin/python season.py 540 64 ocak            # a season's flowers: se/ocak.png
 node covers.cjs && ../bv/bin/python book.py 700 48                          # the nine Cocktail Books (covers drawn flat, then pressed into leather, cloth, bark)
 node seals.cjs && node tiles.cjs && ../bv/bin/python secret.py 520 48       # the secret of the week: nine wrapped bottles, their wax and printed cloth
+node covers.cjs && ../bv/bin/python passport.py 700 48                      # the leather passport of the Mastery Path, standing open: se/passport.png
 python3 pack.py && python3 site.py <repository>   # clear the glass under the drink, crop, compress, measure, copy; `git status` shows what changed
 
 bash ab.sh jazz .4 24                             # a quick look at a room, phone and desktop side by side: pn/jazz.png

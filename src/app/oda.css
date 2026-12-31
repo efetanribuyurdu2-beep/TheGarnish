@@ -71,7 +71,8 @@ html.on-bar { cursor: pointer; }
   .btn::before, .btn::after { content: none; }
   .btn:hover { transform: none; box-shadow: none; background: color-mix(in srgb, var(--accent) 86%, var(--ink)); }
   .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn:disabled:not(.ghost) { background: none; border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); box-shadow: none; color: color-mix(in srgb, var(--ink) 82%, transparent); cursor: default; } /* waiting for a choice: an outline, its words still readable */
+  .btn.ghost:disabled { opacity: 0.6; cursor: default; }
   .btn.ghost { color: var(--ink); padding: 0 4px; min-height: 48px; font-weight: 500; border-radius: 0; --rule: color-mix(in srgb, currentColor 45%, transparent); background: linear-gradient(var(--rule), var(--rule)) 0 calc(50% + 0.92em) / 100% 1px no-repeat content-box; }
   .btn.ghost:hover { --rule: var(--accent); background: linear-gradient(var(--rule), var(--rule)) 0 calc(50% + 0.92em) / 100% 1px no-repeat content-box; }
   .btn.ghost[aria-pressed="true"], .btn.ghost.on { color: var(--accent); }
@@ -128,7 +129,7 @@ html.on-bar { cursor: pointer; }
   .zero-toggle::before, .zero-toggle::after, .world-btn::before, .world-btn::after { content: none; }
   .zero-toggle b { color: inherit; background: none; font-weight: 600; }
   .zero-toggle.on { color: var(--accent); background: none; }
-  .lang-toggle button { letter-spacing: 0; font-size: 0.98rem; color: var(--muted); min-width: 36px; }
+  .lang-toggle button { letter-spacing: 0; font-size: 0.98rem; color: color-mix(in srgb, var(--ink) 88%, var(--muted)); min-width: 36px; }
   .lang-toggle button.on { background: none; color: var(--ink); font-weight: 600; }
   .footer { border: 0; justify-content: flex-start; max-width: 1240px; margin: auto; padding: 40px; font-size: 0.94rem; }
 }

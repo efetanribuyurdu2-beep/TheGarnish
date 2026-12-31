@@ -8,7 +8,7 @@ import { analyse } from "@/core/balance";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import type { Flavor, Mood } from "@/core/types";
-import { homeScene } from "@/lib/stage/scenes";
+import { homeScene, shelfScene } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
 import { nameLang } from "@/lib/ui";
 
@@ -35,8 +35,8 @@ export default function ConciergePage() {
 
   const go = (id: string) => router.push(`/cocktails/${id}`);
   const three = results.map((r) => r.c);
-  // the bar waits empty; the three glasses are set on it once we know
-  useScene(() => ({ ...homeScene(world ?? "maison", shown ? three : [], go), at: "drink", look: (wide) => (wide ? [0.72, 0.82, 1, 1] : [0.5, 0.485, 0.94, 1]) }), `${world}|${shown}|${shown ? three.map((c) => c.id).join() : ""}`);
+  // the bar's tools wait on it; the three glasses take their place once we know
+  useScene(() => (!shown ? shelfScene(world ?? "maison", [], go) : { ...homeScene(world ?? "maison", three, go), at: "drink", look: (wide) => (wide ? [0.72, 0.82, 1, 1] : [0.5, 0.485, 0.94, 1]) }), `${world}|${shown}|${shown ? three.map((c) => c.id).join() : ""}`);
   const serve = () => {
     setShown(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
