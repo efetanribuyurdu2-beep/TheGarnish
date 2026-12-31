@@ -16,18 +16,21 @@ void main(){
  float x=q.x-.5,t=(v0-q.y)/(v0-v1);
  vec4 s=at(L);float tilt=S.x*x/max(s.y,.02)*.02+S.y*sin(x*60.+T*9.)*.0016;
  float cy=s.x+tilt,all=wd((D.y-q.y)/(D.y-v1),1),w=q.y<cy?all:wd((D.x-q.y)/max(D.x-cy,.0001),0);
+ // tipped to pour: the drink lies along the wall, and nothing of it stands over the lip
+ float tip=smoothstep(1.2,2.6,abs(S.x));w=mix(w,all,tip);
+ float lx=x/max(P[40].y,.001),lip=smoothstep(-.0015,.0015,q.y-v1+P[40].z*sqrt(max(0.,1.-lx*lx)))*step(abs(lx),mix(9.,1.02,step(q.y,v1+P[40].z)));lip=mix(1.,lip,tip);
  float e=x/max(s.y,.001),r=sqrt(max(0.,1.-e*e)),fr=cy+s.z*r,bk=cy-s.z*r;
  float px=1.2/928.;
  float side=1.-smoothstep(w-.0035,w+.0015,abs(x)),wide=1.-smoothstep(all-.0035,all+.0015,abs(x));
  float bot=1.-smoothstep(D.x-.002,D.x+.001,q.y);
- float body=side*bot*smoothstep(fr-px,fr+px,q.y)*step(.002,L);
- float surf=step(abs(e),1.)*smoothstep(bk-px,bk+px,q.y)*(1.-smoothstep(fr-px,fr+px,q.y))*step(.004,L)*bot*wide;
+ float body=side*bot*smoothstep(fr-px,fr+px,q.y)*step(.002,L)*lip;
+ float surf=step(abs(e),1.)*smoothstep(bk-px,bk+px,q.y)*(1.-smoothstep(fr-px,fr+px,q.y))*step(.004,L)*bot*wide*lip;
  if(K>.5){vec2 m=vec2(x/max(P[40].y*.955,.001),(q.y-v1)/max(P[40].z*.93,.001));float mouth=1.-smoothstep(.96,1.02,length(m));body=0.;surf*=mouth;}
  float R=max(w,.01),th=2.*sqrt(max(0.,1.-min(1.,(x/R)*(x/R))))*R/.2;
  int k=0;for(int i=0;i<3;i++)if(t>E[i])k=i+1;vec3 c=C[k];
  vec3 ab=-log(clamp(c,vec3(.012),vec3(.985)));
  float cl=(1.-O)*(1.-Q)*(1.-smoothstep(.05,.32,max(ab.r,max(ab.g,ab.b))));
- vec4 f=texture(B,q);f.rgb/=max(f.a,.001);float lum=dot(f.rgb,vec3(.33,.45,.22));
+ vec4 f=texture(B,q);f.rgb=mix(vec3(.82),f.rgb/max(f.a,.001),smoothstep(.02,.35,f.a));float lum=dot(f.rgb,vec3(.33,.45,.22));
  vec3 lit=pow(vec3(max(lum,.0)),vec3(.9))*1.16;
  vec3 tr=exp(-ab*(.35+.65*th)*mix(1.,.82,O));
  vec3 sol=c*(.34+.72*sqrt(max(0.,1.-pow(x/R,2.)*.8)))*(.82+.25*smoothstep(.5,-.6,x/R));

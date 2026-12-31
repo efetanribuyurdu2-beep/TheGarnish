@@ -18,13 +18,25 @@ cd $W && python3 seed.py <repository>                                       # wh
 ../bv/bin/python season.py 540 64 ocak            # a season's flowers: se/ocak.png
 node covers.cjs && ../bv/bin/python book.py 700 48                          # the nine Cocktail Books (covers drawn flat, then pressed into leather, cloth, bark)
 node seals.cjs && node tiles.cjs && ../bv/bin/python secret.py 520 48       # the secret of the week: nine wrapped bottles, their wax and printed cloth
-python3 pack.py && python3 site.py <repository>   # crop, compress, measure, copy; `git status` shows what changed
+python3 pack.py && python3 site.py <repository>   # clear the glass under the drink, crop, compress, measure, copy; `git status` shows what changed
 
 bash ab.sh jazz .4 24                             # a quick look at a room, phone and desktop side by side: pn/jazz.png
 bash fin.sh 64 jazz-phone jazz-desk               # the finished plates (3–10 min each): pn/jazz-phone.png + depth + the bar's lines
 python3 rooms.py <repository> jazz                # into the site: r/<world>-p|d.webp, -z (depth), -t (the small one), `pl` in scene3d.json
 ../bv/bin/python shelf.py jazz                    # a shelf board of the room's own counter
+../bv/bin/python weave.py                         # Anatolia's rug, knot by knot (its room needs it first)
 ```
+
+**Clear glass** (`clear.py`, called by `pack.py`): a foot, a stem and a thick base are rendered in front of the studio's floor and come out as
+solid brown. Under the drink only what the glass itself does stays (glints, dark edges, the light along the rim, a little of the drink's colour
+running down), so the bar's own stone shows through. It needs every vessel's profile: `insides.json`, written by `insides.py`. `python3 clear.py
+maison negroni vesper` lays a before and after on a room's counter (`tq/clear.png`); `pack.py -f` packs everything again.
+
+**Shelves** (`shelf.py`): one long board cut from the room's counter whose two ends meet (`endless` in `pack.py`), so a row of drinks stands on
+one board: `--plank` in oda.css moves it by the card's place.
+
+**Maison's three palettes** are three rooms: `n_midnight.py` and `n_bordeaux.py` set `n_maison.PAL` (the colour tables `C`) and build the same bar in
+azurite and moonlit agate, in rosso levanto and garnet onyx. Only their colour goes to the site; depth and places are Maison's.
 
 **A room** (`n_<world>.py`, `build(phone)`): the camera stays where the site knows it (`CAMS` in `room.py`; the counter's top is z = 0, the
 glass stands at the origin, 1 = 10 cm). Things on the counter are set down with `stand(…)`; everything beyond it is composed on the picture:

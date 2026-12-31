@@ -79,6 +79,7 @@ export class Bench {
   private note = document.createElement("span");
   private svg: SVGSVGElement;
   private line: SVGPathElement;
+  private shine: SVGPathElement;
   private mix: Mix | null = null;
   private iced = "";
   private busy = 0;
@@ -98,7 +99,9 @@ export class Bench {
     this.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     this.svg.setAttribute("class", "stream");
     this.line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    this.svg.append(this.line);
+    this.shine = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    this.shine.setAttribute("class", "shine");
+    this.svg.append(this.line, this.shine);
     stage.bar.append(this.svg, this.note);
     stage.ticks.add(this.tick);
   }
@@ -120,7 +123,9 @@ export class Bench {
   };
   private home(s: Sprite, L: LiveGlass, ...what: HTMLElement[]) {
     s.el.append(...what);
-    if (L.m) s.el.style.setProperty("--f", (L.m.f / 0.38).toFixed(3));
+    if (!L.m) return;
+    s.el.style.setProperty("--f", (L.m.f / 0.38).toFixed(3));
+    s.el.classList.add("up");
   }
   /** the line's own words stand at the surface, left of the cup */
   private place(h: Sprite) {
@@ -210,10 +215,37 @@ export class Bench {
     const row = m.p[Math.min(40, Math.round((m.clear ? to.L.lv : 0.94) * 40))];
     const X = g.X + side * row[1] * 2 * g.ppu * 0.22;
     const Y = Math.max(y + 6, g.Y - g.now.lift + (row[0] - g.m[3]) * g.m[1] * g.ppu);
-    this.line.setAttribute("d", `M${x} ${y}Q${X + (x - X) * 0.25} ${y + 4} ${X} ${y + Math.max(24, (Y - y) * 0.35)}L${X} ${Y}`);
-    this.line.style.stroke = of.color;
-    this.line.style.strokeWidth = thin ? "2.2" : "4.2";
-    this.line.style.strokeDasharray = thin ? "5 15" : "none";
+    const P1 = [X + (x - X) * 0.25, y + 4];
+    const P2 = [X, y + Math.max(24, (Y - y) * 0.35)];
+    this.svg.classList.toggle("drops", thin);
+    this.line.style.color = of.color;
+    if (thin) {
+      this.line.setAttribute("d", `M${x} ${y}Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}L${X} ${Y}`);
+      return;
+    }
+    // a ribbon: wide where it leaves the lip, drawn thin by its fall, with a trembling edge and light down one side
+    const t = this.stage.calm ? 0 : performance.now() / 1000;
+    const L: string[] = [];
+    const R: string[] = [];
+    const S: string[] = [];
+    const n = 14;
+    for (let i = 0; i <= n; i++) {
+      const bend = i <= 8;
+      const u = bend ? i / 8 : 1;
+      const px = (1 - u) ** 2 * x + 2 * u * (1 - u) * P1[0] + u * u * P2[0];
+      const py = bend ? (1 - u) ** 2 * y + 2 * u * (1 - u) * P1[1] + u * u * P2[1] : P2[1] + ((Y - P2[1]) * (i - 8)) / (n - 8);
+      // across the thread: down the lip it runs sideways, then it falls
+      const dx = bend ? 2 * (1 - u) * (P1[0] - x) + 2 * u * (P2[0] - P1[0]) : 0;
+      const dy = bend ? 2 * (1 - u) * (P1[1] - y) + 2 * u * (P2[1] - P1[1]) : 1;
+      const l = Math.hypot(dx, dy) || 1;
+      const w = 1.5 + 2.1 * Math.exp(-i / 3.4) + 0.28 * Math.sin(i * 1.7 - t * 31) + (i === n ? 0.7 : 0);
+      const at = (k: number) => `${(px - (dy / l) * k).toFixed(1)} ${(py + (dx / l) * k).toFixed(1)}`;
+      L.push(at(w));
+      R.unshift(at(-w));
+      S.push(at(w * 0.42));
+    }
+    this.line.setAttribute("d", `M${L.join("L")}L${R.join("L")}Z`);
+    this.shine.setAttribute("d", `M${S.join("L")}`);
   }
   private async sprites(...keys: string[]): Promise<Sprite[] | null> {
     for (let i = 0; i < 14 && !this.gone; i++) {

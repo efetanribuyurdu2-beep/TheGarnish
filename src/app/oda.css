@@ -35,6 +35,8 @@
 .sp { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform; }
 .sp > img, .sp > canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; filter: brightness(var(--b, 1)); }
 .sp > i { scale: var(--f, 1); position: absolute; border-radius: 50%; opacity: var(--on, 1); }
+/* the hand is empty until its glass has come */
+.sp-live:not(.up) > i { visibility: hidden; }
 .sp .sh { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.82) 74%, rgba(0, 0, 0, 0.3) 88%, transparent); }
 .sp .am { background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.3) 45%, transparent); transform: translateX(calc(var(--dir) * 9%)); }
 .sp .cs { opacity: calc(var(--cast) * var(--on, 1)); filter: brightness(0) blur(7px); transform: scaleY(-0.5) skewX(calc(var(--dir) * -34deg)); -webkit-mask-image: linear-gradient(180deg, transparent 8%, #000 90%); mask-image: linear-gradient(180deg, transparent 8%, #000 90%); }
@@ -305,8 +307,11 @@ html[data-season][data-world] .main:not(:has(.bar-hero, .drinkpage)) { padding-t
 .sp .orn { inset: auto; height: auto; filter: brightness(var(--b, 1)); }
 .stream { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 105; overflow: visible; opacity: 0; transition: opacity 0.12s; }
 .stream.on { opacity: 1; }
-.stream path { fill: none; stroke-linecap: round; filter: brightness(1.12); }
-.stream.on path { animation: pour-run 0.3s linear infinite; }
+.stream path { fill: color-mix(in srgb, currentColor 78%, transparent); stroke: color-mix(in srgb, currentColor 62%, #000 38%); stroke-width: 0.5; stroke-linejoin: round; stroke-opacity: 0.55; }
+.stream .shine { fill: none; stroke: #fff; stroke-width: 1.1; stroke-linecap: round; stroke-opacity: 0.62; }
+.stream.drops path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-opacity: 1; stroke-dasharray: 5 15; }
+.stream.drops.on path { animation: pour-run 0.3s linear infinite; }
+.stream.drops .shine { display: none; }
 /* what the jigger holds, said at its line */
 .measured { position: absolute; left: 0; top: 0; z-index: 106; padding: 3px 9px 3px 10px; border-radius: 3px; background: rgba(var(--shade), 0.82); color: var(--accent); font: 600 0.95rem/1.35 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity 0.25s; }
 .measured::after { content: ""; position: absolute; left: 100%; top: 50%; width: 16px; border-top: 1px dashed var(--accent); }

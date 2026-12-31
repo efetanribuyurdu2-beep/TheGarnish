@@ -130,6 +130,7 @@ export class LiveGlass {
     this.whole = outline(m.p, 40);
     this.filledAt = -1;
     this.cv.parentElement?.style.setProperty("--f", (m.f / 0.38).toFixed(3));
+    this.cv.parentElement?.classList.add("up");
     const g = this.g;
     [a, b].forEach((img, n) => this.upload(n, img));
     const f = new Float32Array(164);
