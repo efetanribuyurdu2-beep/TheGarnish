@@ -1,6 +1,5 @@
 import { COCKTAILS } from "@/core/data/cocktails";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { cardWorld, firstSentence, ldJson, recipeLd } from "@/lib/recipeData";
 import { shownNow } from "@/lib/serverPrefs";
 import { siteUrl } from "@/lib/siteUrl";
@@ -14,7 +13,7 @@ export const dynamicParams = true;
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const [{ id }, { lang }] = await Promise.all([params, shownNow()]);
   const c = COCKTAILS.find((x) => x.id === id);
-  if (!c) return {};
+  if (!c) return { robots: { index: false } }; // the visitor's own drink, or none (Lost): not for search engines. Not notFound(): thrown in a page it loads the world's file before the site's and the world loses its face
   const title = `${c.name[lang]} · Garnish`;
   const description = firstSentence(c.story[lang]);
   const image = { url: `/api/card?c=${c.id}.${cardWorld(c)}.${lang}`, width: 1200, height: 630, alt: c.name[lang] };
@@ -30,7 +29,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, { lang }] = await Promise.all([params, shownNow()]);
   const c = COCKTAILS.find((x) => x.id === id);
-  if (!c && !id.startsWith("my-")) notFound(); // "my-…" is the visitor's own drink
   const book = bookPage(id);
   return (
     <>
