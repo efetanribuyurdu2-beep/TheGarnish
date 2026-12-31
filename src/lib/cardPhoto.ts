@@ -7,10 +7,10 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp, { type OverlayOptions } from "sharp";
 import glassData from "@/data/glass3d.json";
-import { DRINK, drinkUrl, glassUrl, PLATE, PROP, propUrl, roomUrl } from "@/lib/stage/assets";
+import { DRINK, drinkUrl, glassUrl, PLATE, PROP, propUrl, roomOf, roomUrl } from "@/lib/stage/assets";
 import { ICE_MID, icePlaces } from "@/lib/stage/icePlaces";
 import { outline } from "@/lib/stage/outline";
-import type { Glass, Ice, WorldId } from "@/core/types";
+import type { Glass, Ice, WorldId, PaletteId } from "@/core/types";
 
 const file = (url: string) => readFile(join(process.cwd(), "public", url.split("?")[0]!));
 const uri = (b: Buffer, type: string) => `data:${type};base64,${b.toString("base64")}`;
@@ -149,6 +149,8 @@ async function ownCut(c: CardDrink): Promise<Cut> {
 
 export interface Shot {
   world: WorldId;
+  /** Maison's stone */
+  palette?: PaletteId;
   /** the drink standing on the bar, or none: the room alone */
   drink?: CardDrink;
   w: number;
@@ -185,7 +187,7 @@ export function cardPhoto(s: Shot): Promise<string> {
   return p;
 }
 
-async function make({ world, drink, prop, w, h, x, y, tall, shade, side }: Shot): Promise<string> {
+async function make({ world, palette = "noir", drink, prop, w, h, x, y, tall, shade, side }: Shot): Promise<string> {
   const size = w > h ? "d" : "p";
   const [pw, ph] = size === "d" ? [1600, 1000] : [760, 1640];
   const [ax, ay, ppu] = PLATE[`${world}-${size}`]["0"];
@@ -240,7 +242,7 @@ async function make({ world, drink, prop, w, h, x, y, tall, shade, side }: Shot)
         : g("f", 'x2="0" y2="1"', [[0, 0.7], [1, 0.86]]);
   over.push({ input: svg(w, h, `<defs>${fall}</defs><rect width="100%" height="100%" fill="url(#f)"/>`) });
   // sharp puts every overlay after resize and extract, whatever the order of the calls
-  const room = await sharp(await file(roomUrl(world, size))).resize(RW, RH).extract({ left, top, width: w, height: h }).png().toBuffer();
+  const room = await sharp(await file(roomUrl(roomOf(world, palette), size))).resize(RW, RH).extract({ left, top, width: w, height: h }).png().toBuffer();
   return uri(await sharp(room).composite(over).jpeg({ quality: 88 }).toBuffer(), "image/jpeg");
 }
 

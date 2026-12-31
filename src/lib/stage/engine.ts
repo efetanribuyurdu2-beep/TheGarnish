@@ -1,6 +1,6 @@
 import type { WorldId } from "@/core/types";
 import { WORLD_IDS } from "@/lib/prefsCookie";
-import { BOTTLE, bottleUrl, DRINK, drinkUrl, loadPic, PLATE, PROP, propUrl, roomUrl, type Cut } from "@/lib/stage/assets";
+import { BOTTLE, bottleUrl, depthUrl, DRINK, drinkUrl, loadPic, PLATE, PROP, propUrl, roomUrl, type Cut, type RoomId } from "@/lib/stage/assets";
 import { ROOM_FS } from "@/lib/stage/roomShader";
 import type { StageItem, StageScene } from "@/lib/stage/store";
 
@@ -66,6 +66,8 @@ const GL_NAMES = ["A", "Z", "R", "I", "C", "S", "M", "K", "L", "T", "W", "G", "F
 
 export class Stage {
   world: WorldId;
+  /** its picture: the world's own, or Maison's in another stone */
+  private look: RoomId;
   sprites: Sprite[] = [];
   /** called every frame with dt and seconds: the live glass, a pour */
   ticks = new Set<(dt: number, t: number) => void>();
@@ -104,7 +106,7 @@ export class Stage {
     readonly bar: HTMLElement,
     world: WorldId,
   ) {
-    this.world = world;
+    this.world = this.look = world;
     this.startGl();
     const on = <T extends Event>(t: EventTarget, n: string, f: (e: T) => void) => {
       t.addEventListener(n, f as EventListener, { passive: true });
@@ -121,7 +123,7 @@ export class Stage {
     on(document, "visibilitychange", () => this.wake());
     on(this.wideQ, "change", () => {
       this.pic = null;
-      void this.room(this.world);
+      void this.room(this.world, this.look);
       if (this.scene) this.show(this.scene);
     });
     if (this.gl) {
@@ -182,10 +184,11 @@ export class Stage {
   }
 
   /** the light comes up on a world's room */
-  async room(world: WorldId) {
+  async room(world: WorldId, look: RoomId = world) {
     const my = ++this.turn;
-    const changed = world !== this.world || !this.pic;
+    const changed = look !== this.look || !this.pic;
     this.world = world;
+    this.look = look;
     if (changed && this.side !== null) {
       this.drawn = 0;
       this.root.dataset.on = "0"; // until it is here, the slide's own picture shows
@@ -193,7 +196,7 @@ export class Stage {
     const size = this.size;
     let a: HTMLImageElement, z: HTMLImageElement;
     try {
-      [a, z] = await Promise.all([loadPic(roomUrl(world, size)), loadPic(roomUrl(world, size, true))]);
+      [a, z] = await Promise.all([loadPic(roomUrl(look, size)), loadPic(depthUrl(world, size))]);
     } catch {
       return;
     }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { roomUrl } from "@/lib/stage/assets";
+import { roomOf, roomUrl } from "@/lib/stage/assets";
 import { Stage } from "@/lib/stage/engine";
 import { setEngine } from "@/lib/stage/store";
 import { usePrefs } from "@/lib/prefs";
@@ -30,6 +30,7 @@ export function Room({ world, path, off, covered }: { world: WorldId; path: stri
   const [engine, set] = useState<Stage | null>(null);
   const { palette } = usePrefs();
   const kind = roomKind(path);
+  const look = roomOf(world, palette);
 
   useEffect(() => {
     const e = new Stage(root.current!, box.current!, canvas.current!, bar.current!, document.documentElement.dataset.world as WorldId);
@@ -59,8 +60,8 @@ export function Room({ world, path, off, covered }: { world: WorldId; path: stri
     };
   }, []);
   useEffect(() => {
-    void engine?.room(world);
-  }, [engine, world]);
+    void engine?.room(world, look);
+  }, [engine, world, look]);
   useEffect(() => engine?.lights(!off), [engine, off]);
   // while the entry stands over it (its own rooms are drawn there) nothing is drawn here; it hands over a lit room
   const was = useRef(covered);
@@ -73,14 +74,13 @@ export function Room({ world, path, off, covered }: { world: WorldId; path: stri
   return (
     <div ref={root} className="room" data-room={kind} aria-hidden>
       <div ref={box} className="room-box">
-        <picture className="room-pic" key={world}>
-          <source media="(min-width: 860px)" srcSet={roomUrl(world, "d")} width={1600} height={1000} />
-          <img src={roomUrl(world, "p")} alt="" width={760} height={1640} fetchPriority="high" />
+        <picture className="room-pic" key={look}>
+          <source media="(min-width: 860px)" srcSet={roomUrl(look, "d")} width={1600} height={1000} />
+          <img src={roomUrl(look, "p")} alt="" width={760} height={1640} fetchPriority="high" />
         </picture>
         <canvas ref={canvas} className="room-gl" />
         <div ref={bar} className="room-bar" />
       </div>
-      {world === "maison" && palette !== "noir" && <div className={`room-tint ${palette}`} />}
       <div className="room-veil" />
     </div>
   );

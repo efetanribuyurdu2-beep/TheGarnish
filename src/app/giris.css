@@ -12,11 +12,7 @@ html:has(.gate) { overflow: hidden; }
 
 /* the room of a slide: over its picture, under its words */
 .room.gt-room { position: absolute; inset: 0 auto auto -100%; width: 100%; height: 100%; z-index: 1; background: none; }
-.gt-veil, .gt-tint { position: absolute; inset: 0; }
-.gt-tint { mix-blend-mode: color; opacity: 0; }
-.gate[data-tint="midnight"] [data-world="maison"] .gt-tint { background: #1c3a86; opacity: 0.55; }
-.gate[data-tint="bordeaux"] [data-world="maison"] .gt-tint { background: #7c1228; opacity: 0.55; }
-/* its own dark for the words, and the wall between two bars */
+.gt-veil { position: absolute; inset: 0; }
 .gt-veil { background: linear-gradient(90deg, rgba(0, 0, 0, 0.72), transparent 5%, transparent 95%, rgba(0, 0, 0, 0.72)), linear-gradient(180deg, rgba(var(--shade), 0.62), transparent 17%, transparent 52%, rgba(var(--shade), 0.55) 63%, rgba(var(--shade), 0.94) 78%, rgb(var(--shade)) 85%); }
 [data-world="sakura"] .gt-veil { background: linear-gradient(90deg, rgba(60, 30, 30, 0.4), transparent 5%, transparent 95%, rgba(60, 30, 30, 0.4)), linear-gradient(180deg, rgba(var(--shade), 0.8), transparent 17%, transparent 50%, rgba(var(--shade), 0.72) 64%, rgba(var(--shade), 0.97) 78%, rgb(var(--shade)) 85%); }
 

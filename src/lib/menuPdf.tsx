@@ -61,7 +61,7 @@ export async function renderMenuPdf(o: { world: WorldId; palette: PaletteId; lan
     return { id: c.id, glass: c.glass, ice: c.ice, garnish: c.garnish, color: a.color, opaque: a.opaque };
   };
   const [head, ...pics] = await Promise.all([
-    cardPhoto({ world, drink: look(o.drinks[0]), w: W, h: HEAD, x: 0.76, y: 0.86, tall: 0.7, shade: t.bg, side: "left" }),
+    cardPhoto({ world, palette: o.palette, drink: look(o.drinks[0]), w: W, h: HEAD, x: 0.76, y: 0.86, tall: 0.7, shade: t.bg, side: "left" }),
     ...o.drinks.map((c) => drinkPicture(look(c), 120, 140)),
   ]);
 

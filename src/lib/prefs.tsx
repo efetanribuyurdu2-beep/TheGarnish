@@ -74,7 +74,7 @@ interface Ctx extends Prefs {
   travel: (to: WorldId, patch?: Partial<Prefs>) => void;
   /** from the entry: the visitor is already in the room, so there is no curtain; the page comes up around them */
   enter: (to: WorldId, patch?: Partial<Prefs>) => void;
-  transit: { to: WorldId; from: WorldId | null; phase: "in" | "out" } | null;
+  transit: { to: WorldId; palette: PaletteId; from: WorldId | null; phase: "in" | "out" } | null;
 }
 
 /** Cover and reveal durations of the world transition (ms). */
@@ -193,7 +193,7 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
     const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (still) return arrive();
     setPrefs((p) => {
-      setTransit({ to, from: p.world, phase: "in" });
+      setTransit({ to, palette: patch.palette ?? p.palette, from: p.world, phase: "in" });
       return p;
     });
     setTimeout(() => {

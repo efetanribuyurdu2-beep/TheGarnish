@@ -27,6 +27,36 @@ def tikigod(p,s,mat,rot=0):
 def torch(p,h,s=1.,pw=300):
     b=bmat('#5a3a1a','#a87a3c'); p=Vector(p); bamboo(p,p+Vector((0,0,h)),.10*s,b,1.1); lathe('cup',spline([(.10,h-.1),(.22,h+.05),(.30,h+.5),(.26,h+.52),(.1,h+.2)],5),ph.tex('hessian_230',.6,'1k',tint='#8a6a3c'),40,loc=tuple(p)); 
     for q,(dx,dz) in enumerate(((0,0),(.07,-.06),(-.08,-.08))): flame((p.x+dx*s,p.y+dx,p.z+h+.42+dz),(1.05-.25*q)*s,pw if q==0 else 1,8)
+def hibiscus(T_,r=.55,seed=0,col=('#5a0418','#c8123c','#f2485a','#ff9a86')):
+    """a hibiscus in full bloom, facing +z of T_: five broad petals laid over one another like a fan, thin, veined and
+    ruffled at the edge, a dark throat, and the long column with its pollen and five red pads"""
+    rnd=random.Random(seed); m=M('hibi'); q=m.sep(m.n('ShaderNodeTexCoord').outputs['UV']); n=m.noise(m.co(),7,5,.6)
+    u=m.math('ADD',q[0],m.math('MULTIPLY',m.math('SUBTRACT',n,.5),.05))
+    def veins(k,w): return m.ramp(m.math('ABSOLUTE',m.math('SUBTRACT',m.math('FRACT',m.math('MULTIPLY',u,k)),.5)),[(0,1),(w,0)])
+    fade=m.ramp(q[1],[(.15,1),(.95,.12)]); ve=m.math('MULTIPLY',m.math('ADD',veins(9,.10),m.math('MULTIPLY',veins(27,.16),.4),clamp=True),fade)
+    v=m.math('SUBTRACT',m.math('ADD',q[1],m.math('MULTIPLY',m.math('SUBTRACT',n,.5),.10)),m.math('MULTIPLY',ve,.14)); base=m.ramp(v,[(.10,col[0]),(.30,col[1]),(.62,col[2]),(1,col[3])])
+    m.p(col=m.mix(m.math('MULTIPLY',ve,.35),base,col[1]),rough=.55,nor=m.bump(m.math('ADD',m.math('MULTIPLY',ve,-1),m.math('MULTIPLY',m.noise(m.co(),40,4),.35)),.5,.010),coat=.08)
+    tr=m.n('ShaderNodeBsdfTranslucent',i={0:base}); mx=m.n('ShaderNodeMixShader',i={0:.42,1:m.b.outputs[0],2:tr.outputs[0]}); m.t.links.new(mx.outputs[0],m.out.inputs['Surface'])
+    W=[(0,.13),(.12,.17),(.28,.42),(.45,.72),(.62,.93),(.78,1),(.9,.93),(1,.70)]
+    def wd(t):
+        for (a,x),(b,y) in zip(W,W[1:]):
+            if t<=b: k=(t-a)/(b-a); k=k*k*(3-2*k); return x+(y-x)*k
+        return W[-1][1]
+    for k in range(5):
+        a,b,c=rnd.uniform(0,6),rnd.uniform(0,6),rnd.uniform(.92,1.06)
+        def fn(u,v):
+            x=u*2-1; e=max(abs(x)**3*min(1,v*1.4),v**4); y=r*c*v*(1-.20*abs(x)**2.3*v)+r*.018*v**5*sin(21*x+a); w=r*.66*wd(v)*x
+            z=r*(.44*v**.9-.40*v**2.6)+r*.10*x*x*v*(1-v)+r*.085*x*v+r*e*(.050*sin(7.5*x+a+3*v)+.026*sin(15*x+b))
+            return (w,y,z)
+        o=uvmesh('hp',fn,56,48,m.m); o.matrix_world=T_@Matrix.Rotation(k*2*pi/5+.3,4,'Z')@Matrix.Rotation(rnd.uniform(-.06,.06),4,'X')
+    pi_=plain('hpi','#e8506a',.45); po=plain('hpo','#ffc62e',.7); pad=plain('hpd','#c4102e',.4)
+    P=[(.09*r*t*t,.24*r*t*t,1.12*r*t) for t in (i/24 for i in range(25))]; q=tube('col',P,.034*r,pi_,res=8); q.matrix_world=T_
+    for i in range(64):
+        t=.45+.47*i/63; j=int(t*(len(P)-1)); A,B=Vector(P[j]),Vector(P[min(j+1,len(P)-1)]); f=t*(len(P)-1)-j; c0=A.lerp(B,f); g=i*2.39996; d=Vector((cos(g),sin(g)*.95,.45)); L=r*rnd.uniform(.07,.115)
+        q=tube('fil',[tuple(c0),tuple(c0+d*L)],.0055*r,pi_,res=4); q.matrix_world=T_; bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=r*rnd.uniform(.019,.027)); o=bpy.context.object; o.data.materials.append(po); o.matrix_world=T_@Matrix.Translation(c0+d*L)
+    E=Vector(P[-1])
+    for i in range(5):
+        g=i*2*pi/5; d=Vector((cos(g)*.8,sin(g)*.6+.25,.8)); q=tube('sty',[tuple(E),tuple(E+d*r*.10)],.010*r,pi_,res=6); q.matrix_world=T_; bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=r*.036); o=bpy.context.object; o.data.materials.append(pad); o.matrix_world=T_@Matrix.Translation(E+d*r*.115)
 def build(ph_):
     world('#2a2a44',.5); bb=bmat(); rnd=random.Random(4)
     box('bar',(40,8.8,.6),(0,.4,-.3),ph.tex('old_planks_02',7,'2k',tint='#a8703c',gain=.75,rough=.6,coat=.55,coatr=.10,rot=(0,0,pi/2)),.09)
@@ -70,12 +100,8 @@ def build(ph_):
     bl=leafmat('big','#0f3a18','#2f7a2c','#9ac84a',.3,11,.35)
     L=[((-2.7,1.8,5.1),(.4,-1.9,-1.15),2.6,1.25),((2.75,1.6,5.0),(.5,1.9,1.0),2.4,1.1)] if ph_ else [((5.6,2.4,4.6),(.4,1.9,1.05),2.9,1.35),((5.5,2.0,3.2),(.2,2.3,.8),2.4,1.1),((-6.6,2.2,4.9),(.4,-1.9,-1.1),3.0,1.4),((-6.7,2.4,3.5),(.2,-2.2,-.8),2.4,1.1)]
     for loc,rot,l,wd in L: leaf(l,wd,bl,loc,rot,bend=.7,fold=.22,wave=.03)
-    fw=M('hib'); q=fw.sep(fw.n('ShaderNodeTexCoord').outputs['UV']); fw.p(col=fw.ramp(q[1],[(0,'#7a0a24'),(.3,'#e0245a'),(.9,'#ff7a6a')]),rough=.5,sss=.1); wax=fw.m
-    for x,y in (((-.95,2.6),) if ph_ else ((-2.35,3.2),(1.75,2.9))):
-        T_=Matrix.Translation((x,y,.20))@Euler((1.02,0,.25 if x<0 else -.3)).to_matrix().to_4x4()
-        for k in range(5): o=uvmesh('hp',petal_mesh(.52),14,18,wax); o.matrix_world=T_@Matrix.Rotation(k*2*pi/5+.3,4,'Z')@Euler((.30,.06,0)).to_matrix().to_4x4()@Matrix.Diagonal((1.75,1,1.3,1))
-        q=tube('pis',[(0,0,.02),(.03,.02,.3),(.02,.10,.56)],.028,plain('ps','#ffd070',.5)); q.matrix_world=T_
-        for k in range(16): t=k*2.4; q=lathe('po',[(0,-.022),(.022,0),(0,.022)],plain('ps','#ffd070',.5),8,loc=(.02+.05*cos(t),.07+.05*sin(t),.40+.011*k)); q.matrix_world=T_@q.matrix_world if 0 else T_@Matrix.Translation((.02+.05*cos(t),.05+.05*sin(t),.38+.011*k))
+    for x,y in (((-.98,2.6),) if ph_ else ((-2.35,3.2),(1.75,2.9))):
+        hibiscus(Matrix.Translation((x,y,.37))@Euler((1.02,0,.25 if x<0 else -.3)).to_matrix().to_4x4(),.48,seed=int(abs(x)*10))
         leaf(.7,.36,bl,(x+.2,y+.15,.05),(-.05,.2,-1.0),bend=.4); leaf(.65,.34,bl,(x-.25,y+.1,.05),(-.05,-.2,1.2),bend=.4)
-    area((at(.3,.4,20).x,24,5),(0,0,.3),6,1500,'#ff8a4a',4); area((pick(.4,1.6),.6,3.6),(pick(1.6,3.3),3.9,1.6),1.2,190,'#ffbe80'); area((3.4,1.0,4.6),(1.5,3.5,1.0),1.2,110,'#ffb870'); area((-3.5,.5,4.2),(-1.5,3,.8),1.2,90,'#ffa860'); area((0,-4.5,6),(0,1,0),3,44,'#ffd8b0')
+    area((at(.3,.4,20).x,24,5),(0,0,.3),6,1500,'#ff8a4a',4).visible_glossy=False; area((pick(.4,1.6),.6,3.6),(pick(1.6,3.3),3.9,1.6),1.2,190,'#ffbe80'); area((3.4,1.0,4.6),(1.5,3.5,1.0),1.2,110,'#ffb870'); area((-3.5,.5,4.2),(-1.5,3,.8),1.2,90,'#ffa860'); area((0,-4.5,6),(0,1,0),3,44,'#ffd8b0')
     return dict(exposure=.15)

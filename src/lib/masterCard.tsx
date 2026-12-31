@@ -44,7 +44,7 @@ export async function renderMasterCard(m: MasterCard) {
   const bar = worldById(world).bar[lang];
   const day = /^\d{4}-\d{2}-\d{2}$/.test(m.day) ? dotted(m.day) : "";
 
-  const room = await cardPhoto({ world, w: W, h: H, x: 0.5, y: 0.8, tall: 0.5, shade: t.bg, side: "all" });
+  const room = await cardPhoto({ world, palette: m.palette, w: W, h: H, x: 0.5, y: 0.8, tall: 0.5, shade: t.bg, side: "all" });
   const logo = svgDataUri(svgString(<LogoMark size={64} />).replace(/currentColor/g, t.ink).replace(/var\(--bg\)/g, "transparent"));
   const stamps = LESSONS.map((x, n) =>
     svgDataUri(

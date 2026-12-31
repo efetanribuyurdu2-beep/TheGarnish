@@ -11,7 +11,7 @@ import { adventKey, daysToDoor, DOORS, doorOpen, todaysDoor, type Door } from "@
 import { usePrefs } from "@/lib/prefs";
 import { seasonById } from "@/lib/seasons";
 import { playDoorChime } from "@/lib/sfx";
-import { DRINK, drinkThumb, roomUrl } from "@/lib/stage/assets";
+import { DRINK, drinkThumb, roomOf, roomUrl } from "@/lib/stage/assets";
 import { useNow } from "@/lib/useNow";
 
 /**
@@ -51,7 +51,7 @@ function Glyph({ kind }: { kind: Door["kind"] }) {
 }
 
 export default function CalendarPage() {
-  const { t, pick, lang, advent, set, ready, sfx, world } = usePrefs();
+  const { t, pick, lang, advent, set, ready, sfx, world, palette } = usePrefs();
   const now = useNow(60_000);
   const key = now ? adventKey(now) : null;
   const opened = useMemo(() => new Set(key ? (advent?.[key] ?? []) : []), [advent, key]);
@@ -104,7 +104,7 @@ export default function CalendarPage() {
         </p>
       </section>
 
-      <section className="adv" style={{ "--room": `url(${roomUrl(world ?? "maison", "p")})` } as React.CSSProperties} aria-label={t("adventTitle")}>
+      <section className="adv" style={{ "--room": `url(${roomUrl(roomOf(world ?? "maison", palette), "p")})` } as React.CSSProperties} aria-label={t("adventTitle")}>
         {ORDER.map((n) => {
           const d = DOORS.find((x) => x.n === n)!;
           const can = !!now && doorOpen(n, now);

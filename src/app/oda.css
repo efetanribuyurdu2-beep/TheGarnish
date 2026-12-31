@@ -6,7 +6,7 @@
 
 /* ── the room */
 .room { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 0; overflow: hidden; background: rgb(var(--shade)); pointer-events: none; user-select: none; }
-.room-box, .room-bar, .room-veil, .room-tint, .room-gl, .room-pic, .room-pic img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room-box, .room-bar, .room-veil, .room-gl, .room-pic, .room-pic img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .room-box { will-change: transform; }
 .room-pic img { object-fit: cover; object-position: 50% 62%; }
 .room[data-room="page"] .room-pic { opacity: 0.42; }
@@ -14,9 +14,6 @@
 .room[data-on="1"][data-gl="1"] .room-gl { opacity: 1; }
 .room[data-on="1"][data-gl="1"] .room-pic { opacity: 0; transition: opacity 0s 0.5s; }
 .room-bar { overflow: hidden; }
-.room-tint { mix-blend-mode: color; opacity: 0.55; }
-.room-tint.midnight { background: #1c3a86; }
-.room-tint.bordeaux { background: #7c1228; }
 .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.5), transparent 46%), rgba(var(--shade), var(--veil, 0.45)); }
 .room[data-room="home"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.76), rgba(var(--shade), 0.6) 13%, transparent 27%, transparent 52%, rgba(var(--shade), 0.6) 72%, rgba(var(--shade), 0.92)); }
 .room[data-room="drink"] .room-veil { background: linear-gradient(180deg, rgba(var(--shade), 0.72), rgba(var(--shade), 0.5) 7%, transparent 17%); }

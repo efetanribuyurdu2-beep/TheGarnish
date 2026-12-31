@@ -1,5 +1,5 @@
 import data from "@/data/scene3d.json";
-import type { WorldId } from "@/core/types";
+import type { PaletteId, WorldId } from "@/core/types";
 
 /**
  * The rendered pictures (art/3b, modelled in Blender): every drink and every bottle on a transparent ground, the nine
@@ -22,9 +22,13 @@ export const drinkThumb = (id: string) => `${BASE}/t/${id}.webp${rev(id)}`;
 export const bottleUrl = (id: string) => `${BASE}/b/${id}.webp`;
 export const propUrl = (id: string) => `${BASE}/p/${id}.webp`;
 export const glassUrl = (file: string) => `${BASE}/l/${file}.webp`;
-export const roomUrl = (w: WorldId, size: "p" | "d", depth = false) => `${BASE}/r/${w}-${size}${depth ? "-z" : ""}.webp`;
-export const roomThumb = (w: WorldId) => `${BASE}/r/${w}-t.webp`;
-export const shelfUrl = (w: WorldId) => `${BASE}/s/${w}.webp`;
+/** a room: a world's, or Maison's in another of its stones (the same bar, so the same depth and the same places on it) */
+export type RoomId = WorldId | Exclude<PaletteId, "noir">;
+export const roomOf = (w: WorldId, palette: PaletteId): RoomId => (w === "maison" && palette !== "noir" ? palette : w);
+export const roomUrl = (r: RoomId, size: "p" | "d") => `${BASE}/r/${r}-${size}.webp`;
+export const depthUrl = (w: WorldId, size: "p" | "d") => `${BASE}/r/${w}-${size}-z.webp`;
+export const roomThumb = (r: RoomId) => `${BASE}/r/${r}-t.webp`;
+export const shelfUrl = (r: RoomId) => `${BASE}/s/${r}.webp`;
 
 const cache = new Map<string, Promise<HTMLImageElement>>();
 export function loadPic(url: string): Promise<HTMLImageElement> {

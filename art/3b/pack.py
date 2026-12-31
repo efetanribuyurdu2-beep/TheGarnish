@@ -2,6 +2,7 @@
 import json, os, glob, sys
 from PIL import Image, ImageFilter, ImageChops
 from post import bloom
+from clear import clear, CLEAR as GLASS
 R='../room/'
 for d in 'dtblsp': os.makedirs(R+d,exist_ok=True)
 mf='pack.json'; P=json.load(open(mf)) if os.path.exists(mf) else dict(d={},b={},pl={})
@@ -11,7 +12,8 @@ def lite(im,to=.4): # clear glass: its black edges (it mirrors a dark studio) le
 def snow(im,g,w): # the studio's brown out of the ice: crushed ice is white, a clear cube keeps its glints
     import numpy as np
     a=np.asarray(im).astype(float)/255; c=a[...,:3]; l=c.mean(-1,keepdims=True); c=np.clip(l+(c-l)*.45,0,1)**g; a[...,:3]=c*(1-w)+w*np.array([.97,.985,1.]); return Image.fromarray((a*255).astype('uint8'),'RGBA')
-def newer(a,b): return not os.path.exists(b) or os.path.getmtime(a)>os.path.getmtime(b)
+ALL='-f' in sys.argv # everything again
+def newer(a,b): return ALL or not os.path.exists(b) or os.path.getmtime(a)>os.path.getmtime(b)
 SHP={i['id']:i['sh'] for i in json.load(open('ings.json'))}
 # shape: neck height, height with the stopper, where the open bottle ends
 NK=dict(tall=(2.84,3.14,2.83),squat=(2.1,2.4,2.09),round=(2.17,2.75,2.14),square=(2.36,2.6,2.05),tapered=(2.57,2.87,2.56),wine=(3.05,3.1,3.04),sparkling=(2.98,3.28,2.9),decanter=(1.86,2.36,1.85),carafe=(1.72,1.77,1.77),syrup=(1.72,1.92,1.70),soda=(1.87,1.95,1.8),beer=(2.48,2.56,2.4),jar=(.98,1.08,.86),bitters=(1.26,1.76,1.76))
@@ -27,7 +29,7 @@ for f in glob.glob('dr/*.json'):
     else: p=f'dr/{i}.png'
     o=R+f'd/{i}.webp'
     if newer(p,o) or i not in P['d']:
-        m=json.load(open(f)); im=Image.open(p).convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=84,method=4,alpha_quality=88); u=m['u']; k=118/u; c.resize((max(1,round(c.width*k)),max(1,round(c.height*k))),Image.LANCZOS).save(R+f't/{i}.webp',quality=80,method=4)
+        m=json.load(open(f)); im=clear(Image.open(p).convert('RGBA'),m,GL[i]) if i in GL else Image.open(p).convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=84,method=4,alpha_quality=88); u=m['u']; k=118/u; c.resize((max(1,round(c.width*k)),max(1,round(c.height*k))),Image.LANCZOS).save(R+f't/{i}.webp',quality=80,method=4)
         fx=m['bx']*m['w']-b[0]; fy=(1-m['by'])*m['h']-b[1]; P['d'][i]=[round(c.width/u,3),round(c.height/u,3),round(fx/c.width,3),round(fy/c.height,3),round(m['H'],2)]
 for i in SHP:
     f=next((x for x in(f'bt/{i}.json',f'bt0/{i}.json',f'bt/{i}-q.json') if os.path.exists(x)),None)
@@ -43,7 +45,7 @@ CLEAR={k:v['clear'] for d in('lv0','lv') if os.path.exists(d+'/meta.json') for k
 for f in glob.glob('lv/*.png'):
     n=os.path.basename(f)[:-4]; o=R+f'l/{n}.webp'
     if newer(f,o):
-        im=Image.open(f).convert('RGBA'); im=endless(im) if n[:6]=='shelf-' else im; (lite(im) if n.endswith('-shell') and CLEAR.get(n[:-6]) else snow(im,.5,.34) if n=='i-crushed' else snow(im,.55,.16) if n[:2]=='i-' else im).save(o,quality=86,method=4,alpha_quality=90)
+        im=Image.open(f).convert('RGBA'); im=endless(im) if n[:6]=='shelf-' else clear(im,dict(w=im.width,h=im.height,u=im.width/2,bx=.5,by=1-.928892),n[:-6],0,(14,3.49,0)) if n.endswith('-shell') and n[:-6] in GLASS else im; (lite(im) if n.endswith('-shell') and CLEAR.get(n[:-6]) else snow(im,.5,.34) if n=='i-crushed' else snow(im,.55,.16) if n[:2]=='i-' else im).save(o,quality=86,method=4,alpha_quality=90)
 P.setdefault('p',{}); FOOT=dict(book=.66,secret=.42,shaker=.285,tool=.40) # what else stands on a bar: a season's flowers (season.py), the Cocktail Book (book.py), the secret's wrapped bottle (secret.py), the shut shakers (tools.py)
 for f in glob.glob('se/*.json'):
     i=os.path.basename(f)[:-5]; o=R+f'p/{i}.webp'

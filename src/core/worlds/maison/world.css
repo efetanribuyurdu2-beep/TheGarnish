@@ -29,6 +29,7 @@
   --accent: #e6c58c;
   --surface: #10162a;
   --surface2: #1a2138;
+  --shelf: url("/3b/2/s/midnight.webp");
 }
 [data-world="maison"][data-palette="bordeaux"] {
   --bg: #170308;
@@ -38,6 +39,7 @@
   --accent: #f0b98d;
   --surface: #26090f;
   --surface2: #341219;
+  --shelf: url("/3b/2/s/bordeaux.webp");
 }
 [data-world="maison"] {
   --plank-top: linear-gradient(180deg, #d8d2c6, #f4f0e8 60%, #bdb6a8);

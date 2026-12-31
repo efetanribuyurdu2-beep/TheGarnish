@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { COCKTAILS } from "@/core/data/cocktails";
 import { INGREDIENTS } from "@/core/data/ingredients";
 import { WORLDS } from "@/core/data/worlds";
-import { BOTTLE, bottleUrl, DRINK, drinkThumb, drinkUrl, glassUrl, PROP, propUrl, roomThumb, roomUrl, shelfUrl } from "@/lib/stage/assets";
+import { BOTTLE, bottleUrl, depthUrl, DRINK, drinkThumb, drinkUrl, glassUrl, PROP, propUrl, roomThumb, roomUrl, shelfUrl } from "@/lib/stage/assets";
 import { usePrefs } from "@/lib/prefs";
 import { useHydrated } from "@/lib/useHydrated";
 
@@ -35,7 +35,8 @@ export function useOnline() {
 async function pictures(): Promise<string[]> {
   const g = (await import("@/data/glass3d.json")).default as unknown as { v: Record<string, { clear: boolean }>; g: Record<string, unknown>; i: Record<string, unknown> };
   return [
-    ...WORLDS.flatMap(({ id }) => [roomThumb(id), shelfUrl(id), ...(["p", "d"] as const).flatMap((s) => [roomUrl(id, s), roomUrl(id, s, true)])]),
+    ...WORLDS.flatMap(({ id }) => [depthUrl(id, "p"), depthUrl(id, "d")]),
+    ...[...WORLDS.map((w) => w.id), "midnight" as const, "bordeaux" as const].flatMap((r) => [roomThumb(r), shelfUrl(r), roomUrl(r, "p"), roomUrl(r, "d")]),
     ...Object.keys(DRINK).flatMap((id) => [drinkThumb(id), drinkUrl(id)]),
     ...Object.keys(BOTTLE).map(bottleUrl),
     ...Object.keys(PROP).map(propUrl),

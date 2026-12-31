@@ -9,7 +9,7 @@ CAMS=dict(maison=(((0,-7.6,1.9),(0,0,.84),62),((-1.3,-9.0,2.15),(-.98,0,.98),64)
 SIZE=dict(phone=(900,1942),desk=(1800,1125))
 class V: ph=False; W=H=1; cam=None; o=None; r=u=f=None
 def view(name,v,fstop):
-    V.ph=v=='phone'; l,t,lens=CAMS[name][0 if V.ph else 1]; V.W,V.H=SIZE[v]; V.cam=camera(l,t,lens,fstop,focus=(0,-.1,1.1)); bpy.context.view_layer.update(); m=V.cam.matrix_world; V.o=m.translation.copy(); q=m.to_3x3(); V.r,V.u,V.f=q@Vector((1,0,0)),q@Vector((0,1,0)),q@Vector((0,0,-1)); V.k=36/lens/max(V.W,V.H); S=bpy.context.scene; S.render.resolution_x,S.render.resolution_y=V.W,V.H
+    V.ph=v=='phone'; l,t,lens=CAMS.get(name,CAMS['maison'])[0 if V.ph else 1]; V.W,V.H=SIZE[v]; V.cam=camera(l,t,lens,fstop,focus=(0,-.1,1.1)); bpy.context.view_layer.update(); m=V.cam.matrix_world; V.o=m.translation.copy(); q=m.to_3x3(); V.r,V.u,V.f=q@Vector((1,0,0)),q@Vector((0,1,0)),q@Vector((0,0,-1)); V.k=36/lens/max(V.W,V.H); S=bpy.context.scene; S.render.resolution_x,S.render.resolution_y=V.W,V.H
 def at(u,v,y):
     d=V.f+V.r*((u-.5)*V.W*V.k)+V.u*((.5-v)*V.H*V.k); return V.o+d*((y-V.o.y)/d.y)
 def wide(y,v=.4):

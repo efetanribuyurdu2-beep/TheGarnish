@@ -8,7 +8,7 @@ import { SfxToggle } from "@/components/SfxToggle";
 import { findCocktail } from "@/lib/catalog";
 import { fontsHref } from "@/lib/fonts";
 import { usePrefs } from "@/lib/prefs";
-import { roomThumb, roomUrl } from "@/lib/stage/assets";
+import { loadPic, roomOf, roomThumb, roomUrl } from "@/lib/stage/assets";
 import { Stage } from "@/lib/stage/engine";
 import { gateScene, TRIO } from "@/lib/stage/scenes";
 import { playGuideDone } from "@/lib/sfx";
@@ -62,8 +62,8 @@ export function WorldGate() {
   const rooms = useRef<(HTMLDivElement | null)[]>([]);
   const slides = useRef<(HTMLElement | null)[]>([]);
   const seats = useRef<Seat[]>([]);
-  const now = useRef({ cur: 0, lit: false, key: jazzKey, leaving: false, wheel: 0 });
-  now.current = { ...now.current, cur, lit, key: jazzKey, leaving };
+  const now = useRef({ cur: 0, lit: false, key: jazzKey, leaving: false, wheel: 0, palette });
+  now.current = { ...now.current, cur, lit, key: jazzKey, leaving, palette };
 
   const light = (i: number) => (!now.current.lit ? OUT : WORLDS[i].id === "jazz" && !now.current.key ? SHUT : 1);
   const dress = useCallback((s: Seat, inside = false) => s.i >= 0 && s.stage.show(gateScene(WORLDS[s.i].id, trioOf(WORLDS[s.i].id), light(s.i), !now.current.lit ? "out" : inside ? "inside" : "lit")), []);
@@ -85,7 +85,7 @@ export function WorldGate() {
       s.stage.slide(i - at);
       s.stage.sleep(false);
       dress(s);
-      void s.stage.room(id);
+      void s.stage.room(id, roomOf(id, now.current.palette));
     }
     for (const s of seats.current) if (s.i >= 0) s.stage.slide(Math.abs(s.i - at) < 0.002 ? 0 : s.i - at);
     slides.current.forEach((d, i) => {
@@ -124,6 +124,15 @@ export function WorldGate() {
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lit, cur]);
+
+  // Maison in another of its stones: its room is drawn again, and the other two are fetched while it is looked at
+  useEffect(() => {
+    const s = seats.current.find((x) => x.i === 0);
+    if (s) void s.stage.room("maison", roomOf("maison", palette));
+    if (!lit || cur) return;
+    const id = setTimeout(() => PALETTES.forEach((p) => void loadPic(roomUrl(roomOf("maison", p.id), innerWidth >= 860 ? "d" : "p")).catch(() => {})), 1200);
+    return () => clearTimeout(id);
+  }, [palette, lit, cur]);
 
   // the lamps, and the door that is opened
   useEffect(() => seats.current.forEach((s) => dress(s)), [lit, jazzKey, dress]);
@@ -231,14 +240,14 @@ export function WorldGate() {
   };
 
   return (
-    <div className="gate" data-lit={lit || undefined} data-cut={cut || undefined} data-leaving={leaving || undefined} data-tint={palette} data-knock={knocking || undefined} role="dialog" aria-modal="true" aria-label={t("chooseWorld")}>
+    <div className="gate" data-lit={lit || undefined} data-cut={cut || undefined} data-leaving={leaving || undefined} data-knock={knocking || undefined} role="dialog" aria-modal="true" aria-label={t("chooseWorld")}>
       {lit && [cur - 1, cur, cur + 1].map((i) => WORLDS[i] && <link key={i} rel="stylesheet" href={fontsHref([WORLDS[i].id])} precedence="fonts" />)}
       <div className="gt-track" ref={track} onWheel={wheel} inert={!lit}>
         {WORLDS.map((x, i) => (
           <section key={x.id} data-world={x.id} data-palette={x.id === "maison" ? palette : undefined} className={`gt-slide wc-${x.id} ${i === cur ? "on" : ""}`} ref={(el) => void (slides.current[i] = el)} aria-label={pick(x.name)}>
             <picture className="room-pic">
-              <source media="(min-width: 860px)" srcSet={roomUrl(x.id, "d")} width={1600} height={1000} />
-              <img src={roomUrl(x.id, "p")} alt="" width={760} height={1640} loading={i ? "lazy" : "eager"} />
+              <source media="(min-width: 860px)" srcSet={roomUrl(roomOf(x.id, palette), "d")} width={1600} height={1000} />
+              <img src={roomUrl(roomOf(x.id, palette), "p")} alt="" width={760} height={1640} loading={i ? "lazy" : "eager"} />
             </picture>
             <div className="gt-words">
               <p className="gt-bar" lang={nameLang(x.bar)}>{pick(x.bar)}</p>
@@ -264,7 +273,6 @@ export function WorldGate() {
               <canvas className="room-gl" />
               <div className="room-bar" />
             </div>
-            <div className="gt-tint" />
             <div className="gt-veil" />
           </div>
         ))}
@@ -284,7 +292,7 @@ export function WorldGate() {
       <nav className="gt-doors" data-world={w.id} data-palette={w.id === "maison" ? palette : undefined} aria-label={t("chooseWorld")} inert={!lit}>
         {WORLDS.map((x, i) => (
           <button key={x.id} className={i === cur ? "on" : ""} aria-current={i === cur || undefined} aria-label={pick(x.name)} onClick={() => go(i)}>
-            <img src={roomThumb(x.id)} alt="" width={420} height={906} loading="lazy" />
+            <img src={roomThumb(roomOf(x.id, palette))} alt="" width={420} height={906} loading="lazy" />
           </button>
         ))}
       </nav>
