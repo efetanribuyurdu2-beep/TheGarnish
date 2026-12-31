@@ -33,7 +33,7 @@ void main(){
  if(is(4.)){for(int i=0;i<9;i++){float k=float(i),sp=.045+.03*h(vec2(k,1.)),t=T*sp+h(vec2(k,2.)),y=fract(t),r=floor(t);
   vec2 e=(s-vec2(h(vec2(k,r))*1.2-.1+.05*sin(T*.8+k*2.),y*1.1-.05))*vec2(ca,1.);float an=T*(.7+.5*h(vec2(k,4.)))+k;e=mat2(cos(an),-sin(an),sin(an),cos(an))*e;e.y/=.28+.5*abs(sin(T*1.1+k*1.7));
   float z=.0055+.0065*h(vec2(k,5.)),w=smoothstep(1.,.72,length(vec2(e.x*(1.+.35*e.y/z),e.y))/z);c=mix(c,mix(vec3(.96,.70,.76),vec3(1.,.90,.92),.5+.5*sin(an+k)),w*.9);}}
- c*=1.+M.x*18.*(s.x-.5)*smoothstep(.45,1.,l);
+ c*=1.+clamp(M.x,-.025,.025)*18.*(s.x-.5)*smoothstep(.45,1.,l);
  float gl=s.x*.8+s.y*.45-G.x;c+=c*smoothstep(.09,0.,abs(gl))*smoothstep(.42,.6,d)*1.1;
  vec3 o=c;float k=mix(smoothstep(1.02-L*1.25,1.45-L*1.25,l+.12),1.,L*L);c*=k*min(1.,L*1.6);
  if(H.z>0.){vec2 e=(s-H.xy)*vec2(ca,1.);float w=exp(-dot(e,e)*9.)*H.z;c=max(c,o*w*(1.1+.9*smoothstep(0.,.5,d))*vec3(1.08,1.,.86));}

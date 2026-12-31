@@ -254,7 +254,9 @@ export class Stage {
     s.y = i.y ?? 0;
     s.s = i.s ?? 1;
     s.o = i.o ?? 1;
-    s.b = (i.b ?? 1) * (this.world === "sakura" ? 1.12 : 1);
+    // what stands further back takes a little less light; by day hardly less, or its drink turns to dishwater
+    const day = this.world === "sakura" ? 1.12 : this.world === "riviera" ? 1.04 : 0;
+    s.b = (1 - (1 - (i.b ?? 1)) * (day ? 0.25 : 0.55)) * (day || 1);
     s.r = i.r ?? 0;
     s.lift = i.lift ?? 0;
     s.z = i.z ?? null;
@@ -508,7 +510,8 @@ export class Stage {
     // in the entry the lamps are out or coming up: a thing takes the light that falls on it (a cup of china does not turn to glass)
     let lamp = 1;
     if (this.scene?.at === "gate") {
-      lamp = 0.1 + 0.9 * this.now.L ** 1.3;
+      const l = clamp((this.now.L - 0.08) / 0.7, 0, 1);
+      lamp = 0.12 + 0.88 * l * l * (3 - 2 * l);
       const h = this.hand;
       if (h.on > 0.01) {
         const ex = (X / this.cam.W - h.x) * (this.cam.W / this.cam.H);
