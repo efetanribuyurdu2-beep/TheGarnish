@@ -57,7 +57,7 @@ export interface Ingredient {
   sugar: number; // g per 100 ml
   acid: number; // % (citric equivalent)
   color: string; // hex
-  tint?: number; // how strongly it colours a drink (default 1)
+  tint?: number; // how deep its colour looks in its bottle (default 1); what it does to a drink: colour.ts
   opaque?: boolean;
   profile: Profile;
   origin: L;

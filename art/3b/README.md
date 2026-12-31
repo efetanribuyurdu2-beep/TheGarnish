@@ -50,7 +50,7 @@ other way round: `snow()` gives every piece its own white, thick here and gone t
 cup it lies on a false floor just under the drink, so that it heaps over the rim. `icecup()` cuts the glass of ice itself (knife marks, rime at the
 foot). How white the ice comes out of `pack.py` is the two numbers of `snow(im, …)`: less for ice that was rendered white already.
 
-**The drink's colour**: Beer's law for clear ones; milky and juicy ones (`op` in `export.mjs`) have a little light of their own (`MILK`), or they
+**The drink's colour** comes from the site (`src/core/colour.ts`; after a change there run `export.mjs` and draw the drinks whose `col` moved, `-f` at the end draws over what is there). In the glass: Beer's law for clear ones; milky and juicy ones (`op` in `export.mjs`) have a little light of their own (`MILK`), or they
 read as grey plaster. `FADES`: the drinks whose recipe leaves two colours in the glass (Tequila Sunrise, Bramble, Dark 'n' Stormy, White Russian,
 Queen's Park Swizzle): the colour at the foot, the one on top, and between which heights they meet.
 
