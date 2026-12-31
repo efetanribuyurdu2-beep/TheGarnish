@@ -35,16 +35,22 @@ SH=dict(
  masu=None)
 CREMA={'pour-espresso','pour-turkish','espresso-martini','carajillo','freddo-espresso','kahve-fali','dark-matter','caffe-corretto','cafe-bombon'}
 CLEAR={'coupe','nicknora','highball','rocks','wine','istikan','orb','beaker','shot','flute','martini','toddy','flask','raki','ryumka','iceglass','snifter','glencairn','hurricane','beer'}
-DENS=.85; CRUSH=False; HAZE=False
+DENS=.85; CRUSH=False; HAZE=False; FADE=None; MILK=.30
+# poured to be seen in two colours, as their recipes say: what sinks, what floats (bottom, top, where the change begins and ends)
+FADES={'tequila-sunrise':('#b8141f','#f2952c',.02,.52),'dark-n-stormy':('#e9bd72','#5c260c',.42,.96),'white-russian':('#2e140a','#f0dcc0',.50,.74),'bramble':('#efe8dc','#6b0f34',.30,1.0),'queens-park-swizzle':('#efd9a4','#a63a18',.66,1.0)}
 def drinkmat(c,L,op,cream,world_):
     """absorption solved so that the site's own colour comes out at this glass's mean path"""
+    up=lambda m:m.ramp(m.math('DIVIDE',m.math('SUBTRACT',m.sep(m.co())[2],FADE[4]),FADE[5]),[(FADE[2],0),((FADE[2]+FADE[3])/2,.5),(FADE[3],1)])
     if op and not HAZE and (cream or sum(w*x for w,x in zip((.3,.59,.11),s2(c)))>.42):
-        m=M('milk').p(col=c,rough=.18,sss=.9,sssr=(1,.8,.6),ssss=.12,coat=.6,coatr=.03); return m.m
-    v=s2(c); mx=max(v); l=[max(.006,min(.97,x**2.25*max(mx,.3)**-.95)) for x in v]; t=[-math.log(x)/L for x in l]; d=max(max(t),.02)*(.6 if HAZE else 1 if op else DENS)
-    m=M('drink').p(col='#ffffff',trans=1,rough=0,ior=1.345); col=tuple(max(0,1-a/d) for a in t)+(1,)
+        g=sum(s2(c))/3; c='#%02x%02x%02x'%tuple(int(255*max(0,min(1,g+(x-g)*1.35))) for x in s2(c)) # the film's curve washes a pale drink out
+        m=M('milk'); m.p(col=m.mix(up(m),FADE[0],FADE[1]) if FADE else c,rough=.18,sss=.9,sssr=(1,.8,.6),ssss=.12,coat=.6,coatr=.03,em=m.mix(up(m),FADE[0],FADE[1]) if FADE else c,ems=MILK); return m.m
+    T=lambda c:[-math.log(max(.006,min(.97,x**2.25*max(max(s2(c)),.3)**-.95)))/L for x in s2(c)]
+    v=s2(c); t=T(c); d=max(max(t),.02,*(max(T(x)) for x in(FADE or())[:2]))*(.6 if HAZE else 1 if op else DENS)
+    m=M('drink').p(col='#ffffff',trans=1,rough=0,ior=1.345); hue=lambda t:tuple(max(0,1-a/d) for a in t)+(1,); col=hue(t); tint=m.mix(up(m),FADE[0],FADE[1]) if FADE else c
     m.t.links.new(m.math('SUBTRACT',1.345,m.math('MULTIPLY',m.n('ShaderNodeAttribute',attribute_name='cav').outputs['Fac'],.262)),m.b.inputs['IOR']); CRUSH and m.p(rough=m.math('MULTIPLY',m.n('ShaderNodeAttribute',attribute_name='cav').outputs['Fac'],.05)); ab=m.n('ShaderNodeVolumeAbsorption',i={'Density':d}); ab.inputs['Color'].default_value=col
-    if op or max(v)-min(v)<.0: sc_=m.n('ShaderNodeVolumeScatter',i={'Color':c,'Density':1.5 if HAZE else 7,'Anisotropy':.55 if HAZE else .2}); m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:sc_.outputs[0]}))
-    else: m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:m.n('ShaderNodeEmission',i={'Color':c,'Strength':GLOW/L}).outputs[0]}))
+    if FADE: m.set(ab,'Color',m.mix(up(m),hue(T(FADE[0])),hue(T(FADE[1]))))
+    if op or max(v)-min(v)<.0: sc_=m.n('ShaderNodeVolumeScatter',i={'Color':tint,'Density':1.5 if HAZE else 7,'Anisotropy':.55 if HAZE else .2}); m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:sc_.outputs[0]}))
+    else: m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:m.n('ShaderNodeEmission',i={'Color':tint,'Strength':GLOW/L}).outputs[0]}))
     return m.m
 def crackle(name,base,dark,s=9,rough=.3,**k):
     m=M(name); v=m.co(); m.p(col=m.mix(m.ramp(m.noise(v,s,6,.7),[(.35,0),(.7,1)]),dark,base),rough=rough,**k); return m
@@ -270,10 +276,14 @@ def garnish(k,R,Ri,H,lv,sol,rnd,opaque,I,O,foam):
             m=M('gr').p(col='#5a1c3a',rough=.25,sss=.5,sssr=(1,.2,.3),ssss=.08,coat=.3).m; tube('gs',[(R*.80,-.05,H-.10),(R*.93,-.06,H+.03),(R*1.03,-.08,H+.02),(R*1.1,-.12,H-.3)],.012,plain('gst','#6b5a2a'))
             for q in range(15): t=q/15; ball((R*1.02+rnd.uniform(-.11,.11)*(1-t*.7),-.14+rnd.uniform(-.07,.07)*(1-t),H+.02-.42*t),.066,m)
         elif k=='blackberry':
-            m=M('bb').p(col='#1c0714',rough=.18,sss=.3,sssr=(1,.1,.3),ssss=.05,coat=.6).m; pick(a,b)
-            for t in(.5,.68):
-                p=a.lerp(b,t)
-                for q in range(46): h=1-2*(q+.5)/46; an=q*2.4; rr=sqrt(1-h*h); ball(p+Vector((rr*cos(an)*.075,rr*sin(an)*.075,h*.095)),.026,m,2)
+            m=M('bb').p(col='#2b0a26',rough=.16,sss=.35,sssr=(1,.15,.4),ssss=.05,coat=.7).m; gr=plain('sep','#7c9a3c',.6,sss=.2,ssss=.02)
+            seat=[(Vector((-R*.30,-R*.42,max(fz.ground(-R*.30,-R*.42) or lv,lv)+.075)),.5,1.0),(Vector((R*.08,-R*.52,max(fz.ground(R*.08,-R*.52) or lv,lv)+.07)),-.6,.9)] if iced else [(a.lerp(b,t),0,1) for t in(.5,.68)]
+            if not iced: pick(a,b)
+            for p,tl,k_ in seat:
+                ax=Vector((sin(tl)*.9,-.35,cos(tl)*.7)).normalized() if iced else Vector((0,0,1)); u_=ax.orthogonal().normalized(); w_=ax.cross(u_)
+                for q in range(46): h=1-2*(q+.5)/46; an=q*2.4; rr=sqrt(1-h*h); ball(p+(u_*rr*cos(an)*.078+w_*rr*sin(an)*.078+ax*h*.098)*k_,.027*k_*rnd.uniform(.9,1.1),m,2)
+                if iced:
+                    for q in range(6): e=u_*cos(q*pi/3)+w_*sin(q*pi/3); tube('sep',[p+ax*.105*k_,p+ax*.125*k_+e*.03,p+ax*.10*k_+e*.075],.011,gr,taper=lambda t:1-.8*t)
         else:
             m=M('lb').p(col='#a30c18',rough=.15,sss=.4,sssr=(1,.1,.1),ssss=.06,coat=.5).m
             for q in range(6): an=q*1.1; ball((Ri*.35*cos(an)+.05,-Ri*.35+Ri*.3*sin(an),top+.03+(.03 if q%3==0 else 0)),.05,m)
@@ -345,7 +355,8 @@ def build(d,part='all',col=None):
         if sh=='flask': lathe('ck',spline([(.24,0),(.33,.0),(.35,.05),(.31,.1),(.24,.09),(.24,0)],5),plain('cork','#a5794a',.9),80)
     else: body(sh,g)
     if part=='shell': return light(d,H,lv,g,'shell')
-    global DENS,CRUSH,HAZE; HAZE=bool(d['op'] and d['fiz'] and not d['cream']); CRUSH=d['ice']=='crushed' and part=='all'; DENS=dict(cube=1.55,sphere=1.35,collins=2.3,crushed=2.7).get(d['ice'] if part=='all' else '',1.0); ly=d.get('ly') if part=='all' else None; ice=d['ice'] if part=='all' else 'none'; cre=part=='all' and d['id'] in CREMA; foam=part=='all' and (d['foam'] or cre); cream=d['cream'] or (d['op'] and d['m']!='x' and not d.get('fiz') and False)
+    if d['m']=='blend' and d['op'] and clear: d={**d,'ice':'none'} # the ice is in the drink
+    global DENS,CRUSH,HAZE,FADE; HAZE=bool(d['op'] and (d['fiz'] or d['ice']=='crushed') and not d['cream']); CRUSH=d['ice']=='crushed' and part=='all'; DENS=dict(cube=1.55,sphere=1.35,collins=2.3,crushed=2.7).get(d['ice'] if part=='all' else '',1.0); ly=d.get('ly') if part=='all' else None; ice=d['ice'] if part=='all' else 'none'; cre=part=='all' and d['id'] in CREMA; foam=part=='all' and (d['foam'] or cre); cream=d['cream'] or (d['op'] and d['m']!='x' and not d.get('fiz') and False)
     L=max(.3,Ri*1.5); sol=0
     if not I:
         box('mq',(.72,.72,lv-.06),(0,0,.06+(lv-.06)/2),drinkmat(c,.6,d['op'],cream,0),0)
@@ -356,7 +367,8 @@ def build(d,part='all',col=None):
             pour(I,z1,drinkmat(x['color'],L,cr,cr,0),bottom=None if n==0 else z+.002,men=.012 if n==len(ly)-1 else .001,name='ly'); z=z1
     else:
         opq=d['op'] or not clear; lf=lv-(.12*(H/1.4)**.5*(d.get('fh',1) if not cre else .62) if foam else 0)
-        pour(I,lf,drinkmat(c,L,d['op'],cream or (d['op'] and not d['fiz']),0) if clear else (M('sf').p(col=c,rough=.05,coat=1,coatr=.02,sss=.3,ssss=.05).m),men=.02 if not foam else .002)
+        FADE=(*FADES[d['id']],I[-1][1],lf-I[-1][1]) if part=='all' and d['id'] in FADES else None
+        pour(I,lf,drinkmat(c,L,d['op'],cream or (d['op'] and not d['fiz']),0) if clear else (M('sf').p(col=c,rough=.05,coat=1,coatr=.02,sss=.3,ssss=.05).m),men=.02 if not foam else .002); FADE=None
         if foam:
             f=M('foam'); v=f.co(); fc=[min(1,.80+.2*x) for x in s2(c)]; hx='#%02x%02x%02x'%tuple(int(255*(x*.55+y*.45)) for x,y in zip((.97,.95,.90),fc)); tone=hx
             if cre: tone=f.mix(f.ramp(f.noise(v,5.5,5,.62,1.2),[(.34,0),(.62,1)]),'#c08a4e','#e2bd86'); tone=f.mix(f.ramp(f.vor(v,44),[(0,.55),(.10,0)]),tone,'#8a5527')
@@ -364,7 +376,7 @@ def build(d,part='all',col=None):
     # ice
     if I and clear or ice!='none' and I:
         zb=I[-1][1]; rb=lambda z:inner_r(I,max(zb+.02,min(z,H-.02)))
-        dp=lv-zb; obs=[]; liq=[o for o in bpy.context.scene.objects if o.name.split('.')[0] in('liquid','ly','foam')]; sd=sum(map(ord,d['id'])); seen=max(zb,lv-.55) if not clear else zb
+        dp=lv-zb; obs=[]; liq=[o for o in bpy.context.scene.objects if o.name.split('.')[0] in('liquid','ly','foam')]; sd=sum(map(ord,d['id'])); seen=max(zb,lv-.55) if not clear else max(zb,lv+.12) if d["op"] and d["cream"] and ice=="crushed" else zb
         if ice=='cube':
             w=min(rb(z) for z in(lv,lv-dp*.35)); s=min(.40,w*(1.12 if w<.36 else .92)); n=max(1,int(dp/(s*.62)*(1 if w<.36 else 2.1))+4)
             if w<.26: s=w*1.15; n=max(1,int(dp/(s*.9))+1)

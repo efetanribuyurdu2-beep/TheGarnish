@@ -45,7 +45,7 @@ CLEAR={k:v['clear'] for d in('lv0','lv') if os.path.exists(d+'/meta.json') for k
 for f in glob.glob('lv/*.png'):
     n=os.path.basename(f)[:-4]; o=R+f'l/{n}.webp'
     if newer(f,o):
-        im=Image.open(f).convert('RGBA'); im=endless(im) if n[:6]=='shelf-' else clear(im,dict(w=im.width,h=im.height,u=im.width/2,bx=.5,by=1-.928892),n[:-6],0,(14,3.49,0)) if n.endswith('-shell') and n[:-6] in GLASS else im; (lite(im) if n.endswith('-shell') and CLEAR.get(n[:-6]) else snow(im,.5,.34) if n=='i-crushed' else snow(im,.55,.16) if n[:2]=='i-' else im).save(o,quality=86,method=4,alpha_quality=90)
+        im=Image.open(f).convert('RGBA'); im=endless(im) if n[:6]=='shelf-' else clear(im,dict(w=im.width,h=im.height,u=im.width/2,bx=.5,by=1-.928892),n[:-6],0,(14,3.49,0)) if n.endswith('-shell') and n[:-6] in GLASS else im; (lite(snow(im,.72,.10)) if n=='iceglass-shell' else lite(im) if n.endswith('-shell') and CLEAR.get(n[:-6]) else snow(im,.82,.07) if n=='i-crushed' else snow(im,.55,.16) if n[:2]=='i-' else im).save(o,quality=86,method=4,alpha_quality=90)
 P.setdefault('p',{}); FOOT=dict(book=.66,secret=.42,shaker=.285,tool=.40) # what else stands on a bar: a season's flowers (season.py), the Cocktail Book (book.py), the secret's wrapped bottle (secret.py), the shut shakers (tools.py)
 for f in glob.glob('se/*.json'):
     i=os.path.basename(f)[:-5]; o=R+f'p/{i}.webp'

@@ -123,7 +123,7 @@ export function drinkScene(c: Cocktail, parts: string[], world: WorldId, front: 
 }
 
 /** a small cup is held closer to the eye, or it is lost on the counter */
-const NEAR: Partial<Record<Glass, number>> = { ochoko: 1.75, kuksa: 1.45, fincan: 1.3, masu: 1.42, teacup: 1.3, kylix: 1.25, ryumka: 1.3, shot: 1.3, terracotta: 1.2, iceglass: 1.2, coconut: 1.15, rocks: 1.15, mug: 1.15, julep: 1.1, wine: 0.95, flute: 0.95 };
+const NEAR: Partial<Record<Glass, number>> = { ochoko: 1.75, kuksa: 1.45, fincan: 1.3, masu: 1.42, teacup: 1.3, kylix: 1.55, ryumka: 1.3, shot: 1.3, terracotta: 1.2, iceglass: 1.2, coconut: 1.15, rocks: 1.15, mug: 1.15, julep: 1.1, wine: 0.95, flute: 0.95 };
 
 /** the visitor's own bar: the glass being filled, what is in it behind, the bottle in hand beside it */
 export function labScene(parts: string[], world: WorldId, front: string | null, glass: Glass): StageScene {
