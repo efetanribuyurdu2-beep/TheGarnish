@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { shareCode } from "@/lib/share";
 import { formatAmount } from "@/components/CocktailCard";
@@ -13,12 +14,19 @@ import { count } from "@/lib/count";
 import type { Cocktail } from "@/core/types";
 import { Echo } from "@/components/Echo";
 import { nameLang } from "@/lib/ui";
+import { TRIO, trayScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 
 export default function CollectionPage() {
   const { favourites, creations, pick, t, lang, set, world, palette, zero, traveller, unit } = usePrefs();
   const [pdf, setPdf] = useState<"idle" | "busy" | "error">("idle");
   const saved = favourites.map((id) => findCocktail(id, creations)).filter(Boolean) as Cocktail[];
   const menu = [...creations, ...saved.filter((s) => !s.author)];
+
+  const router = useRouter();
+  const w = world ?? "maison";
+  const tray = (saved.length ? saved.filter((c) => !c.author).map((c) => c.id) : TRIO[w].slice(0, 1)).slice(0, 3);
+  useScene(() => trayScene(w, tray, (id) => router.push(`/cocktails/${id}`)), `${w}|${tray.join()}`);
 
   // a real PDF, made on the server: window.print() does nothing in phone in-app browsers
   const downloadPdf = async () => {
@@ -48,25 +56,31 @@ export default function CollectionPage() {
 
   return (
     <>
-      <header className="page-head no-print">
+      <article className="drinkpage set-page no-print">
+      <header className="detail-head">
         <h1>{t("nav_collection")}</h1>
         <Echo text={t("nav_collection")} />
         <p>{t("collectionSub")}</p>
       </header>
 
       {menu.length === 0 ? (
-        <p className="muted">
-          {t("emptyCollection")} <Link href="/cocktails" className="btn ghost small">{t("nav_cocktails")}</Link>
-        </p>
-      ) : (
         <>
-          <div className="row-gap no-print">
+          <p className="muted">{t("emptyCollection")}</p>
+          <Link href="/cocktails" className="btn">{t("nav_cocktails")} <span aria-hidden>→</span></Link>
+        </>
+      ) : (
+          <div className="row-gap">
             <button className="btn" onClick={downloadPdf} disabled={pdf === "busy"} aria-busy={pdf === "busy"}>
               {pdf === "busy" ? t("pdfBusy") : t("downloadPdf")}
             </button>
             <button className="btn ghost" onClick={() => window.print()}>{t("printMenu")}</button>
             {pdf === "error" && <p className="hint" role="alert">{t("pdfError")}</p>}
           </div>
+      )}
+      </article>
+
+      {menu.length > 0 && (
+        <>
 
           {creations.length > 0 && (
             <section className="section no-print">

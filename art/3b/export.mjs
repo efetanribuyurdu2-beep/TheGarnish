@@ -3,14 +3,14 @@
 import { COCKTAILS } from "@/core/data/cocktails.ts";
 import { INGREDIENTS, ingredientById } from "@/core/data/ingredients.ts";
 import { analyse } from "@/core/balance.ts";
-import { BEERS, FIZZY, layersOf } from "@/core/layers.ts";
+import { BEERS, FIZZY, planLayers } from "@/core/layers.ts";
 import { writeFileSync } from "node:fs";
 const S = `${process.argv[2] ?? "."}/`;
 const FIZ=FIZZY;
 // one thing floated on another without being a "layer" drink: [bottom…, top], and how much of it
 const FLOAT={"new-york-sour":["red-wine"],"cafe-bombon":["espresso"],"pharisaer":["cream"],"spanish-coffee":["cream"],"irish-coffee":["cream"]};
 const floated=(c)=>{const t=FLOAT[c.id];if(!t)return null;const under=c.parts.filter(p=>!t.includes(p.id)),over=c.parts.filter(p=>t.includes(p.id));const a=analyse(under,c.method);return[{id:"rest",color:a.color,ml:a.finalVolume},...over.map(p=>({id:p.id,color:ingredientById(p.id).color,ml:p.ml}))]};
-const D=COCKTAILS.map(c=>{const a=analyse(c.parts,c.method);let ly=null;try{ly=c.method==="layer"?layersOf(c,c.parts):floated(c)}catch{}
+const D=COCKTAILS.map(c=>{const a=analyse(c.parts,c.method);let ly=null;try{ly=c.method==="layer"?planLayers(c.parts).order.filter(p=>p.ml>0).map(p=>({id:p.id,color:ingredientById(p.id).color,ml:p.ml,op:!!ingredientById(p.id).opaque})):floated(c)}catch{} // op: cream stands milky in its layer, a clear spirit like glass
  return{id:c.id,w:c.world,gl:c.glass,ice:c.ice,g:c.garnish,m:c.method,col:a.color,op:a.opaque,foam:c.parts.some(p=>["egg-white","aquafaba"].includes(p.id)||(BEERS.has(p.id)&&p.ml>=60&&c.ice==="none")),fiz:c.parts.some(p=>FIZ.has(p.id)),hot:!!c.hot||c.glass==="toddy",cream:c.parts.some(p=>["cream","coconut","coconut-milk","baileys","ayran","condensed-milk"].includes(p.id)),ly,v:Math.round(a.finalVolume)}});
 // the wine, beer and coffee guide's eighteen (src/data/pours.ts): the pour alone, in its own glass
 const P=(id,gl,col,o={})=>({id:"pour-"+id,w:"all",gl,ice:"none",g:"none",m:"build",col,op:false,foam:false,fiz:false,hot:false,cream:false,ly:null,v:150,...o});

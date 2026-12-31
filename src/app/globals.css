@@ -93,7 +93,8 @@ h3,
   opacity: 0;
 }
 /* the visitor's own pages (Journal, My Bar…): below the title, wait for localStorage (Shell's MINE) */
-.main[data-mine]:not([data-ready]) > :not(.page-head) {
+.main[data-mine]:not([data-ready]) > :not(.page-head, .drinkpage),
+.main[data-mine]:not([data-ready]) > .drinkpage > :not(.detail-head) {
   visibility: hidden;
 }
 

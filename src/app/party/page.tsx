@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Echo } from "@/components/Echo";
 import { GlassArt } from "@/components/GlassArt";
@@ -16,6 +17,8 @@ import { addToList } from "@/lib/bar";
 import { useHydrated } from "@/lib/useHydrated";
 import { SEASONS } from "@/lib/seasons";
 import { useSeason } from "@/lib/useSeason";
+import { TRIO, trayScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 
@@ -71,6 +74,7 @@ const T = {
   iceLine: l("{kg} kg buz ({bags} torba × 2 kg)", "{kg} kg of ice ({bags} bags × 2 kg)"),
   spheres: l("{n} küre buz (bir gün önce dondur)", "{n} ice spheres (freeze a day ahead)"),
   garnish: l("Garnitür", "Garnish"),
+  house: l("Evin üç kokteyliyle başla", "Start with the house's three"),
   copy: l("Listeyi kopyala", "Copy the list"),
   copied: l("Kopyalandı", "Copied"),
   send: l("Gönder…", "Send…"),
@@ -179,11 +183,17 @@ export default function PartyPage() {
   };
   const send = () => navigator.share?.({ title: p(T.shop), text: listText() }).catch(() => {});
 
+  // the evening's menu stands on the bar; until there is one, what the house pours
+  const router = useRouter();
+  const tray = (chosen.length ? chosen.filter((c) => !c.author).map((c) => c.id) : TRIO[w.id]).slice(0, 3);
+  useScene(() => trayScene(w.id, tray, (id) => router.push(`/cocktails/${id}`), season?.id), `${w.id}|${tray.join()}|${season?.id}`);
+
   const flow = timeline(batches, ice.spheres > 0, lang);
 
   return (
     <>
-      <header className="page-head">
+      <article className="drinkpage party-page">
+      <header className="detail-head">
         <h1>{p(T.title)}</h1>
         <Echo text={p(T.title)} />
         <p className="pt-host">{pick(HOST[w.id])}</p>
@@ -204,6 +214,10 @@ export default function PartyPage() {
         </div>
       </section>
       {zero && <p className="hint pt-zero">{p(T.zeroOn)}</p>}
+      {chosen.length === 0 && (
+        <button className="btn" onClick={() => update({ drinks: TRIO[w.id].map((id) => ({ id })) })}>{p(T.house)}</button>
+      )}
+      </article>
 
       <section className="section">
         <h2>{p(T.menu)}</h2>

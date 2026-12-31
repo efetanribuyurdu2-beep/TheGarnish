@@ -1,4 +1,5 @@
 import { analyse } from "@/core/balance";
+import { cocktailById } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import type { Cocktail, Glass, SeasonId, WorldId } from "@/core/types";
 import { BOTTLE, DRINK, PROP } from "@/lib/stage/assets";
@@ -65,6 +66,21 @@ export function trayScene(world: WorldId, ids: string[], tap: (id: string) => vo
   };
 }
 
+/** three of the drinks' own vessels beside one another, held closer when they are small (the shot bar, the glasses' page) */
+export function vesselScene(ids: string[], tap: (id: string) => void): StageScene {
+  return {
+    at: "drink",
+    look: (wide) => (wide ? [0.74, 0.8, 1.04, 1] : [0.5, 0.47, 1, 1]),
+    items: (wide) =>
+      ids.filter((id) => DRINK[id]).slice(0, 3).map((id, i) => {
+        const [w, h] = DRINK[id];
+        const s = Math.min((wide ? 1.7 : 1.42) / h, (wide ? 1.2 : 0.92) / w, wide ? 1.5 : 1.24) * (i ? 0.92 : 1);
+        return { k: `${i}-${id}`, t: "d" as const, id, x: [0, -1, 1][i] * (wide ? 0.98 : 0.84), y: [0, 0.75, 1][i], b: [1, 0.9, 0.86][i], s };
+      }),
+    tap: (i) => tap(i.id),
+  };
+}
+
 /** the world's own Cocktail Book standing on its bar (art/3b/book.py), two of its signatures behind; the book opens at its contents */
 export function bookScene(world: WorldId, tap: (id: string | null) => void): StageScene {
   const [, a, b] = TRIO[world];
@@ -77,6 +93,44 @@ export function bookScene(world: WorldId, tap: (id: string | null) => void): Sta
       { k: `${world}-2-${b}`, t: "d", id: b, x: wide ? 1.16 : 0.94, y: 1.6, s: 0.86, b: 0.76 },
     ],
     tap: (i) => tap(i.t === "p" ? null : i.id),
+  };
+}
+
+/** where up to seven bottles stand on a bar: three in front, four behind in the gaps between them */
+const ROW: [x: number, y: number, b: number][] = [[0, 0.05, 1], [-0.74, 0.35, 0.96], [0.74, 0.35, 0.96], [-0.38, 1.5, 0.78], [0.38, 1.5, 0.78], [-1.1, 1.7, 0.74], [1.1, 1.7, 0.74]];
+/** My Bar: the visitor's own bottles on the counter, the strong ones in front; an empty shelf shows the tools waiting for them */
+export function shelfScene(world: WorldId, ids: string[], tap: (id: string) => void): StageScene {
+  const own = ids.filter((id) => BOTTLE[id]).slice(0, 7);
+  const tools: StageItem[] = [
+    { k: "shaker", t: "p", id: `shaker-${world}`, x: 0, s: 0.92 },
+    { k: "mixing", t: "p", id: "tool-mixing", x: -0.86, y: 0.8, s: 0.84, b: 0.92 },
+    { k: "jig", t: "p", id: "tool-jigger", x: 0.8, y: 0.5, s: 0.64, b: 0.96 },
+  ];
+  return {
+    at: "drink",
+    look: (wide) => (wide ? [0.735, 0.83, own.length ? 1.04 : 1.06, 1] : [0.5, 0.485, own.length ? 0.98 : 1, 1]),
+    items: (wide) =>
+      own.length
+        ? own.map((id, k) => ({ k: `b-${id}`, t: "b" as const, id, x: ROW[k][0] * (wide ? 1.04 : 0.8), y: ROW[k][1], b: ROW[k][2], s: wide ? 0.72 : 0.58, glow: glow(ingredientById(id)?.color ?? "#ffffff") }))
+        : tools.map((x) => (wide ? x : { ...x, x: (x.x ?? 0) * 0.86, s: (x.s ?? 1) * 0.9 })),
+    tap: (i) => i.t === "b" && tap(i.id),
+  };
+}
+
+/** the Mastery Path's bar: the drink to make next in front, the leather passport open a little beside it; once every stamp is in, the passport alone */
+export function pathScene(next: string | null, tap: (id: string | null) => void): StageScene {
+  const w = next ? DRINK[next] : undefined;
+  return {
+    at: "drink",
+    look: (wide) => (wide ? [0.735, 0.82, 1.02, 1] : [0.5, 0.485, 0.96, 1]),
+    items: (wide) =>
+      next && w
+        ? [
+            { k: "passport", t: "p", id: "passport", x: wide ? -0.62 : -0.44, y: 0.75, s: wide ? 0.66 : 0.58, b: 0.96 },
+            { k: "next", t: "d", id: next, x: wide ? 0.5 : 0.4, y: 0, s: Math.min(1, (wide ? 1.3 : 0.98) / w[0]), glow: colour(cocktailById(next)!) },
+          ]
+        : [{ k: "passport", t: "p", id: "passport", s: wide ? 0.82 : 0.72 }],
+    tap: (i) => tap(i.t === "d" ? i.id : null),
   };
 }
 

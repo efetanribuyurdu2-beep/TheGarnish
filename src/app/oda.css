@@ -725,7 +725,7 @@ html.making .garland, html.making .season-layer { display: none; }
   html[data-season] .lab-head h1 { padding-top: 8px; }
 }
 .footer .count-note { max-width: 34em; }
-.page-head .pt-host { max-width: 32em; }
+.page-head .pt-host { max-width: 31em; }
 /* the flashlight stands beside the drink's name on a phone, so the bar keeps its room */
 @media (max-width: 859px) { :root[data-world] .bar-now .flash-btn { position: absolute; right: 0; top: -8px; min-height: 44px; } }
 
@@ -775,3 +775,18 @@ html.making .garland, html.making .season-layer { display: none; }
 }
 @keyframes reading-in { from { opacity: 0; translate: 0 18px; } }
 @media (prefers-reduced-motion: reduce) { :root[data-world] .reading[open] { animation: none; } }
+
+/* ── the visitor's own pages: what is theirs stands on the bar first (the path's next drink, their bottles, the party's menu, the saved drinks) */
+:root[data-world] {
+  .shot-page .shot-slow { max-width: 34em; }
+  .path-page .pp-stats, .bar-page .mb-ledger { margin: 26px 0 0; }
+  .path-page .pp-stats { gap: 18px 44px; }
+  .path-page .mp-next { margin: 26px 0 0; }
+  .path-page .mp-next b { font-size: 1.9rem; }
+  .mp-road .mp-path { margin-top: 0; }
+  .mp-road .mp-how { margin-top: 26px; }
+  .bar-page > p, .shot-page > p, .glasses-page > p { margin: 26px 0 0; }
+  .party-page .pt-guests { margin: 26px 0 22px; border: 0; background: none; padding: 0; }
+  .party-page .detail-head p, .set-page .detail-head p, .path-page .detail-head p, .bar-page .detail-head p { max-width: 31em; font-size: 1.1rem; line-height: 1.55; }
+  .set-page > .btn { margin-top: 8px; }
+}

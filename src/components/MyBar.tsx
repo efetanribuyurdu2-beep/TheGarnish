@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Bottle } from "@/components/Bottle";
 import { CocktailCard } from "@/components/CocktailCard";
@@ -10,6 +11,8 @@ import type { Cocktail, IngredientCategory, L } from "@/core/types";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { fold } from "@/lib/search";
+import { shelfScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 import { nameLang } from "@/lib/ui";
 import { SHELVES, addToList, bestPair, firstSentence, listText, needsOf, nextBottles, opens, shopOrder, type BarDrink, type NextBottle } from "@/lib/bar";
 
@@ -79,7 +82,11 @@ export const MB = {
 
 type Say = (x: L, vars?: Record<string, string | number>) => string;
 
-export function MyBar() {
+/** which bottles come to the front of the bar first */
+const RANK: IngredientCategory[] = ["spirit", "liqueur", "wine", "bitters"];
+const rank = (c: IngredientCategory) => (RANK.indexOf(c) + 1 || 9);
+
+export function MyBar({ children }: { children: React.ReactNode }) {
   const { bar, set, world, creations, pick, zero, shopping, lang } = usePrefs();
   const say: Say = (x, vars) => {
     let s = pick(x);
@@ -103,8 +110,16 @@ export function MyBar() {
   const add = (ids: string[]) => set({ shopping: addToList(shopping, ids, bar) });
   const own = (ids: string[]) => set({ bar: [...new Set([...bar, ...ids])], shopping: shopping.filter((x) => !ids.includes(x)) });
 
+  // the visitor's own bottles stand on the bar, the strong ones in front
+  const router = useRouter();
+  const w = world ?? "maison";
+  const front = bar.map((id) => ingredientById(id)).filter((i) => !!i).sort((a, b) => rank(a.category) - rank(b.category)).slice(0, 7).map((i) => i.id);
+  useScene(() => shelfScene(w, front, (id) => router.push(`/cellar/${id}`)), `${w}|${front.join()}`);
+
   return (
     <>
+      <article className="drinkpage bar-page">
+      {children}
       <div className="mb-ledger">
         <div className="pp-stats mb-stats">
           <a className="stat" href="#raf"><b>{bar.length}</b><small>{pick(MB.bottles)}</small></a>
@@ -117,8 +132,11 @@ export function MyBar() {
           <UnitSwitch />
         </div>
       </div>
+      <p><a className="btn" href={empty ? "#raf-kur" : "#siradaki"}>{pick(empty ? MB.startTitle : MB.nextTitle)} ↓</a></p>
+      </article>
 
       {!empty && (
+        <section className="section mb-shelfrow">
         <ul className="rack bottles mb-mine">
           {bar.map((id) => ingredientById(id)).filter((i) => !!i).map((i) => (
             <li key={i.id} className="tile">
@@ -129,6 +147,7 @@ export function MyBar() {
             </li>
           ))}
         </ul>
+        </section>
       )}
       {empty && <QuickShelves rows={rows} other={other} owned={owned} own={own} say={say} />}
       {empty && <Shelf open say={say} blank={blank} />}
@@ -304,7 +323,7 @@ function QuickShelves({ rows, other, owned, own, say, compact }: { rows: BarDrin
   const kitchen = SHELVES.find((s) => s.id === "kitchen")!.ids;
   const shelves = [...SHELVES].sort((a, b) => Number(!!b.zero === zero) - Number(!!a.zero === zero));
   return (
-    <section className={`section mb-start ${compact ? "compact" : ""}`}>
+    <section className={`section mb-start ${compact ? "compact" : ""}`} id="raf-kur">
       <h2>{pick(compact ? MB.quickAdd : MB.startTitle)}</h2>
       {!compact && <p className="muted mb-lead">{pick(MB.startText)}</p>}
       <div className="mb-shelves">

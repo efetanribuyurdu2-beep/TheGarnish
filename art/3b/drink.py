@@ -363,7 +363,7 @@ def build(d,part='all',col=None):
     elif ly:
         tot=sum(x['ml'] for x in ly); z0=I[-1][1]; vol=lambda z:z; z=z0
         for n,x in enumerate(ly):
-            z1=z+(lv-z0)*x['ml']/tot; cr=max(s2(x['color']))>.75 and max(s2(x['color']))-min(s2(x['color']))<.25 or 'cream' in x.get('id','')
+            z1=z+(lv-z0)*x['ml']/tot; cr=x['op'] if 'op' in x else max(s2(x['color']))>.75 and max(s2(x['color']))-min(s2(x['color']))<.25 or 'cream' in x.get('id','')
             pour(I,z1,drinkmat(x['color'],L,cr,cr,0),bottom=None if n==0 else z+.002,men=.012 if n==len(ly)-1 else .001,name='ly'); z=z1
     else:
         opq=d['op'] or not clear; lf=lv-(.12*(H/1.4)**.5*(d.get('fh',1) if not cre else .62) if foam else 0)
