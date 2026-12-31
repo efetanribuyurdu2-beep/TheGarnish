@@ -1,20 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Echo } from "@/components/Echo";
 import { GlassArt } from "@/components/GlassArt";
 import { layersOf } from "@/core/layers";
 import type { WorldId } from "@/core/types";
 import { DoorPicture } from "@/components/DoorPicture";
-import { bottleUrl, glassUrl } from "@/lib/stage/assets";
+import { bottleUrl, DRINK, glassUrl } from "@/lib/stage/assets";
+import { trayScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 import { analyse } from "@/core/balance";
 import { allCocktails } from "@/lib/catalog";
 import { count } from "@/lib/count";
 import { leading, optionOf, QUESTIONS, readFortune } from "@/lib/fortune";
 import { usePrefs } from "@/lib/prefs";
 import { playTransitionSfx } from "@/lib/sfx";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 import { useSeason } from "@/lib/useSeason";
 import { pour } from "@/core/zero";
 
@@ -27,12 +30,14 @@ export default function FalPage() {
   const { world: w, creations, zero, sfx, favourites, toggleFav, pick, t, lang } = usePrefs();
   const world = w ?? "maison";
   const season = useSeason();
+  const router = useRouter();
   const [answers, setAnswers] = useState<string[]>([]);
   const [chosen, setChosen] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [shown, setShown] = useState(false);
   const timers = useRef<number[]>([]);
   const readRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLHeadingElement>(null);
 
   const step = answers.length;
   const asking = step < QUESTIONS.length;
@@ -40,7 +45,12 @@ export default function FalPage() {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => {
-    if (shown) timers.current.push(window.setTimeout(() => readRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 250));
+    if (!shown) return;
+    if (readRef.current) timers.current.push(window.setTimeout(() => readRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 250));
+    else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      headRef.current?.focus({ preventScroll: true });
+    }
   }, [shown]);
 
   const later = (ms: number, f: () => void) => {
@@ -60,7 +70,7 @@ export default function FalPage() {
     if (sfx && !still) playTransitionSfx(world);
     count("fal", { d: reading.drink.id });
     later(still ? 0 : 650, () => setFlipped(true));
-    later(still ? 0 : 1500, () => setShown(true));
+    later(still ? 0 : 2500, () => setShown(true)); // time to read the card before its drink is set on the bar
   };
 
   const again = () => {
@@ -77,6 +87,60 @@ export default function FalPage() {
   const poured = drink ? pour(drink, zero) : null;
   const look = poured ? analyse(poured.parts, drink!.method) : null;
   const lower = (s: string) => s.toLocaleLowerCase(lang === "tr" ? "tr" : "en");
+
+  // what the card says, the same words on the card's page and beside the glass
+  const told = reading && drink && (
+    <>
+      <p className="fal-line">{pick(reading.line)}</p>
+      <p className="fal-why">
+        {t("falWhy", { a: lower(t(`f_${leading(drink)[0]}` as const)), b: lower(t(`f_${leading(drink)[1]}` as const)) })}
+        <span>
+          {answers.map((id, q) => pick(optionOf(q, id)!.name)).join(" · ")}
+        </span>
+      </p>
+      <div className="row-gap fal-actions">
+        <Link href={`/cocktails/${drink.id}`} className="btn">
+          {t("falRecipe")} →
+        </Link>
+        <button className={`btn ghost ${favourites.includes(drink.id) ? "on" : ""}`} onClick={() => toggleFav(drink.id)}>
+          {favourites.includes(drink.id) ? `♥ ${t("falSaved")}` : `♡ ${t("falSave")}`}
+        </button>
+      </div>
+      <button className="fal-back fal-again" onClick={again}>
+        ↺ {t("falAgain")}
+      </button>
+      {reading.others.length > 0 && (
+        <p className="fal-others">
+          <span>{t("falOthers")}</span>
+          {reading.others.map((c, k) => (
+            <span key={c.id}>
+              {k > 0 && " · "}
+              <Link href={`/cocktails/${c.id}`} lang={nameLang(c.name)}>
+                {pick(c.name)}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
+    </>
+  );
+
+  // the card turned over: its drink stands on the bar, the two on the other cards behind it (the visitor's own drink has no picture to stand there)
+  const onBar = reading && drink && shown && DRINK[drink.id] ? [drink, ...reading.others].map((c) => c.id) : null;
+  useScene(() => onBar && trayScene(world, onBar, (id) => router.push(`/cocktails/${id}`)), onBar?.join() ?? "");
+  if (reading && drink && onBar)
+    return (
+      <article className="drinkpage fal-told">
+        <header className="detail-head">
+          <p className="fal-opener">{pick(reading.opener)}</p>
+          <h1 ref={headRef} tabIndex={-1} lang={nameLang(drink.name)} style={fitWord(pick(drink.name))}>
+            {pick(drink.name)}
+            {poured?.swapped && <small> 0%</small>}
+          </h1>
+        </header>
+        {told}
+      </article>
+    );
 
   return (
     <div className="fal">
@@ -152,37 +216,7 @@ export default function FalPage() {
             {shown && drink && (
               <div className="fal-read" ref={readRef}>
                 <p className="fal-opener">{pick(reading.opener)}</p>
-                <p className="fal-line">{pick(reading.line)}</p>
-                <p className="fal-why">
-                  {t("falWhy", { a: lower(t(`f_${leading(drink)[0]}` as const)), b: lower(t(`f_${leading(drink)[1]}` as const)) })}
-                  <span>
-                    {answers.map((id, q) => pick(optionOf(q, id)!.name)).join(" · ")}
-                  </span>
-                </p>
-                <div className="row-gap fal-actions">
-                  <Link href={`/cocktails/${drink.id}`} className="btn">
-                    {t("falRecipe")} →
-                  </Link>
-                  <button className={`btn ghost ${favourites.includes(drink.id) ? "on" : ""}`} onClick={() => toggleFav(drink.id)}>
-                    {favourites.includes(drink.id) ? `♥ ${t("falSaved")}` : `♡ ${t("falSave")}`}
-                  </button>
-                </div>
-                <button className="fal-back fal-again" onClick={again}>
-                  ↺ {t("falAgain")}
-                </button>
-                {reading.others.length > 0 && (
-                  <p className="fal-others">
-                    <span>{t("falOthers")}</span>
-                    {reading.others.map((c, k) => (
-                      <span key={c.id}>
-                        {k > 0 && " · "}
-                        <Link href={`/cocktails/${c.id}`} lang={nameLang(c.name)}>
-                          {pick(c.name)}
-                        </Link>
-                      </span>
-                    ))}
-                  </p>
-                )}
+                {told}
               </div>
             )}
           </section>
@@ -196,6 +230,7 @@ export default function FalPage() {
 const ROOM: Record<string, WorldId> = { terrace: "riviera", table: "anatolia", club: "jazz", snow: "boreal", laugh: "tiki", talk: "maison", dance: "sakura", stars: "cosmos" };
 const TASTE: Record<string, string> = { lemon: "g-lemon-wheel", orange: "g-orange-slice", mint: "g-mint" };
 function OptPic({ id }: { id: string }) {
+  const { lang } = usePrefs();
   if (ROOM[id]) return <DoorPicture id={ROOM[id]} drink={null} />;
-  return <img className="opt-taste" src={id === "honey" ? bottleUrl("honey") : glassUrl(TASTE[id])} alt="" />;
+  return <img className="opt-taste" src={id === "honey" ? bottleUrl("honey", lang) : glassUrl(TASTE[id])} alt="" />;
 }

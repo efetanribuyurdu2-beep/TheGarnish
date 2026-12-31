@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { usePrefs } from "@/lib/prefs";
 import { COCKTAILS } from "@/core/data/cocktails";
@@ -10,11 +11,13 @@ import { isZeroCocktail } from "@/core/zero";
 import type { L } from "@/core/types";
 import { isShot } from "@/lib/catalog";
 import { searchIngredients } from "@/lib/search";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 import { inUnit, pct } from "@/lib/units";
 import { CocktailCard } from "@/components/CocktailCard";
 import { GlassArt } from "@/components/GlassArt";
 import { Echo } from "@/components/Echo";
+import { vesselScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 
@@ -232,6 +235,8 @@ export default function ShotPage() {
   const free = shots.filter(isZeroCocktail);
   const layered = shots.filter((c) => c.method === "layer" && !isZeroCocktail(c));
   const shaken = shots.filter((c) => c.method !== "layer" && !isZeroCocktail(c));
+  const router = useRouter();
+  useScene(() => vesselScene(["pousse-cafe", "b-52", "irish-flag"], (id) => router.push(`/cocktails/${id}`)), "shot");
   const group = (title: L, sub: L, list: typeof shots) => (
     <section className="section">
       <h2>{pick(title)}</h2>
@@ -245,12 +250,15 @@ export default function ShotPage() {
   );
   return (
     <>
-      <header className="page-head">
-        <h1>{t("nav_shot")}</h1>
+      <article className="drinkpage shot-page">
+      <header className="detail-head">
+        <h1 style={fitWord(t("nav_shot"))}>{t("nav_shot")}</h1>
         <Echo text={t("nav_shot")} />
         <p>{t("shotSub")}</p>
       </header>
       <p className="shot-slow">{pick(T.slow)}</p>
+      <p><a className="btn" href="#katman">{pick(T.calc)} ↓</a></p>
+      </article>
       {group(T.layered, T.layeredSub, layered)}
       <section className="section" id="katman">
         <h2>{pick(T.calc)}</h2>

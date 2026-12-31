@@ -7,19 +7,19 @@ def uvmesh(name,fn,nu,nv,mat,loc=(0,0,0),rot=(0,0,0),scale=1):
     for l in ob.data.loops:
         i=l.vertex_index; uv.data[l.index].uv=((i%(nu+1))/nu,(i//(nu+1))/nv)
     ob.location=loc; ob.rotation_euler=rot; ob.scale=(scale,)*3; return ob
-def leafmat(name,dark,light,trans='#7fae2e',rough=.35,veins=9,tw=.35):
+def leafmat(name,dark,light,trans='#7fae2e',rough=.35,veins=9,tw=.35,puff=0):
     m=M(name); uv=m.n('ShaderNodeTexCoord').outputs['UV']; s=m.sep(uv); u=m.math('ABSOLUTE',m.math('SUBTRACT',s[0],.5)); 
     mid=m.ramp(u,[(0,1),(.035,0)]); sv=m.math('ABSOLUTE',m.math('SUBTRACT',m.math('FRACT',m.math('SUBTRACT',m.math('MULTIPLY',s[1],veins),m.math('MULTIPLY',u,2.4))),.5)); side=m.ramp(sv,[(0,.6),(.07,0)])
     ve=m.math('ADD',mid,side,clamp=True); n=m.noise(m.co(),6,4)
-    col=m.mix(m.math('MULTIPLY',ve,.55),m.mix(n,dark,light),trans); m.p(col=col,rough=rough,nor=m.bump(ve,-.4,.015),coat=.15)
+    col=m.mix(m.math('MULTIPLY',ve,.55),m.mix(n,dark,light),trans); m.p(col=col,rough=rough,nor=m.bump(m.math('ADD',ve,m.math('MULTIPLY',m.noise(m.co(),26,3,.5),-puff)),-.55 if puff else -.4,.018 if puff else .015),coat=.15)
     tr=m.n('ShaderNodeBsdfTranslucent',i={0:trans}); mx=m.n('ShaderNodeMixShader',i={0:tw,1:m.b.outputs[0],2:tr.outputs[0]}); m.t.links.new(mx.outputs[0],m.out.inputs['Surface']); return m.m
 def leaf(L,W,mat,loc=(0,0,0),rot=(0,0,0),bend=.5,fold=.25,point=1.0,wave=0,serr=0,ph=0,peak=.42):
     def fn(u,v):
         x=u*2-1; w=W/2*(sin(pi*min(1,v**(.72))) **.9 if v<1 else 0)*(1-.25*v*point); w=max(w,.003)
-        if serr: w*=1+serr*(abs((v*14)%1-.5)-.25)
+        if serr: w*=1+serr*(abs((v*11)%1-.5)-.25)
         a=bend*v; y=L*v*(1 if bend==0 else sin(a)/max(a,1e-4)); z=-L*v*(0 if bend==0 else (1-cos(a))/max(a,1e-4))
         return (x*w, y, z+abs(x)*w*fold+wave*W*sin(v*9+ph)*x*x)
-    return uvmesh('leaf',fn,10,28,mat,loc,rot)
+    return uvmesh('leaf',fn,12,44,mat,loc,rot)
 def cherry(loc,r=.105,stem=(.18,.05,.42)):
     m=M('cherry').p(col='#7a0a18',rough=.12,coat=1,coatr=.03,sss=.3,sssr=(1,.1,.05),ssss=.05).m
     lathe('ch',spline([(0,-r),(r*.7,-r*.75),(r,0),(r*.78,r*.72),(r*.3,r*.86),(0,r*.7)],8),m,48,loc=loc)
@@ -34,8 +34,8 @@ def wheel(kind,r,th,loc,rot):
     m.p(col=col,rough=.3,sss=.35,sssr=(1,.8,.25),ssss=.05,nor=m.bump(n,.25,.02),coat=.25,coatr=.12)
     return_ob=lathe('wh',[(0,-th/2),(r*.985,-th/2),(r,-th/4),(r,th/4),(r*.985,th/2),(0,th/2)],m.m,96,loc=loc); return_ob.rotation_euler=rot; return return_ob
 def citrus(kind,loc,r=.32,rot=(0,1.3,.4)):
-    out={'lemon':'#f0cc14','orange':'#e2710c'}[kind]; m=M('ct'); v=m.co()
-    m.p(col=m.mix(m.noise(v,2,4),out,'#d9a00a' if kind=='lemon' else out),rough=.38,sss=.15,sssr=(1,.6,.1),ssss=.05,coat=.2,coatr=.3,nor=m.bump(m.ramp(m.vor(v,15),[(0,0),(.4,1)]),.35,.012))
+    out={'lemon':'#f0cc14','orange':'#e2710c','grapefruit':'#eeb04a'}[kind]; m=M('ct'); v=m.co()
+    m.p(col=m.mix(m.noise(v,2,4),out,{'lemon':'#d9a00a','grapefruit':'#e2683c'}.get(kind,out)),rough=.38,sss=.15,sssr=(1,.6,.1),ssss=.05,coat=.2,coatr=.3,nor=m.bump(m.ramp(m.vor(v,15),[(0,0),(.4,1)]),.35,.012))
     p=[(0,-r*1.42),(r*.13,-r*1.36),(r*.22,-r*1.2),(r*.62,-r*.9),(r*.96,-r*.3),(r*.96,r*.3),(r*.62,r*.9),(r*.26,r*1.18),(r*.14,r*1.27),(0,r*1.28)] if kind=='lemon' else [(0,-r*.95),(r*.6,-r*.78),(r,0),(r*.62,r*.78),(0,r*.93)]
     ob=lathe('c',spline(p,8),m.m,80,loc=loc); ob.rotation_euler=rot; return ob
 def flame(loc,h=.34,power=30,k=11):

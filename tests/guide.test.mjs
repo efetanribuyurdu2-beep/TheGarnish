@@ -2,11 +2,13 @@
 // for every drink in every serving count the stepper allows.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { WORLD_IDS } from "@/lib/prefsCookie";
 import { COCKTAILS } from "@/core/data/cocktails.ts";
 import { ingredientById } from "@/core/data/ingredients.ts";
 import { WORLDS } from "@/core/data/worlds.ts";
 import { pour } from "@/core/zero.ts";
-import { CAPACITY, CHEERS, GLASS_PREP, INTO, MAX_SERVINGS, fraction, guideSteps, levelFor, measure, measureWords } from "@/lib/guide.ts";
+import { CAPACITY, CHEERS, GLASS_PREP, INTO, MAX_SERVINGS, fraction, guideSteps, measure, measureWords } from "@/lib/guide.ts";
 
 const cat = (id) => ingredientById(id)?.category;
 const drink = (id) => COCKTAILS.find((c) => c.id === id);
@@ -45,16 +47,20 @@ test("fractions the eye knows, and the ml line otherwise", () => {
   assert.match(measureWords(measure(240)).tr, /Ölçü kabıyla 240 ml/);
 });
 
-test("a conical cup: half its volume sits above half its height, and the level only rises", () => {
-  assert.ok(levelFor(0.5, 0.6, 1) > 0.5);
-  assert.ok(Math.abs(levelFor(1, 0.6, 1) - 1) < 1e-6);
-  assert.ok(Math.abs(levelFor(0.5, 1, 1) - 0.5) < 1e-6); // a cylinder
-  let prev = 0;
-  for (let f = 0.05; f <= 1; f += 0.05) {
-    const h = levelFor(f, 0.6, 1);
-    assert.ok(h > prev);
-    prev = h;
+test("the tools on the bar: every world its shaker, and a jigger that fills as a cone does", () => {
+  const { v } = JSON.parse(readFileSync(new URL("../src/data/glass3d.json", import.meta.url), "utf8"));
+  const pic = (n) => assert.ok(existsSync(new URL(`../public/3b/2/l/${n}.webp`, import.meta.url)), n);
+  for (const k of ["jig30", "jig60", "jug", "mixing"]) {
+    assert.ok(v[k].clear, k);
+    pic(`${k}-shell`);
+    pic(`${k}-fill`);
+    const ml = v[k].p.map((r) => r[3]);
+    assert.ok(ml.every((x, i) => !i || x >= ml[i - 1]), `${k} only rises`);
   }
+  // half its volume sits above half its height
+  for (const k of ["jig30", "jig60"]) assert.ok(v[k].p[20][3] < v[k].p[40][3] / 2, k);
+  for (const w of WORLD_IDS) pic(`tin-${w}-shell`);
+  pic("spoon");
 });
 
 test("a stirred drink: prep, pours, ice, stir, strain, garnish, serve", () => {

@@ -20,7 +20,7 @@ import { pour } from "@/core/zero";
 import { secretFor, weekId } from "@/lib/secret";
 import { useToday } from "@/lib/useToday";
 import { drawCocktail } from "@/lib/randomizer";
-import { glassUrl } from "@/lib/stage/assets";
+import { garnishAlone, glassUrl } from "@/lib/stage/assets";
 import { labScene } from "@/lib/stage/scenes";
 import { mixOf } from "@/lib/stage/bench";
 import { useBench } from "@/lib/stage/useBench";
@@ -55,7 +55,7 @@ export default function AtelierPage() {
   const [root, setRoot] = useState<Root>("daiquiri");
   const [parent, setParent] = useState<string | undefined>();
   const [shelf, setShelf] = useState<IngredientCategory | "zero">(zero ? "zero" : "spirit");
-  // arriving from the secret envelope: open the shelf it stands on
+  // arriving from the sealed bottle: open the shelf it stands on
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("secret")) setShelf(secretFor(weekId()).category);
   }, []);
@@ -71,7 +71,7 @@ export default function AtelierPage() {
   const [front, setFront] = useState<string | null>(null);
   const vol = parts.reduce((n, p) => n + (ingredientById(p.id)?.category === "bitters" ? 0.5 : p.ml), 0);
   const bench = useBench(mixOf({ glass, ice, garnish, parts, method, ml: vol }));
-  useScene(() => labScene(parts.map((p) => p.id), w.id, front), `${w.id}|${front}|${parts.map((p) => p.id).join()}`);
+  useScene(() => labScene(parts.map((p) => p.id), w.id, front, glass), `${w.id}|${glass}|${front}|${parts.map((p) => p.id).join()}`);
   const line = useRef(Promise.resolve());
   const pourInto = (id: string, ml: number) => {
     if (!bench) return;
@@ -314,7 +314,7 @@ export default function AtelierPage() {
             <div className="picks">
               {["none", ...GARNISH_KEYS].map((g) => (
                 <button key={g} className="pick3 gar" onClick={() => setGarnish(g)} aria-pressed={garnish === g}>
-                  {g === "none" ? <i aria-hidden /> : <img src={glassUrl(`g-${g}`)} alt="" loading="lazy" width={96} height={84} />}
+                  {g === "none" ? <i aria-hidden /> : <b aria-hidden><img src={glassUrl(`g-${g}`)} alt="" loading="lazy" style={garnishAlone(g, 80, 72)} /></b>}
                   <span>{pick(GARNISHES[g])}</span>
                 </button>
               ))}

@@ -5,7 +5,7 @@ import { worldById } from "@/core/data/worlds";
 import { atmosOK } from "@/lib/atmos/gl";
 import { VelvetTransition } from "@/components/atmos/Velvet";
 import { usePrefs } from "@/lib/prefs";
-import { roomThumb, roomUrl } from "@/lib/stage/assets";
+import { roomOf, roomThumb, roomUrl } from "@/lib/stage/assets";
 import type { WorldId } from "@/core/types";
 
 /**
@@ -57,6 +57,7 @@ export function WorldTransition() {
   useEffect(() => setCloth(atmosOK()), []);
   if (!transit) return null;
   const { to, phase } = transit;
+  const look = roomOf(to, transit.palette);
   const w = worldById(to);
   return (
     <div className={`wt wt-${to} wc-${to} ${phase}`} aria-live="polite" role="status">
@@ -66,9 +67,9 @@ export function WorldTransition() {
         <>
           <div className="wt-dark" />
           <div className="wt-door">
-            <picture className="wt-room" style={{ backgroundImage: `url(${roomThumb(to)})` }}>
-              <source media="(min-width: 860px)" srcSet={roomUrl(to, "d")} />
-              <img src={roomUrl(to, "p")} alt="" />
+            <picture className="wt-room" style={{ backgroundImage: `url(${roomThumb(look)})` }}>
+              <source media="(min-width: 860px)" srcSet={roomUrl(look, "d")} />
+              <img src={roomUrl(look, "p")} alt="" />
             </picture>
           </div>
           <Air to={to} />

@@ -54,7 +54,7 @@ export function Shell({ children, themeV }: { children: React.ReactNode; themeV:
     <>
       {/* this world's fonts and theme (and the next one's during a transition) */}
       <WorldAssets worlds={transit ? [w, transit.to] : [w]} every={showGate || EVERY(path)} v={themeV} />
-      <Room world={w} path={path} off={!!transit || showGate} />
+      <Room world={w} path={path} off={!!transit || world === null} covered={world === null} />
       {/* the world's atmosphere: a WebGL scene where the world has one (src/lib/atmos) */}
       <Atmos world={w} path={path} off={!!transit || showGate} />
       {/* the season's decoration, over every world while a season is on (src/lib/seasons.ts) */}
@@ -65,7 +65,7 @@ export function Shell({ children, themeV }: { children: React.ReactNode; themeV:
       {showGate && <WorldGate />}
       <NewYearMoments hidden={!!transit} />
       {/* drawn on the server for every visitor (search engines too); hidden, not left out, while the gate is open */}
-      <div className={`site ${showGate ? "gated" : ""}`}>
+      <div className={`site ${world === null ? "gated" : ""}`}>
         <header className={`nav ${parent ? "has-back" : ""}`}>
           {/* back, or up when the visitor did not come from a page of ours (src/lib/nav.ts);
               on a phone a tab's own page has the bottom bar instead */}

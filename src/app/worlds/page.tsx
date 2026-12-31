@@ -79,7 +79,7 @@ export default function WorldsPage() {
           return (
             <article key={w.id} id={`portal-${w.id}`} className={`portal wc-${w.id} ${here ? "here" : ""} ${isOpen ? "open" : ""}`} style={{ "--c0": w.swatch[0], "--c1": w.swatch[1], "--c2": w.swatch[2] } as React.CSSProperties}>
               <button className="portal-face" data-world={w.id} onClick={() => choose(w)} aria-expanded={isOpen} aria-label={`${pick(w.name)}: ${pick(w.tagline)}`}>
-                <DoorPicture id={w.id} />
+                <DoorPicture id={w.id} palette={palette} />
                 <span className="door-words">
                   <span className="wc-name" lang="en">{pick(w.name)}</span>
                   <span className="portal-tag">{pick(w.tagline)}</span>

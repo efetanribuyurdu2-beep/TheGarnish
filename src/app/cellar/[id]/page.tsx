@@ -8,7 +8,7 @@ import { IngredientDetail } from "@/app/cellar/[id]/IngredientDetail";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const [{ id }, { lang }] = await Promise.all([params, shownNow()]);
   const ing = INGREDIENTS.find((x) => x.id === id);
-  if (!ing) return {};
+  if (!ing) return { robots: { index: false } }; // see /cocktails/[id]
   const title = `${ing.name[lang]} · Garnish`;
   const description = firstSentence(ing.story[lang]);
   return { title, description, alternates: { canonical: `/cellar/${ing.id}` }, openGraph: { title, description } };

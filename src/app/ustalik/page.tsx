@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Echo } from "@/components/Echo";
 import { LessonView, MW, PathMap, UstaCard, useSay } from "@/components/Mastery";
 import { PassportBook } from "@/components/PassportBook";
 import { cocktailById } from "@/core/data/cocktails";
 import { LESSONS, ROMAN, TOTAL, pathOf } from "@/lib/mastery";
 import { usePrefs } from "@/lib/prefs";
-import { nameLang } from "@/lib/ui";
+import { pathScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
+import { nameLang, fitWord } from "@/lib/ui";
 
 /**
  * Ustalık Yolu (the Mastery Path, roadmap 1.5; the passport turned into a course). The path's
@@ -21,21 +24,18 @@ export default function MasteryPage() {
   const path = pathOf(mastery);
   const done = path.lessons.filter((x) => x.done).length;
   const next = path.next ? cocktailById(path.next.drink) : undefined;
+  const router = useRouter();
+  const up = next?.id ?? null;
+  useScene(() => pathScene(up, (d) => (d ? router.push(`/cocktails/${d}`) : document.getElementById("pasaport")?.scrollIntoView({ behavior: "smooth" }))), `path-${up}`);
 
   return (
     <>
-      <header className="page-head">
-        <h1>{say(MW.title)}</h1>
+      <article className="drinkpage path-page">
+      <header className="detail-head">
+        <h1 style={fitWord(say(MW.title))}>{say(MW.title)}</h1>
         <Echo text={say(MW.title)} />
         <p>{t("masterySub")}</p>
       </header>
-
-      <div className="pp-stats">
-        <div className="stat"><b>{path.got}/{TOTAL}</b><small>{say(MW.stamps)}</small></div>
-        <div className="stat"><b>{done}/{LESSONS.length}</b><small>{say(MW.lessons)}</small></div>
-      </div>
-
-      <PathMap lessons={path.lessons} master={path.master} />
 
       {next && path.next && (
         <div className="mp-next">
@@ -46,7 +46,17 @@ export default function MasteryPage() {
           </Link>
         </div>
       )}
-      <p className="mp-how">{say(MW.how)}</p>
+
+      <div className="pp-stats">
+        <div className="stat"><b>{path.got}/{TOTAL}</b><small>{say(MW.stamps)}</small></div>
+        <div className="stat"><b>{done}/{LESSONS.length}</b><small>{say(MW.lessons)}</small></div>
+      </div>
+      </article>
+
+      <section className="section mp-road">
+        <PathMap lessons={path.lessons} master={path.master} />
+        <p className="mp-how">{say(MW.how)}</p>
+      </section>
 
       {path.lessons.map((x) => (
         <LessonView key={x.lesson.root} x={x} mastery={mastery} world={world ?? "maison"} />

@@ -4,7 +4,7 @@ import type { Stage } from "@/lib/stage/engine";
 export interface StageItem {
   /** stays the same while the thing stays on the bar: a changed place is a move, not a new thing */
   k: string;
-  t: "d" | "b" | "live";
+  t: "d" | "b" | "p" | "live";
   id: string;
   x?: number;
   y?: number;
@@ -25,6 +25,8 @@ export interface StageScene {
   look: (wide: boolean, h: number) => Look;
   items: (wide: boolean) => StageItem[];
   tap?: (item: StageItem) => void;
+  /** on a phone the picture may leave the foot of the screen, so the glasses stand as high as `look` asks (the words cover the gap) */
+  rise?: boolean;
 }
 
 /** the rooms that are dim by nature keep more of their light behind a page */
@@ -38,6 +40,13 @@ const waiting = new Set<(e: Stage) => void>();
 export function setScene(s: StageScene | null) {
   scene = s ?? REST;
   engine?.show(scene);
+  watching.forEach((f) => f());
+}
+const watching = new Set<() => void>();
+/** told when a page puts something else on the bar */
+export function onScene(f: () => void): () => void {
+  watching.add(f);
+  return () => void watching.delete(f);
 }
 export const currentScene = () => scene;
 export function setEngine(e: Stage | null) {

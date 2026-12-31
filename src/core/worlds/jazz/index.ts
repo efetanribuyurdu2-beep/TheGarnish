@@ -24,7 +24,7 @@ export const jazz: WorldDef = {
       },
     },
   },
-  fonts: ["Limelight", "Poiret One", "Josefin Sans"],
+  fonts: ["Limelight", "Josefin Sans"],
   display: "Limelight",
   kit,
 };

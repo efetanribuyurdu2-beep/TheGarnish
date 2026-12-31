@@ -10,7 +10,7 @@ import { usePrefs } from "@/lib/prefs";
 import { DRINK, drinkThumb, drinkUrl } from "@/lib/stage/assets";
 import { trayScene } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
-import { GLASS_LABEL, nameLang } from "@/lib/ui";
+import { GLASS_LABEL, nameLang, fitWord } from "@/lib/ui";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 const T = {
@@ -89,7 +89,7 @@ export default function GuidePage() {
   return (
     <article className="drinkpage rehber">
       <header className="detail-head">
-        <h1>{t("nav_guide")}</h1>
+        <h1 style={fitWord(t("nav_guide"))}>{t("nav_guide")}</h1>
         <p>{t("guideSub")}</p>
       </header>
       <p className="rh-host">{pick(HOUSE[w].line)}</p>

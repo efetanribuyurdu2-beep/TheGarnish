@@ -9,20 +9,19 @@
  */
 import { MW } from "@/components/Mastery";
 import { lessonOf } from "@/lib/mastery";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMaking } from "@/components/useMaking";
-import { glassUrl } from "@/lib/stage/assets";
 import { JW, JournalSheet, PenIcon } from "@/components/Journal";
 import { GARNISHES } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import type { Cocktail, L } from "@/core/types";
-import { CHEERS, GLASS_PREP, INTO, MAX_SERVINGS, guideSteps, levelFor, measureWords, type JiggerFill, type Measure, type Step } from "@/lib/guide";
+import { CHEERS, GLASS_PREP, INTO, MAX_SERVINGS, guideSteps, measureWords, type Measure, type Step } from "@/lib/guide";
 import { usePrefs } from "@/lib/prefs";
 import { playGuideDone, playGuideTick, playWork } from "@/lib/sfx";
 import { cos, sin } from "@/lib/trig";
 import { GLASS_LABEL, ICE_LABEL, nameLang } from "@/lib/ui";
-import { OZ, cupLabel, inUnit, qty, type Unit } from "@/lib/units";
+import { inUnit, type Unit } from "@/lib/units";
 import { UnitSwitch } from "@/components/UnitSwitch";
 
 const l = (tr: string, en: string): L => ({ tr, en });
@@ -118,8 +117,20 @@ export function GuidedMaking({ c, zero = false, servings = 1, onClose }: { c: Co
   const steps = useMemo(() => guideSteps(c, n, category), [c, n]);
   const step = steps[Math.min(i, steps.length - 1)];
   const [running, setRunning] = useState(false);
-  useMaking(c, steps, i, w, running);
   const box = useRef<HTMLDivElement>(null);
+  // the bar stands above this step's words, however many there are
+  const [top, setTop] = useState(0.66);
+  useLayoutEffect(() => {
+    const read = () => {
+      const first = box.current?.querySelector(".guide-stage > :first-child");
+      if (first) setTop(Math.round((first.getBoundingClientRect().top / window.innerHeight) * 100) / 100);
+    };
+    read();
+    void document.fonts?.ready.then(read);
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, [i, n, unit, lang, written]);
+  useMaking(c, steps, i, w, running, unit, lang, top);
   const say = (x: L, vars?: Record<string, string | number>) => {
     let s = pick(x);
     for (const [k, v] of Object.entries(vars ?? {})) s = s.replaceAll(`{${k}}`, String(v));
@@ -180,7 +191,7 @@ export function GuidedMaking({ c, zero = false, servings = 1, onClose }: { c: Co
   const fav = favourites.includes(c.id);
 
   return createPortal(
-    <div className="guide" role="dialog" aria-modal="true" aria-labelledby="guide-h" tabIndex={-1} ref={box} data-step={step.kind}>
+    <div className="guide" role="dialog" aria-modal="true" aria-labelledby="guide-h" tabIndex={-1} ref={box} data-step={step.kind} style={{ "--hem": `${Math.round(top * 100) - 3}%` } as React.CSSProperties}>
       <div className="guide-top">
         <span className="guide-name" lang={nameLang(c.name)}>{name}</span>
         <span className="guide-count" aria-label={`${i + 1} / ${steps.length}`}>
@@ -264,6 +275,7 @@ function StepView({ step, c, n, setN, say, world, sfx, goTo, onRun }: { step: St
         <>
           <span className="eyebrow">{say(W.prep)}</span>
           <h2 id="guide-h">{say(W.servings)}</h2>
+          <div className="guide-set">
           <div className="guide-servings">
             <button className="guide-step-btn" onClick={() => setN(Math.max(1, n - 1))} disabled={n <= 1} aria-label={say(W.less)}>−</button>
             <output className="guide-n" aria-live="polite">
@@ -273,6 +285,7 @@ function StepView({ step, c, n, setN, say, world, sfx, goTo, onRun }: { step: St
             <button className="guide-step-btn" onClick={() => setN(Math.min(MAX_SERVINGS, n + 1))} disabled={n >= MAX_SERVINGS} aria-label={say(W.more)}>+</button>
           </div>
           <UnitSwitch className="guide-unit" />
+          </div>
           <p className="guide-text">
             {pick(GLASS_LABEL[c.glass])}
             {GLASS_PREP[step.glassPrep] && <> · {say(GLASS_PREP[step.glassPrep]!)}</>}
@@ -292,7 +305,6 @@ function StepView({ step, c, n, setN, say, world, sfx, goTo, onRun }: { step: St
         <>
           <span className="eyebrow">{say(W.ice)}</span>
           <h2 id="guide-h">{pick(ICE_LABEL[step.ice])}</h2>
-          <img className="guide-ice" src={glassUrl(`i-${step.ice}`)} alt="" />
           <p className="guide-text">
             {say(step.into === "shaker" ? W.iceShaker : step.into === "mixing" ? W.iceMixing : step.into === "blender" ? W.iceBlender : step.ice === "sphere" || step.ice === "collins" ? W.icePlace : W.iceGlass)}
           </p>
@@ -307,7 +319,6 @@ function StepView({ step, c, n, setN, say, world, sfx, goTo, onRun }: { step: St
           <span className="eyebrow">{step.perGlass ? say(W.perGlass) : pick(INTO[step.into])}</span>
           <h2 id="guide-h" lang={ing ? nameLang(ing.name) : undefined}>{ing ? pick(ing.name) : step.id}</h2>
           <p className="guide-amount">{amount(m, say, unit, lang)}</p>
-          <PourArt m={m} color={ing?.color ?? "#c9a961"} unit={unit} />
           {words && <p className="guide-text">{pick(words)}</p>}
           {m.kind === "handful" && <p className="guide-text">{say(W.pourHand)}</p>}
           {m.kind === "dash" && <p className="guide-text">{say(W.pourDash)}</p>}
@@ -466,117 +477,6 @@ function Timer({ seconds, method, world, sfx, say, onRun }: { onRun: (on: boolea
         {say(done ? W.timerAgain : running ? W.timerPause : W.timerGo)}
       </button>
     </div>
-  );
-}
-
-// ───────────────────────────────────────────── drawings
-
-/** What a pour is measured with: one jigger per fill, or a jug. The bottle itself pours on the bar behind. */
-function PourArt({ m, color, unit }: { m: Measure; color: string; unit: Unit }) {
-  if (m.kind === "jigger")
-    return (
-      <div className="guide-jiggers">
-        {m.fills.map((f, k) => (
-          <Jigger key={k} f={f} color={color} unit={unit} />
-        ))}
-      </div>
-    );
-  if (m.kind === "jug") return <Jug ml={m.ml} color={color} unit={unit} />;
-  return null;
-}
-
-/**
- * A double jigger: the cup in use on top, the other one under it, waist to waist. The liquid
- * rises to the height a cone that widens upwards holds at this fill (levelFor), the lines on the
- * inside at a quarter, half and three quarters of the cup.
- */
-function Jigger({ f, color, unit }: { f: JiggerFill; color: string; unit: Unit }) {
-  const big = f.cup === 60;
-  const H = big ? 92 : 70;
-  const rt = big ? 40 : 33;
-  const Ho = big ? 70 : 92;
-  const ro = big ? 33 : 40;
-  const rb = 13;
-  const cx = 60;
-  const top = 14;
-  const waist = top + H;
-  const bottom = waist + Ho;
-  const at = (h: number) => ({ y: waist - h * H, r: rb + (rt - rb) * h });
-  const lv = at(levelFor(f.fill, rb, rt));
-  const lines = [0.25, 0.5, 0.75].map((x) => ({ x, ...at(levelFor(x, rb, rt)) }));
-  const ml = qty(f.cup * f.fill, unit);
-  return (
-    <figure className="guide-jigger">
-      <svg viewBox={`0 0 150 ${bottom + 12}`} aria-hidden>
-        {/* the cup in use */}
-        <path d={`M${cx - rt} ${top} L${cx - rb} ${waist} L${cx + rb} ${waist} L${cx + rt} ${top}`} className="j-cup" />
-        <path d={`M${cx - rb} ${waist} L${cx - lv.r} ${lv.y} L${cx + lv.r} ${lv.y} L${cx + rb} ${waist} Z`} fill={color} className="j-liquid" />
-        <ellipse cx={cx} cy={lv.y} rx={lv.r} ry={2.6} fill={color} className="j-surface" />
-        {lines.map((q) => (
-          <line key={q.x} x1={cx + q.r - 9} y1={q.y} x2={cx + q.r - 2} y2={q.y} className="j-mark" />
-        ))}
-        <path d={`M${cx - rt} ${top} L${cx - rb} ${waist} M${cx + rb} ${waist} L${cx + rt} ${top}`} className="j-wall" />
-        <ellipse cx={cx} cy={top} rx={rt} ry={4} className="j-rim" />
-        <path d={`M${cx - rt + 7} ${top + 6} L${cx - rb - 1} ${waist - 6}`} className="j-shine" />
-        {/* the other cup, upside down under it */}
-        <path d={`M${cx - rb} ${waist} L${cx - ro} ${bottom} L${cx + ro} ${bottom} L${cx + rb} ${waist}`} className="j-cup other" />
-        <ellipse cx={cx} cy={bottom} rx={ro} ry={4} className="j-rim other" />
-        <rect x={cx - rb - 2} y={waist - 3} width={(rb + 2) * 2} height="6" rx="2" className="j-waist" />
-        {/* the line to fill to */}
-        {f.fill < 0.985 && <path d={`M${cx + lv.r + 3} ${lv.y} H${cx + rt + 14}`} className="j-lead" />}
-        {f.fill < 0.985 && (
-          <text x={cx + rt + 16} y={lv.y + 4} className="j-ml">
-            {ml}
-          </text>
-        )}
-      </svg>
-      <figcaption>
-        <span lang="en">{cupLabel(f.cup, unit)}</span>{f.times > 1 && <b> × {f.times}</b>}
-      </figcaption>
-    </figure>
-  );
-}
-
-/**
- * A measuring jug for the big amounts (more than three big cups), filled to its line. Its marks
- * are in the visitor's unit: every 50 ml (numbered each 100, or each 10 cl), or every ounce
- * (numbered each 4; every 2 on a big jug).
- */
-function Jug({ ml, color, unit }: { ml: number; color: string; unit: Unit }) {
-  const oz = unit === "oz";
-  const step = oz ? OZ : 50; // ml between two marks
-  const full = oz ? Math.max(8, Math.ceil(ml / OZ / 8) * 8) * OZ : Math.max(250, Math.ceil(ml / 250) * 250);
-  const every = oz && full / OZ > 16 ? 2 : 1;
-  const top = 22;
-  const base = 138;
-  const h = base - top;
-  const y = base - (ml / full) * h;
-  const marks = Array.from({ length: Math.round(full / step / every) }, (_, k) => (k + 1) * every);
-  return (
-    <svg className="guide-pic guide-jug" viewBox="0 0 170 150" aria-hidden>
-      <path d={`M34 ${y} H116 V${base - 6} Q116 ${base} 110 ${base} H40 Q34 ${base} 34 ${base - 6} Z`} fill={color} opacity="0.85" />
-      <ellipse cx="75" cy={y} rx="41" ry="2.4" fill={color} />
-      <path d={`M24 ${top - 6} L34 ${top} V${base - 6} Q34 ${base} 40 ${base} H110 Q116 ${base} 116 ${base - 6} V${top - 8}`} className="p-line" />
-      <path d={`M116 ${top + 14} C142 ${top + 14} 142 ${top + 70} 116 ${top + 70}`} className="p-line" />
-      {marks.map((k) => {
-        const my = base - ((k * step) / full) * h;
-        const major = oz ? k % 4 === 0 : k % 2 === 0;
-        return (
-          <g key={k}>
-            <line x1="34" y1={my} x2={major ? 50 : 44} y2={my} className="p-line thin" />
-            {major && (
-              <text x="53" y={my + 4} className="jug-n">
-                {oz ? k : unit === "cl" ? (k * step) / 10 : k * step}
-              </text>
-            )}
-          </g>
-        );
-      })}
-      <path d={`M117 ${y} H150`} className="j-lead" />
-      <text x="152" y={y + 4} className="j-ml">
-        {qty(ml, unit)}
-      </text>
-    </svg>
   );
 }
 

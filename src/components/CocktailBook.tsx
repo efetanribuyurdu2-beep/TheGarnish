@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BOOK_EXTRAS, BOOK_FROM_SITE, type BookExtra } from "@/data/book";
 import { BOOK_DETAIL } from "@/data/bookDetail";
@@ -10,6 +11,8 @@ import { ingredientById } from "@/core/data/ingredients";
 import { worldById } from "@/core/data/worlds";
 import { analyse } from "@/core/balance";
 import { usePrefs } from "@/lib/prefs";
+import { bookScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 import type { Glass, Ice, L, Method, WorldId } from "@/core/types";
 import { GLASS_LABEL } from "@/lib/ui";
 import { formatAmount } from "@/components/CocktailCard";
@@ -154,22 +157,20 @@ export function CocktailBook() {
   const id = world ?? "maison";
   const pages = pagesFor(lang);
   const lit = useLit();
+  const router = useRouter();
+  useScene(() => bookScene(id, (d) => (d ? router.push(`/cocktails/${d}`) : document.getElementById("contents")?.scrollIntoView({ behavior: "smooth" }))), `book-${id}`);
 
   return (
+    <>
+    <article className="drinkpage book-page">
+      <header className="detail-head">
+        <h1>{t("nav_book")}</h1>
+        <p className="bk-title" lang={sameLang(COVER[id])}>{pick(COVER[id])}</p>
+        <p>{t("bookSub", { n: pages.length })}</p>
+      </header>
+      <a href="#contents" className="btn">{t("openBook")} ↓</a>
+    </article>
     <div className={`cbook cbook-${id}`}>
-      <section className="cb-cover" aria-label={t("nav_book")}>
-        <span className="cb-clasp" aria-hidden />
-        <span className="cb-emblem" aria-hidden />
-        <p className="cb-kicker">{t("nav_book")}</p>
-        <h1 className="cb-title" lang={sameLang(COVER[id])}>
-          {pick(COVER[id])}
-        </h1>
-        <p className="cb-sub">{t("bookSub", { n: pages.length })}</p>
-        <a href="#contents" className="btn ghost">
-          {t("openBook")} ↓
-        </a>
-      </section>
-
       <section className="cb-sheet cb-contents" id="contents">
         <h2 className="cb-contents-title">{t("contents")}</h2>
         <ol>
@@ -237,5 +238,6 @@ export function CocktailBook() {
         );
       })}
     </div>
+    </>
   );
 }

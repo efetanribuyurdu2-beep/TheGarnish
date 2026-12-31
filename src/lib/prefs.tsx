@@ -72,12 +72,18 @@ interface Ctx extends Prefs {
   removeEntry: (id: string) => void;
   /** Travel to a world with its themed transition (the world swaps while the screen is covered). */
   travel: (to: WorldId, patch?: Partial<Prefs>) => void;
-  transit: { to: WorldId; from: WorldId | null; phase: "in" | "out" } | null;
+  /** from the entry: the visitor is already in the room, so there is no curtain; the page comes up around them */
+  enter: (to: WorldId, patch?: Partial<Prefs>) => void;
+  transit: { to: WorldId; palette: PaletteId; from: WorldId | null; phase: "in" | "out" } | null;
 }
 
 /** Cover and reveal durations of the world transition (ms). */
 export const TRANSIT_IN = 750;
 export const TRANSIT_OUT = 1050;
+
+/** Entering from the gate (ms): the words go and we step up to the bar, then the page takes over the same room. */
+export const ENTER_SWAP = 620;
+export const ENTER_OUT = 1150;
 
 const PrefsContext = createContext<Ctx | null>(null);
 
@@ -148,7 +154,7 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
     const key = `${world}:${kind}`;
     setPrefs((p) => {
       if (p.stamps?.[key]) return p;
-      setTimeout(() => setFresh({ world, kind }), 0);
+      if (kind !== "arrival") setTimeout(() => setFresh({ world, kind }), 0); // coming in is stamped without a word: a notice would lie over the bar's first button
       return { ...p, stamps: { ...p.stamps, [key]: new Date().toISOString() } };
     });
   }, []);
@@ -187,7 +193,7 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
     const still = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (still) return arrive();
     setPrefs((p) => {
-      setTransit({ to, from: p.world, phase: "in" });
+      setTransit({ to, palette: patch.palette ?? p.palette, from: p.world, phase: "in" });
       return p;
     });
     setTimeout(() => {
@@ -195,6 +201,16 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
       setTransit((t) => (t ? { ...t, phase: "out" } : t));
     }, TRANSIT_IN);
     setTimeout(() => setTransit(null), TRANSIT_IN + TRANSIT_OUT);
+  }, []);
+
+  const enter = useCallback((to: WorldId, patch: Partial<Prefs> = {}) => {
+    if (sfxOn.current) playTransitionSfx(to);
+    openGate(true); // stays over the page until the room behind it is the same one
+    setTimeout(() => {
+      setPrefs((p) => ({ ...p, ...patch, world: to }));
+      window.scrollTo({ top: 0 });
+    }, ENTER_SWAP);
+    setTimeout(() => openGate(false), ENTER_SWAP + ENTER_OUT);
   }, []);
 
   // a lesson drink written in the journal as made stamps the Mastery Path
@@ -251,10 +267,11 @@ export function PrefsProvider({ children, initial, season, now }: { children: Re
       saveEntry,
       removeEntry,
       travel,
+      enter,
       transit,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [prefs, ready, gate, set, fresh, stamp, travel, transit, sealSecret, freshSecret, earnBadge, freshBadge, freshMastery, season, now],
+    [prefs, ready, gate, set, fresh, stamp, travel, enter, transit, sealSecret, freshSecret, earnBadge, freshBadge, freshMastery, season, now],
   );
 
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;

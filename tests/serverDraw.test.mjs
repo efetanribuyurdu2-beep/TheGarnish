@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { COOKIE, COOKIE_BOOT, NAV_KEY, WORLD_IDS, cookieLine, decodeShown, encodeShown, langFrom, shownFor } from "@/lib/prefsCookie";
 import { BASE, DISPLAY, FAMILY_NAMES, WORLD_FONTS, fontsHref, namesHref } from "@/lib/fonts";
 import { recipeLd, ldJson, cardWorld } from "@/lib/recipeData";
@@ -77,7 +77,13 @@ test("the boot script writes the cookie for a visitor from before it and reloads
 test("every font the stylesheet names is loaded by its world, or by every page", () => {
   const own = Object.fromEntries(WORLD_IDS.map((w) => [w, readFileSync(new URL(`../src/core/worlds/${w}/world.css`, import.meta.url), "utf8")]));
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8") + Object.values(own).join("\n");
-  const faces = (decls) => [...decls.matchAll(/(?:font-family|--font-[a-z]+):\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Courier New");
+  const faces = (decls) => [...decls.matchAll(/(?:font-family|--font-[a-z]+):\s*"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "Courier New" && !f.startsWith("Garnish "));
+  // our own small faces, the Turkish letters a world's face lacks: declared where they are used, their files on the site
+  for (const [w, own1] of Object.entries(own)) {
+    const at = [...own1.matchAll(/@font-face \{ font-family: "([^"]+)"; src: url\("(\/fonts\/[^"]+)"\)/g)];
+    for (const [, , file] of at) assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), file);
+    for (const [, f] of own1.matchAll(/--font-[a-z]+:\s*"(Garnish [^"]+)"/g)) assert.ok(at.some((x) => x[1] === f), `${w} declares ${f}`);
+  }
   for (const f of new Set(faces(css))) assert.ok(FAMILY_NAMES.includes(f), `${f} is in fonts.ts`);
   // a rule about one world (its tokens, .wmenu-riviera, .echo under [data-world]…) uses that world's faces, or every page's
   const ids = WORLD_IDS.join("|");
@@ -129,7 +135,7 @@ test("each world lives in its folder: its definition, its motifs and only its ow
     }
     return out;
   };
-  const rules = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").matchAll(/([^{}@;]+)\{[^{}]*\}/g)].map((m) => m[1].trim());
+  const rules = (css) => [...css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@font-face \{[^{}]*\}/g, "").replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").matchAll(/([^{}@;]+)\{[^{}]*\}/g)].map((m) => m[1].trim());
   for (const w of WORLD_IDS) {
     const css = readFileSync(new URL(`../src/core/worlds/${w}/world.css`, import.meta.url), "utf8");
     for (const sel of rules(css)) for (const one of parts(sel)) assert.deepEqual([...named(one)], [w], `${w}/world.css: ${one.trim()} is about ${w} alone`);

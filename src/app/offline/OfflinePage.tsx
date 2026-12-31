@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { COCKTAILS } from "@/core/data/cocktails";
 import { usePrefs } from "@/lib/prefs";
-import { nameLang } from "@/lib/ui";
+import { fitWord, nameLang } from "@/lib/ui";
+import { shelfScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 
 /** Shown by the service worker when a page was never opened and there is no network. */
 export function OfflinePage() {
-  const { t, pick } = usePrefs();
+  const { t, pick, world } = usePrefs();
   const [kept, setKept] = useState<string[]>([]);
   useEffect(() => {
     caches
@@ -18,17 +20,20 @@ export function OfflinePage() {
       .catch(() => {});
   }, []);
   const drinks = COCKTAILS.filter((c) => kept.includes(`/cocktails/${c.id}`));
+  useScene(() => shelfScene(world ?? "maison", [], () => {}), `offline-${world}`);
   return (
     <>
-      <header className="page-head">
-        <h1>{t("offlineTitle")}</h1>
-        <p>{t("offlineSub")}</p>
-      </header>
-      <div className="row-gap">
-        <Link className="btn" href="/">{t("nav_home")}</Link>
-        <Link className="btn ghost" href="/book">{t("nav_book")}</Link>
-        <Link className="btn ghost" href="/atelier">{t("nav_atelier")}</Link>
-      </div>
+      <article className="drinkpage">
+        <div className="detail-head">
+          <h1 style={fitWord(t("offlineTitle"))}>{t("offlineTitle")}</h1>
+          <p className="story">{t("offlineSub")}</p>
+          <div className="detail-actions">
+            <Link className="btn" href="/">{t("errorHome")}</Link>
+            <Link className="btn ghost" href="/book">{t("nav_book")}</Link>
+            <Link className="btn ghost" href="/atelier">{t("nav_atelier")}</Link>
+          </div>
+        </div>
+      </article>
       {drinks.length > 0 && (
         <section className="section">
           <h2>{t("offlineKept")}</h2>

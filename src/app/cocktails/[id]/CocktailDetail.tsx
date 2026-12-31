@@ -11,7 +11,7 @@ import { analyse } from "@/core/balance";
 import { allCocktails, childrenOf, findCocktail } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { count } from "@/lib/count";
-import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor } from "@/lib/ui";
+import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor, fitWord } from "@/lib/ui";
 import { isZeroCocktail, pour } from "@/core/zero";
 import { SharePanel } from "@/components/SharePanel";
 import { GuidedMaking } from "@/components/GuidedMaking";
@@ -24,6 +24,7 @@ import { explain, ROLE_LABEL } from "@/lib/why";
 import { GLASS_WHY } from "@/lib/glassWhy";
 import { seasonById } from "@/lib/seasons";
 import { Servings, UnitSwitch } from "@/components/UnitSwitch";
+import { Lost } from "@/components/Lost";
 import { addToList } from "@/lib/bar";
 import { inUnit, pct } from "@/lib/units";
 import { BOTTLE, bottleUrl } from "@/lib/stage/assets";
@@ -75,12 +76,7 @@ export function CocktailDetail({ id, shared, initialZero, book }: { id: string; 
   const own = !!shown && !DRINK[shown.c.id];
   useBench(own && !making ? mixOf({ ...shown.c, ml: analyse(shown.c.parts, shown.c.method).finalVolume }) : null);
   if (!original) {
-    return (
-      <div className="page-head">
-        <h1>404</h1>
-        <Link href="/cocktails" className="btn">{t("nav_cocktails")}</Link>
-      </div>
-    );
+    return <Lost />;
   }
   const native = isZeroCocktail(original);
   const wantZero = choice ?? zero;
@@ -108,7 +104,7 @@ export function CocktailDetail({ id, shared, initialZero, book }: { id: string; 
         <span className="eyebrow">
           {c.author === "shared" ? t("signature") : c.author ? t("creations") : c.season ? pick(seasonById(c.season)!.name) : c.world === "all" ? t("classics") : pick(worldById(c.world).collection)}
         </span>
-        <h1 lang={nameLang(c.name)}>{pick(c.name)}</h1>
+        <h1 lang={nameLang(c.name)} style={fitWord(pick(c.name))}>{pick(c.name)}</h1>
         {native ? (
           <p><span className="badge zero">0% · {t("zeroNative")}</span></p>
         ) : (
@@ -151,7 +147,7 @@ export function CocktailDetail({ id, shared, initialZero, book }: { id: string; 
               <li key={p.id + (p.top ? "-top" : "")}>
                 {/* the bottle on the bar comes forward */}
                 <button className={`bt ${m && m[1] / m[0] > 1.7 ? "" : "lo"}`} aria-pressed={front === ing.id} aria-label={pick(ing.name)} onClick={() => setFront(front === ing.id ? null : ing.id)}>
-                  {m && <img src={bottleUrl(ing.id)} alt="" loading="lazy" />}
+                  {m && <img src={bottleUrl(ing.id, lang)} alt="" loading="lazy" />}
                 </button>
                 <span className="nm">
                   <Link href={`/cellar/${ing.id}`} lang={nameLang(ing.name)}>
@@ -263,7 +259,7 @@ export function CocktailDetail({ id, shared, initialZero, book }: { id: string; 
         <h2 style={{ marginTop: 32 }}>{t("nav_lineage")}</h2>
         <p>
           <span className="eyebrow">{t("family")}</span>
-          <Link href="/lineage" className="link" style={{ padding: 0, color: "var(--ink)" }}>
+          <Link href={`/lineage#${root.id}`} className="link" style={{ padding: 0, color: "var(--ink)" }}>
             {pick(root.name)} — <span className="muted">{pick(root.formula)}</span>
           </Link>
         </p>

@@ -28,20 +28,21 @@ import { nameLang } from "@/lib/ui";
 const LIGHTS = 12;
 const GAP = 0.17; // seconds between two lights coming on
 
-/** Snow: drawn on the server from fixed places (FLAKES), falling by CSS alone; off under reduced motion. */
+/** New Year's snow, Valentine's rose petals: drawn on the server from fixed places (FLAKES), falling by CSS alone; off under reduced motion. */
 export function Snowfall({ off, dense }: { off?: boolean; dense?: boolean }) {
   const season = useSeason();
-  if (!season || season.id !== "yilbasi") return null;
-  const flakes = dense ? FLAKES : FLAKES.filter((_, i) => i % 3 !== 2);
+  if (season?.id !== "yilbasi" && season?.id !== "sevgililer") return null;
+  const petals = season.id === "sevgililer"; // a few, large and slow
+  const flakes = petals ? FLAKES.filter((_, i) => i % 3 === 0) : dense ? FLAKES : FLAKES.filter((_, i) => i % 3 !== 2);
   return (
-    <div className={`ny-snow ${off ? "off" : ""} ${dense ? "dense" : ""}`} aria-hidden>
+    <div className={`ny-snow ${petals ? "petals" : ""} ${off ? "off" : ""} ${dense ? "dense" : ""}`} aria-hidden>
       {flakes.map((f, i) => (
         <i
           key={i}
           style={{
             left: `${f.x}%`,
-            width: f.size,
-            height: f.size,
+            width: petals ? 7 + f.size : f.size,
+            height: petals ? 6 + f.size * 0.8 : f.size,
             opacity: f.o,
             animationDuration: `${f.fall}s`,
             animationDelay: `${f.delay}s`,
@@ -381,94 +382,6 @@ export function NewYearMoments({ hidden }: { hidden?: boolean }) {
   );
 }
 
-// ─────────────────────────────────────────── the New Year card (sent from /takvim, /season, the card page)
-
-/** Choose a glass, sign it, send it: the link opens /kart/<code>?ad=<name>, whose preview is the card. */
-export function NewYearCardSender({ title }: { title?: string }) {
-  const { t, pick, world, palette, lang, zero, traveller } = usePrefs();
-  const hydrated = useHydrated();
-  const drinks = seasonDrinks("yilbasi");
-  const [drink, setDrink] = useState("geri-sayim");
-  const [from, setFrom] = useState("");
-  const [shown, setShown] = useState("");
-  const [copied, setCopied] = useState(false);
-  const c = drinks.find((d) => d.id === drink) ?? drinks[0];
-  const code = shareCode(c, { world: world ?? "maison", palette, lang, zero });
-
-  // the passport's name signs the card until the visitor types another
-  useEffect(() => {
-    if (traveller) {
-      setFrom((f) => f || traveller);
-      setShown((f) => f || cleanName(traveller));
-    }
-  }, [traveller]);
-  // the preview follows the name once typing pauses
-  useEffect(() => {
-    const id = setTimeout(() => setShown(cleanName(from)), 700);
-    return () => clearTimeout(id);
-  }, [from]);
-
-  const url = () => location.origin + cardPath(code, from);
-  const text = () => (cleanName(from) ? t("cardFor", { name: cleanName(from) }) : t("cardForAnon"));
-  const counted = (x: string) => count("share", { d: c.id, x: `ny-${x}` });
-  const copy = async () => {
-    counted("link");
-    try {
-      await navigator.clipboard.writeText(url());
-    } catch {
-      window.prompt(t("copyLink"), url());
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2200);
-  };
-  const native = async () => {
-    counted("native");
-    try {
-      await navigator.share({ title: t("openingTitle"), text: text(), url: url() });
-    } catch {
-      /* closed */
-    }
-  };
-  const canShare = hydrated && typeof navigator.share === "function";
-
-  return (
-    <section id="kart" className="ny-send">
-      <span className="eyebrow">{title ?? t("cardSend")}</span>
-      <p>{t("cardSendSub")}</p>
-      <div className="ny-send-grid">
-        <img className="ny-send-card" src={`/api/card?c=${encodeURIComponent(code)}&ny=${encodeURIComponent(shown || "1")}`} width={1200} height={630} alt={t("openingTitle")} loading="lazy" />
-        <div className="ny-send-form">
-          <label>
-            <span>{t("cardFrom")}</span>
-            <input className="input" value={from} maxLength={32} onChange={(e) => setFrom(e.target.value)} autoComplete="given-name" />
-          </label>
-          <span className="ny-send-label">{t("cardDrink")}</span>
-          <div className="ny-send-drinks" role="radiogroup" aria-label={t("cardDrink")}>
-            {drinks.map((d) => (
-              <button key={d.id} role="radio" aria-checked={d.id === c.id} className={`chip ${d.id === c.id ? "on" : ""}`} onClick={() => setDrink(d.id)} lang={nameLang(d.name)}>
-                {pick(d.name)}
-              </button>
-            ))}
-          </div>
-          <div className="row-gap ny-send-actions">
-            {canShare && (
-              <button className="btn" onClick={native}>
-                {t("cardShare")}
-              </button>
-            )}
-            <a className={`btn ${canShare ? "ghost" : ""}`} href={hydrated ? `https://wa.me/?text=${encodeURIComponent(`${text()} ${url()}`)}` : undefined} target="_blank" rel="noopener noreferrer" onClick={() => counted("whatsapp")}>
-              WhatsApp
-            </a>
-            <button className="btn ghost" onClick={copy}>
-              {copied ? t("cardCopied") : t("copyLink")}
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ─────────────────────────────────────────── home: the season takes the stage under the hero
 
 /** On the home page while New Year's Eve is on: the countdown, today's door and the ways in. */
@@ -510,7 +423,7 @@ export function NewYearHome() {
             {t("openingMenu")}
           </Link>
           <Link href="/takvim#kart" className="btn ghost">
-            {t("cardSend")}
+            {pick(season.card.send)}
           </Link>
         </div>
       </div>

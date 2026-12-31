@@ -37,12 +37,12 @@ export const THEMES: Record<WorldId, Theme> = {
   maison: { bg: "#0a0502", ink: "#f6ecdc", muted: "#d9c9b2", accent: "#e9b27a", display: { family: "Bodoni Moda", weight: 500 }, body: { family: "Figtree", weight: 400 }, prose: { family: "Figtree", weight: 400 }, wall: 0.22 },
   anatolia: { bg: "#1c0e0a", ink: "#fbf0df", muted: "#e8d2bb", accent: "#f3dfb8", display: { family: "Aref Ruqaa", weight: 700 }, body: { family: "Jost", weight: 400 }, prose: { family: "Aref Ruqaa", weight: 400 }, wall: 0.2 },
   cosmos: { bg: "#03040c", ink: "#eaeeff", muted: "#b6c0e6", accent: "#dfe5ff", display: { family: "Syncopate", weight: 700 }, body: { family: "Exo 2", weight: 400 }, prose: { family: "Exo 2", weight: 300 }, wall: 0.5 },
-  jazz: { bg: "#1a0503", ink: "#fbe7cf", muted: "#e6bfa2", accent: "#f0b488", display: { family: "Limelight" }, body: { family: "Josefin Sans", weight: 400 }, prose: { family: "Poiret One" }, wall: 0.3 },
+  jazz: { bg: "#1a0503", ink: "#fbe7cf", muted: "#e6bfa2", accent: "#f0b488", display: { family: "Limelight" }, body: { family: "Josefin Sans", weight: 400 }, prose: { family: "Josefin Sans", weight: 400 }, wall: 0.3 },
   sakura: { bg: "#f6e2d8", ink: "#22141a", muted: "#4c353d", accent: "#b3192b", display: { family: "Zen Antique" }, body: { family: "Zen Kaku Gothic New", weight: 400 }, prose: { family: "Zen Antique" }, wall: 0.18 },
   alchemist: { bg: "#0a0804", ink: "#f3e9cd", muted: "#d3c6a0", accent: "#c9d774", display: { family: "Grenze Gotisch", weight: 500 }, body: { family: "Alegreya", weight: 400 }, prose: { family: "Alegreya", weight: 400 }, wall: 0.25 },
   tiki: { bg: "#180814", ink: "#fff0dc", muted: "#f6cfb2", accent: "#ffb067", display: { family: "Kavoon" }, body: { family: "Karla", weight: 400 }, prose: { family: "Karla", weight: 300 }, wall: 0.28 },
   boreal: { bg: "#04121c", ink: "#eef8f6", muted: "#c2dbdc", accent: "#ffc074", display: { family: "Ruslan Display" }, body: { family: "Jost", weight: 400 }, prose: { family: "Forum" }, wall: 0.25 },
-  riviera: { bg: "#261812", ink: "#fff3e0", muted: "#f1dcc2", accent: "#f6dc62", display: { family: "Aboreto" }, body: { family: "Lora", weight: 400 }, prose: { family: "Lora", weight: 400 }, wall: 0.3 },
+  riviera: { bg: "#1f1218", ink: "#fff3e0", muted: "#f1dcc2", accent: "#f6dc62", display: { family: "Aboreto" }, body: { family: "Lora", weight: 400 }, prose: { family: "Lora", weight: 400 }, wall: 0.3 },
 };
 export const MAISON_PALETTE: Record<PaletteId, Partial<Theme>> = {
   noir: {},
@@ -82,6 +82,7 @@ export async function renderCard(s: Shared, format: CardFormat) {
 
   const photo = await cardPhoto({
     world,
+    palette: s.palette,
     drink: { id: c.id, glass: c.glass, ice: c.ice, garnish: c.garnish, color: a.color, opaque: a.opaque },
     w: W,
     h: H,
@@ -101,12 +102,12 @@ export async function renderCard(s: Shared, format: CardFormat) {
   const recipe = (
     <div style={{ display: "flex", flexDirection: "column", width, marginTop: wide ? 24 : 30 }}>
       {shown.map((r, i) => (
-        <div key={i} style={{ display: "flex", justifyContent: "space-between", fontFamily: "body", fontSize: wide ? 25 : 34, color: t.ink, padding: wide ? "7px 0" : "11px 0", borderTop: `1px solid ${t.muted}55` }}>
+        <div key={i} style={{ display: "flex", justifyContent: "space-between", fontFamily: "body-tr, body", fontSize: wide ? 25 : 34, color: t.ink, padding: wide ? "7px 0" : "11px 0", borderTop: `1px solid ${t.muted}55` }}>
           <span style={{ maxWidth: width - 170 }}>{r.name}</span>
           <span style={{ color: t.accent }}>{r.amount}</span>
         </div>
       ))}
-      {more > 0 && <div style={{ display: "flex", fontFamily: "body", fontSize: wide ? 21 : 28, color: t.muted }}>{`+${more} ${lang === "tr" ? "malzeme daha" : "more"}`}</div>}
+      {more > 0 && <div style={{ display: "flex", fontFamily: "body-tr, body", fontSize: wide ? 21 : 28, color: t.muted }}>{`+${more} ${lang === "tr" ? "malzeme daha" : "more"}`}</div>}
     </div>
   );
 
@@ -119,11 +120,11 @@ export async function renderCard(s: Shared, format: CardFormat) {
             <img src={logo} width={wide ? 46 : 62} height={wide ? 46 : 62} />
             <span style={{ fontFamily: "brand", fontSize: wide ? 27 : 38, letterSpacing: 7, color: t.ink, marginLeft: 14 }}>GARNISH</span>
           </div>
-          <span style={{ fontFamily: "body", fontSize: wide ? 23 : 30, color: t.muted, maxWidth: width }}>{fonts || s.by ? byLine : fallbackLabel(byLine)}</span>
-          <span style={{ fontFamily: "display", fontSize: nameSize, lineHeight: 1.04, color: t.ink, marginTop: 8, maxWidth: wide ? 640 : width }}>{name}</span>
-          {zeroTag && <span style={{ fontFamily: "body", fontSize: wide ? 23 : 30, color: t.accent, marginTop: 8 }}>{zeroTag}</span>}
+          <span style={{ fontFamily: "body-tr, body", fontSize: wide ? 23 : 30, color: t.muted, maxWidth: width }}>{fonts || s.by ? byLine : fallbackLabel(byLine)}</span>
+          <span style={{ fontFamily: "display-tr, display", fontSize: nameSize, lineHeight: 1.04, color: t.ink, marginTop: 8, maxWidth: wide ? 640 : width }}>{name}</span>
+          {zeroTag && <span style={{ fontFamily: "body-tr, body", fontSize: wide ? 23 : 30, color: t.accent, marginTop: 8 }}>{zeroTag}</span>}
           {recipe}
-          <span style={{ fontFamily: "body", fontSize: wide ? 20 : 27, color: t.muted, marginTop: wide ? 12 : 18, maxWidth: width }}>{facts}</span>
+          <span style={{ fontFamily: "body-tr, body", fontSize: wide ? 20 : 27, color: t.muted, marginTop: wide ? 12 : 18, maxWidth: width }}>{facts}</span>
         </div>
       </div>
     ),

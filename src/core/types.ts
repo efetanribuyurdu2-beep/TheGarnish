@@ -57,7 +57,7 @@ export interface Ingredient {
   sugar: number; // g per 100 ml
   acid: number; // % (citric equivalent)
   color: string; // hex
-  tint?: number; // how strongly it colours a drink (default 1)
+  tint?: number; // how deep its colour looks in its bottle (default 1); what it does to a drink: colour.ts
   opaque?: boolean;
   profile: Profile;
   origin: L;
@@ -113,7 +113,7 @@ export type Glass =
   | "shot";
 
 /** A season laid over every world (src/lib/seasons.ts). */
-export type SeasonId = "yilbasi";
+export type SeasonId = "yilbasi" | "ocak" | "sevgililer";
 
 export type Method = "shake" | "dryshake" | "stir" | "build" | "blend" | "swizzle" | "layer"; // layer: poured one on another, heaviest first (layers.ts)
 export type Ice = "none" | "cube" | "sphere" | "crushed" | "collins";

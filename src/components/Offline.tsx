@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { COCKTAILS } from "@/core/data/cocktails";
 import { INGREDIENTS } from "@/core/data/ingredients";
 import { WORLDS } from "@/core/data/worlds";
-import { BOTTLE, bottleUrl, DRINK, drinkThumb, drinkUrl, glassUrl, roomThumb, roomUrl, shelfUrl } from "@/lib/stage/assets";
+import type { Lang } from "@/core/types";
+import { BOTTLE, bottleUrl, depthUrl, DRINK, drinkThumb, drinkUrl, glassUrl, PROP, propUrl, roomThumb, roomUrl, shelfUrl } from "@/lib/stage/assets";
 import { usePrefs } from "@/lib/prefs";
 import { useHydrated } from "@/lib/useHydrated";
 
@@ -31,21 +32,25 @@ export function useOnline() {
 }
 
 /** "Make it work offline": the service worker fetches every page once. */
-/** every picture the site can show: rooms, shelves, drinks, bottles, the Atelier's glasses, ice and garnishes */
-async function pictures(): Promise<string[]> {
+/** every picture the site can show: rooms, shelves, drinks, bottles, the Atelier's glasses, ice and garnishes (bottles with the labels of the language the site is read in) */
+async function pictures(lang: Lang): Promise<string[]> {
   const g = (await import("@/data/glass3d.json")).default as unknown as { v: Record<string, { clear: boolean }>; g: Record<string, unknown>; i: Record<string, unknown> };
   return [
-    ...WORLDS.flatMap(({ id }) => [roomThumb(id), shelfUrl(id), ...(["p", "d"] as const).flatMap((s) => [roomUrl(id, s), roomUrl(id, s, true)])]),
+    ...WORLDS.flatMap(({ id }) => [depthUrl(id, "p"), depthUrl(id, "d")]),
+    ...[...WORLDS.map((w) => w.id), "midnight" as const, "bordeaux" as const].flatMap((r) => [roomThumb(r), shelfUrl(r), roomUrl(r, "p"), roomUrl(r, "d")]),
     ...Object.keys(DRINK).flatMap((id) => [drinkThumb(id), drinkUrl(id)]),
-    ...Object.keys(BOTTLE).map(bottleUrl),
-    ...Object.entries(g.v).flatMap(([k, v]) => [glassUrl(`${k}-shell`), ...(v.clear ? [glassUrl(`${k}-fill`)] : [])]),
+    ...Object.keys(BOTTLE).map((id) => bottleUrl(id, lang)),
+    ...Object.keys(PROP).map(propUrl),
+    ...Object.entries(g.v).flatMap(([k, v]) => (k === "tin" ? WORLDS.map((w) => glassUrl(`tin-${w.id}-shell`)) : [glassUrl(`${k}-shell`), ...(v.clear ? [glassUrl(`${k}-fill`)] : [])])),
+    glassUrl("spoon"),
     ...Object.keys(g.g).map((k) => glassUrl(`g-${k}`)),
     ...["cube", "sphere", "collins", "crushed"].map((k) => glassUrl(`i-${k}`)),
+    ...["anatolia-400", "anatolia-700", "sakura", "sakura-body-400", "sakura-body-500", "tiki"].map((f) => `/fonts/${f}.ttf`),
   ];
 }
 
 export function OfflineKit() {
-  const { t } = usePrefs();
+  const { t, lang } = usePrefs();
   const [state, setState] = useState<{ done: number; total: number } | null>(null);
   const [ready, setReady] = useState<string | null>(null);
   const supported = useHydrated() && "serviceWorker" in navigator;
@@ -62,7 +67,7 @@ export function OfflineKit() {
   const start = async () => {
     const reg = await navigator.serviceWorker.ready;
     if (!reg.active) return;
-    const urls = [...PAGES, ...COCKTAILS.map((c) => `/cocktails/${c.id}`), ...INGREDIENTS.map((i) => `/cellar/${i.id}`), ...(await pictures())];
+    const urls = [...PAGES, ...COCKTAILS.map((c) => `/cocktails/${c.id}`), ...INGREDIENTS.map((i) => `/cellar/${i.id}`), ...(await pictures(lang))];
     const ch = new MessageChannel();
     setState({ done: 0, total: urls.length });
     ch.port1.onmessage = (e) => {

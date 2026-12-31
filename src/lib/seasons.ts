@@ -2,7 +2,7 @@
  * Seasons: a layer laid over every world for a few weeks, not a world of its own.
  * A season brings its decoration (SeasonLayer, "SEASONS" in globals.css), a menu of
  * 8–12 drinks (src/core/data/seasonDrinks.ts, `season` on the cocktail), the host's line
- * in each world, a poster and a badge kept for the Journal (prefs.badges).
+ * in each world, flowers on the bar, a card to send and a badge kept for the Journal (prefs.badges).
  *
  * The visitor's local date picks the season, written to <html data-season> before
  * first paint. `?mevsim=<id>` (or `?season=<id>`) previews a season out of its dates
@@ -24,6 +24,10 @@ export interface Season {
   task: L;
   /** Sakura's menu heads sections in kanji */
   ja: string;
+  /** the three drinks set on the bar on the season's page (the first in front); the season's flowers stand behind them */
+  trio: [string, string, string];
+  /** the card sent to a friend (/kart/…): `big` under the title is the new year where there is none; {name} = who sends it */
+  card: { drink: string; send: L; sub: L; title: L; big?: L; from: L; anon: L; line: L };
 }
 
 const l = (tr: string, en: string): L => ({ tr, en });
@@ -52,8 +56,91 @@ export const SEASONS: Season[] = [
     },
     task: l("Yılbaşı menüsünden bir içkiyi koleksiyonuna ekle; bu yılın rozeti senin olsun.", "Add a drink from the New Year menu to your collection, and this year's badge is yours."),
     ja: "正月",
+    trio: ["kar-tanesi", "nar-royale", "geri-sayim"],
+    card: {
+      drink: "geri-sayim",
+      send: l("Yılbaşı kartı gönder", "Send a New Year card"),
+      sub: l("Bir arkadaşına bu dünyanın barından yeni yıla bir kadeh gönder.", "Send a friend a glass for the new year from this world's bar."),
+      title: l("Mutlu Yıllar", "Happy New Year"),
+      from: l("{name} sana yeni yıl için bir kadeh gönderdi", "{name} has sent you a glass for the new year"),
+      anon: l("Biri sana yeni yıl için bir kadeh gönderdi", "Someone has sent you a glass for the new year"),
+      line: l("Yeni yıla bir kadeh", "A glass for the new year"),
+    },
+  },
+  {
+    id: "ocak",
+    name: l("Sıfır Ocak", "Dry January"),
+    from: [1, 2],
+    to: [1, 31],
+    tagline: l("Alkolsüz bir ay, eksiksiz bir bar", "A month without alcohol, a bar with nothing missing"),
+    intro: l(
+      "Ocak'ta dokuz bar aynı menüyü alkolsüz açar. Buz aynı buz, bardak aynı bardak, özen aynı özen: on içkinin hiçbirinde alkol yok. Barın geri kalanı için 0% modunu açın, bütün tarifler alkolsüz halleriyle gelir.",
+      "In January the nine bars open the same menu without alcohol. The ice is the same, the glass is the same, so is the care: none of these ten drinks has alcohol in it. For the rest of the bar, switch 0% mode on and every recipe comes in its alcohol-free version.",
+    ),
+    host: {
+      maison: l("Ocak ayında Le Grand Bar sessizleşir, kristaller sessizleşmez. Alkolsüz Martini'niz de dondurucudan çıkmış kadehte gelir.", "In January Le Grand Bar grows quiet; the crystal does not. Your alcohol-free Martini, too, comes in a glass straight from the freezer."),
+      anatolia: l("Sobanın üstünde portakal kabuğu, masada nar. Bu ay sofrada muhabbet demli, kadeh hafif.", "Orange peel on the stove, a pomegranate on the table. This month the talk is well steeped and the glass is light."),
+      cosmos: l("Yakıt tankları sıfırlandı, kaptan. Yörünge aynı, manzara daha net.", "Fuel tanks at zero, captain. Same orbit, clearer view."),
+      jazz: l("Yasak yıllarında bardak bazen gerçekten çaydı. Bu ay polis gelsin, çekinecek bir şeyimiz yok.", "In the dry years the cup sometimes really did hold tea. Let the police come this month; we have nothing to hide."),
+      sakura: l("Ocak, boş bırakılmış yerin güzelliğidir. Kâseyi yarım dolduruyoruz; kalanı kar dolduracak.", "January is the beauty of the space left empty. We fill the bowl halfway; the snow will see to the rest."),
+      alchemist: l("Ruhu imbikte bıraktık, geriye esansı kaldı. En zor formül, hiçbir şey eksik değilmiş gibi duran formüldür.", "The spirit stayed in the alembic; the essence came through. The hardest formula is the one that seems to lack nothing."),
+      tiki: l("Lagün Ocak'ta da ılık. Rom rafta dinleniyor; hindistan cevizi, misket limonu ve dalga sesi görev başında.", "The lagoon is warm in January too. The rum is resting on its shelf; coconut, lime and the sound of the waves are on duty."),
+      boreal: l("Kuzeyde Ocak temiz bir sayfadır: kar yağar, izler kapanır. Çay demli, sauna sıcak, sabah sizin.", "In the North, January is a clean page: snow falls, the tracks close over. The tea is strong, the sauna hot, the morning yours."),
+      riviera: l("Bağlar uyuyor, biz de onlara uyduk. Kan portakalının tam mevsimi; kadehte güneşi ondan aldık.", "The vines are asleep and we follow their lead. Blood oranges are at their best; they are where the sun in this glass comes from."),
+    },
+    task: l("Sıfır Ocak menüsünden bir içkiyi koleksiyonuna ekle; bu yılın rozeti senin olsun.", "Add a drink from the Dry January menu to your collection, and this year's badge is yours."),
+    ja: "睦月",
+    trio: ["kuru-ocak", "sifir-spritz", "otuz-birinci-gun"],
+    card: {
+      drink: "otuz-birinci-gun",
+      send: l("Alkolsüz bir kadeh gönder", "Send an alcohol-free glass"),
+      sub: l("Ocak'ı seninle sıfırla geçiren birine bu dünyanın barından bir kadeh gönder.", "Send a glass from this world's bar to someone spending January at zero with you."),
+      title: l("Şerefe, sıfırla", "Cheers, at zero"),
+      big: l("31 gün", "31 days"),
+      from: l("{name} sana alkolsüz bir kadeh gönderdi", "{name} has sent you an alcohol-free glass"),
+      anon: l("Biri sana alkolsüz bir kadeh gönderdi", "Someone has sent you an alcohol-free glass"),
+      line: l("Ocak'a alkolsüz bir kadeh", "An alcohol-free glass for January"),
+    },
+  },
+  {
+    id: "sevgililer",
+    name: l("Sevgililer", "Valentine's"),
+    from: [2, 1],
+    to: [2, 14],
+    tagline: l("Dokuz barda iki kişilik masa", "A table for two in nine bars"),
+    intro: l(
+      "Şubat'ın ilk iki haftası her tarif iki kadehlik düşünülür. Gül, çilek, vişne ve kakao; köpüklüsü kapı çalınca, karıştırılanı tabaklar kalkınca. Üçü alkolsüz, çünkü ilk buluşmada her söz hatırlanmalı.",
+      "For the first two weeks of February every recipe is thought of in twos. Rose, strawberry, cherry and cocoa; the sparkling ones for when the doorbell rings, the stirred ones for after the plates are cleared. Three have no alcohol, since on a first date every word should be remembered.",
+    ),
+    host: {
+      maison: l("Köşedeki masayı size ayırdım; piyano o tarafa biraz daha kısık çalar. Güller sudan yeni çıktı.", "I have kept the corner table for you; the piano plays a little lower on that side. The roses are fresh from the water."),
+      anatolia: l("Bizde sevda türküyle söylenir, gül suyuyla ikram edilir. İki istikan koydum, gerisini siz konuşun.", "Here love is sung in a türkü and served with rose water. I have set out two glasses; the rest is for you to say."),
+      cosmos: l("İki uydu, tek yörünge. Işıkları kıstım; Dünya'nın doğuşu on iki dakika sonra.", "Two satellites, one orbit. I have dimmed the lights; Earthrise is in twelve minutes."),
+      jazz: l("Orkestra bu gece yalnızca yavaş parçalar çalıyor. Kapıda parola aynı, içeride fısıldamak serbest.", "Tonight the band plays only slow numbers. The password at the door is the same; inside, whispering is allowed."),
+      sakura: l("Erik dalı ilk çiçeğini Şubat'ta açar; soğukta açtığı için sevilir. İki fincan, bir demlik.", "The plum branch opens its first blossom in February, and is loved for opening in the cold. Two cups, one pot."),
+      alchemist: l("Aşk iksirinin formülünü yüzyıllardır arıyoruz. Şimdilik en yakını: gül, limon ve karşınızda oturan.", "We have been after the formula for a love potion for centuries. The nearest so far: rose, lemon and whoever sits across from you."),
+      tiki: l("Kulağının arkasına bir çiçek: sol taraf dolu, sağ taraf serbest demek. Meşaleyi ikinizin arasına koydum.", "A flower behind the ear: left means taken, right means free. I have set the torch between the two of you."),
+      boreal: l("Dışarısı eksi yirmi; iki kişi bir battaniyeye daha iyi sığar. Aurora bu gece kırmızıya çalıyor.", "It is minus twenty outside; two fit one blanket better. The aurora leans towards red tonight."),
+      riviera: l("Limonluğun altındaki küçük masa boş. Mum, zeytin, iki kadeh; dalgalar kendi işine bakar.", "The little table under the lemon trees is free. A candle, olives, two glasses; the waves will mind their own business."),
+    },
+    task: l("Sevgililer menüsünden bir içkiyi koleksiyonuna ekle; bu yılın rozeti senin olsun.", "Add a drink from the Valentine's menu to your collection, and this year's badge is yours."),
+    ja: "恋人の日",
+    trio: ["ask-mektubu", "pembe-kopuk", "subat-gecesi"],
+    card: {
+      drink: "ask-mektubu",
+      send: l("Sevdiğine bir kadeh gönder", "Send a glass to someone you love"),
+      sub: l("Bu dünyanın barından, altında adınla iki kişilik bir akşamın ilk kadehi.", "The first glass of an evening for two, from this world's bar, signed with your name."),
+      title: l("Sevgiyle", "With love"),
+      big: l("14 Şubat", "14 February"),
+      from: l("{name} sana bir kadeh gönderdi", "{name} has sent you a glass"),
+      anon: l("Biri sana bir kadeh gönderdi", "Someone has sent you a glass"),
+      line: l("İki kişilik bir akşam için", "For an evening for two"),
+    },
   },
 ];
+
+/** The season a card belongs to: its drink's, New Year's for a drink of no season (the first cards were all for New Year). */
+export const cardSeason = (c: { season?: SeasonId }): Season => seasonById(c.season) ?? seasonById("yilbasi")!;
 
 export const seasonById = (id: string | null | undefined): Season | undefined => SEASONS.find((s) => s.id === id);
 
@@ -94,6 +181,15 @@ export function daysToEnd(s: Season, d = new Date()): number {
   const end = new Date(seasonYear(s, d), s.to[0] - 1, s.to[1]);
   return Math.max(0, Math.round((end.getTime() - today.getTime()) / 86_400_000));
 }
+
+/** "2 Ocak – 31 Ocak" */
+export function seasonDates(s: Season, lang: "tr" | "en"): string {
+  const day = ([m, d]: [number, number]) => new Date(Date.UTC(2001, m - 1, d)).toLocaleDateString(lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  return `${day(s.from)} – ${day(s.to)}`;
+}
+
+/** The season on now, else the next to open. */
+export const nearestSeason = (d = new Date()): Season => seasonOn(d) ?? [...SEASONS].sort((a, b) => daysToStart(a, d) - daysToStart(b, d))[0];
 
 /** Days until a season next opens (0 while it is on). */
 export function daysToStart(s: Season, d = new Date()): number {

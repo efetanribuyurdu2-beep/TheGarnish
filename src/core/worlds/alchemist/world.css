@@ -5,7 +5,7 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="alchemist"] {
   --bg: #0a0804;
-  --veil: 0.45;
+  --veil: 0.52;
   --shade: 10, 8, 4;
   --surface: color-mix(in srgb, #0a0804 92%, #f3e9cd);
   --surface2: color-mix(in srgb, #0a0804 85%, #f3e9cd);
@@ -19,7 +19,7 @@
   --display-spacing: 0;
   --display-case: none;
   --glow: none;
-  --shelf: url("/3b/1/s/alchemist.webp");
+  --shelf: url("/3b/2/s/alchemist.webp");
   --font-display: "Grenze Gotisch", Georgia, serif;
   --font-body: "Alegreya", Georgia, serif;
   --display-weight: 500;
@@ -44,9 +44,7 @@
 }
 
 /* ── Alchemist: a grimoire bound in oxblood with a brass clasp */
-.cbook-alchemist { --cb-cover: radial-gradient(120% 100% at 50% 30%, #5a1e14, #2a0c08 70%); --cb-cover-ink: #e6c27a; --cb-paper: radial-gradient(120% 90% at 50% 20%, #efe2c3, #d6c39a 80%); --cb-ink: #2b2014; --cb-soft: #5c4a30; --cb-rule: #7b3f12; }
-.cbook-alchemist .cb-cover { border-radius: 10px 18px 18px 10px; box-shadow: inset 0 0 0 10px rgba(0, 0, 0, 0.25), inset 0 0 0 12px rgba(230, 194, 122, 0.5), -10px 0 0 -4px #1a0604, 0 50px 90px -40px #000; }
-.cbook-alchemist .cb-clasp { display: block; right: -14px; top: 50%; width: 46px; height: 70px; transform: translateY(-50%); border-radius: 8px; background: linear-gradient(90deg, #6b4f22, #e0b866 50%, #6b4f22); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6); }
+.cbook-alchemist { --cb-paper: radial-gradient(120% 90% at 50% 20%, #efe2c3, #d6c39a 80%); --cb-ink: #2b2014; --cb-soft: #5c4a30; --cb-rule: #7b3f12; }
 .gm-alchemist .gm-panel { background: radial-gradient(120% 90% at 50% 20%, #efe2c3, #d6c39a 80%); color: #2b2014; --ink: #2b2014; --muted: #5c4a30; --accent: #7b3f12; --line: rgba(123, 63, 18, 0.3); }
 [data-world="alchemist"] :is(.shot-slow, .lc-model) { max-width: 29em; }
 

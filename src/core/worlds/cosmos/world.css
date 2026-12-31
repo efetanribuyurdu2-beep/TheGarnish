@@ -5,7 +5,7 @@
 /* the room's own colours: what is written over the picture (src/components/Room.tsx) */
 [data-world="cosmos"] {
   --bg: #03040c;
-  --veil: 0.48;
+  --veil: 0.58;
   --shade: 3, 4, 12;
   --surface: color-mix(in srgb, #03040c 92%, #eaeeff);
   --surface2: color-mix(in srgb, #03040c 85%, #eaeeff);
@@ -19,7 +19,7 @@
   --display-spacing: 0;
   --display-case: none;
   --glow: none;
-  --shelf: url("/3b/1/s/cosmos.webp");
+  --shelf: url("/3b/2/s/cosmos.webp");
   --font-display: "Syncopate", system-ui, sans-serif;
   --font-body: "Exo 2", system-ui, sans-serif;
   --display-weight: 400;
@@ -41,12 +41,8 @@
 }
 
 /* ── Cosmos: a holographic star atlas, dark pages with silver ink */
-.cbook-cosmos { --cb-cover: radial-gradient(80% 70% at 60% 30%, #3a2a8a, #0b0b2a 70%); --cb-cover-ink: #e8ecff; --cb-paper: linear-gradient(160deg, #10123a, #070818); --cb-ink: #e8ecff; --cb-soft: #9aa3d6; --cb-rule: #7fe6ff; --cb-edge: #2a2a6a; }
-.cbook-cosmos .cb-cover { border-radius: 24px; border: 1px solid rgba(155, 123, 255, 0.6); box-shadow: 0 0 60px rgba(155, 123, 255, 0.35), inset 0 0 80px rgba(255, 122, 200, 0.12); }
-.cbook-cosmos .cb-cover::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(1px 1px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 40% 80%, #fff, transparent), radial-gradient(1px 1px at 85% 65%, #fff, transparent), radial-gradient(1px 1px at 10% 75%, #fff, transparent); opacity: 0.8; }
+.cbook-cosmos { --cb-paper: linear-gradient(160deg, #10123a, #070818); --cb-ink: #e8ecff; --cb-soft: #9aa3d6; --cb-rule: #7fe6ff; --cb-edge: #2a2a6a; }
 .cbook-cosmos .cb-spread { border-radius: 18px; border: 1px solid rgba(155, 123, 255, 0.35); }
-.cbook-cosmos .cb-title { background: linear-gradient(90deg, #e8ecff, #9b7bff, #ff7ac8); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.cbook-cosmos .cb-title { font-size: clamp(1.35rem, 5.2vw, 3.3rem); }
 .gm-cosmos .gm-panel { background: linear-gradient(160deg, rgba(30, 24, 80, 0.96), rgba(8, 9, 26, 0.98)); box-shadow: 0 0 60px rgba(155, 123, 255, 0.35); }
 .cbook-cosmos .cb-leaf { border-radius: 0 0 18px 18px; border: 1px solid rgba(155, 123, 255, 0.35); border-top: 1px dashed rgba(127, 230, 255, 0.4); }
 

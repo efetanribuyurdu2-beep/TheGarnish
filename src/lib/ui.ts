@@ -10,6 +10,12 @@ const dict = {
     en: "Every world has its own colours, motifs and signature cocktails. Every recipe is open in every world; switch at any time.",
   },
   enter: { tr: "Gir", en: "Enter" },
+  gateTitle: { tr: "Dokuz dünya, dokuz bar", en: "Nine worlds, nine bars" },
+  gateText: { tr: "Lambalar sönük, bardaklar dolu.", en: "The lamps are out, the glasses are full." },
+  gateAge: { tr: "18 yaşındayım, ışıkları aç", en: "I am of legal age, turn on the lights" },
+  gateIn: { tr: "Bara otur", en: "Take a seat" },
+  gatePrev: { tr: "Önceki dünya", en: "Previous world" },
+  gateNext: { tr: "Sonraki dünya", en: "Next world" },
   sfxOn: { tr: "Geçiş sesleri açık", en: "Transition sounds on" },
   sfxOff: { tr: "Geçiş sesleri kapalı", en: "Transition sounds off" },
   changeWorld: { tr: "Dünya değiştir", en: "Change world" },
@@ -222,15 +228,15 @@ const dict = {
   whyTitle: { tr: "Neden işe yarıyor?", en: "Why it works" },
   // weekly secret ingredient
   secretTitle: { tr: "Haftanın Gizli Malzemesi", en: "The Secret of the Week" },
-  secretSub: { tr: "Her pazartesi mühürlü bir zarf gelir. İçinde bir malzeme ve bir görev var: onunla kendi imzanı yarat, haftanın mührünü pasaportuna bas.", en: "Every Monday a sealed envelope arrives. Inside: one ingredient and a task. Make your own signature with it and press the week's seal into your passport." },
-  secretDays: { tr: "yeni zarfa {n} gün", en: "{n} days to the next envelope" },
-  secretLastDay: { tr: "yarın yeni zarf geliyor", en: "a new envelope arrives tomorrow" },
+  secretSub: { tr: "Her pazartesi tezgâha sarılıp mühürlenmiş bir şişe konur. İçinde ne olduğunu bul, sonra onunla kendi imzanı yarat: haftanın mührü pasaportuna basılsın.", en: "Every Monday a wrapped and sealed bottle is set on the bar. Guess what is inside, then make your own signature with it and press the week's seal into your passport." },
+  secretDays: { tr: "yeni şişeye {n} gün", en: "{n} days to the next bottle" },
+  secretLastDay: { tr: "yarın yeni şişe geliyor", en: "a new bottle comes tomorrow" },
   secretClues: { tr: "Üç ipucu", en: "Three clues" },
   secretBreak: { tr: "Mührü kır", en: "Break the seal" },
   secretChallenge: { tr: "Haftanın görevi", en: "This week's task" },
   secretTask: { tr: "{bar} tezgâhında içinde {name} olan bir imza kokteyl yarat ve kaydet. Mühür pasaportuna basılır.", en: "At the counter of {bar}, create and save a signature cocktail with {name} in it. The seal goes into your passport." },
   secretGo: { tr: "Tezgâha geç", en: "Go to the counter" },
-  secretDone: { tr: "Bu haftanın mührü senin. Pazartesi yeni bir zarf gelecek.", en: "This week's seal is yours. A new envelope comes on Monday." },
+  secretDone: { tr: "Bu haftanın mührü senin. Pazartesi yeni bir şişe gelecek.", en: "This week's seal is yours. A new bottle comes on Monday." },
   secretDrinks: { tr: "Onunla yapılanlar", en: "Made with it" },
   secretPast: { tr: "Önceki mühürlerin", en: "Your earlier seals" },
   secretShelf: { tr: "Haftanın gizli malzemesi rafta: {name}", en: "The secret of the week is on the shelf: {name}" },
@@ -238,8 +244,8 @@ const dict = {
   secretSealed: { tr: "Haftanın mührü basıldı", en: "The week's seal is pressed" },
   secretSeals: { tr: "Gizli malzeme mühürleri", en: "Secret ingredient seals" },
   secretNone: { tr: "Henüz mühür yok. Her hafta gizli malzemeyle bir imza yarat, mühürler bu sayfayı doldursun.", en: "No seals yet. Make a signature with each week's secret and the seals will fill this page." },
-  secretTeaser: { tr: "Mühürlü zarf seni bekliyor", en: "A sealed envelope is waiting for you" },
-  secretOpen: { tr: "Zarfı aç", en: "Open the envelope" },
+  secretTeaser: { tr: "Mühürlü bir şişe seni bekliyor", en: "A sealed bottle is waiting for you" },
+  secretOpen: { tr: "Şişeye bak", en: "See the bottle" },
   // İçki Falı (/fal)
   falSub: { tr: "Üç soru, üç kapalı kart. Birini seç: bu akşamın içkisi onun altında.", en: "Three questions, three cards face down. Choose one: tonight's drink is beneath it." },
   falStep: { tr: "{n} / {of}", en: "{n} / {of}" },
@@ -328,22 +334,23 @@ const dict = {
   fireworksTitle: { tr: "Mutlu yıllar!", en: "Happy New Year!" },
   fireworksToast: { tr: "Kadeh kaldır", en: "Raise a glass" },
   fireworksLine: { tr: "Yeni yılın ilk kadehi sağlığına, bereketine, sevdiklerine.", en: "The new year's first glass: to your health, to plenty, to the people you love." },
-  cardSend: { tr: "Yılbaşı kartı gönder", en: "Send a New Year card" },
-  cardSendSub: { tr: "Bir arkadaşına bu dünyanın afişiyle yeni yıla bir kadeh gönder.", en: "Send a friend a glass for the new year, on this world's poster." },
   cardFrom: { tr: "Adın (kartın altına)", en: "Your name (signed on the card)" },
   cardDrink: { tr: "Hangi kadeh?", en: "Which glass?" },
   cardShare: { tr: "Kartı paylaş", en: "Share the card" },
   cardCopied: { tr: "Bağlantı kopyalandı", en: "Link copied" },
-  cardFor: { tr: "{name} sana yeni yıl için bir kadeh gönderdi", en: "{name} has sent you a glass for the new year" },
-  cardForAnon: { tr: "Biri sana yeni yıl için bir kadeh gönderdi", en: "Someone has sent you a glass for the new year" },
   cardOpen: { tr: "Kadehi gör", en: "See the glass" },
   cardMine: { tr: "Sen de birine gönder", en: "Send one back" },
   seasonHost: { tr: "Ev sahibinden", en: "From your host" },
   seasonTask: { tr: "Rozet", en: "The badge" },
   seasonEarned: { tr: "Rozet senin. Her yılın rozeti bu sayfada saklanır.", en: "The badge is yours. Every year's badge is kept on this page." },
   seasonBadgeToast: { tr: "Mevsim rozeti işlendi", en: "Season badge earned" },
-  seasonClosed: { tr: "Bu mevsim kapandı. {name} {n} gün sonra yeniden açılıyor; tarifler burada.", en: "This season is over. {name} opens again in {n} days; the recipes are here." },
-  seasonPoster: { tr: "Mevsimin afişi", en: "The season's poster" },
+  seasonClosed: { tr: "{name} {n} gün sonra başlıyor; tarifleri şimdiden burada.", en: "{name} begins in {n} days; its recipes are here already." },
+  seasonYear: { tr: "Mevsim takvimi", en: "The seasons of the year" },
+  seasonOnNow: { tr: "şimdi açık", en: "on now" },
+  seasonIn: { tr: "{n} gün sonra", en: "in {n} days" },
+  seasonDrinksN: { tr: "{n} içki", en: "{n} drinks" },
+  seasonZeroOn: { tr: "0% modunu aç", en: "Switch 0% mode on" },
+  seasonZeroIs: { tr: "0% modu açık: bütün bar alkolsüz.", en: "0% mode is on: the whole bar is alcohol-free." },
   seasonZero: { tr: "Alkolsüz", en: "Alcohol-free" },
 } as const;
 
@@ -465,6 +472,8 @@ export const ICE_LABEL: Record<string, { tr: string; en: string }> = {
 /** lang for a name that is the same in both languages (an English or foreign proper name).
  * Turkish uppercase would otherwise turn its i into İ ("MARTİNİ"). */
 export const nameLang = (l: L): "en" | undefined => (l.tr === l.en ? "en" : undefined);
+/** a heading's longest word, in letters: a wide face sets "Chrysanthemum" smaller, or it leaves the phone's screen (--word in oda.css) */
+export const fitWord = (text: string) => ({ "--word": Math.max(8, ...text.split(/[\s-]+/).map((w) => w.length)) }) as import("react").CSSProperties;
 
 /**
  * A recipe line's amount: "22.5 ml" (or "¾ oz", "2.25 cl" in the visitor's unit), "2 dashes",

@@ -3,13 +3,16 @@
 import { GlassArt } from "@/components/GlassArt";
 import { usePrefs } from "@/lib/prefs";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { COCKTAILS } from "@/core/data/cocktails";
 import { worldById } from "@/core/data/worlds";
 import type { Glass, L, WorldId } from "@/core/types";
 import { GLASS_WHY } from "@/lib/glassWhy";
-import { GLASS_LABEL, nameLang } from "@/lib/ui";
+import { GLASS_LABEL, nameLang, fitWord } from "@/lib/ui";
 import { glassUrl } from "@/lib/stage/assets";
 import { Echo } from "@/components/Echo";
+import { vesselScene } from "@/lib/stage/scenes";
+import { useScene } from "@/lib/stage/useScene";
 
 /** The glasses every bar has, each shown with a drink of ours in it. */
 const GLASSES: [Glass, string][] = [
@@ -64,14 +67,24 @@ export default function GlassIcePage() {
   const { pick, t, world } = usePrefs();
   // this world's own come first
   const vessels = [...VESSELS].sort((a, b) => Number(b[0] === world) - Number(a[0] === world));
+  // this world's own vessels stand on the bar, the bar's everyday ones beside them
+  const router = useRouter();
+  const three = [...(VESSELS.find(([w]) => w === world)?.[1] ?? []).map(([, id]) => id), "martini", "old-fashioned", "french-75"].slice(0, 3);
+  useScene(() => vesselScene(three, (id) => router.push(`/cocktails/${id}`)), three.join());
   return (
     <>
-      <header className="page-head">
-        <h1>{t("nav_glass")}</h1>
+      <article className="drinkpage glasses-page">
+      <header className="detail-head">
+        <h1 style={fitWord(t("nav_glass"))}>{t("nav_glass")}</h1>
         <Echo text={t("nav_glass")} />
         <p>{t("glassSub")}</p>
       </header>
-      <section className="section">
+      <p className="row-gap">
+        <a className="btn" href="#kadeh">{t("glass")} ↓</a>
+        <a className="btn ghost" href="#buz">{t("ice")}</a>
+      </p>
+      </article>
+      <section className="section" id="kadeh">
         <h2>{t("glass")}</h2>
         <div className="guide-grid">
           {GLASSES.map(([g, id]) => <GlassCard key={g} g={g} id={id} />)}
@@ -83,7 +96,7 @@ export default function GlassIcePage() {
           {vessels.flatMap(([w, list]) => list.map(([g, id]) => <GlassCard key={g} g={g} id={id} world={w} />))}
         </div>
       </section>
-      <section className="section">
+      <section className="section" id="buz">
         <h2>{t("ice")}</h2>
         <div className="grid wide">
           {ICE.map((i) => (

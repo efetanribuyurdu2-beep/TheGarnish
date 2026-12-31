@@ -49,25 +49,32 @@ if not what or 'g' in what or 'gonly' in what:
         elif k.endswith('twist'): garnish(k,.44,.42,.22,.1,0,rnd,False,[(.42,.22),(.42,-1.3)],[(.47,-1.3),(.47,.22)],False)
         else: garnish(k,.44,.42,0,0 if fl else -.1,.001 if fl else 0,rnd,False,GI,GO,False)
         lamps(); S,cam=view(sm,q,GW); go(S,f); meta['g'][k]=dict(o=pt(S,cam,0,0,.22 if k.endswith('twist') else 0)); json.dump(meta,open('lv/meta.json','w'))
-IW=(-.5,.5,-.5,.62)
+IW=(-.5,.5,-.5,.62); ICES=os.environ.get('ICES','cube,sphere,collins,crushed').split(','); AIR=int(os.environ.get('AIR','3'))
 if not what or 'i' in what:
-    for k in('cube','sphere','collins','crushed'):
+    for k in ICES:
         f=f'lv/i-{k}.png'
         if os.path.exists(f): continue
         kit.reset(3); rnd=random.Random(5); mt=fz.dry_mat(); ck=fz.crack_mat(); obs=[]
-        if k=='cube': z=(.44,.42,.40); o=fz.lump('icetop',z,11); o.rotation_euler=(.14,-.12,.55); o['s']=z; obs=[o]
-        elif k=='sphere': o=fz.lump('icetop',(.66,.66,.66),12,2.05,0,.022,17,0); o['s']=(.5,.5,.5); obs=[o]
-        elif k=='collins': o=fz.lump('icetop',(.36,.35,.92),13,9,.02,.03,17,2); o['s']=(.36,.35,.8); o.rotation_euler=(.02,.03,.55); obs=[o]
+        if k=='cube': z=(.44,.42,.40); o=fz.clear('icetop',z,11); o.rotation_euler=(.14,-.12,.55); o['s']=z; obs=[o]
+        elif k=='sphere': o=fz.carved('icetop',.33,12); o['s']=(.5,.5,.5); obs=[o]
+        elif k=='collins': o=fz.lump('icetop',(.36,.35,.92),13,14,.01,.012,25,1); o['s']=(.36,.35,.8); o.rotation_euler=(.02,.03,.55); obs=[o]
         else:
-            for w in range(150):
-                a=rnd.uniform(0,6.28); r=.42*sqrt(rnd.random()); z=rnd.uniform(-.34,.30*(1-(r/.42)**2*.8)); o=fz.pebble('icetop',rnd.uniform(.075,.12),w); o.location=(r*cos(a),r*sin(a),z); o.rotation_euler=(rnd.uniform(0,3),rnd.uniform(0,3),0); obs.append(o)
+            for w in range(260):
+                a=rnd.uniform(0,6.28); r=.42*sqrt(rnd.random()); z=rnd.uniform(-.34,.30*(1-(r/.42)**2*.8)); o=fz.pebble('icetop',rnd.uniform(.055,.095),w); o.location=(r*cos(a),r*sin(a),z); o.rotation_euler=(rnd.uniform(0,3),rnd.uniform(0,3),0); obs.append(o)
         for n,o in enumerate(obs): 
             o.data.materials.append(mt); fz.crease(o.data,.9)
             at=o.data.attributes.new('cut','FLOAT','FACE')
         bpy.context.view_layer.update()
-        if k!='crushed':
-            for n,o in enumerate(obs): fz.heart(o,o['s'],20+n,fz.core_mat(5 if k=='cube' else 2.4),(ck,3))
+        if k=='crushed': fz.snow(obs,5,.44)
+        else:
+            sk=fz.streak_mat(); [(fz.heart(o,o['s'],20+n,None,(ck,1)),fz.air(o,o['s'],AIR,sk)) for n,o in enumerate(obs)]
         lamps(1.15); S,cam=view(sm,q,IW)
         S.cycles.film_transparent_roughness=.3
         if k=='crushed': S.cycles.max_bounces=36; S.cycles.transmission_bounces=36
         go(S,f)
+        if k=='sphere': # what its flat strokes bend: the same ball over a bright, uneven ground, kept only as light and shade
+            m=M('fl'); e=m.n('ShaderNodeEmission',i={0:'#ffffff',1:m.ramp(m.noise(m.co(),3.4,2,.55),[(.36,.12),(.47,.62),(.56,1),(.66,.36)])}); m.t.links.new(e.outputs[0],m.out.inputs['Surface']); fp=plane('floor',9,9,(0,0,-.6),m.m); fq=plane('floor',9,5,(0,2.2,1.4),m.m,(pi/2,0,0)); fp.visible_camera=fp.visible_diffuse=fp.visible_glossy=fq.visible_camera=fq.visible_diffuse=fq.visible_glossy=False; go(S,f[:-4]+'-pat.png')
+            from PIL import Image, ImageFilter, ImageChops; import numpy as np
+            A=np.asarray(Image.open(f).convert('RGBA')).astype(float)/255; P=Image.open(f[:-4]+'-pat.png').convert('RGBA'); B=np.asarray(P).astype(float)/255; in_=np.asarray(P.split()[3].filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(3))).astype(float)/255
+            Lm=B[...,:3].mean(2); d=(Lm-Lm[B[...,3]>.9].mean())*in_; al=np.clip(np.abs(d)*1.7,0,.72); col=np.where(d[...,None]>0,np.array([1,.97,.92]),np.array([.10,.05,.03])); a0=A[...,3]; oa=a0+al*(1-a0); out=(A[...,:3]*a0[...,None]+col*(al*(1-a0))[...,None])/np.maximum(oa,1e-4)[...,None]
+            Image.fromarray((np.dstack([np.clip(out,0,1),oa])*255).astype('uint8'),'RGBA').save(f); os.remove(f[:-4]+'-pat.png')

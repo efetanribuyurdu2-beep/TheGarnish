@@ -101,6 +101,11 @@ export const JA: Record<string, string> = {
   "rebujito": "レブヒート", "porto-tonico": "ポルト・トニック", "sangria-blanca": "白いサングリア", "claret-cup": "クラレット・カップ",
   "spritzer": "スプリッツァー", "airmail": "エアメール", "russian-spring-punch": "ロシアン・スプリング・パンチ", "twinkle": "トゥインクル",
   "up-to-date": "アップ・トゥ・デイト", "vermut-sifon": "ベルモット・ソーダ", "smoking-bishop": "スモーキング・ビショップ",
+  // Sıfır Ocak, Sevgililer (禁酒の一月・恋人の日)
+  "ilk-gun": "一日目", "kuru-ocak": "ドライ・ジャニュアリー", "kis-bahcesi": "冬の庭", "sifir-spritz": "ゼロ・スプリッツ", "nar-serinligi": "柘榴クーラー",
+  "yavas-baslangic": "ゆっくりした朝", "beyaz-sayfa": "白い頁", "sabah-kosusu": "朝の走り", "erken-yatan": "早寝", "otuz-birinci-gun": "三十一日目",
+  "ask-mektubu": "恋文", "pembe-kopuk": "ピンク・フィズ", "kadife": "赤い天鵞絨", "kalp-atisi": "鼓動", "subat-gecesi": "二月の夜",
+  "ilk-dans": "最初の踊り", "eski-mektuplar": "古い手紙", "ilk-bulusma": "初めての逢瀬", "gul-serbeti": "薔薇のシャルバット", "iki-kasik": "二本の匙",
 };
 
 /** Section titles on Sakura's menu. */

@@ -8,6 +8,7 @@ import { worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
 import { readShare } from "@/lib/share";
 import type { BookPage } from "@/lib/bookPage";
+import { Lost } from "@/components/Lost";
 
 /** A recipe that arrived by link: who sent it, where it was poured, and the recipe itself. */
 export function SharedRecipe({ code, book }: { code: string; book?: BookPage }) {
@@ -15,13 +16,7 @@ export function SharedRecipe({ code, book }: { code: string; book?: BookPage }) 
   const router = useRouter();
   const s = useMemo(() => readShare(code), [code]);
   if (!s) {
-    return (
-      <div className="page-head">
-        <h1>404</h1>
-        <p className="muted">{t("sharedMissing")}</p>
-        <Link href="/cocktails" className="btn">{t("nav_cocktails")}</Link>
-      </div>
-    );
+    return <Lost say={t("sharedMissing")} />;
   }
   const w = worldById(s.world);
   const elsewhere = s.world !== world || (s.world === "maison" && s.palette !== palette);

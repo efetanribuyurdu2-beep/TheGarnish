@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CocktailCard } from "@/components/CocktailCard";
 import { FlavorRadar } from "@/components/FlavorRadar";
+import { Lost } from "@/components/Lost";
 import { bottleScene } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
 import { CATEGORY_LABEL, ingredientById } from "@/core/data/ingredients";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 
 export function IngredientDetail({ id }: { id: string }) {
   const { lang, pick, t, world, creations } = usePrefs();
@@ -20,7 +21,7 @@ export function IngredientDetail({ id }: { id: string }) {
   // two drinks made with it stand behind the bottle
   const near = ing ? allCocktails(world, creations).filter((c) => !c.author && c.parts.some((p) => p.id === id && p.ml >= 10)).slice(0, 2) : [];
   useScene(() => (ing ? bottleScene(id, near, w, (d) => router.push(`/cocktails/${d}`)) : null), `${id}|${w}|${near.map((c) => c.id).join()}`);
-  if (!ing) return <div className="page-head"><h1>404</h1></div>;
+  if (!ing) return <Lost />;
   const used = allCocktails(world, creations).filter((c) => c.parts.some((p) => p.id === ing.id));
 
   return (
@@ -28,7 +29,7 @@ export function IngredientDetail({ id }: { id: string }) {
       <article className="drinkpage">
         <div className="detail-head">
           <span className="eyebrow">{pick(CATEGORY_LABEL[ing.category])}</span>
-          <h1 lang={nameLang(ing.name)}>{pick(ing.name)}</h1>
+          <h1 lang={nameLang(ing.name)} style={fitWord(pick(ing.name))}>{pick(ing.name)}</h1>
           <p className="story">{pick(ing.story)}</p>
           <div className="tasting">
             <div><span className="eyebrow">{t("nose")}</span>{pick(ing.notes.nose)}</div>

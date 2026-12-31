@@ -1,5 +1,6 @@
 import { ingredientById } from "./data/ingredients";
-import type { Flavor, Method, Part, Profile } from "./types";
+import { mixColour } from "./colour";
+import type { Flavor, Ingredient, Method, Part, Profile } from "./types";
 
 export interface Analysis {
   volume: number; // ml before dilution
@@ -39,12 +40,9 @@ function dilutionFor(method: Method, abv: number): number {
   }
 }
 
-const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const toHex = (rgb: number[]) => "#" + rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
-
 export function analyse(parts: Part[], method: Method): Analysis {
-  let vol = 0, alc = 0, sugarG = 0, acidG = 0, extraKcal = 0, cw = 0, opaqueW = 0;
-  const rgb = [0, 0, 0];
+  let vol = 0, alc = 0, sugarG = 0, acidG = 0, extraKcal = 0, opaqueW = 0;
+  const poured: { ing: Ingredient; ml: number }[] = [];
   const prof: Record<Flavor, number> = { sweet: 0, sour: 0, bitter: 0, strong: 0, fresh: 0, aromatic: 0 };
   let profW = 0;
   for (const p of parts) {
@@ -56,10 +54,7 @@ export function analyse(parts: Part[], method: Method): Analysis {
     sugarG += (ml * ing.sugar) / 100;
     acidG += (ml * ing.acid) / 100;
     extraKcal += ((ing.kcal ?? 0) * ml) / 100;
-    const weight = ml * (ing.tint ?? 1);
-    const c = hex(ing.color);
-    rgb[0] += c[0] * weight; rgb[1] += c[1] * weight; rgb[2] += c[2] * weight;
-    cw += weight;
+    poured.push({ ing, ml });
     if (ing.opaque) opaqueW += ml;
     // flavour: weight small, intense ingredients (bitters) more than their volume
     const fw = Math.max(ml, ing.category === "bitters" ? 8 : ml === 0 ? 6 : 0) ** 0.7;
@@ -77,7 +72,7 @@ export function analyse(parts: Part[], method: Method): Analysis {
   const acid = (acidG / finalVol) * 100;
   const abv = alc / finalVol;
   const kcal = alc * 0.789 * 7 + sugarG * 4 + extraKcal;
-  const color = cw > 0 ? toHex(rgb.map((v) => v / cw)) : "#f4f1e8";
+  const color = mixColour(poured, finalVol);
   (Object.keys(prof) as Flavor[]).forEach((k) => (prof[k] = Math.min(5, prof[k] / (profW || 1))));
   prof.strong = Math.min(5, abv * 20);
 

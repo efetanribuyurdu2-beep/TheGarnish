@@ -44,7 +44,7 @@ export async function renderMasterCard(m: MasterCard) {
   const bar = worldById(world).bar[lang];
   const day = /^\d{4}-\d{2}-\d{2}$/.test(m.day) ? dotted(m.day) : "";
 
-  const room = await cardPhoto({ world, w: W, h: H, x: 0.5, y: 0.8, tall: 0.5, shade: t.bg, side: "all" });
+  const room = await cardPhoto({ world, palette: m.palette, w: W, h: H, x: 0.5, y: 0.8, tall: 0.5, shade: t.bg, side: "all" });
   const logo = svgDataUri(svgString(<LogoMark size={64} />).replace(/currentColor/g, t.ink).replace(/var\(--bg\)/g, "transparent"));
   const stamps = LESSONS.map((x, n) =>
     svgDataUri(
@@ -78,17 +78,17 @@ export async function renderMasterCard(m: MasterCard) {
               color: "#2a2218",
             }}
           >
-            <span style={{ fontFamily: "body", fontSize: 27, color: "#66573f" }}>{words.kicker}</span>
-            <span style={{ fontFamily: "display", fontSize: 172, lineHeight: 1.05, color: ink, marginTop: 26 }}>{title}</span>
-            <span style={{ fontFamily: "prose", fontSize: 54, color: "#2a2218", marginTop: 6, minHeight: 64, textAlign: "center" }}>{name}</span>
+            <span style={{ fontFamily: "body-tr, body", fontSize: 27, color: "#66573f" }}>{words.kicker}</span>
+            <span style={{ fontFamily: "display-tr, display", fontSize: 172, lineHeight: 1.05, color: ink, marginTop: 26 }}>{title}</span>
+            <span style={{ fontFamily: "prose-tr, prose", fontSize: 54, color: "#2a2218", marginTop: 6, minHeight: 64, textAlign: "center" }}>{name}</span>
             <div style={{ display: "flex", width: 520, height: 2, background: ink, opacity: 0.5, marginTop: 14 }} />
-            <span style={{ fontFamily: "prose", fontSize: 30, color: "#4a3e2c", marginTop: 18, textAlign: "center" }}>{words.line}</span>
+            <span style={{ fontFamily: "prose-tr, prose", fontSize: 30, color: "#4a3e2c", marginTop: 18, textAlign: "center" }}>{words.line}</span>
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", width: 720, marginTop: 26 }}>
               {stamps.map((s, i) => (
                 <img key={i} src={s} width={190} height={190} style={{ margin: "4px 22px" }} />
               ))}
             </div>
-            {day && <span style={{ fontFamily: "body", fontSize: 28, color: "#4a3e2c", marginTop: 14 }}>{day}</span>}
+            {day && <span style={{ fontFamily: "body-tr, body", fontSize: 28, color: "#4a3e2c", marginTop: 14 }}>{day}</span>}
           </div>
           <div style={{ display: "flex", alignItems: "center", width: 860, marginTop: "auto" }}>
             <img src={logo} width={58} height={58} />
@@ -96,7 +96,7 @@ export async function renderMasterCard(m: MasterCard) {
               <span style={{ fontFamily: "brand", fontSize: 34, letterSpacing: 8, color: t.ink }}>GARNISH</span>
               <span style={{ fontFamily: "brand", fontSize: 14, letterSpacing: 5, color: t.muted }}>COCKTAIL WORLDS</span>
             </div>
-            <span style={{ marginLeft: "auto", fontFamily: "body", fontSize: 26, color: t.ink }}>{fonts ? bar : fallbackLabel(bar)}</span>
+            <span style={{ marginLeft: "auto", fontFamily: "body-tr, body", fontSize: 26, color: t.ink }}>{fonts ? bar : fallbackLabel(bar)}</span>
           </div>
         </div>
       </div>

@@ -19,7 +19,7 @@
   --display-spacing: 0;
   --display-case: none;
   --glow: none;
-  --shelf: url("/3b/1/s/jazz.webp");
+  --shelf: url("/3b/2/s/jazz.webp");
   --font-display: "Limelight", Georgia, serif;
   --font-body: "Josefin Sans", system-ui, sans-serif;
   --display-weight: 400;
@@ -29,7 +29,7 @@
   --plank-front: linear-gradient(180deg, #fff0c0 0 1px, #d9b25f 1px 4px, #5a2414 4px, #2b0f07);
   --shelf-glow: rgba(255, 200, 120, 0.2);
 }
-[data-world="jazz"] { --font-prose: "Poiret One", Georgia, serif; }
+[data-world="jazz"] { --font-prose: "Josefin Sans", system-ui, sans-serif; }
 
 /* ── Jazz: brass marquee, ticket stubs, piano black */
 [data-world="jazz"] {
@@ -41,12 +41,7 @@
 }
 
 /* ── Jazz: a black speakeasy ledger with brass corners */
-.cbook-jazz { --cb-cover: linear-gradient(160deg, #1a1611, #050403); --cb-cover-ink: #e9c97a; --cb-paper: #efe4c4; --cb-ink: #1b150c; --cb-rule: #694f1f; }
-.cbook-jazz .cb-cover { border-radius: 4px; box-shadow: inset 0 0 0 8px #050403, inset 0 0 0 10px #d9b25f, -10px 0 0 -4px #000, 0 50px 90px -40px #000; }
-.cbook-jazz .cb-cover::before,
-.cbook-jazz .cb-cover::after { content: ""; position: absolute; width: 54px; height: 54px; background: linear-gradient(135deg, #f0d38e, #8a6a2c); clip-path: polygon(0 0, 100% 0, 0 100%); }
-.cbook-jazz .cb-cover::before { top: 0; left: 0; }
-.cbook-jazz .cb-cover::after { bottom: 0; right: 0; transform: rotate(180deg); }
+.cbook-jazz { --cb-paper: #efe4c4; --cb-ink: #1b150c; --cb-rule: #694f1f; }
 .cbook-jazz .cb-right { background: repeating-linear-gradient(180deg, transparent 0 31px, rgba(138, 106, 44, 0.2) 31px 32px); }
 .cbook-jazz .cb-name { font-family: var(--font-display); }
 .gm-jazz .gm-panel { background: radial-gradient(120% 60% at 0 0, #1b1710, #070605 70%); }

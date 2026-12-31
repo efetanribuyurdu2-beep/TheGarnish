@@ -7,12 +7,11 @@ import { COCKTAILS } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import { WORLDS, worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import type { Cocktail, L, WorldId } from "@/core/types";
+import type { Cocktail, L, Lang, WorldId } from "@/core/types";
 import type { UIKey } from "@/lib/ui";
 import { nameLang } from "@/lib/ui";
 import { GlassArt } from "@/components/GlassArt";
-import { bottleUrl, drinkThumb, glassUrl, roomThumb } from "@/lib/stage/assets";
-import { SecretSeal } from "@/components/SecretSeal";
+import { bottleUrl, drinkThumb, glassUrl, propUrl, roomThumb } from "@/lib/stage/assets";
 import { daysLeft, weekId } from "@/lib/secret";
 import { useToday } from "@/lib/useToday";
 import { GREETING, HOUR_LINE } from "@/lib/daytime";
@@ -22,14 +21,15 @@ import { SeasonTeaser } from "@/components/Season";
 import { findCocktail, isClassic } from "@/lib/catalog";
 import { homeScene, TRIO } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
+import { useSeason } from "@/lib/useSeason";
 import { FlashlightButton } from "@/components/atmos/Flashlight";
 
-const FEATURES: [string, UIKey, UIKey, string][] = [
-  ["/cellar", "nav_cellar", "cellarSub", bottleUrl("campari")],
+const FEATURES: [string, UIKey, UIKey, string | ((lang: Lang) => string)][] = [
+  ["/cellar", "nav_cellar", "cellarSub", (l) => bottleUrl("campari", l)],
   ["/atelier", "nav_atelier", "atelierSub", drinkThumb("nebula")],
   ["/lineage", "nav_lineage", "lineageSub", drinkThumb("negroni")],
   ["/concierge", "nav_concierge", "conciergeSub", roomThumb("riviera")],
-  ["/bar", "nav_bar", "barSub", bottleUrl("bourbon")],
+  ["/bar", "nav_bar", "barSub", (l) => bottleUrl("bourbon", l)],
   ["/glass-ice", "nav_glass", "glassSub", glassUrl("i-cube")],
   ["/fal", "nav_fal", "falSub", glassUrl("g-star-anise")],
   ["/shot", "nav_shot", "shotSub", drinkThumb("b-52")],
@@ -64,7 +64,8 @@ export default function Home() {
   const featured = pool[day % pool.length];
 
   const trio = TRIO[w.id].map((id) => findCocktail(id, [])!);
-  useScene(() => homeScene(w.id, trio, (id) => router.push(`/cocktails/${id}`)), `home-${w.id}`);
+  const season = useSeason();
+  useScene(() => homeScene(w.id, trio, (id) => router.push(`/cocktails/${id}`), season?.id, () => router.push("/season")), `home-${w.id}-${season?.id}`);
   const step = (n: number) => {
     const ids = WORLDS.map((x) => x.id);
     travel(ids.at((ids.indexOf(w.id) + n) % ids.length)!);
@@ -119,7 +120,7 @@ export default function Home() {
       <nav className="ways" aria-label={t("menu")}>
         {FEATURES.map(([href, title, sub, pic]) => (
           <Link key={href} href={href}>
-            <span className="ways-pic" aria-hidden><img src={pic} alt="" loading="lazy" /></span>
+            <span className="ways-pic" aria-hidden><img src={typeof pic === "string" ? pic : pic(lang)} alt="" loading="lazy" /></span>
             <span>
               <b lang={href === "/concierge" ? "en" : undefined}>{t(title)}</b>
               <small>{t(sub)}</small>
@@ -131,7 +132,8 @@ export default function Home() {
       <SeasonTeaser />
 
       <Link href="/secret" className={`secret-teaser ${secrets?.[week] ? "done" : ""}`}>
-        <SecretSeal week={week} world={w.id} size={74} uid="home" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="secret-wrap" src={secrets?.[week] ? bottleUrl(secrets[week].ing, lang) : propUrl(`secret-${w.id}`)} alt="" loading="lazy" height={120} />
         <span>
           <span className="eyebrow">{t("nav_secret")}</span>
           <b>{secrets?.[week] ? t("secretDone") : t("secretTeaser")}</b>

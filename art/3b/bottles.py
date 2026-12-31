@@ -6,6 +6,9 @@ from bpy_extras.object_utils import world_to_camera_view as wv
 from PIL import Image, ImageDraw, ImageFont
 IN={i['id']:i for i in json.load(open('ings.json'))}
 CAT=dict(spirit='damıtık',liqueur='likör',wine='şarap',bitters='bitter',citrus='taze',syrup='şurup',mixer='tamamlayıcı',other='tezgâh')
+EN=os.environ.get('LG')=='en' # LG=en: the same bottles with English labels, into bt-en/
+OUT='bt-en' if EN else 'bt'
+if EN: CAT=dict(spirit='spirit',liqueur='liqueur',wine='wine',bitters='bitters',citrus='fresh',syrup='syrup',mixer='mixer',other='the bar'); [i.update(n=i['e']) for i in IN.values()]
 def F_(f,s): return ImageFont.truetype(f'fonts/{f}.ttf',s)
 def label(i,dark):
     """name first, large enough to read on a phone; the logo's martini line above it"""
@@ -22,8 +25,8 @@ def label(i,dark):
         if all(d.textlength(l,font=f)<=800 for l in L) and len(L)*s*.92<=500: best=(s,f,L); break
     s,f,L=best or (76,F_('cg',76),[i['n']]); y=590-len(L)*s*.92/2
     for l in L: d.text((cx,y+s*.46),l,font=f,fill=ink,anchor='mm',stroke_width=2,stroke_fill=ink); y+=s*.92
-    f=F_('fg',46); t=('elma şarabı' if i['id']=='cider' else 'bira' if i['sh']=='beer' else CAT[i['cat']])+(f"  %{round(i['abv']*100)}" if i['abv']>.004 else ('  %0' if i['z'] else '')); d.text((cx,905),t,font=f,fill=ink,anchor='mm')
-    p=f'lab/{i["id"]}.png'; im.save(p); return p
+    f=F_('fg',46); pc=lambda v:f'  {v}%' if EN else f'  %{v}'; t=(('cider' if EN else 'elma şarabı') if i['id']=='cider' else ('beer' if EN else 'bira') if i['sh']=='beer' else CAT[i['cat']])+(pc(round(i['abv']*100)) if i['abv']>.004 else (pc(0) if i['z'] else '')); d.text((cx,905),t,font=f,fill=ink,anchor='mm')
+    p=f'lab/{i["id"]}{"-en" if EN else ""}.png'; im.save(p); return p
 def labmat(path,cx,w,h,z0):
     """projected from the front, wrapped by angle: x of the picture = angle"""
     m=M('lab'); s=m.sep(m.co()); an=m.math('ARCTAN2',s[0],m.math('MULTIPLY',s[1],-1)); u=m.math('ADD',m.math('DIVIDE',an,w),.5); v=m.math('DIVIDE',m.math('SUBTRACT',s[2],z0),h)
@@ -44,7 +47,20 @@ P=dict(
  beer=([(0,.02),(.25,.02),(.305,0),(.32,.05),(.32,1.25),(.285,1.48),(.165,1.82),(.125,2.05),(.118,2.38),(.138,2.4),(.138,2.48)],(.3,1.12),1.7,'crown'),
  jar=([(0,.02),(.34,.02),(.4,0),(.42,.05),(.42,.72),(.4,.84),(.36,.88),(.36,.98)],(.16,.68),.8,'lid'),
  bitters=([(0,.02),(.18,.02),(.22,0),(.235,.04),(.235,.78),(.2,.9),(.1,1.0),(.085,1.06),(.085,1.2),(.1,1.21),(.1,1.26)],(.14,.74),.84,'drop'))
+JUICE={'lemon','lime','yuzu','grapefruit','orange','pineapple','pineapple-fresh','tomato','watermelon','peach-puree','mango','passion-juice','guava','lychee','coconut-water','mandarin','blood-orange','cucumber','lemonade','sea-buckthorn','bergamot','orgeat','ginger-beer'}
+def cloudy(c,k):
+    """a juice, cream or coconut milk: its own body, lit from the front and a little from inside, not a window"""
+    v=s2(c); c='#%02x%02x%02x'%tuple(int(255*max(0,max(v)+(x-max(v))*k)) for x in v); m=M('milk'); m.p(col=c,rough=.16,sss=.9,sssr=(1,.8,.6),ssss=.14,coat=.5,coatr=.03,em=c,ems=.44); return m.m
+def seen(c,L,op,milky):
+    """a coloured spirit, liqueur or syrup in its bottle: whisky amber, beer gold, honey honey. With a drink's own glow they
+    washed out to peach, so they glow little (an amber not at all) and an amber takes more of the light the yellower it is"""
+    if milky: return drinkmat(c,L,op,milky,0)
+    r,g,b=s2(c); amber=r>=g>b and .45<g/max(r,.01)<.85; k=min(2.5,1+3*(g/r-.35)) if amber else 1.3 if g>r*.85 or b>r else 1; was=drink.GLOW; drink.GLOW=0 if amber else was*.4
+    try: return drinkmat(c,L/k,op,milky,0)
+    finally: drink.GLOW=was
+CLOUDY=('lychee','coconut-water','lemonade','orgeat','ginger-beer')
 def build_b(i):
+    clr=solid_=False; pale=None
     o0,(l0,l1),lv,cap=P[i['sh']]; env(.6); sh=i['sh']; mod=None; k=5.0
     if sh=='square': mod=lambda r,z,a:r*(1/(abs(cos(a))**k+abs(sin(a))**k)**(1/k)) if r>.2 and z<1.75 else r
     if sh=='decanter': mod=lambda r,z,a:r*(1-.045*abs(sin(a*7))) if .02<z<1.3 and r>.2 else r
@@ -63,7 +79,8 @@ def build_b(i):
     elif i['id']=='matcha': pour(inn,.6,plain('mc',c,.95),men=.0)
     else:
         L=2*inner_r(sorted(inn,key=lambda p:p[1]),lv*.5)*.9; q=dict(max=0); cc=c
-        ob=pour(inn,lv,drinkmat(cc,L/max(.12,min(1.6,i['t'])) if not milky else L,milky or i['t']>1.9 and max(s2(c))>.9,milky,0),men=.015)
+        v3=s2(c); solid_=milky and i['id']!='baileys' or i['id'] in JUICE; clr=not solid_ and not milky and (i['t']<=.4 or i['id'] in('rose','rose-wine','sparkling-rose','lillet-rose')) and max(v3)>.85 and i['cat']!='citrus' and i['id'] not in CLOUDY; pale='#%02x%02x%02x'%tuple(int(255*max(0,max(v3)+(x-max(v3))*1.75)) for x in v3) if clr and max(v3)-min(v3)>.09 else None
+        ob=pour(inn,lv,cloudy({'egg-white':'#f6e9c8','aquafaba':'#efe0b4','condensed-milk':'#f7e6bf'}.get(i['id'],'#fdf1dc' if milky and sum(v3)>2.75 else c),1.0 if milky else 1.2 if i['id'] in('ginger-beer','orgeat','lychee','coconut-water') else 1.7 if max(v3)-min(v3)<.45 else 1.15) if solid_ else liquid('w',pale or c,.9 if pale else .7) if clr else seen(cc,L/max(.12,min(1.6,i['t'])) if not milky else L,milky or i['t']>1.9 and max(s2(c))>.9,milky),men=.015)
         if mod and sh!='carafe':
             for v in ob.data.vertices: r=sqrt(v.co.x**2+v.co.y**2); a=math.atan2(v.co.y,v.co.x); f=mod(r+.035,v.co.z,a)/(r+.035) if r>.2 else 1; v.co.x*=f; v.co.y*=f
     # label
@@ -87,12 +104,14 @@ def build_b(i):
     elif cap=='crown': lathe('c',spline([(0,H+.035),(r*.8,H+.035),(r*1.08,H-.0),(r*1.22,H-.07,1)],6),b,126,mod=lambda q,z,a:q*(1+(.03*sin(a*21) if z<H else 0)))
     elif cap=='lid' and not i['id'] in('mint','basil'): lathe('c',spline([(0,H+.06),(r*1.0,H+.06),(r*1.12,H+.02),(r*1.13,H-.12,1)],5),b,126,mod=lambda q,z,a:q*(1+(.008*sin(a*60) if z<H+.01 else 0)))
     elif cap=='drop': lathe('c',spline([(0,H-.02),(r*1.15,H-.02,1),(r*1.15,H+.14,1),(r*.7,H+.15),(r*.75,H+.34),(r*.4,H+.44),(0,H+.45)],5),bl,60)
-    fr={'lemon':'lemon','yuzu':'lemon','orange':'orange','orange-juice':'orange','grapefruit':'orange','bergamot':'lemon'}.get(i['id'])
-    if fr: citrus(fr,(.62,-.28,.27),.26,(.2,1.35,.5)); 
+    fr={'lemon':'lemon','yuzu':'lemon','orange':'orange','orange-juice':'orange','grapefruit':'grapefruit','bergamot':'lemon'}.get(i['id'])
+    if fr: citrus(fr,(.62,-.28,.27) if fr!='grapefruit' else (.66,-.24,.33),.26 if fr!='grapefruit' else .33,(.2,1.35,.5)); 
     if i['id']=='lime': wheel('lime',.2,.05,(.58,-.32,.2),(pi/2-.15,0,.3))
     s=max(.9,H/1.9); zc=H*.5
     area((2.9*s,2.2*s,2.2*s),(0,0,zc),.5*s,115*s*s,'#ffe0bd',3.2*s); area((-2.7*s,.9*s,2.0*s),(0,0,zc),.3*s,60*s*s,'#fff1e2',3.0*s); area((1.0*s,-4.2*s,3.4*s),(0,0,zc),1.8*s,135*s*s,'#ffe2c2'); spot((-.8,5*s,3.0*s),(0,0,zc),500*s*s,'#ffd2a0',18,.5,.25)
-    z1=lv; card((0,R+.18,z1*.52),R*1.9,z1*1.15,.8,'#fff1dc'); fl=plane('floor',5,5,(0,0,-.012),emit('fl','#ffe0bd',.08)); fl.visible_camera=fl.visible_diffuse=fl.visible_glossy=fl.visible_shadow=False
+    z1=lv; not clr and not solid_ and card((0,R+.18,z1*.52),R*1.9,z1*1.15,.8,'#fff1dc'); (clr or solid_) and area((2.2*s,-2.8*s,zc),(0,0,zc),.18*s,34*s*s,'#fff4e4',2.7*s); clr and [card((x*R,R+.6,z1*.5),R*w_,z1*1.1,k_,'#fff1dc') for x,w_,k_ in((-1.5,.22,6),(1.5,.13,4.8))]; # a clear spirit shows the room behind it: strips at its sides and one down its front, no card
+    pale and card((0,R+.18,z1*.52),R*1.9,z1*1.15,1.25,pale,thru=.38) # a white wine: its own pale gold, half seen through
+    fl=plane('floor',5,5,(0,0,-.012),emit('fl','#ffe0bd',.08)); fl.visible_camera=fl.visible_diffuse=fl.visible_glossy=fl.visible_shadow=False
     return H,cap
 def shoot_b(i,out,w,sm):
     kit.reset(3); H,cap=build_b(i); S=S_(); top=H+{'cork':.3,'gold':.58,'black':.24,'foil':.05,'champ':.3,'stopper':.5,'swing':.2,'crown':.08,'lid':.1,'drop':.5,'none':.05}[cap]
@@ -107,8 +126,9 @@ def shoot_b(i,out,w,sm):
 if __name__=='__main__':
     w=int(sys.argv[1]); sm=int(sys.argv[2]); ids=sys.argv[3:]
     if ids[0].startswith('part='): k,n=ids[0][5:].split('/'); ids=[i for q,i in enumerate(IN) if q%int(n)==int(k)]
+    os.makedirs(OUT,exist_ok=True)
     for i in ids:
-        o=f'bt/{i}.png' if w>=150 else f'bt/{i}-q.png'
-        if w>=150 and os.path.exists(o): continue
+        o=f'{OUT}/{i}.png' if w>=150 else f'{OUT}/{i}-q.png'
+        if w>=150 and os.path.exists(o) and not os.environ.get('AGAIN'): continue
         try: shoot_b(IN[i],o,w,sm)
         except Exception as e: import traceback; print('FAIL',i,repr(e),traceback.format_exc()[-300:],flush=True)

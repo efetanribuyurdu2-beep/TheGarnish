@@ -82,26 +82,6 @@ export function fraction(fill: number): string | null {
 }
 
 /**
- * The height (0..1) a liquid reaches in a cone-shaped cup filled to `fill` of its volume: the cup
- * widens towards the top (bottom radius `rb`, top `rt`), so half the volume sits above half height.
- */
-export function levelFor(fill: number, rb: number, rt: number): number {
-  const vol = (h: number) => {
-    const r = rb + (rt - rb) * h;
-    return h * (rb * rb + rb * r + r * r);
-  };
-  const total = vol(1);
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    if (vol(mid) / total < fill) lo = mid;
-    else hi = mid;
-  }
-  return (lo + hi) / 2;
-}
-
-/**
  * The words for a jigger measure: "Büyük kabı (60 ml) iki kez doldur, sonra küçük kabı yarıya kadar."
  * In the visitor's unit (Barım 2.0): the same 30/60 ml jigger reads as 1/2 oz or 3/6 cl.
  */
@@ -220,7 +200,7 @@ export function guideSteps(c: Pick<Cocktail, "method" | "ice" | "glass" | "garni
     const layered = order.map((id) => c.parts.find((p) => p.id === id)!);
     const rest = c.parts.filter((p) => !order.includes(p.id) && !handful.includes(p));
     steps.push(...pours(handful, "glass"), ...pours(layered, "glass").map((s, i) => ({ ...s, layer: i + 1 }) as Step), ...pours(rest, "glass"));
-    steps.push({ kind: "work", method: "layer", seconds: 0, what: l("Karıştırma", "Do not stir"), how: l("Katmanlar bir an otursun; bardağı sallamadan hemen servis et.", "Let the layers settle for a moment; serve at once without tipping the glass.") });
+    steps.push({ kind: "work", method: "layer", seconds: 0, what: l("Karıştırmadan bekle", "Do not stir"), how: l("Katmanlar bir an otursun; bardağı sallamadan hemen servis et.", "Let the layers settle for a moment; serve at once without tipping the glass.") });
   } else if (c.method === "swizzle") {
     steps.push(...pours([...handful, ...body], "glass"), { kind: "ice", into: "glass", ice: "crushed" });
     steps.push({ kind: "work", method: "swizzle", seconds: SECONDS.swizzle, what: l("Swizzle", "Swizzle"), how: l("Çubuğu avuçlarının arasında hızla döndür; bardak buğulanana kadar. Üstüne biraz daha kırık buz.", "Spin the stick fast between your palms until the glass frosts. Crown with more crushed ice.") });

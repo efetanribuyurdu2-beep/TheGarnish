@@ -351,6 +351,11 @@ for (const tz of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
 
 // World transitions, played from /worlds the way a visitor would
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+// The site glides when a script scrolls (scroll-behavior: smooth). When a first click misses on a slow machine,
+// Playwright scrolls and clicks while the page is still moving: the pointer lands on the next door, again and again.
+await ctx.addInitScript(() =>
+  document.addEventListener("DOMContentLoaded", () => document.documentElement.style.setProperty("scroll-behavior", "auto", "important")),
+);
 const p = await ctx.newPage();
 await p.goto(BASE + "/");
 await setPrefs(p, "riviera");

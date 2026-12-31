@@ -1,0 +1,9 @@
+// printed cloth for the wrapped bottles: bk/<w>-tile.png (one repeat, transparent ground)
+const {chromium}=require("playwright");const leaf=(x,y,l,a,c="#5d7a3c")=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0C${l*.3}-${l*.28} ${l*.75}-${l*.24} ${l} 0C${l*.75} ${l*.24} ${l*.3} ${l*.28} 0 0Z" fill="${c}"/><path d="M4 0H${l*.9}" stroke="#e9e6cf" stroke-width="4"/></g>`;
+const lemon=(x,y,r,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-${r*1.34} 0C-${r*1.1}-${r*.3} -${r*.9}-${r*.95} 0-${r*.95}C${r*.9}-${r*.95} ${r*1.05}-${r*.35} ${r*1.36} 0C${r*1.05} ${r*.35} ${r*.9} ${r*.95} 0 ${r*.95}C-${r*.9} ${r*.95} -${r*1.1} ${r*.3} -${r*1.34} 0Z" fill="#e2b63a"/><path d="M-${r*.5}-${r*.55}Q0-${r*.8} ${r*.5}-${r*.55}" fill="none" stroke="#f6dc84" stroke-width="9" stroke-linecap="round"/></g>`;
+const twig=(x,y,f)=>`<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-70 40C-20 10 20 14 72-34" fill="none" stroke="#6b4a2a" stroke-width="7" stroke-linecap="round"/>${leaf(-30,22,66,-130)}${leaf(10,8,70,-70)}${leaf(44,-10,64,-10)}${leaf(-10,16,60,60)}${lemon(-26,66,30,70)}</g>`;
+// the Selbu rose: eight petals knitted on a grid of 23 × 23, mirrored four ways
+const N=23,c=11,px=512/N;let k="";const put=(i,j,col)=>{k+=`<rect x="${(i*px).toFixed(1)}" y="${(j*px).toFixed(1)}" width="${px+.6}" height="${px+.6}" fill="${col}"/>`;};
+for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=Math.abs(i-c),y=Math.abs(j-c),a=Math.max(x,y),b=Math.min(x,y);if(b>0&&b<a&&a+b<=11)put(i,j,"#a3202a");else if(x+y===19||(x===11&&y===11))put(i,j,"#1f4e8c");}
+const T={riviera:twig(140,120,1)+twig(384,376,-1),boreal:k};
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:512,height:512}});for(const w in T){await p.setContent(`<style>*{margin:0}</style><svg width="512" height="512">${T[w]}</svg>`);await p.screenshot({path:`bk/${w}-tile.png`,omitBackground:true});}await b.close();})();
