@@ -10,7 +10,7 @@ import { usePrefs } from "@/lib/prefs";
 import type { Flavor, Mood } from "@/core/types";
 import { homeScene, shelfScene } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 
 const FLAVORS: Flavor[] = ["fresh", "sweet", "sour", "bitter", "strong", "aromatic"];
 
@@ -45,7 +45,7 @@ export default function ConciergePage() {
   return (
     <article className="drinkpage concierge">
       <header className="detail-head">
-        <h1 lang="en">{t("nav_concierge")}</h1>
+        <h1 lang="en" style={fitWord(t("nav_concierge"))}>{t("nav_concierge")}</h1>
         <p>{t("conciergeSub")}</p>
       </header>
       {shown ? (

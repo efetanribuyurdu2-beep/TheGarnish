@@ -170,19 +170,27 @@ html.on-bar { cursor: pointer; }
 /* ── a drink: it stands on the bar, the page beside it (desktop) or rising over the bar's edge (phone) */
 :root[data-world] {
   .drinkpage { display: block; }
-  .drinkpage .detail-head h1 { font-size: clamp(3rem, 5vw, 5rem); margin: 0; }
-  &[data-world="cosmos"] .drinkpage .detail-head h1 { font-size: clamp(2.1rem, 3.4vw, 3.2rem); }
-  &[data-world="alchemist"] .drinkpage .detail-head h1 { font-size: clamp(3.4rem, 6.4vw, 6.2rem); }
+  /* as large as its longest word allows (--word, fitWord() in ui.ts): --cw is how wide a letter of the world's face is, --room the line it has */
+  --cw: 0.62; --room: 41vw; --h1: clamp(3rem, 5vw, 5rem);
+  &[data-world="cosmos"] { --cw: 0.94; --h1: clamp(2.1rem, 3.4vw, 3.2rem); }
+  &[data-world="alchemist"] { --cw: 0.5; --h1: clamp(3.4rem, 6.4vw, 6.2rem); }
+  &[data-world="anatolia"], &[data-world="tiki"] { --cw: 0.65; }
+  &[data-world="jazz"] { --cw: 0.71; }
+  &[data-world="boreal"] { --cw: 0.76; }
+  &[data-world="riviera"] { --cw: 0.83; }
+  @media (max-width: 859px) { --room: calc(100vw - 40px); }
+  .drinkpage .detail-head h1 { font-size: min(var(--h1), calc(var(--room) / (var(--word, 8) * var(--cw)))); margin: 0; }
   .drinkpage h2 { font-size: 1.75rem; margin: 40px 0 10px; }
   .drinkpage .recipe-head h2 { margin: 0; }
   .recipe-meta { color: var(--muted); margin: 14px 0 6px; font-size: 1rem; letter-spacing: 0; }
   .drinkpage .recipe-head { margin-top: 26px; }
   .bar-recipe { list-style: none; margin: 14px 0 0; padding: 0; border-bottom: 1px solid var(--line); }
-  .bar-recipe li { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; min-height: 66px; border-top: 1px solid var(--line); position: relative; }
-  .bar-recipe .bt { height: 65px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: none; border: 0; padding: 0; cursor: pointer; width: 48px; }
-  .bar-recipe .bt img { width: auto; max-width: 48px; height: 118px; object-fit: contain; object-position: 50% 100%; margin-bottom: -26px; transition: transform 0.35s; }
-  .bar-recipe .bt.lo img { height: 54px; margin-bottom: 5px; }
-  .bar-recipe .bt[aria-pressed="true"]:not(.lo) img { transform: translateY(-22px); }
+  .bar-recipe li { display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center; min-height: 78px; border-top: 1px solid var(--line); position: relative; }
+  /* the whole bottle, standing on the row's line as on a shelf */
+  .bar-recipe .bt { align-self: end; height: 74px; display: flex; align-items: flex-end; justify-content: center; background: none; border: 0; padding: 0; cursor: pointer; width: 48px; }
+  .bar-recipe .bt img { width: auto; max-width: 48px; height: 70px; object-fit: contain; object-position: 50% 100%; transition: transform 0.35s; transform-origin: 50% 100%; }
+  .bar-recipe .bt.lo img { height: 44px; }
+  .bar-recipe .bt[aria-pressed="true"] img { transform: scale(1.16); }
   .bar-recipe .nm { font-size: 1.12rem; font-weight: 500; line-height: 1.25; }
   .bar-recipe .nm a { display: block; padding: 6px 0; }
   .bar-recipe .nm small { display: block; font-size: 0.92rem; font-weight: 400; color: var(--muted); }
@@ -246,6 +254,7 @@ html[data-season] .bar-sign { padding-top: 34px; }
   .tile a:hover img, .tile a:focus-visible img { transform: translateY(-7px); }
   .tile-name { font-family: var(--font-display); font-size: 1.14rem; line-height: 1.2; padding: 0 8px; }
   .rack.big .tile-name { font-size: 1.36rem; }
+  .tile-abv::before { content: ", "; }
   .tile-name, .tile-mark, .tile-ings, .tile-ja { text-shadow: 0 0 12px rgba(var(--shade), 0.9), 0 0 3px rgba(var(--shade), 0.5); }
   .tile-zero { font: 600 0.8rem var(--font-body); color: var(--accent); margin-left: 6px; white-space: nowrap; }
   .tile-ja { font-size: 0.88rem; color: color-mix(in srgb, var(--ink) 84%, transparent); }
@@ -277,6 +286,9 @@ html[data-season] .bar-sign { padding-top: 34px; }
     .tile-glass { height: 140px; }
     .rack:not(.big) .tile-ings { display: none; }
     .rack:not(.big) .tile-name { font-size: 1.02rem; }
+    .rack:not(.big) .tile-mark { padding: 0 8px; text-wrap: balance; }
+    .rack:not(.big) .tile-abv { display: block; }
+    .rack:not(.big) .tile-abv::before { content: none; }
     .find-field { flex: 1; }
   }
 }
@@ -348,7 +360,8 @@ html[data-season][data-world] .main:not(:has(.bar-hero, .drinkpage)) { padding-t
   .picks { display: flex; overflow-x: auto; scrollbar-width: none; gap: 2px; padding-bottom: 6px; }
   .pick3 { flex: 0 0 88px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: 400 0.9rem/1.2 var(--font-body); padding: 0 4px 8px; cursor: pointer; }
   .pick3 img { object-fit: contain; }
-  .pick3.gar img { width: 84px; height: 66px; object-fit: cover; }
+  .pick3.gar b { position: relative; width: 80px; height: 72px; overflow: hidden; }
+  .pick3.gar b img { position: absolute; max-width: none; height: auto; }
   .pick3 span { min-height: 2.3em; }
   .pick3 i { width: 30px; height: 30px; margin-bottom: 26px; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(135deg, transparent 47%, currentColor 47% 53%, transparent 53%); }
   .pick3[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
@@ -373,7 +386,6 @@ html[data-season][data-world] .main:not(:has(.bar-hero, .drinkpage)) { padding-t
 }
 :root[data-world] {
   .pick3:not(.ice, .gar) img { width: 88px; height: 128px; margin-top: -34px; }
-  .pick3.gar img { width: 128px; height: 92px; margin: -14px -22px -10px; }
   .pick3 { overflow: hidden; }
 }
 
@@ -681,7 +693,8 @@ html.making .garland, html.making .season-layer { display: none; }
   .pt-group .eyebrow { font-size: 1.05rem; color: var(--ink); }
 }
 :root[data-world] {
-  .gm-panel { outline: 0; }
+  .gm-panel { outline: 0; box-shadow: none; } /* waiting off the screen, its shadow lay over the page's left edge */
+  .gm.open .gm-panel { box-shadow: 30px 0 80px -30px #000; }
   .gm-panel::before, .gm-panel::after { content: none; }
   .row-gap, .page-actions, .ny-actions { justify-content: flex-start; }
   .ny-open-card .ny-actions, .ny-fw-card .ny-actions { justify-content: center; }

@@ -10,7 +10,7 @@ import { LESSONS, ROMAN, TOTAL, pathOf } from "@/lib/mastery";
 import { usePrefs } from "@/lib/prefs";
 import { pathScene } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 
 /**
  * Ustalık Yolu (the Mastery Path, roadmap 1.5; the passport turned into a course). The path's
@@ -32,7 +32,7 @@ export default function MasteryPage() {
     <>
       <article className="drinkpage path-page">
       <header className="detail-head">
-        <h1>{say(MW.title)}</h1>
+        <h1 style={fitWord(say(MW.title))}>{say(MW.title)}</h1>
         <Echo text={say(MW.title)} />
         <p>{t("masterySub")}</p>
       </header>

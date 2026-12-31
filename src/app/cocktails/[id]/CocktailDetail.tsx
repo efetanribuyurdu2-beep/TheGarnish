@@ -11,7 +11,7 @@ import { analyse } from "@/core/balance";
 import { allCocktails, childrenOf, findCocktail } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
 import { count } from "@/lib/count";
-import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor } from "@/lib/ui";
+import { GLASS_LABEL, HOT_ICE, ICE_LABEL, isHot, nameLang, stepsFor, fitWord } from "@/lib/ui";
 import { isZeroCocktail, pour } from "@/core/zero";
 import { SharePanel } from "@/components/SharePanel";
 import { GuidedMaking } from "@/components/GuidedMaking";
@@ -108,7 +108,7 @@ export function CocktailDetail({ id, shared, initialZero, book }: { id: string; 
         <span className="eyebrow">
           {c.author === "shared" ? t("signature") : c.author ? t("creations") : c.season ? pick(seasonById(c.season)!.name) : c.world === "all" ? t("classics") : pick(worldById(c.world).collection)}
         </span>
-        <h1 lang={nameLang(c.name)}>{pick(c.name)}</h1>
+        <h1 lang={nameLang(c.name)} style={fitWord(pick(c.name))}>{pick(c.name)}</h1>
         {native ? (
           <p><span className="badge zero">0% · {t("zeroNative")}</span></p>
         ) : (

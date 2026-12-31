@@ -13,7 +13,7 @@ import { usePrefs } from "@/lib/prefs";
 import { count } from "@/lib/count";
 import type { Cocktail } from "@/core/types";
 import { Echo } from "@/components/Echo";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 import { TRIO, trayScene } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
 
@@ -58,7 +58,7 @@ export default function CollectionPage() {
     <>
       <article className="drinkpage set-page no-print">
       <header className="detail-head">
-        <h1>{t("nav_collection")}</h1>
+        <h1 style={fitWord(t("nav_collection"))}>{t("nav_collection")}</h1>
         <Echo text={t("nav_collection")} />
         <p>{t("collectionSub")}</p>
       </header>

@@ -20,7 +20,11 @@ for w in W:
 # bottles: the size they stand at beside a drink; lists take the same file (they are small)
 for f in glob.glob(R+'b/*.webp'): n+=cp(f,O+'b/'+os.path.basename(f))
 for f in glob.glob(R+'p/*.webp'): n+=cp(f,O+'p/'+os.path.basename(f))
-json.dump(dict(v=V,n=N,d=M['d'],b=M['b'],p=M['p'],pl={k:{q:[round(x,4) for x in PL[k][q]] for q in('0','1.8')} for k in PL}),open(G+'/src/data/scene3d.json','w'),separators=(',',':'))
+# where a garnish lies in its own picture (centre and longer side, shares of the width): the Atelier shows it alone
+def box(f):
+    a=Image.open(f).convert('RGBA').getchannel('A').point(lambda v:255 if v>40 else 0); l,t,r,b=a.getbbox(); w=a.width; return [round(x,3) for x in((l+r)/2/w,(t+b)/2/w,max(r-l,b-t)/w)]
+GB={os.path.basename(f)[2:-5]:box(f) for f in sorted(glob.glob(O+'l/g-*.webp'))}
+json.dump(dict(v=V,n=N,d=M['d'],b=M['b'],p=M['p'],g=GB,pl={k:{q:[round(x,4) for x in PL[k][q]] for q in('0','1.8')} for k in PL}),open(G+'/src/data/scene3d.json','w'),separators=(',',':'))
 json.dump(M['l'],open(G+'/src/data/glass3d.json','w'),separators=(',',':'))
 T={}
 for f in glob.glob(O+'**/*',recursive=True):

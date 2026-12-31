@@ -15,7 +15,7 @@ import { usePrefs } from "@/lib/prefs";
 import { DRINK } from "@/lib/stage/assets";
 import { trayScene } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 const T = {
@@ -117,7 +117,7 @@ export default function LineagePage() {
     <>
       <article className="drinkpage lin-page">
         <header className="detail-head">
-          <h1>{t("nav_lineage")}</h1>
+          <h1 style={fitWord(t("nav_lineage"))}>{t("nav_lineage")}</h1>
           <Echo text={t("nav_lineage")} />
           <p>{t("lineageSub")}</p>
         </header>

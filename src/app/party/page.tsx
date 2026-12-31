@@ -12,7 +12,7 @@ import { allCocktails, findCocktail, isClassic, otherWorlds } from "@/lib/catalo
 import { batchFor, DEFAULT_PARTY, drinksFor, garnishesFor, iceFor, MAX_DRINKS, servingsFor, shoppingList, type Batch, type PartyPlan, type Role } from "@/lib/party";
 import { usePrefs } from "@/lib/prefs";
 import type { Cocktail, L, Lang, WorldId } from "@/core/types";
-import { formatAmount, GLASS_LABEL, isHot, nameLang } from "@/lib/ui";
+import { formatAmount, GLASS_LABEL, isHot, nameLang, fitWord } from "@/lib/ui";
 import { addToList } from "@/lib/bar";
 import { useHydrated } from "@/lib/useHydrated";
 import { SEASONS } from "@/lib/seasons";
@@ -194,7 +194,7 @@ export default function PartyPage() {
     <>
       <article className="drinkpage party-page">
       <header className="detail-head">
-        <h1>{p(T.title)}</h1>
+        <h1 style={fitWord(p(T.title))}>{p(T.title)}</h1>
         <Echo text={p(T.title)} />
         <p className="pt-host">{pick(HOST[w.id])}</p>
       </header>

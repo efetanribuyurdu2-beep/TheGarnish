@@ -17,7 +17,7 @@ import { count } from "@/lib/count";
 import { leading, optionOf, QUESTIONS, readFortune } from "@/lib/fortune";
 import { usePrefs } from "@/lib/prefs";
 import { playTransitionSfx } from "@/lib/sfx";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 import { useSeason } from "@/lib/useSeason";
 import { pour } from "@/core/zero";
 
@@ -133,7 +133,7 @@ export default function FalPage() {
       <article className="drinkpage fal-told">
         <header className="detail-head">
           <p className="fal-opener">{pick(reading.opener)}</p>
-          <h1 ref={headRef} tabIndex={-1} lang={nameLang(drink.name)}>
+          <h1 ref={headRef} tabIndex={-1} lang={nameLang(drink.name)} style={fitWord(pick(drink.name))}>
             {pick(drink.name)}
             {poured?.swapped && <small> 0%</small>}
           </h1>

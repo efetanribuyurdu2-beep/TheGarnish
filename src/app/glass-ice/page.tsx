@@ -8,7 +8,7 @@ import { COCKTAILS } from "@/core/data/cocktails";
 import { worldById } from "@/core/data/worlds";
 import type { Glass, L, WorldId } from "@/core/types";
 import { GLASS_WHY } from "@/lib/glassWhy";
-import { GLASS_LABEL, nameLang } from "@/lib/ui";
+import { GLASS_LABEL, nameLang, fitWord } from "@/lib/ui";
 import { glassUrl } from "@/lib/stage/assets";
 import { Echo } from "@/components/Echo";
 import { vesselScene } from "@/lib/stage/scenes";
@@ -75,7 +75,7 @@ export default function GlassIcePage() {
     <>
       <article className="drinkpage glasses-page">
       <header className="detail-head">
-        <h1>{t("nav_glass")}</h1>
+        <h1 style={fitWord(t("nav_glass"))}>{t("nav_glass")}</h1>
         <Echo text={t("nav_glass")} />
         <p>{t("glassSub")}</p>
       </header>

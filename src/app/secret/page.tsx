@@ -14,7 +14,7 @@ import { cluesFor, cocktailsWith, daysLeft, secretFor, weekId } from "@/lib/secr
 import { bottleScene, secretScene } from "@/lib/stage/scenes";
 import { useScene } from "@/lib/stage/useScene";
 import { useToday } from "@/lib/useToday";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 
 const OPENED = "garnish:secret-open";
 
@@ -67,7 +67,7 @@ export default function SecretPage() {
           </span>
           {open ? (
             <>
-              <h1 lang={nameLang(ing.name)}>{pick(ing.name)}</h1>
+              <h1 lang={nameLang(ing.name)} style={fitWord(pick(ing.name))}>{pick(ing.name)}</h1>
               <p className="muted">{pick(CATEGORY_LABEL[ing.category])} · {pick(ing.origin)}</p>
               <p className="story">{pick(ing.story)}</p>
             </>

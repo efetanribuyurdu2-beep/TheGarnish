@@ -10,7 +10,7 @@ import { useScene } from "@/lib/stage/useScene";
 import { CATEGORY_LABEL, ingredientById } from "@/core/data/ingredients";
 import { allCocktails } from "@/lib/catalog";
 import { usePrefs } from "@/lib/prefs";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 
 export function IngredientDetail({ id }: { id: string }) {
   const { lang, pick, t, world, creations } = usePrefs();
@@ -28,7 +28,7 @@ export function IngredientDetail({ id }: { id: string }) {
       <article className="drinkpage">
         <div className="detail-head">
           <span className="eyebrow">{pick(CATEGORY_LABEL[ing.category])}</span>
-          <h1 lang={nameLang(ing.name)}>{pick(ing.name)}</h1>
+          <h1 lang={nameLang(ing.name)} style={fitWord(pick(ing.name))}>{pick(ing.name)}</h1>
           <p className="story">{pick(ing.story)}</p>
           <div className="tasting">
             <div><span className="eyebrow">{t("nose")}</span>{pick(ing.notes.nose)}</div>

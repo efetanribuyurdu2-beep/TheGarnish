@@ -11,7 +11,7 @@ import { isZeroCocktail } from "@/core/zero";
 import type { L } from "@/core/types";
 import { isShot } from "@/lib/catalog";
 import { searchIngredients } from "@/lib/search";
-import { nameLang } from "@/lib/ui";
+import { nameLang, fitWord } from "@/lib/ui";
 import { inUnit, pct } from "@/lib/units";
 import { CocktailCard } from "@/components/CocktailCard";
 import { GlassArt } from "@/components/GlassArt";
@@ -252,7 +252,7 @@ export default function ShotPage() {
     <>
       <article className="drinkpage shot-page">
       <header className="detail-head">
-        <h1>{t("nav_shot")}</h1>
+        <h1 style={fitWord(t("nav_shot"))}>{t("nav_shot")}</h1>
         <Echo text={t("nav_shot")} />
         <p>{t("shotSub")}</p>
       </header>

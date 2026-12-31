@@ -53,7 +53,8 @@ export default function CellarPage() {
               <span className="tile-name" lang={nameLang(i.name)}>{pick(i.name)}</span>
               <span className="tile-ings">{pick(i.notes.nose)}</span>
               <span className="tile-mark">
-                {pick(i.origin)}, {pct(i.abv, lang, i.zero ? 1 : 0)}
+                <span>{pick(i.origin)}</span>
+                {i.abv > 0 || i.zero ? <span className="tile-abv">{pct(i.abv, lang, i.zero ? 1 : 0)}</span> : null}
               </span>
             </Link>
           </li>

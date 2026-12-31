@@ -472,6 +472,8 @@ export const ICE_LABEL: Record<string, { tr: string; en: string }> = {
 /** lang for a name that is the same in both languages (an English or foreign proper name).
  * Turkish uppercase would otherwise turn its i into İ ("MARTİNİ"). */
 export const nameLang = (l: L): "en" | undefined => (l.tr === l.en ? "en" : undefined);
+/** a heading's longest word, in letters: a wide face sets "Chrysanthemum" smaller, or it leaves the phone's screen (--word in oda.css) */
+export const fitWord = (text: string) => ({ "--word": Math.max(8, ...text.split(/[\s-]+/).map((w) => w.length)) }) as import("react").CSSProperties;
 
 /**
  * A recipe line's amount: "22.5 ml" (or "¾ oz", "2.25 cl" in the visitor's unit), "2 dashes",
