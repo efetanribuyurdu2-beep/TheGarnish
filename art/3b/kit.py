@@ -286,10 +286,10 @@ def depth(path,w,h,near=5.0):
     S.world.node_tree.nodes['Background'].inputs[1].default_value=0
     S.view_layers[0].material_override=m; S.camera.data.dof.use_dof=False; c=S.cycles; c.samples=6; c.use_denoising=False; c.use_guiding=False
     S.view_settings.view_transform='Raw'; S.view_settings.look='None'; S.view_settings.exposure=0; S.render.resolution_x=int(w); S.render.resolution_y=int(h); S.render.image_settings.color_mode='BW'; S.render.filepath=path; bpy.ops.render.render(write_still=True)
-def card(loc,w,h,strength,col='#ffffff',edge=.0):
+def card(loc,w,h,strength,col='#ffffff',edge=.0,thru=0):
     """the photographer's card behind a glass: only light that has passed through glass sees it"""
     m=M('card'); s=m.sep(m.co()); q=m.math('ADD',m.math('POWER',m.math('ABSOLUTE',m.math('DIVIDE',s[0],w/2)),2.6),m.math('POWER',m.math('ABSOLUTE',m.math('DIVIDE',s[1],h/2)),2.6))
-    f=m.ramp(q,[(0,1),(.45,.75),(1,0)]); e=m.n('ShaderNodeEmission',i={0:col,1:m.math('MULTIPLY',f,strength)}); t=m.n('ShaderNodeBsdfTransparent'); x=m.n('ShaderNodeMixShader',i={0:f,1:t.outputs[0],2:e.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface'])
+    f=m.ramp(q,[(0,1),(.45,.75),(1,0)]); e=m.n('ShaderNodeEmission',i={0:col,1:m.math('MULTIPLY',f,strength)}); t=m.n('ShaderNodeBsdfTransparent'); x=m.n('ShaderNodeMixShader',i={0:m.math('MULTIPLY',f,1-thru) if thru else f,1:t.outputs[0],2:e.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface'])
     o=plane('card',w,h,loc,m.m,(pi/2,0,0)); o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False; o.visible_shadow=False; o.visible_volume_scatter=False; return o
 RAMP=eval(os.environ.get('RAMP','None'))
 def backlight(R,zb,lv,strength,by=1.25,col='#ffffff'):

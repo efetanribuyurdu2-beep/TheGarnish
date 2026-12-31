@@ -45,11 +45,14 @@ def drinkmat(c,L,op,cream,world_):
         g=sum(s2(c))/3; c='#%02x%02x%02x'%tuple(int(255*max(0,min(1,g+(x-g)*1.35))) for x in s2(c)) # the film's curve washes a pale drink out
         m=M('milk'); m.p(col=m.mix(up(m),FADE[0],FADE[1]) if FADE else c,rough=.18,sss=.9,sssr=(1,.8,.6),ssss=.12,coat=.6,coatr=.03,em=m.mix(up(m),FADE[0],FADE[1]) if FADE else c,ems=MILK); return m.m
     T=lambda c:[-math.log(max(.006,min(.97,x**2.25*max(max(s2(c)),.3)**-.95)))/L for x in s2(c)]
-    v=s2(c); t=T(c); d=max(max(t),.02,*(max(T(x)) for x in(FADE or())[:2]))*(.6 if HAZE else 1 if op else DENS)
+    fine=HAZE and not CRUSH; v=s2(c)
+    if fine: c='#%02x%02x%02x'%tuple(int(255*max(0,min(1,max(v)+(x-max(v))*1.25))) for x in v); v=s2(c) # a cloudy sparkling drink is seen by its own colour, not as a grey mist
+    t=T(c); d=max(max(t),.02,*(max(T(x)) for x in(FADE or())[:2]))*((.6 if CRUSH else .95/DENS**.8) if HAZE else 1 if op else DENS)
     m=M('drink').p(col='#ffffff',trans=1,rough=0,ior=1.345); hue=lambda t:tuple(max(0,1-a/d) for a in t)+(1,); col=hue(t); tint=m.mix(up(m),FADE[0],FADE[1]) if FADE else c
     m.t.links.new(m.math('SUBTRACT',1.345,m.math('MULTIPLY',m.n('ShaderNodeAttribute',attribute_name='cav').outputs['Fac'],.262)),m.b.inputs['IOR']); CRUSH and m.p(rough=m.math('MULTIPLY',m.n('ShaderNodeAttribute',attribute_name='cav').outputs['Fac'],.05)); ab=m.n('ShaderNodeVolumeAbsorption',i={'Density':d}); ab.inputs['Color'].default_value=col
     if FADE: m.set(ab,'Color',m.mix(up(m),hue(T(FADE[0])),hue(T(FADE[1]))))
-    if op or max(v)-min(v)<.0: sc_=m.n('ShaderNodeVolumeScatter',i={'Color':tint,'Density':1.5 if HAZE else 7,'Anisotropy':.55 if HAZE else .2}); m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:sc_.outputs[0]}))
+    if fine: m.vol(m.n('ShaderNodeAddShader',i={0:m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:m.n('ShaderNodeVolumeScatter',i={'Color':tint,'Density':.1*min(1,max(0,(max(v)-.2)/.3)),'Anisotropy':.6}).outputs[0]}).outputs[0],1:m.n('ShaderNodeEmission',i={'Color':tint,'Strength':1.1*GLOW/L}).outputs[0]}))
+    elif op or max(v)-min(v)<.0: sc_=m.n('ShaderNodeVolumeScatter',i={'Color':tint,'Density':1.5 if HAZE else 7,'Anisotropy':.55 if HAZE else .2}); m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:sc_.outputs[0]}))
     else: m.vol(m.n('ShaderNodeAddShader',i={0:ab.outputs[0],1:m.n('ShaderNodeEmission',i={'Color':tint,'Strength':GLOW/L}).outputs[0]}))
     return m.m
 def crackle(name,base,dark,s=9,rough=.3,**k):
@@ -370,9 +373,24 @@ def build(d,part='all',col=None):
         FADE=(*FADES[d['id']],I[-1][1],lf-I[-1][1]) if part=='all' and d['id'] in FADES else None
         pour(I,lf,drinkmat(c,L,d['op'],cream or (d['op'] and not d['fiz']),0) if clear else (M('sf').p(col=c,rough=.05,coat=1,coatr=.02,sss=.3,ssss=.05).m),men=.02 if not foam else .002); FADE=None
         if foam:
-            f=M('foam'); v=f.co(); fc=[min(1,.80+.2*x) for x in s2(c)]; hx='#%02x%02x%02x'%tuple(int(255*(x*.55+y*.45)) for x,y in zip((.97,.95,.90),fc)); tone=hx
-            if cre: tone=f.mix(f.ramp(f.noise(v,5.5,5,.62,1.2),[(.34,0),(.62,1)]),'#c08a4e','#e2bd86'); tone=f.mix(f.ramp(f.vor(v,44),[(0,.55),(.10,0)]),tone,'#8a5527')
-            f.p(em=tone,ems=.30 if not cre else .16,col=tone,rough=.65,sss=.6,sssr=(1,.8,.6),ssss=.05,nor=f.bump(f.vor(v,70),.3,.005)); pour(I,lv,f.m,men=.012,bottom=lf+.004,name='foam'); sol=lv+.012
+            f=M('foam'); v=f.co(); fc=[min(1,.80+.2*x) for x in s2(c)]; hx='#%02x%02x%02x'%tuple(int(255*(x*.6+y*.4)) for x,y in zip((1.0,.935,.80),fc)); ht=lv-lf-.004
+            if cre:
+                tone=f.mix(f.ramp(f.noise(v,5.5,5,.62,1.2),[(.34,0),(.62,1)]),'#c08a4e','#e2bd86'); tone=f.mix(f.ramp(f.vor(v,44),[(0,.55),(.10,0)]),tone,'#8a5527')
+                f.p(em=tone,ems=.16,col=tone,rough=.65,sss=.6,sssr=(1,.8,.6),ssss=.05,nor=f.bump(f.vor(v,70),.3,.005)); pour(I,lv,f.m,men=.012,bottom=lf+.004,name='foam')
+            else:
+                # froth: fine as silk on a sour, coarse on a beer; the bubbles grow where it rests on the drink, and there it lets the drink through
+                beer=d['fiz']; up=f.math('DIVIDE',f.math('SUBTRACT',f.sep(v)[2],lf+.004),ht); low=f.ramp(f.math('ADD',up,f.math('MULTIPLY',f.math('SUBTRACT',f.noise(v,9,4,.6),.5),.5)),[(0,1),(.42 if beer else .30,0)])
+                big=f.vor(v,20 if beer else 30,feature='DISTANCE_TO_EDGE'); fine=f.vor(v,52 if beer else 80,feature='DISTANCE_TO_EDGE'); wall=lambda x,w:f.ramp(x,[(0,1),(w,0)])
+                see=f.math('MAXIMUM',f.math('MULTIPLY',wall(big,.10),f.math('MULTIPLY',low,1)),f.math('MULTIPLY',wall(fine,.09),.7 if beer else .42))
+                br=s2(c); k=max(br); br='#%02x%02x%02x'%tuple(int(255*min(1,(.45+.4*k)*(x/k*.7+.3))) for x in br)
+                tone=f.mix(see,hx,br); tone=f.mix(f.ramp(up,[(0,.5),(.14,0)]),tone,br)
+                f.p(em=tone,ems=.8,col=tone,rough=.55,sss=.5,sssr=(1,.85,.65),ssss=.05,nor=f.bump(f.math('ADD',f.vor(v,60 if beer else 90),f.math('MULTIPLY',f.noise(v,7,3,.5),1.2 if beer else .5)),.45,.012 if beer else .006)); fo=pour(I,lv,f.m,men=.012,bottom=lf+.004,name='foam')
+                if beer: # the head stands a little over itself
+                    rl=inner_r(I,lv)
+                    for q in fo.data.vertices:
+                        r_=math.hypot(q.co.x,q.co.y)
+                        if q.co.z>lv-.001: q.co.z+=.05*max(0,1-(r_/rl)**2)
+            sol=lv+.012
     # ice
     if I and clear or ice!='none' and I:
         zb=I[-1][1]; rb=lambda z:inner_r(I,max(zb+.02,min(z,H-.02)))

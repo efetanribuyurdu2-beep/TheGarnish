@@ -11,6 +11,9 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec4 at(float t){t=clamp(t,0.,1.)*40.;int i=int(min(39.,floor(t)));return mix(P[i],P[i+1],t-float(i));}
 // G: the outline's half width at 41 heights, x of the liquid alone (from its lowest point D.x to its surface), y of the whole glass (from D.y)
 float wd(float t,int c){t=clamp(t,0.,1.)*40.;int i=int(min(39.,floor(t)));vec2 g=mix(G[i],G[i+1],t-float(i));return c==0?g.x:g.y;}
+// froth: 0 on the wall between two bubbles, higher inside one
+float bub(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<2;y++)for(int k=-1;k<2;k++){vec2 g=vec2(k,y),d=g+vec2(h(i+g),h((i+g).yx+vec2(19.7,3.1)))-f;float l=dot(d,d);if(l<a){b=a;a=l;}else b=min(b,l);}return sqrt(b)-sqrt(a);}
+float mot(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 void main(){
  vec4 a=texture(A,q);float v0=P[0].x,v1=P[40].x;
  float x=q.x-.5,t=(v0-q.y)/(v0-v1);
@@ -49,11 +52,15 @@ void main(){
  vec3 cw=mix(vec3(.97,.96,.93)*c*(.8+.2*ed),mix(icc*.42+.58,icc*1.1,V),ib*.8);
  gi=mix(gi,cw,cl);
  col=mix(col,vec4(gi,1.),under*mix(.97,ca,cl));
- vec3 sc=mix(c*(.76+.22*smoothstep(-1.,.6,e))+.07,c*.98+.05,O)+pow(max(0.,1.-abs(e+.35)*1.7),3.)*.22*(1.-O);sc=mix(sc,vec3(.96,.92,.86)*(.9+.08*h(floor(q*vec2(640.,928.)/3.))),Q);
+ vec3 sc=mix(c*(.76+.22*smoothstep(-1.,.6,e))+.07,c*.98+.05,O)+pow(max(0.,1.-abs(e+.35)*1.7),3.)*.22*(1.-O);if(Q>.5){vec2 u=vec2(x,(q.y-cy)*max(s.y,.02)/max(s.z,.004));float m=mot(u*22.)*.6+mot(u*61.+9.)*.4;sc=mix(vec3(.90,.855,.775),c,.07)*(.90+.12*m+.05*e)*(1.-.10*smoothstep(.10,.0,bub(u*44.+m))*smoothstep(.45,.75,m));}
  sc=mix(sc,sc*mix(.55+icc*.7,.8+icc*.3,cl),ic.a*.6*(1.-Q)*(1.-V));sc=mix(sc,min(icc*1.12,1.)*mix(mix(vec3(1.),thin,.5),c,O*.35),ic.a*V*(1.-Q));
  float rim=smoothstep(.86,1.,length(vec2(e,(q.y-cy)/max(s.z,.001))));sc+=rim*.13;
  col=mix(col,vec4(sc*mix(1.,.8,cl),1.),surf*mix(mix(mix(.66,.15,cl)+rim*.34,1.,max(O,Q)),max(.9*ic.a,.25),V*(1.-Q)));
- if(Q>.5){float fb=side*smoothstep(fr-px,fr+px,q.y)*(1.-smoothstep(fr+.028,fr+.034,q.y))*step(.03,L);col=mix(col,vec4(vec3(.95,.905,.84)*(.62+.42*sqrt(max(0.,1.-pow(x/R,2.)))),1.),fb);}
+ // its side against the wall: bubbles small as silk above, larger where it rests on the drink and lets the drink through
+ if(Q>.5){float ax=asin(clamp(x/R,-1.,1.))*R,u=(q.y-fr)/.034,big=bub(vec2(ax,(q.y-fr)*1.45)*88.),fb=side*smoothstep(fr-px,fr+px,q.y)*(1.-smoothstep(.78,1.06,u+.12*(.5-mot(vec2(ax,1.)*46.))))*step(.03,L);
+  float wall=smoothstep(.16,.0,big)*smoothstep(.3,1.,u)*.42+.10*mot(vec2(ax,q.y*.69)*120.);
+  vec3 warm=mix(vec3(.91,.865,.785),c,.05),low=mix(warm*.8,c*.75+.2,.6);
+  col=mix(col,vec4(mix(mix(warm,low,wall),low,.55*smoothstep(.72,1.05,u))*(.7+.32*sqrt(max(0.,1.-pow(x/R,2.)))),1.),fb);}
  // the vessel's own light lies over everything
  vec3 as=a.rgb/max(a.a,.001);float hi=max(as.r,max(as.g,as.b));float inside=max(under,surf);
  float al=mix(a.a,a.a*smoothstep(.42,.95,hi)*.85,inside);

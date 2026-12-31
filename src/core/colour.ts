@@ -20,7 +20,7 @@ const THINNED: Record<string, string> = {
   "creme-de-menthe": "#9ce4b4", midori: "#c4f0a4", "pandan-syrup": "#bce4ac",
   // coffee, cocoa, cola, dark amari
   "coffee-liqueur": "#84461a", "kahve-likoru-turk": "#7e421a", espresso: "#6a3410", "turkish-coffee": "#6a3814", "cold-brew": "#8e4c1c", "filter-coffee": "#a05f28",
-  "cacao-dark": "#a45e2c", "chocolate-syrup": "#84461f", "chocolate-bitters": "#a87850", cola: "#9e602e", chinotto: "#bc8450", kvass: "#cc9860", "black-tea": "#d89058",
+  "cacao-dark": "#a45e2c", "chocolate-syrup": "#84461f", "chocolate-bitters": "#a87850", cola: "#9e602e", chinotto: "#bc8450", kvass: "#cc9860", "black-tea": "#e2a660",
   jagermeister: "#b88050", fernet: "#ac7c50", cynar: "#b48c58", demirhindi: "#c49064", "allspice-dram": "#cc9068", worcestershire: "#a87850", "dark-rum": "#c08a58", stout: "#6c4426",
   // alcohol-free stand-ins
   "zero-red": "#c44a58", "zero-rosso": "#cf8264", "zero-aperitivo": "#f4705a", "zero-amaro": "#b88050", "zero-coffee": "#84461a", "zero-bitters": "#dca080", "zero-stout": "#744c2c",
