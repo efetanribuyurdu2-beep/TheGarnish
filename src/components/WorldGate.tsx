@@ -69,15 +69,22 @@ export function WorldGate() {
   const dress = useCallback((s: Seat, inside = false) => s.i >= 0 && s.stage.show(gateScene(WORLDS[s.i].id, trioOf(WORLDS[s.i].id), light(s.i), !now.current.lit ? "out" : inside ? "inside" : "lit")), []);
 
   /** the rooms and the words follow the page's own scroll */
-  const follow = useCallback(() => {
+  const later = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const follow = useCallback((e?: Event | "rest") => {
     const el = track.current;
     if (!el || !seats.current.length) return;
     const at = el.scrollLeft / Math.max(1, el.clientWidth);
     const c = Math.max(0, Math.min(LAST, Math.round(at)));
+    let wait = false;
     for (const i of [c, c - 1, c + 1]) {
       if (i < 0 || i > LAST) continue;
       const s = seats.current[i % 3];
       if (s.i === i) continue;
+      // the next room but one is made ready once the hand is still
+      if (e !== "rest" && Math.abs(i - at) > 0.96) {
+        wait = true;
+        continue;
+      }
       s.i = i;
       const id = WORLDS[i].id;
       s.root.style.left = `${i * 100}%`;
@@ -87,9 +94,11 @@ export function WorldGate() {
       dress(s);
       void s.stage.room(id, roomOf(id, now.current.palette));
     }
+    clearTimeout(later.current);
+    if (wait) later.current = setTimeout(() => follow("rest"), 170);
     for (const s of seats.current) if (s.i >= 0) s.stage.slide(Math.abs(s.i - at) < 0.002 ? 0 : s.i - at);
     slides.current.forEach((d, i) => {
-      if (d && Math.abs(i - at) < 1.3) d.style.setProperty("--o", (i - at).toFixed(3));
+      if (d && Math.abs(i - at) < 1.3) d.querySelector<HTMLElement>(".gt-words")!.style.setProperty("--o", (i - at).toFixed(3));
     });
     if (c !== now.current.cur) {
       setCur(c);
@@ -110,6 +119,7 @@ export function WorldGate() {
     el.addEventListener("scroll", follow, { passive: true });
     window.addEventListener("resize", follow);
     return () => {
+      clearTimeout(later.current);
       el.removeEventListener("scroll", follow);
       window.removeEventListener("resize", follow);
       seats.current.forEach((s) => s.stage.destroy());

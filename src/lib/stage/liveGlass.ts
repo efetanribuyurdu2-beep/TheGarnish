@@ -237,8 +237,9 @@ export class LiveGlass {
     }
   }
 
-  tick(dt: number, t: number) {
-    if (!this.ok || !this.m) return;
+  /** true while the drink moves; bubbles alone ask for no hurry */
+  tick(dt: number, t: number): boolean {
+    if (!this.ok || !this.m) return false;
     const d = this.vol - this.show;
     this.show += this.calm ? d : d * (1 - Math.exp(-dt * 9));
     if (Math.abs(d) < 0.15) this.show = this.vol;
@@ -263,8 +264,8 @@ export class LiveGlass {
       return v + (this.to[i] - v) * k;
     });
     this.op += (this.opTo - this.op) * k;
-    const moving = Math.abs(d) > 0.15 || Math.abs(this.sx) + Math.abs(this.vx) > 0.004 || this.sy > 0.02 || tipped || !!this.turned || !!this.spin || cd > 0.01 || this.fall > 0 || (this.fizz > 0 && !this.calm);
-    if (!moving && !this.dirty) return;
+    const moving = Math.abs(d) > 0.15 || Math.abs(this.sx) + Math.abs(this.vx) > 0.004 || this.sy > 0.02 || tipped || !!this.turned || !!this.spin || cd > 0.01 || this.fall > 0;
+    if (!moving && !this.dirty && (!this.fizz || this.calm)) return false;
     this.dirty = false;
     const g = this.g!;
     const u = this.u;
@@ -309,6 +310,7 @@ export class LiveGlass {
     g.clearColor(0, 0, 0, 0);
     g.clear(g.COLOR_BUFFER_BIT);
     g.drawArrays(g.TRIANGLES, 0, 3);
+    return moving;
   }
   destroy() {
     this.g?.getExtension("WEBGL_lose_context")?.loseContext();

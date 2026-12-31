@@ -37,6 +37,16 @@ export const depthUrl = (w: WorldId, size: "p" | "d") => `${BASE}/r/${w}-${size}
 export const roomThumb = (r: RoomId) => `${BASE}/r/${r}-t.webp`;
 export const shelfUrl = (r: RoomId) => `${BASE}/s/${r}.webp`;
 
+export type Picture = HTMLImageElement | ImageBitmap;
+/** a picture for WebGL, unpacked beside the page's own work: unpacking a room in the middle of a swipe is a frame lost */
+export async function loadBitmap(url: string): Promise<Picture> {
+  try {
+    return await createImageBitmap(await (await fetch(url)).blob());
+  } catch {
+    return loadPic(url); // an older Safari
+  }
+}
+
 const cache = new Map<string, Promise<HTMLImageElement>>();
 export function loadPic(url: string): Promise<HTMLImageElement> {
   let p = cache.get(url);

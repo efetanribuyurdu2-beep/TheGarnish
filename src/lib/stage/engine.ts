@@ -1,16 +1,21 @@
 import type { Lang, WorldId } from "@/core/types";
 import { WORLD_IDS } from "@/lib/prefsCookie";
-import { BOTTLE, bottleUrl, depthUrl, DRINK, drinkUrl, loadPic, PLATE, PROP, propUrl, roomUrl, type Cut, type RoomId } from "@/lib/stage/assets";
-import { ROOM_FS } from "@/lib/stage/roomShader";
+import { BOTTLE, bottleUrl, depthUrl, DRINK, drinkUrl, loadBitmap, loadPic, PLATE, PROP, propUrl, roomUrl, type Cut, type Picture, type RoomId } from "@/lib/stage/assets";
+import { Pace } from "@/lib/stage/pace";
+import { RoomGl } from "@/lib/stage/roomGl";
+import { shade } from "@/lib/stage/shade";
 import type { StageItem, StageScene } from "@/lib/stage/store";
 
 /**
  * The room behind every page, and what stands on its bar.
  *
- * The room is one picture with its depth, drawn by WebGL (roomShader.ts); a drink or a bottle is a cut-out picture placed
+ * The room is one picture with its depth, drawn by WebGL (roomGl.ts); a drink or a bottle is a cut-out picture placed
  * on it by the plate's own measure: `place()` knows where the bar's surface runs in each picture, so everything stands on
  * it with its shadow and reflection. Without WebGL the picture itself stays (the server draws it) and the things still
  * stand where they should. An ordinary page keeps the room dark and still: once it has settled nothing is drawn.
+ *
+ * Frames: 60 a second while something moves, half while the room only breathes (in Sakura and Boreal petals and snow
+ * fall: 60), none once a page has risen over the bar. A phone that cannot keep up gets a softer room (pace.ts).
  */
 
 /** how far back the bar reaches in each room, in glass widths */
@@ -59,10 +64,22 @@ export interface Sprite extends Pose {
   gone: boolean;
   /** an animation has it: the page's own places wait */
   held?: boolean;
-  last: { z?: number; b?: string; on?: number };
+  last: { z?: number; b?: number; on?: number; t?: string; o?: string };
 }
 
-const GL_NAMES = ["A", "Z", "R", "I", "C", "S", "M", "K", "L", "T", "W", "G", "F", "H"] as const;
+/** pixels of the canvas for each css pixel: more than this nobody sees, the picture itself has no more */
+const FINE = 1.5;
+/** screenshots drawn without a graphics card stay sharp */
+const KEEP = () => !!(window as { __atmosKeep?: boolean }).__atmosKeep;
+/** how sharp the last page could be on this device: the next one starts there */
+const KEPT = "garnish:sharp";
+const kept = () => {
+  try {
+    return clamp(Math.round(Number(sessionStorage.getItem(KEPT)) || 0), 0, 3);
+  } catch {
+    return 0;
+  }
+};
 
 export class Stage {
   world: WorldId;
@@ -71,24 +88,31 @@ export class Stage {
   sprites: Sprite[] = [];
   /** the bottles' labels are read in this language */
   private lang = document.documentElement.lang as Lang;
-  /** called every frame with dt and seconds: the live glass, a pour */
-  ticks = new Set<(dt: number, t: number) => void>();
+  /** called every frame with dt and seconds: the live glass, a pour. True while it moves */
+  ticks = new Set<(dt: number, t: number) => boolean>();
   readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   private wideQ = matchMedia("(min-width: 860px)");
-  private gl: WebGLRenderingContext | null = null;
-  private U: Partial<Record<(typeof GL_NAMES)[number], WebGLUniformLocation | null>> = {};
-  private tex: WebGLTexture[] = [];
-  private pic: HTMLImageElement | null = null;
+  private gl: RoomGl | null = null;
+  /** the room's picture is here, and its size */
+  private pic: { w: number; h: number } | null = null;
   private depth: ImageData | null = null;
   private scene: StageScene | null = null;
   private now = { L: 0, K: 1, x: 0, y: 0, sx: 0.5, sy: 0.68, g: -1, f: 0 };
   private to = { L: 0, K: 1, x: 0, y: 0, sx: 0.5, sy: 0.68 };
   private cam = { W: 1, H: 1, sp: [1, 1], C: [0.5, 0.5], S: [0.5, 0.5], K: 1, M: [0, 0] };
+  /** the box in css pixels, kept so that no frame has to ask the page for it */
+  private W = 1;
+  private H = 1;
   private last = 0;
-  private res = 1;
-  private slow = 0;
+  private beat = 0;
+  /** the room's own time: it stands still while nothing is drawn */
+  private clock = 3;
+  readonly pace = new Pace(kept());
+  private judge = 0;
+  private idle = false;
+  /** the room itself has to follow in the very next frame: a light in the hand, the entry sliding */
+  private stir = false;
   private quiet = 0;
-  private odd = false;
   private raf = 0;
   private turn = 0;
   private dark = false;
@@ -104,12 +128,21 @@ export class Stage {
   constructor(
     private root: HTMLElement,
     private box: HTMLElement,
-    private canvas: HTMLCanvasElement,
+    readonly canvas: HTMLCanvasElement,
     readonly bar: HTMLElement,
     world: WorldId,
   ) {
     this.world = this.look = world;
-    this.startGl();
+    this.gl = RoomGl.on(canvas);
+    const size = () => {
+      this.W = Math.max(1, box.clientWidth);
+      this.H = Math.max(1, box.clientHeight);
+      this.wake();
+    };
+    size();
+    const ro = new ResizeObserver(size);
+    ro.observe(box);
+    this.off.push(() => ro.disconnect());
     const on = <T extends Event>(t: EventTarget, n: string, f: (e: T) => void) => {
       t.addEventListener(n, f as EventListener, { passive: true });
       this.off.push(() => t.removeEventListener(n, f as EventListener));
@@ -120,8 +153,10 @@ export class Stage {
       this.to.y = (e.clientY / innerHeight - 0.5) * 2;
       this.wake();
     });
-    on(window, "scroll", () => this.wake());
-    on(window, "resize", () => this.wake());
+    // an ordinary page scrolls over a room that stands still
+    on(window, "scroll", () => {
+      if (!this.still) this.wake();
+    });
     on(document, "visibilitychange", () => this.wake());
     on(this.wideQ, "change", () => {
       this.pic = null;
@@ -137,7 +172,7 @@ export class Stage {
       this.canvas.addEventListener("webglcontextlost", lost);
       this.off.push(() => this.canvas.removeEventListener("webglcontextlost", lost));
     }
-    this.raf = requestAnimationFrame(this.frame);
+    this.wake(); // never a second loop beside the first
   }
 
   get wide() {
@@ -151,40 +186,6 @@ export class Stage {
     return this.wide ? "d" : "p";
   }
 
-  private startGl() {
-    const gl = this.canvas.getContext("webgl", { antialias: false, alpha: false });
-    if (!gl) return;
-    const sh = (t: number, s: string) => {
-      const o = gl.createShader(t)!;
-      gl.shaderSource(o, s);
-      gl.compileShader(o);
-      return o;
-    };
-    const p = gl.createProgram()!;
-    gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));
-    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, ROOM_FS));
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return;
-    gl.useProgram(p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const at = gl.getAttribLocation(p, "p");
-    gl.enableVertexAttribArray(at);
-    gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    for (const k of GL_NAMES) this.U[k] = gl.getUniformLocation(p, k);
-    this.tex = [0, 1].map((i) => {
-      const t = gl.createTexture()!;
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]])
-        gl.texParameteri(gl.TEXTURE_2D, a, b);
-      return t;
-    });
-    gl.uniform1i(this.U.A!, 0);
-    gl.uniform1i(this.U.Z!, 1);
-    this.gl = gl;
-  }
-
   /** the light comes up on a world's room */
   async room(world: WorldId, look: RoomId = world) {
     const my = ++this.turn;
@@ -196,41 +197,44 @@ export class Stage {
       this.root.dataset.on = "0"; // until it is here, the slide's own picture shows
     }
     const size = this.size;
-    let a: HTMLImageElement, z: HTMLImageElement;
+    let a: Picture, z: Picture;
     try {
-      [a, z] = await Promise.all([loadPic(roomUrl(look, size)), loadPic(depthUrl(world, size))]);
+      [a, z] = await Promise.all([loadBitmap(roomUrl(look, size)), loadBitmap(depthUrl(world, size))]);
     } catch {
       return;
     }
     if (my !== this.turn || size !== this.size) return;
-    const gl = this.gl;
-    if (gl)
-      [a, z].forEach((img, k) => {
-        gl.activeTexture(gl.TEXTURE0 + k);
-        gl.bindTexture(gl.TEXTURE_2D, this.tex[k]);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-      });
+    this.gl?.set(a, z);
     const c = document.createElement("canvas");
-    c.width = z.naturalWidth;
-    c.height = z.naturalHeight;
+    c.width = z.width;
+    c.height = z.height;
     const x = c.getContext("2d", { willReadFrequently: true });
     if (x) {
       x.drawImage(z, 0, 0);
       this.depth = x.getImageData(0, 0, c.width, c.height);
     }
-    this.pic = a;
+    this.pic = { w: a.width, h: a.height };
+    if ("close" in a) a.close();
+    if ("close" in z) z.close();
     if (changed) this.now.g = -1;
-    this.root.dataset.gl = gl ? "1" : "0";
+    this.root.dataset.gl = this.gl ? "1" : "0";
+    this.settle();
     if (this.scene) this.show(this.scene);
     this.wake();
   }
 
+  /** a page or a room has just come: its first second says nothing about how fast this phone draws */
+  private settle() {
+    this.judge = performance.now() + 1600;
+    this.pace.forget();
+  }
   /** put a scene on the bar: what stays moves, what is new fades in, the rest leaves */
   show(scene: StageScene) {
     const fresh = this.scene?.at !== scene.at;
     this.scene = scene;
     const [sx, sy, K, L] = scene.look(this.wide, innerHeight);
     Object.assign(this.to, { sx, sy, K, L: this.dark ? 0 : L });
+    if (fresh) this.settle();
     if (fresh && scene.at !== "page") {
       this.now.sx = sx;
       this.now.sy = sy;
@@ -307,7 +311,13 @@ export class Stage {
       el.append(e);
     };
     part("am", 2.7, 0.82, 0.36);
-    if (url) img("cs", foot);
+    if (url) {
+      const cast = document.createElement("canvas");
+      cast.className = "cs";
+      cast.style.transformOrigin = foot;
+      el.append(cast);
+      loadPic(url).then((pic) => shade(cast, url, pic, w, h), () => cast.remove());
+    }
     part("sh", 1.2, 0.33, 0.15);
     if (i.glow) part("ca", 1.25, 0.4, 0.02, i.glow);
     if (url) {
@@ -352,11 +362,13 @@ export class Stage {
   slide(o: number) {
     if (o === this.side) return;
     this.side = o;
+    this.stir = true;
     this.wake();
   }
   /** the light in the visitor's hand (0–1 of the screen; `on` 0 puts it out) */
   lantern(x: number, y: number, on: number) {
     Object.assign(this.hand, { x, y, to: on });
+    this.stir = true;
     this.wake();
   }
   /** a glint passes over the bar */
@@ -366,7 +378,10 @@ export class Stage {
   }
   wake() {
     this.quiet = 0;
-    if (!this.raf && !document.hidden) this.raf = requestAnimationFrame(this.frame);
+    this.idle = false;
+    if (this.raf || document.hidden) return;
+    this.beat = 0; // it was asleep: that gap is nobody's fault
+    this.raf = requestAnimationFrame(this.frame);
   }
 
   /** a place on the bar, in the picture's own measure, and how wide a glass is there */
@@ -388,7 +403,7 @@ export class Stage {
   private aim(W: number, H: number) {
     const pic = this.pic!;
     const n = this.now;
-    const ia = pic.naturalWidth / pic.naturalHeight;
+    const ia = pic.w / pic.h;
     const ca = W / H;
     const sp = ca > ia ? [1, ia / ca] : [ca / ia, 1];
     const z = 1.035 * (1 + (n.K - 1) * 0.84);
@@ -400,8 +415,8 @@ export class Stage {
       const hi = 1 - ((1 - s[i]) * sp[i]) / z - 0.012 + (i ? low : 0);
       return lo > hi ? (lo + hi) / 2 : clamp(b[i], lo, hi);
     });
-    const T = this.last / 1000;
-    const idle = this.calm || this.still ? 0 : 1;
+    const T = this.clock;
+    const idle = this.calm || this.still || !this.pace.alive ? 0 : 1;
     this.cam = { W, H, sp, C, S: s, K: n.K, M: [0.022 * (n.x + idle * Math.sin(T * 0.31) * 0.45) - SLIDE * (this.side ?? 0), 0.014 * (n.y + idle * Math.sin(T * 0.23) * 0.4)] };
   }
   /** where a place on the bar is on the screen */
@@ -431,17 +446,25 @@ export class Stage {
       this.raf = requestAnimationFrame(this.frame);
       return;
     }
+    // every beat of the screen is timed, drawn or not: a room too heavy for this phone holds them all up
+    const beat = t - this.beat;
+    this.beat = t;
+    if (!this.still && t > this.judge && !KEEP() && this.pace.push(beat)) {
+      try {
+        sessionStorage.setItem(KEPT, String(this.pace.step));
+      } catch {}
+    }
     const gap = t - this.last;
+    // 60 a second is plenty (a 120 Hz screen draws every second beat); a room that only breathes takes half of that
+    if (gap < (this.idle && this.world !== "sakura" && this.world !== "boreal" ? 30 : 11)) {
+      this.raf = requestAnimationFrame(this.frame);
+      return;
+    }
     const dt = Math.min(0.05, gap / 1000 || 0.016);
+    if (!this.calm) this.clock = (this.clock + dt) % 1000;
     // the lamps keep the clock: a slow phone sees them come up in the same second and a half
     const real = gap > 900 ? 0.016 : gap / 1000 || 0.016;
     this.last = t;
-    if (!this.still && gap > 34 && gap < 200) {
-      if (++this.slow > 45 && this.res > 0.5) {
-        this.res *= 0.75;
-        this.slow = 0;
-      }
-    } else this.slow = Math.max(0, this.slow - 1);
     const n = this.now;
     const to = this.to;
     let move = 0;
@@ -467,10 +490,15 @@ export class Stage {
       n.g += dt * 0.75;
       if (!this.still) move = 1;
     }
-    const W = this.box.clientWidth;
-    const H = this.box.clientHeight;
+    const { W, H } = this;
     this.aim(W, H);
-    let lift = this.near && !this.wide ? -Math.min(y * 0.3, 240) : 0;
+    let lift = 0;
+    if (this.near && !this.wide) {
+      // the page's own scroll comes a beat late: followed softly it is a glide, followed exactly it trembles
+      const up = -Math.min(y * 0.3, 240);
+      lift = this.calm || Math.abs(up - n.f) < 0.3 ? up : n.f + (up - n.f) * (1 - Math.exp(-dt * 14));
+      move = Math.max(move, Math.abs(up - lift) / H);
+    }
     if (this.scene?.at === "gate" && !this.wide) {
       const up = this.scene.rise ? Math.min(0, n.sy * H - this.at(0, 0)[1]) : 0;
       lift = Math.abs(up - n.f) < 0.3 || beside || this.calm ? up : n.f + (up - n.f) * (1 - Math.exp(-dt * 4));
@@ -480,9 +508,11 @@ export class Stage {
       n.f = lift;
       this.box.style.transform = lift ? `translate3d(0,${lift}px,0)` : "";
     }
-    // nothing but the room's own breath: half the frames are enough
-    this.odd = !this.odd;
-    if (this.gl && (move > 0.002 || this.ticks.size || this.odd)) this.draw(W, H, t);
+    // a glass fills while the room only breathes: the room takes every second frame
+    this.quiet++;
+    this.drawn++;
+    if (this.gl && (move > 0.002 || this.stir || this.idle || this.drawn % 2)) this.draw(W, H);
+    this.stir = false;
     // on the home page the drinks make room for what is written below
     const fade = this.scene?.at === "home" ? 1 - clamp((y / vh - 0.12) / 0.4, 0, 1) : 1;
     const hand = this.hand;
@@ -490,12 +520,17 @@ export class Stage {
     move = Math.max(move, Math.abs(hand.to - hand.on));
     const lit = this.scene?.at === "gate" ? 1 : Math.min(1, (to.L ? n.L / Math.max(0.3, to.L) : n.L) * 1.25) * fade;
     const k = this.calm || beside ? 1 : 1 - Math.exp(-dt * 6);
-    this.drawn++;
     for (const s of this.sprites) move = Math.max(move, this.stand(s, k, lit));
-    this.ticks.forEach((f) => f(dt, t / 1000));
-    if (this.still && !this.ticks.size && move < 0.0015) {
-      if (++this.quiet > 6) return;
-    } else this.quiet = 0;
+    let work = false;
+    this.ticks.forEach((f) => (work = f(dt, t / 1000) || work));
+    // nothing to see any more: an ordinary page, a page that has risen over the bar, a phone that cannot keep up
+    if (move > 0.0015 || work) this.quiet = 0;
+    else if (this.quiet > 6 && !this.ticks.size && (this.still || this.dark || !this.pace.alive || (down >= 1 && goal < to.L))) {
+      // at rest there is time for one sharp picture
+      if (this.gl && this.pace.step && !this.dark) this.draw(W, H, 1);
+      return;
+    }
+    this.idle = this.quiet > 6;
     this.raf = requestAnimationFrame(this.frame);
   };
   private stand(s: Sprite, k: number, lit: number) {
@@ -511,8 +546,10 @@ export class Stage {
     s.Y = Y;
     s.ppu = w * n.s;
     const st = s.el.style;
-    st.transform = `translate3d(${(X - s.m[2] * s.w).toFixed(2)}px,${(Y - s.m[3] * s.h - n.lift).toFixed(2)}px,0) scale(${(s.ppu / UNIT).toFixed(4)}) rotate(${n.r.toFixed(2)}deg)`;
-    st.opacity = (n.o * lit).toFixed(3);
+    const tr = `translate3d(${(X - s.m[2] * s.w).toFixed(2)}px,${(Y - s.m[3] * s.h - n.lift).toFixed(2)}px,0) scale(${(s.ppu / UNIT).toFixed(4)}) rotate(${n.r.toFixed(2)}deg)`;
+    if (tr !== s.last.t) st.transform = s.last.t = tr;
+    const op = (n.o * lit).toFixed(3);
+    if (op !== s.last.o) st.opacity = s.last.o = op;
     const z = s.z ?? Math.round(100 - n.y * 10);
     if (z !== s.last.z) st.zIndex = String((s.last.z = z));
     // in the entry the lamps are out or coming up: a thing takes the light that falls on it (a cup of china does not turn to glass)
@@ -527,8 +564,12 @@ export class Stage {
         lamp = Math.max(lamp, h.on * 1.1 * Math.exp(-(ex * ex + ey * ey) * REACH));
       }
     }
-    const b = (n.b * lamp).toFixed(2);
-    if (b !== s.last.b) st.setProperty("--b", (s.last.b = b));
+    // in steps nobody sees: each one is a picture painted again. In full light there is nothing to paint
+    const b = Math.round(n.b * lamp * 32) / 32;
+    if (b !== s.last.b) {
+      s.el.classList.toggle("dim", b !== 1);
+      st.setProperty("--b", String((s.last.b = b)));
+    }
     const up = Math.round(n.lift + Math.abs(n.r));
     if (up !== s.last.on) {
       s.last.on = up;
@@ -536,32 +577,27 @@ export class Stage {
     }
     return move;
   }
-  private draw(W: number, H: number, t: number) {
-    const gl = this.gl!;
-    const U = this.U;
+  private draw(W: number, H: number, sharp = this.pace.sharp) {
     const c = this.cam;
-    const dpr = Math.min(this.still ? 1 : 1.75, devicePixelRatio || 1) * this.res;
-    const w = Math.round(W * dpr);
-    const h = Math.round(H * dpr);
-    if (this.canvas.width !== w || this.canvas.height !== h) {
-      this.canvas.width = w;
-      this.canvas.height = h;
-      gl.viewport(0, 0, w, h);
-    }
+    const n = this.now;
+    // never finer than the picture itself; softer behind a page, and while the entry's rooms slide past two at a time
+    const own = (this.pic!.w * c.sp[0]) / (1.035 * n.K * W);
+    const soft = this.still || (this.side !== null && this.side !== 0);
+    const fine = Math.min(soft ? 1 : FINE, devicePixelRatio || 1, Math.max(0.75, own)) * sharp;
     const [hz, fu, fv] = LIFE[this.world][this.size];
-    gl.uniform2f(U.R!, w, h);
-    gl.uniform2f(U.I!, this.pic!.naturalWidth, this.pic!.naturalHeight);
-    gl.uniform2f(U.C!, c.C[0], c.C[1]);
-    gl.uniform2f(U.S!, c.S[0], c.S[1]);
-    gl.uniform2f(U.M!, c.M[0], c.M[1]);
-    gl.uniform1f(U.K!, this.now.K);
-    gl.uniform1f(U.L!, this.now.L);
-    gl.uniform1f(U.T!, this.calm ? 3 : (t / 1000) % 1000);
-    gl.uniform1f(U.W!, WORLD_IDS.indexOf(this.world));
-    gl.uniform3f(U.G!, this.calm ? -1 : this.now.g, 0, hz);
-    gl.uniform2f(U.F!, fu, fv);
-    gl.uniform3f(U.H!, this.hand.x, this.hand.y, this.hand.on);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.gl!.draw(Math.max(1, Math.round(W * fine)), Math.max(1, Math.round(H * fine)), {
+      P: [c.sp[0] / 1.035, c.sp[1] / 1.035],
+      C: c.C,
+      S: c.S,
+      M: c.M,
+      K: n.K,
+      L: n.L,
+      T: this.clock,
+      W: WORLD_IDS.indexOf(this.world),
+      G: [this.calm ? -1 : n.g, 0, hz],
+      F: [fu, fv],
+      H: [this.hand.x, this.hand.y, this.hand.on],
+    });
     if (this.root.dataset.on !== "1") this.root.dataset.on = "1";
   }
 

@@ -18,6 +18,34 @@ export function roomKind(path: string): "home" | "drink" | "lab" | "page" {
 /** a tap on these is theirs, not the bar's */
 const BUSY = "a,button,input,select,textarea,label,summary,dialog,[role=dialog],[data-solid]";
 
+/** ?fps=1: the frames a second of this very phone, and how sharp the room is drawn on it */
+function meter(e: Stage): () => void {
+  const out = document.createElement("output");
+  out.className = "fps";
+  document.body.append(out);
+  let raf = 0;
+  let from = 0;
+  let last = 0;
+  let n = 0;
+  let worst = 0;
+  const f = (t: number) => {
+    raf = requestAnimationFrame(f);
+    if (last) worst = Math.max(worst, t - last);
+    last = t;
+    if (!from) from = t;
+    else n++;
+    if (t - from < 1000) return;
+    out.textContent = `${Math.round((n * 1000) / (t - from))} fps · ${Math.round(worst)} ms · ${e.canvas.width}×${e.canvas.height}${e.pace.step ? ` · ${e.pace.step}` : ""}`;
+    from = t;
+    n = worst = 0;
+  };
+  raf = requestAnimationFrame(f);
+  return () => {
+    cancelAnimationFrame(raf);
+    out.remove();
+  };
+}
+
 /**
  * The world's room, behind every page (src/lib/stage/engine.ts). The server draws its picture, so the first paint is
  * already the room; the canvas takes over once it can and the things on the bar follow.
@@ -65,6 +93,7 @@ export function Room({ world, path, off, covered }: { world: WorldId; path: stri
     void engine?.room(world, look);
   }, [engine, world, look]);
   useEffect(() => engine?.lights(!off), [engine, off]);
+  useEffect(() => (engine && /[?&]fps=1\b/.test(location.search) ? meter(engine) : undefined), [engine]);
   useEffect(() => engine?.speak(lang), [engine, lang]);
   // while the entry stands over it (its own rooms are drawn there) nothing is drawn here; it hands over a lit room
   const was = useRef(covered);

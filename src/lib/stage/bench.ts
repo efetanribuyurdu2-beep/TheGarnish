@@ -106,7 +106,7 @@ export class Bench {
   private get sprite() {
     return this.stage.find("glass");
   }
-  private tick = (dt: number, t: number) => {
+  private tick = (dt: number, t: number): boolean => {
     // the scene was shown again: the canvases go into the new sprites
     const s = this.sprite;
     if (s?.item.t === "live" && this.live.cv.parentElement !== s.el) this.home(s, this.live, this.spoon, this.live.cv, this.orn);
@@ -116,8 +116,9 @@ export class Bench {
       this.hand.lean = h.now.r * RAD;
       this.place(h);
     } else this.note.classList.remove("on");
-    this.live.tick(dt, t);
-    this.hand?.tick(dt, t);
+    const a = this.live.tick(dt, t);
+    const b = this.hand?.tick(dt, t);
+    return a || !!b;
   };
   private home(s: Sprite, L: LiveGlass, ...what: HTMLElement[]) {
     s.el.append(...what);
