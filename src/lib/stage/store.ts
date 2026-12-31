@@ -40,6 +40,13 @@ const waiting = new Set<(e: Stage) => void>();
 export function setScene(s: StageScene | null) {
   scene = s ?? REST;
   engine?.show(scene);
+  watching.forEach((f) => f());
+}
+const watching = new Set<() => void>();
+/** told when a page puts something else on the bar */
+export function onScene(f: () => void): () => void {
+  watching.add(f);
+  return () => void watching.delete(f);
 }
 export const currentScene = () => scene;
 export function setEngine(e: Stage | null) {

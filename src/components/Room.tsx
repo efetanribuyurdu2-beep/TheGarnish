@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { roomOf, roomUrl } from "@/lib/stage/assets";
 import { Stage } from "@/lib/stage/engine";
-import { setEngine } from "@/lib/stage/store";
+import { currentScene, onScene, setEngine } from "@/lib/stage/store";
 import { usePrefs } from "@/lib/prefs";
 import type { WorldId } from "@/core/types";
 
@@ -29,7 +29,9 @@ export function Room({ world, path, off, covered }: { world: WorldId; path: stri
   const bar = useRef<HTMLDivElement>(null);
   const [engine, set] = useState<Stage | null>(null);
   const { palette } = usePrefs();
-  const kind = roomKind(path);
+  // an ordinary page that sets a drink on the bar is lit like a drink's own page (the fortune, once its card has turned)
+  const at = useSyncExternalStore(onScene, () => currentScene().at, () => "page");
+  const kind = roomKind(path) === "page" && at === "drink" ? "drink" : roomKind(path);
   const look = roomOf(world, palette);
 
   useEffect(() => {
