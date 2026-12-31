@@ -612,8 +612,6 @@ html.making .garland, html.making .season-layer { display: none; }
     .rh-big { display: block; height: 250px; max-width: 100%; margin: 0 auto 6px; object-fit: contain; }
   }
 
-  .tree li a { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; font-size: 1.05rem; }
-  .tree li a img { flex: none; }
   .family { background: none; border: 0; box-shadow: none; padding: 0; }
   .pt-menu li { background: none; border: 0; border-top: 1px solid var(--line); padding: 12px 0; }
 }
@@ -780,6 +778,12 @@ html.making .garland, html.making .season-layer { display: none; }
 
 /* ── the visitor's own pages: what is theirs stands on the bar first (the path's next drink, their bottles, the party's menu, the saved drinks) */
 :root[data-world] {
+  .lin-page .big-picks { margin: 24px 0 26px; }
+  .lin-page .lin-formula { margin: 0 0 8px; font-size: 1.16rem; color: var(--accent); }
+  .lin-page [aria-live] > p { max-width: 34em; line-height: 1.6; }
+  .lin-page .row-gap { margin-top: 22px; justify-content: flex-start; }
+  .lin-kin { scroll-margin-top: 90px; }
+  .rack:not(.big) .lin-from { display: block; }
   .fal-told > * { animation: fal-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; } /* its parts, not itself: a transform would hold the darkness under the words inside the column */
   .fal-told h1:focus { outline: none; }
   .fal-told .fal-opener { margin: 0 0 6px; letter-spacing: 0; font-size: 1.04rem; }

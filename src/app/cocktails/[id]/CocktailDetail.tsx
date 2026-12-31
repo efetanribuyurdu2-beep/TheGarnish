@@ -263,7 +263,7 @@ export function CocktailDetail({ id, shared, initialZero, book }: { id: string; 
         <h2 style={{ marginTop: 32 }}>{t("nav_lineage")}</h2>
         <p>
           <span className="eyebrow">{t("family")}</span>
-          <Link href="/lineage" className="link" style={{ padding: 0, color: "var(--ink)" }}>
+          <Link href={`/lineage#${root.id}`} className="link" style={{ padding: 0, color: "var(--ink)" }}>
             {pick(root.name)} — <span className="muted">{pick(root.formula)}</span>
           </Link>
         </p>
