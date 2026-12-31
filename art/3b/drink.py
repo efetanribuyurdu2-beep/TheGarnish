@@ -66,8 +66,11 @@ def body(shape,g):
     if g: o=spline(g['o'],10); i=spline(g['i'],8); (a,b),(c,d)=o[-1],i[0]; rim=[(a+(c-a)*(.5-.5*cos(pi*t/6)),b+.012*sin(pi*t/6)) for t in range(1,6)]
     mod=None; seg=160
     if shape=='mug':
-        mt=M('cu'); v=mt.co(); mt.p(col=mt.mix(mt.ramp(mt.noise(v,3,6),[(.4,0),(.75,.5)]),'#d9794a','#7a3318'),metal=1,rough=.2,nor=mt.bump(mt.vor(v,9),.25,.03)); mt=mt.m
-        tube('h',[(.36,0,.76),(.6,0,.8),(.72,0,.62),(.66,0,.36),(.38,0,.22)],.035,mt)
+        mt=M('cu'); v=mt.co(); ham=mt.vor(mt.co((1,1,1.12)),8.2); age=mt.ramp(mt.noise(v,2.6,6,.7),[(.42,0),(.78,.6)]); z=mt.sep(v)[2]; ins=mt.math('GREATER_THAN',.374,mt.math('SQRT',mt.math('ADD',mt.math('MULTIPLY',mt.sep(v)[0],mt.sep(v)[0]),mt.math('MULTIPLY',mt.sep(v)[1],mt.sep(v)[1]))))
+        mt.p(col=mt.mix(age,'#f0a07a','#a5512e'),metal=1,rough=mt.math('ADD',.11,mt.math('MULTIPLY',age,.16)),nor=mt.bump(mt.math('MULTIPLY',mt.math('MULTIPLY',ham,ham),mt.ramp(mt.math('DIVIDE',z,.95),[(.04,0),(.12,1),(.88,1),(.95,0)])),.5,.032)); mt=mt.m
+        br=brass('br','#e6b45c',.15,False,.2); tube('h',[(.375,0,.765),(.52,0,.815),(.66,0,.76),(.715,0,.60),(.66,0,.42),(.52,0,.30),(.375,0,.245)],.031,br,taper=lambda t:1.12-.30*sin(pi*t))
+        for z_ in(.765,.245): o_=ball((.392,0,z_),.052,br,3); o_.scale=(.35,1,1)
+        lathe('rm',[(.379+.012*cos(q*pi/7),.936+.012*sin(q*pi/7)) for q in range(15)],br,160)
     elif shape=='julep':
         # silver, its beaded bands, frosted by the ice inside: the breath thins out towards the rim and the foot
         m=M('ag'); v=m.co(); z=m.sep(v)[2]; fr=m.math('MULTIPLY',m.ramp(m.math('ADD',m.math('DIVIDE',z,1.04),m.math('MULTIPLY',m.math('SUBTRACT',m.noise(v,5,5),.5),.16)),[(.1,.1),(.24,1),(.72,1),(.86,.05)]),m.ramp(m.noise(v,34,4),[(.3,.7),(.7,1)]))
@@ -86,8 +89,8 @@ def body(shape,g):
         turn=m.math('SINE',m.math('ADD',m.math('MULTIPLY',s_[2],210),m.math('MULTIPLY',m.noise(v,3,2),3))); up=m.math('GREATER_THAN',s_[2],.845); gz=m.math('MAXIMUM',a,up); glz=m.mix(up,m.mix(m.ramp(m.noise(v,14,4),[(.4,0),(.8,.22)]),c,'#fff8e8'),'#1f4296')
         m.p(col=m.mix(gz,clay,glz),rough=m.math('SUBTRACT',.82,m.math('MULTIPLY',gz,.68)),coat=m.math('MULTIPLY',gz,1),coatr=.04,nor=m.bump(m.math('ADD',m.math('MULTIPLY',turn,m.math('SUBTRACT',.5,m.math('MULTIPLY',gz,.42))),m.math('MULTIPLY',gz,2.4)),.35,.006)); mt=m.m
     elif shape=='kylix':
-        m=M('ky'); s=m.sep(m.co()); an=m.math('ARCTAN2',s[1],s[0]); band=m.math('MULTIPLY',m.math('GREATER_THAN',s[2],.62),m.math('LESS_THAN',s[2],.745)); key=m.math('GREATER_THAN',m.math('SINE',m.math('MULTIPLY',an,34)),0); q=m.math('MULTIPLY',band,m.math('MAXIMUM',key,m.math('GREATER_THAN',m.math('ABSOLUTE',m.math('SUBTRACT',s[2],.682)),.045)))
-        m.p(col=m.mix(q,'#0d0a09','#c8642c'),rough=.28,coat=.5,coatr=.1); mt=m.m
+        m=M('ky'); c,a=decal(m,'kylix',9,.515,.765); sl=m.noise(m.co(),6,5,.6); m.p(col=m.mix(a,m.mix(sl,'#0b0808','#1d1310'),m.mix(m.ramp(m.noise(m.co(),13,4),[(.35,0),(.75,1)]),'#d9743a','#b9562a')),rough=m.math('ADD',.20,m.math('MULTIPLY',a,.28)),coat=.6,coatr=.08,nor=m.bump(m.math('SUBTRACT',1,a),.2,.004)); mt=m.m
+        rd=plain('kr','#c8642c',.4); lathe('kr',[(.0615+.006*cos(q*pi/5),.165+.010*sin(q*pi/5)) for q in range(11)],rd,96)
         for sg in(-1,1): tube('h',[(sg*.56,0,.62),(sg*.78,-.1,.68),(sg*.92,-.06,.80),(sg*.92,.06,.80),(sg*.78,.1,.68),(sg*.56,.02,.62)],.032,plain('kh','#0d0a09',.28))
     elif shape=='fincan':
         # Kutahya porcelain, painted with tulips and carnations, in a pierced brass zarf
@@ -116,8 +119,8 @@ def body(shape,g):
         n=M('sau'); s_=n.sep(n.co()); r_=n.math('SQRT',n.math('ADD',n.math('MULTIPLY',s_[0],s_[0]),n.math('MULTIPLY',s_[1],s_[1]))); an=n.math('ARCTAN2',s_[1],s_[0]); q=n.math('DIVIDE',r_,.85); ring=n.ramp(q,[(0,0),(.70,0),(.705,1),(.925,1),(.93,0)],'CONSTANT'); ray=n.math('GREATER_THAN',n.math('COSINE',n.math('MULTIPLY',an,36)),.35); gl=n.math('MAXIMUM',n.math('MULTIPLY',n.ramp(q,[(0,0),(.745,0),(.75,1),(.885,1),(.89,0)],'CONSTANT'),ray),n.ramp(q,[(0,0),(.66,0),(.665,1),(.68,1),(.685,0)],'CONSTANT'))
         n.p(col=n.mix(gl,n.mix(ring,'#f2e8d2','#120f0e'),'#e3b254'),metal=gl,rough=.15,coat=.8,coatr=.02); lathe('sau',spline([(0,.03),(.3,.03),(.38,.045),(.62,.1),(.82,.155),(.835,.165),(.82,.17),(.6,.12),(.36,.07),(.28,.055),(0,.055)],8),n.m,192); lathe('sr',spline([(.80,.150),(.838,.163),(.815,.176)],5),gd,192)
     elif shape=='coconut':
-        m=M('coco'); v=m.co(scale=(1,1,.35)); n=m.noise(v,22,6,.75,1.2); m.p(col=m.ramp(n,[(.3,'#1f1209'),(.55,'#51331b'),(.8,'#8d6a42')]),rough=.9,nor=m.bump(n,.9,.03)); mt=m.m; fl=M('fl').p(col='#f4efe2',rough=.45,sss=.5,ssss=.1).m
-        lathe('fl',spline([(.505,.9),(.47,.925),(.41,.91),(.465,.78),(.49,.5),(.36,.27),(.15,.15),(0,.14)],8),fl,120); lathe('ring',spline([(.3,.0),(.36,.03),(.3,.1),(.24,.05),(.3,0)],6),wood('rw','#4a2d14','#8a5e32',1.5,.6),80); mod=lambda r,z,a:r*(1+.012*sin(a*3)+.006*noise.noise(Vector((cos(a)*9,sin(a)*9,z*3))))
+        m=M('coco'); v=m.co(scale=(1,1,.35)); n=m.noise(v,22,6,.75,1.2); m.p(col=m.ramp(n,[(.3,'#1f1209'),(.55,'#51331b'),(.8,'#8d6a42')]),rough=m.math('ADD',.42,m.math('MULTIPLY',n,.3)),coat=.35,coatr=.25,nor=m.bump(n,.7,.02)); mt=m.m; fl=M('fl').p(col='#f4efe2',rough=.45,sss=.5,ssss=.1).m
+        lathe('fl',spline([(.505,.9),(.47,.925),(.41,.91),(.465,.78),(.49,.5),(.36,.27),(.15,.15),(0,.14)],8),fl,120); lathe('ring',spline([(.3,.0),(.36,.03),(.3,.1),(.24,.05),(.3,0)],6),wood('rw','#4a2d14','#8a5e32',1.5,.6),80); mod=lambda r,z,a:r*(1+max(0,min(1,(.86-z)/.25))*(.012*sin(a*3)+.006*noise.noise(Vector((cos(a)*9,sin(a)*9,z*3))))); i=[]; rim=[(.488,.912),(.46,.916)]
     elif shape=='kuksa':
         # birch burl, hollowed with a knife: reindeer and stars burnt round it, a reindeer-hide thong through the handle
         m=M('ku'); v=m.co(); w=m.noise(m.co((1.1,2.2,2.2)),1.5,4,.55,2.6); fine=m.noise(m.co((3,26,26)),2,4,.7,.6); eye=m.vor(v,5.5); f_=m.math('ADD',m.math('MULTIPLY',w,.72),m.math('MULTIPLY',fine,.2)); col=m.ramp(m.math('ADD',f_,m.math('MULTIPLY',m.ramp(eye,[(0,1),(.16,0)]),-.16)),[(.26,'#7a4a24'),(.44,'#b17c46'),(.62,'#d9ab70')]); c,a=decal(m,'kuksa',4.6,.185,.475); a=m.math('MULTIPLY',a,m.math('GREATER_THAN',m.math('SUBTRACT',.53,m.math('SQRT',m.math('ADD',m.math('MULTIPLY',m.sep(v)[0],m.sep(v)[0]),m.math('MULTIPLY',m.sep(v)[1],m.sep(v)[1])))),0))
@@ -132,7 +135,8 @@ def body(shape,g):
         e=m.math('MAXIMUM',tr_(u),tr_(w)); m.p(col=m.ramp(e,[(.05,'#5a3410'),(.12,'#d9962a'),(.38,'#c4821f'),(.46,'#4c4a14'),(.5,'#2c2a0c')]),rough=.55,nor=m.bump(m.ramp(e,[(0,1),(.3,.75),(.5,0)]),.9,.06)); mt=m.m; mod=lambda r,z,a:r*(1+.0*z)
         lathe('fl',spline([(.45,1.24),(.42,1.275),(.36,1.262),(.4,1.0),(.38,.6),(0,.4)],8),plain('yl','#f0c443',.4,sss=.5,ssss=.08),120)
     elif shape=='tiki':
-        gl=M('glz'); v=gl.co(); at=gl.n('ShaderNodeAttribute',attribute_name='cv').outputs['Fac']; gl.p(col=gl.mix(gl.ramp(at,[(.35,0),(.75,1)]),gl.mix(gl.noise(v,5,5),'#1d5a4a','#2f8a6a'),'#0a1f1a'),rough=.16,coat=1,coatr=.03); mt=gl.m; seg=420
+        gl=M('glz'); v=gl.co(); at=gl.n('ShaderNodeAttribute',attribute_name='cv').outputs['Fac']; up=gl.n('ShaderNodeAttribute',attribute_name='up').outputs['Fac']; run=gl.math('ADD',gl.math('DIVIDE',gl.sep(v)[2],1.52),gl.math('MULTIPLY',gl.math('SUBTRACT',gl.noise(gl.co((1,1,.22)),6,5,.62),.5),.62)); base=gl.mix(gl.ramp(run,[(.12,0),(.34,1)]),gl.mix(gl.noise(v,7,5),'#5a2c12','#8a4a1e'),gl.mix(gl.ramp(run,[(.45,0),(.95,1)]),'#1f7a63','#46b08a'))
+        fl_=gl.ramp(gl.noise(v,42,4,.7),[(.58,0),(.70,.5)]); base=gl.mix(fl_,base,'#cfe3b4'); gl.p(col=gl.mix(gl.ramp(at,[(.30,0),(.8,1)]),gl.mix(gl.math('MULTIPLY',gl.ramp(up,[(.25,0),(.85,1)]),gl.ramp(gl.noise(v,11,4),[(.25,.45),(.65,1)])),base,'#c98d45'),'#0b221c'),rough=.13,coat=1,coatr=.03,nor=gl.bump(gl.noise(v,9,3),.12,.01)); mt=gl.m; seg=420
         g2=[(0,0),(.3,0),(.335,.02)]+[(.35,.05+1.44*k/150) for k in range(151)]+[(.352,1.51)]; o=[(r,z) for r,z in g2]; H=1.52; rim=[(.345,1.53),(.33,1.535),(.315,1.53)]
         def bx(x,z,cx,cz,w,h,e=.018): 
             d=max(abs(x-cx)-w,abs(z-cz)-h); return 1/(1+exp(d/e*2)) if d/e<40 else 0
@@ -158,7 +162,7 @@ def body(shape,g):
         return
     ob=lathe('body',o+rim+i,mt,seg,mod=mod)
     if shape=='tiki':
-        at=ob.data.attributes.new('cv','FLOAT','POINT'); at.data.foreach_set('value',[max(0,min(1,(.352-sqrt(v.co.x**2+v.co.y**2))/.045)) if .08<v.co.z<1.46 and sqrt(v.co.x**2+v.co.y**2)>.31 else 0 for v in ob.data.vertices])
+        at=ob.data.attributes.new('cv','FLOAT','POINT'); at.data.foreach_set('value',[max(0,min(1,(.352-sqrt(v.co.x**2+v.co.y**2))/.045)) if .08<v.co.z<1.46 and sqrt(v.co.x**2+v.co.y**2)>.31 else 0 for v in ob.data.vertices]); a2=ob.data.attributes.new('up','FLOAT','POINT'); a2.data.foreach_set('value',[max(0,min(1,(sqrt(v.co.x**2+v.co.y**2)-.356)/.040)) if .08<v.co.z<1.46 else (1 if v.co.z>1.49 else 0) for v in ob.data.vertices])
 def bean(l,mt):
     """a roasted bean, flat side up, with the crease that wanders down its middle"""
     def fn(u,v):
@@ -321,15 +325,16 @@ def laid(k,before):
         for o in cu: o.location.z+=dz
 def build(d,part='all',col=None):
     """part: all = the finished drink; shell = the empty vessel; fill = the vessel full of plain bright liquid, for the live bar"""
-    rnd=random.Random(hash(d['id'])%9999 if 0 else sum(map(ord,d['id']))); sh=d['gl']; g=SH[sh]; clear=sh in CLEAR; env(.62 if clear else 4.2 if sh in('mug','fincan') else 3.4 if sh=='julep' else 1.7)
+    rnd=random.Random(hash(d['id'])%9999 if 0 else sum(map(ord,d['id']))); sh=d['gl']; g=SH[sh]; clear=sh in CLEAR; env(.62 if clear else 4.2 if sh=='fincan' else 3.4 if sh=='julep' else 2.2 if sh=='mug' else 1.7)
     if g: H=g['o'][-1][1]; R=g['o'][-1][0]; I=spline(g['i'],8); lv=g['level']
     else: H=.62; R=.37; lv=.54; I=None
     lv=lv-(.13 if d['ice']=='sphere' and part=='all' and sh=='rocks' else 0); Ri=inner_r(I,lv) if I else .36; c=col or d['col']
     if clear:
         gm=glass('g',ior=1.5)
         if sh=='ryumka': m=M('fr'); z=m.sep(m.co())[2]; m.p(col='#f4fbff',trans=1,ior=1.45,rough=m.math('MULTIPLY',m.ramp(m.math('DIVIDE',z,.86),[(.25,.1),(.5,1),(.86,1),(.95,.15)]),.42),nor=m.bump(m.noise(m.co(),40,4),.2,.006)); gm=m.m
-        if sh=='iceglass': gm=ice_mat(1.2,'ig')
-        o=spline(g['o'],8); i=I; (a,b),(e,f)=o[-1],i[0]; rim=[(a+(e-a)*(.5-.5*cos(pi*t/6)),b+.007*sin(pi*t/6)) for t in range(1,6)]; lathe('glass',o+rim+i,gm,144)
+        cut=None
+        if sh=='iceglass': gm,cut=icecup()
+        o=spline(g['o'],8); i=I; (a,b),(e,f)=o[-1],i[0]; rim=[(a+(e-a)*(.5-.5*cos(pi*t/6)),b+.007*sin(pi*t/6)) for t in range(1,6)]; lathe('glass',o+rim+i,gm,144 if not cut else 240,mod=cut)
         if sh=='istikan': gilt(o,'lale',11,.80,1.235)
         if sh=='toddy': tube('h',[(.345,0,1.12),(.58,0,1.14),(.66,0,.86),(.56,0,.58),(.335,0,.56)],.034,gm)
         if sh=='beaker':
@@ -410,6 +415,16 @@ def build(d,part='all',col=None):
             st=M('straw'); z=st.sep(st.co())[2]; tube('straw',[(-R*.35,.05,lv-.1),(-R*.75,.12,H+.62)],.035,plain('bam','#d9b36a',.5))
     light(d,H,lv,g,part)
 MUDDLE={'mojito':'mint','nojito':'mint','queens-park-swizzle':'mint','chartreuse-swizzle':'mint','limonana':'mint','mint-lemonade':'mint','caipirinha':'lime','basilico-smash':'basil','gin-basil-smash':'basil'}
+def icecup():
+    """a glass carved out of a block of ice: broad knife cuts, rime climbing from the foot, white where it froze last"""
+    m=M('ig'); v=m.co(); z=m.math('DIVIDE',m.sep(v)[2],.89); m.p(col='#fbfeff',trans=1,ior=1.31,rough=m.ramp(m.noise(v,4,5,.6),[(.45,.0),(.8,.12)]),nor=m.bump(m.noise(v,4,3,.5),.25,.014))
+    up=m.ramp(z,[(0,1),(.10,.95),(.22,.60),(.46,.10),(.82,.05),(.95,.25),(1,.8)]); f=m.math('MULTIPLY',up,m.ramp(m.math('ADD',m.math('MULTIPLY',m.noise(v,7,6,.7,.8),.72),m.math('MULTIPLY',m.noise(m.co((9,9,1.1)),6,3),.28)),[(.30,.0),(.55,.45),(.85,1)])); f=m.math('MINIMUM',m.math('MULTIPLY',f,.62),.55)
+    d=m.n('ShaderNodeBsdfDiffuse',i={0:'#eef8fb'}); t=m.n('ShaderNodeBsdfTranslucent',i={0:'#ffffff'}); a=m.n('ShaderNodeMixShader',i={0:.5,1:d.outputs[0],2:t.outputs[0]}); a=m.n('ShaderNodeAddShader',i={0:a.outputs[0],1:m.n('ShaderNodeEmission',i={0:'#dff4ff',1:.34}).outputs[0]}); x=m.n('ShaderNodeMixShader',i={0:f,1:m.b.outputs[0],2:a.outputs[0]}); m.t.links.new(x.outputs[0],m.out.inputs['Surface'])
+    K=9
+    def cut(r,z,a):
+        if r<.29 or z>.885: return r*(1+.012*sin(a*5+1)*(z>.85))
+        w=2*pi/K; q=(a+.13*sin(z*4))%w-w/2; flat=cos(w/2)/cos(q); k=max(0,min(1,(z-.02)/.1))*max(0,min(1,(.885-z)/.06)); step=1-.035*abs(sin(z*8+int((a+.13*sin(z*4))/w)*1.7)); return r*(1+(flat*step-1)*k)
+    return m.m,cut
 def muddle(k,I,lv,rnd,sw):
     """what was pressed in the glass stays in it: leaves and limes caught between the ice and the wall"""
     zb=I[-1][1]; mt=leafmat('mud','#3a8a30','#6cb544','#cfe98e',.42,7,.42,.5) if k!='lime' else None; new=[]
@@ -437,7 +452,7 @@ def light(d,H,lv,g,part='all'):
     if d['gl'] in CLEAR and g:
         for x,w_,e_ in((-1.25,.5,2.6),(1.35,.34,1.8)):
             st=plane('card',w_,H*1.5,(x,.35,H*.62),emit('strip','#fff4e4',e_),(pi/2,0,pi/2*(1 if x<0 else -1)+(.5 if x<0 else -.5))); st.visible_camera=st.visible_diffuse=st.visible_shadow=st.visible_volume_scatter=False
-    if d['gl']=='julep': # silver shows only what stands around it: softboxes left and right, a dim one behind the camera
+    if d['gl'] in('julep','mug'): # silver and copper show only what stands around it: softboxes left and right, a dim one behind the camera
         for x,y,w_,e_,hx in((-2.1,-1.5,1.5,3.4,'#fff6ea'),(1.9,-2.3,.55,4.2,'#fff1de'),(2.4,.1,.7,2.2,a),(-.5,-4.2,1.5,.75,'#e6ecf2')):
             st=plane('card',w_,3.4,(x,y,1.2),emit('strip',hx,e_),(pi/2,0,math.atan2(-x,y)+0)); st.visible_camera=st.visible_diffuse=st.visible_shadow=False
     if d['gl'] in CLEAR and g and part!='shell':
