@@ -22,4 +22,4 @@ const POURED=[P("sparkling","flute","#ecd48a",{fiz:true}),P("crisp-white","wine"
 const LOOK={"sangria":{col:"#4a120f"},"claret-cup":{col:"#47101a"},"smoking-bishop":{col:"#3c0b0c"},"sicak-sarap":{col:"#430f0d"},"rebujito":{op:false,col:"#efe6b4"},"carajillo":{op:false,col:"#2e160a"},"yavas-baslangic":{op:false,col:"#3a1a0a"},"kadife":{col:"#7d3540"},"ca-phe-sua-da":{op:true,col:"#96796a"}};
 for(const d of D)Object.assign(d,LOOK[d.id]);
 writeFileSync(S+"drinks.json",JSON.stringify([...D,...POURED]));
-writeFileSync(S+"ings.json",JSON.stringify(INGREDIENTS.map(i=>({id:i.id,n:i.name.tr,cat:i.category,sh:i.shape,col:i.color,t:i.tint,gl:i.glass,cap:i.cap??i.capColor,abv:i.abv,z:!!i.zero}))));
+writeFileSync(S+"ings.json",JSON.stringify(INGREDIENTS.map(i=>({id:i.id,n:i.name.tr,e:i.name.en,cat:i.category,sh:i.shape,col:i.color,t:i.tint,gl:i.glass,cap:i.cap??i.capColor,abv:i.abv,z:!!i.zero}))));

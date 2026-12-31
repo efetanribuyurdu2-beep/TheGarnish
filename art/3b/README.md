@@ -16,6 +16,7 @@ cd $W && python3 seed.py <repository>                                       # wh
 ../bv/bin/python live.py 2 64 snifter             # a vessel, empty and full, for the live glass (`i` = the ice)
 ../bv/bin/python tools.py 2 64                    # what the guide works with: jigger, jug, mixing glass, spoon, a shaker per world
 ../bv/bin/python bottles.py 300 36 gin            # a bottle (AGAIN=1: draw it although it is there)
+LG=en ../bv/bin/python bottles.py 300 36 gin      # the same bottle with its English label (bt-en/ → b/en/): every bottle has both
 ../bv/bin/python season.py 540 64 ocak            # a season's flowers: se/ocak.png
 node covers.cjs && ../bv/bin/python book.py 700 48                          # the nine Cocktail Books (covers drawn flat, then pressed into leather, cloth, bark)
 node seals.cjs && node tiles.cjs && ../bv/bin/python secret.py 520 48       # the secret of the week: nine wrapped bottles, their wax and printed cloth

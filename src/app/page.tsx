@@ -7,7 +7,7 @@ import { COCKTAILS } from "@/core/data/cocktails";
 import { ingredientById } from "@/core/data/ingredients";
 import { WORLDS, worldById } from "@/core/data/worlds";
 import { usePrefs } from "@/lib/prefs";
-import type { Cocktail, L, WorldId } from "@/core/types";
+import type { Cocktail, L, Lang, WorldId } from "@/core/types";
 import type { UIKey } from "@/lib/ui";
 import { nameLang } from "@/lib/ui";
 import { GlassArt } from "@/components/GlassArt";
@@ -24,12 +24,12 @@ import { useScene } from "@/lib/stage/useScene";
 import { useSeason } from "@/lib/useSeason";
 import { FlashlightButton } from "@/components/atmos/Flashlight";
 
-const FEATURES: [string, UIKey, UIKey, string][] = [
-  ["/cellar", "nav_cellar", "cellarSub", bottleUrl("campari")],
+const FEATURES: [string, UIKey, UIKey, string | ((lang: Lang) => string)][] = [
+  ["/cellar", "nav_cellar", "cellarSub", (l) => bottleUrl("campari", l)],
   ["/atelier", "nav_atelier", "atelierSub", drinkThumb("nebula")],
   ["/lineage", "nav_lineage", "lineageSub", drinkThumb("negroni")],
   ["/concierge", "nav_concierge", "conciergeSub", roomThumb("riviera")],
-  ["/bar", "nav_bar", "barSub", bottleUrl("bourbon")],
+  ["/bar", "nav_bar", "barSub", (l) => bottleUrl("bourbon", l)],
   ["/glass-ice", "nav_glass", "glassSub", glassUrl("i-cube")],
   ["/fal", "nav_fal", "falSub", glassUrl("g-star-anise")],
   ["/shot", "nav_shot", "shotSub", drinkThumb("b-52")],
@@ -120,7 +120,7 @@ export default function Home() {
       <nav className="ways" aria-label={t("menu")}>
         {FEATURES.map(([href, title, sub, pic]) => (
           <Link key={href} href={href}>
-            <span className="ways-pic" aria-hidden><img src={pic} alt="" loading="lazy" /></span>
+            <span className="ways-pic" aria-hidden><img src={typeof pic === "string" ? pic : pic(lang)} alt="" loading="lazy" /></span>
             <span>
               <b lang={href === "/concierge" ? "en" : undefined}>{t(title)}</b>
               <small>{t(sub)}</small>
@@ -133,7 +133,7 @@ export default function Home() {
 
       <Link href="/secret" className={`secret-teaser ${secrets?.[week] ? "done" : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="secret-wrap" src={secrets?.[week] ? bottleUrl(secrets[week].ing) : propUrl(`secret-${w.id}`)} alt="" loading="lazy" height={120} />
+        <img className="secret-wrap" src={secrets?.[week] ? bottleUrl(secrets[week].ing, lang) : propUrl(`secret-${w.id}`)} alt="" loading="lazy" height={120} />
         <span>
           <span className="eyebrow">{t("nav_secret")}</span>
           <b>{secrets?.[week] ? t("secretDone") : t("secretTeaser")}</b>

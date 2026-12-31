@@ -28,7 +28,7 @@ export function Room({ world, path, off, covered }: { world: WorldId; path: stri
   const canvas = useRef<HTMLCanvasElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const [engine, set] = useState<Stage | null>(null);
-  const { palette } = usePrefs();
+  const { palette, lang } = usePrefs();
   // an ordinary page that sets a drink on the bar is lit like a drink's own page (the fortune, once its card has turned)
   const at = useSyncExternalStore(onScene, () => currentScene().at, () => "page");
   const kind = roomKind(path) === "page" && at === "drink" ? "drink" : roomKind(path);
@@ -65,6 +65,7 @@ export function Room({ world, path, off, covered }: { world: WorldId; path: stri
     void engine?.room(world, look);
   }, [engine, world, look]);
   useEffect(() => engine?.lights(!off), [engine, off]);
+  useEffect(() => engine?.speak(lang), [engine, lang]);
   // while the entry stands over it (its own rooms are drawn there) nothing is drawn here; it hands over a lit room
   const was = useRef(covered);
   useEffect(() => {

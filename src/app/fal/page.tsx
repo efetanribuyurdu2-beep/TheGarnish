@@ -230,6 +230,7 @@ export default function FalPage() {
 const ROOM: Record<string, WorldId> = { terrace: "riviera", table: "anatolia", club: "jazz", snow: "boreal", laugh: "tiki", talk: "maison", dance: "sakura", stars: "cosmos" };
 const TASTE: Record<string, string> = { lemon: "g-lemon-wheel", orange: "g-orange-slice", mint: "g-mint" };
 function OptPic({ id }: { id: string }) {
+  const { lang } = usePrefs();
   if (ROOM[id]) return <DoorPicture id={ROOM[id]} drink={null} />;
-  return <img className="opt-taste" src={id === "honey" ? bottleUrl("honey") : glassUrl(TASTE[id])} alt="" />;
+  return <img className="opt-taste" src={id === "honey" ? bottleUrl("honey", lang) : glassUrl(TASTE[id])} alt="" />;
 }

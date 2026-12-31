@@ -6,6 +6,9 @@ from bpy_extras.object_utils import world_to_camera_view as wv
 from PIL import Image, ImageDraw, ImageFont
 IN={i['id']:i for i in json.load(open('ings.json'))}
 CAT=dict(spirit='damıtık',liqueur='likör',wine='şarap',bitters='bitter',citrus='taze',syrup='şurup',mixer='tamamlayıcı',other='tezgâh')
+EN=os.environ.get('LG')=='en' # LG=en: the same bottles with English labels, into bt-en/
+OUT='bt-en' if EN else 'bt'
+if EN: CAT=dict(spirit='spirit',liqueur='liqueur',wine='wine',bitters='bitters',citrus='fresh',syrup='syrup',mixer='mixer',other='the bar'); [i.update(n=i['e']) for i in IN.values()]
 def F_(f,s): return ImageFont.truetype(f'fonts/{f}.ttf',s)
 def label(i,dark):
     """name first, large enough to read on a phone; the logo's martini line above it"""
@@ -22,8 +25,8 @@ def label(i,dark):
         if all(d.textlength(l,font=f)<=800 for l in L) and len(L)*s*.92<=500: best=(s,f,L); break
     s,f,L=best or (76,F_('cg',76),[i['n']]); y=590-len(L)*s*.92/2
     for l in L: d.text((cx,y+s*.46),l,font=f,fill=ink,anchor='mm',stroke_width=2,stroke_fill=ink); y+=s*.92
-    f=F_('fg',46); t=('elma şarabı' if i['id']=='cider' else 'bira' if i['sh']=='beer' else CAT[i['cat']])+(f"  %{round(i['abv']*100)}" if i['abv']>.004 else ('  %0' if i['z'] else '')); d.text((cx,905),t,font=f,fill=ink,anchor='mm')
-    p=f'lab/{i["id"]}.png'; im.save(p); return p
+    f=F_('fg',46); pc=lambda v:f'  {v}%' if EN else f'  %{v}'; t=(('cider' if EN else 'elma şarabı') if i['id']=='cider' else ('beer' if EN else 'bira') if i['sh']=='beer' else CAT[i['cat']])+(pc(round(i['abv']*100)) if i['abv']>.004 else (pc(0) if i['z'] else '')); d.text((cx,905),t,font=f,fill=ink,anchor='mm')
+    p=f'lab/{i["id"]}{"-en" if EN else ""}.png'; im.save(p); return p
 def labmat(path,cx,w,h,z0):
     """projected from the front, wrapped by angle: x of the picture = angle"""
     m=M('lab'); s=m.sep(m.co()); an=m.math('ARCTAN2',s[0],m.math('MULTIPLY',s[1],-1)); u=m.math('ADD',m.math('DIVIDE',an,w),.5); v=m.math('DIVIDE',m.math('SUBTRACT',s[2],z0),h)
@@ -123,8 +126,9 @@ def shoot_b(i,out,w,sm):
 if __name__=='__main__':
     w=int(sys.argv[1]); sm=int(sys.argv[2]); ids=sys.argv[3:]
     if ids[0].startswith('part='): k,n=ids[0][5:].split('/'); ids=[i for q,i in enumerate(IN) if q%int(n)==int(k)]
+    os.makedirs(OUT,exist_ok=True)
     for i in ids:
-        o=f'bt/{i}.png' if w>=150 else f'bt/{i}-q.png'
+        o=f'{OUT}/{i}.png' if w>=150 else f'{OUT}/{i}-q.png'
         if w>=150 and os.path.exists(o) and not os.environ.get('AGAIN'): continue
         try: shoot_b(IN[i],o,w,sm)
         except Exception as e: import traceback; print('FAIL',i,repr(e),traceback.format_exc()[-300:],flush=True)

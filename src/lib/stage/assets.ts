@@ -1,5 +1,5 @@
 import data from "@/data/scene3d.json";
-import type { PaletteId, WorldId } from "@/core/types";
+import type { Lang, PaletteId, WorldId } from "@/core/types";
 
 /**
  * The rendered pictures (art/3b, modelled in Blender): every drink and every bottle on a transparent ground, the nine
@@ -19,7 +19,8 @@ const REV: Record<string, number> = data.n;
 const rev = (id: string) => (REV[id] ? `?${REV[id]}` : "");
 export const drinkUrl = (id: string) => `${BASE}/d/${id}.webp${rev(id)}`;
 export const drinkThumb = (id: string) => `${BASE}/t/${id}.webp${rev(id)}`;
-export const bottleUrl = (id: string) => `${BASE}/b/${id}.webp`;
+/** a bottle with its label in the language the site is read in */
+export const bottleUrl = (id: string, lang: Lang) => `${BASE}/b/${lang === "en" ? "en/" : ""}${id}.webp`;
 export const propUrl = (id: string) => `${BASE}/p/${id}.webp`;
 export const glassUrl = (file: string) => `${BASE}/l/${file}.webp`;
 /** a garnish alone, in the middle of a box `w` × `h`: its picture keeps the place it has on a glass, so it is moved and sized here */

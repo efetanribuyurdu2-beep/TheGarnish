@@ -1,4 +1,4 @@
-import type { WorldId } from "@/core/types";
+import type { Lang, WorldId } from "@/core/types";
 import { WORLD_IDS } from "@/lib/prefsCookie";
 import { BOTTLE, bottleUrl, depthUrl, DRINK, drinkUrl, loadPic, PLATE, PROP, propUrl, roomUrl, type Cut, type RoomId } from "@/lib/stage/assets";
 import { ROOM_FS } from "@/lib/stage/roomShader";
@@ -69,6 +69,8 @@ export class Stage {
   /** its picture: the world's own, or Maison's in another stone */
   private look: RoomId;
   sprites: Sprite[] = [];
+  /** the bottles' labels are read in this language */
+  private lang = document.documentElement.lang as Lang;
   /** called every frame with dt and seconds: the live glass, a pour */
   ticks = new Set<(dt: number, t: number) => void>();
   readonly calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -249,6 +251,12 @@ export class Stage {
     }
     this.wake();
   }
+  /** the site is read in another language: the bottles on the bar turn their other label */
+  speak(lang: Lang) {
+    if (lang === this.lang) return;
+    this.lang = lang;
+    for (const s of this.sprites) if (s.item.t === "b") s.el.querySelectorAll("img").forEach((e) => (e.src = bottleUrl(s.item.id, lang)));
+  }
   private set(s: Sprite, i: StageItem) {
     s.x = i.x ?? 0;
     s.y = i.y ?? 0;
@@ -277,7 +285,7 @@ export class Stage {
     el.className = `sp sp-${i.t}`;
     const w = m[0] * UNIT;
     const h = m[1] * UNIT;
-    const url = i.t === "live" ? "" : { d: drinkUrl, b: bottleUrl, p: propUrl }[i.t](i.id);
+    const url = i.t === "live" ? "" : { d: drinkUrl, b: (id: string) => bottleUrl(id, this.lang), p: propUrl }[i.t](i.id);
     const foot = `${m[2] * 100}% ${m[3] * 100}%`;
     el.style.cssText = `width:${w}px;height:${h}px;transform-origin:${foot}`;
     const F = 2 * (m[5] || 0.35) * UNIT;

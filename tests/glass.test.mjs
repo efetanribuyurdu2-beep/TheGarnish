@@ -57,3 +57,14 @@ test("the live glass follows every vessel's outline: no liquid outside the wall,
     }
   }
 });
+
+test("every bottle has its picture, with a Turkish and an English label, cut to the same size", async () => {
+  const { INGREDIENTS } = await import("@/core/data/ingredients");
+  const size = (lang, id) => {
+    // a lossy WebP with transparency: its canvas is written in the VP8X chunk
+    const b = readFileSync(new URL(`../public/3b/2/b/${lang}${id}.webp`, import.meta.url));
+    assert.equal(b.toString("latin1", 12, 16), "VP8X", id);
+    return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  };
+  for (const { id } of INGREDIENTS) assert.deepEqual(size("en/", id), size("", id), id);
+});

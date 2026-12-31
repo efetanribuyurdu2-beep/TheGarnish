@@ -147,7 +147,7 @@ export function CocktailDetail({ id, shared, initialZero, book }: { id: string; 
               <li key={p.id + (p.top ? "-top" : "")}>
                 {/* the bottle on the bar comes forward */}
                 <button className={`bt ${m && m[1] / m[0] > 1.7 ? "" : "lo"}`} aria-pressed={front === ing.id} aria-label={pick(ing.name)} onClick={() => setFront(front === ing.id ? null : ing.id)}>
-                  {m && <img src={bottleUrl(ing.id)} alt="" loading="lazy" />}
+                  {m && <img src={bottleUrl(ing.id, lang)} alt="" loading="lazy" />}
                 </button>
                 <span className="nm">
                   <Link href={`/cellar/${ing.id}`} lang={nameLang(ing.name)}>

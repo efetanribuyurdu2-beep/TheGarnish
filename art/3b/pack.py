@@ -4,7 +4,7 @@ from PIL import Image, ImageFilter, ImageChops
 from post import bloom
 from clear import clear, CLEAR as GLASS
 R='../room/'
-for d in 'dtblsp': os.makedirs(R+d,exist_ok=True)
+for d in [*'dtblsp','b/en']: os.makedirs(R+d,exist_ok=True)
 mf='pack.json'; P=json.load(open(mf)) if os.path.exists(mf) else dict(d={},b={},pl={})
 def lite(im,to=.4): # clear glass: its black edges (it mirrors a dark studio) let the room through
     import numpy as np
@@ -37,6 +37,8 @@ for i in SHP:
     p=f[:-5]+'.png'; o=R+f'b/{i}.webp'
     if newer(p,o) or i not in P['b']:
         m=json.load(open(f)); im=Image.open(p).convert('RGBA'); b=cut(im); c=im.crop(b); c.save(o,quality=82,method=4,alpha_quality=88); fx=m['w']/2-b[0]; fy=m['h']-m['b']-b[1]; P['b'][i]=[round(c.width/m['u'],3),round(c.height/m['u'],3),round(fx/c.width,3),round(fy/c.height,3)]
+    e=f'bt-en/{i}.png'; oe=R+f'b/en/{i}.webp' # the same bottle with its English label (LG=en), cut as the Turkish one so it stands in the same place
+    if os.path.exists(e) and (newer(e,oe) or newer(p,oe)): Image.open(e).convert('RGBA').crop(cut(Image.open(p).convert('RGBA'))).save(oe,quality=82,method=4,alpha_quality=88)
 def endless(im,k=200):
     """a shelf's board, its end led into its beginning: it runs on along the row"""
     import numpy as np
