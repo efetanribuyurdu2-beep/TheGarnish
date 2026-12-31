@@ -29,7 +29,7 @@
   --plank-front: linear-gradient(180deg, #fff0c0 0 1px, #d9b25f 1px 4px, #5a2414 4px, #2b0f07);
   --shelf-glow: rgba(255, 200, 120, 0.2);
 }
-[data-world="jazz"] { --font-prose: "Poiret One", Georgia, serif; }
+[data-world="jazz"] { --font-prose: "Josefin Sans", system-ui, sans-serif; }
 
 /* ── Jazz: brass marquee, ticket stubs, piano black */
 [data-world="jazz"] {

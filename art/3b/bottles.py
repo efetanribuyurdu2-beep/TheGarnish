@@ -48,6 +48,13 @@ JUICE={'lemon','lime','yuzu','grapefruit','orange','pineapple','pineapple-fresh'
 def cloudy(c,k):
     """a juice, cream or coconut milk: its own body, lit from the front and a little from inside, not a window"""
     v=s2(c); c='#%02x%02x%02x'%tuple(int(255*max(0,max(v)+(x-max(v))*k)) for x in v); m=M('milk'); m.p(col=c,rough=.16,sss=.9,sssr=(1,.8,.6),ssss=.14,coat=.5,coatr=.03,em=c,ems=.44); return m.m
+def seen(c,L,op,milky):
+    """a coloured spirit, liqueur or syrup in its bottle: whisky amber, beer gold, honey honey. With a drink's own glow they
+    washed out to peach, so they glow little (an amber not at all) and an amber takes more of the light the yellower it is"""
+    if milky: return drinkmat(c,L,op,milky,0)
+    r,g,b=s2(c); amber=r>=g>b and .45<g/max(r,.01)<.85; k=min(2.5,1+3*(g/r-.35)) if amber else 1.3 if g>r*.85 or b>r else 1; was=drink.GLOW; drink.GLOW=0 if amber else was*.4
+    try: return drinkmat(c,L/k,op,milky,0)
+    finally: drink.GLOW=was
 CLOUDY=('lychee','coconut-water','lemonade','orgeat','ginger-beer')
 def build_b(i):
     clr=solid_=False; pale=None
@@ -70,7 +77,7 @@ def build_b(i):
     else:
         L=2*inner_r(sorted(inn,key=lambda p:p[1]),lv*.5)*.9; q=dict(max=0); cc=c
         v3=s2(c); solid_=milky and i['id']!='baileys' or i['id'] in JUICE; clr=not solid_ and not milky and (i['t']<=.4 or i['id'] in('rose','rose-wine','sparkling-rose','lillet-rose')) and max(v3)>.85 and i['cat']!='citrus' and i['id'] not in CLOUDY; pale='#%02x%02x%02x'%tuple(int(255*max(0,max(v3)+(x-max(v3))*1.75)) for x in v3) if clr and max(v3)-min(v3)>.09 else None
-        ob=pour(inn,lv,cloudy({'egg-white':'#f6e9c8','aquafaba':'#efe0b4','condensed-milk':'#f7e6bf'}.get(i['id'],'#fdf1dc' if milky and sum(v3)>2.75 else c),1.0 if milky else 1.2 if i['id'] in('ginger-beer','orgeat','lychee','coconut-water') else 1.7 if max(v3)-min(v3)<.45 else 1.15) if solid_ else liquid('w',pale or c,.9 if pale else .7) if clr else drinkmat(cc,L/max(.12,min(1.6,i['t'])) if not milky else L,milky or i['t']>1.9 and max(s2(c))>.9,milky,0),men=.015)
+        ob=pour(inn,lv,cloudy({'egg-white':'#f6e9c8','aquafaba':'#efe0b4','condensed-milk':'#f7e6bf'}.get(i['id'],'#fdf1dc' if milky and sum(v3)>2.75 else c),1.0 if milky else 1.2 if i['id'] in('ginger-beer','orgeat','lychee','coconut-water') else 1.7 if max(v3)-min(v3)<.45 else 1.15) if solid_ else liquid('w',pale or c,.9 if pale else .7) if clr else seen(cc,L/max(.12,min(1.6,i['t'])) if not milky else L,milky or i['t']>1.9 and max(s2(c))>.9,milky),men=.015)
         if mod and sh!='carafe':
             for v in ob.data.vertices: r=sqrt(v.co.x**2+v.co.y**2); a=math.atan2(v.co.y,v.co.x); f=mod(r+.035,v.co.z,a)/(r+.035) if r>.2 else 1; v.co.x*=f; v.co.y*=f
     # label

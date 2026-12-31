@@ -86,7 +86,7 @@ npm install · npm run dev · npm run build · npm run lint (tsc) · npm test ·
 ## Design rules (0.8)
 Measured, not eyeballed: `npm run design` (`scripts/design-audit.mjs`, needs a server on :3100; `-- --world maison --page /cellar/gin --json out.json` to narrow it; ~40 min for everything) walks 20 pages × 9 worlds × 390/1280 and reports, by selector:
 - **type**: nothing under 12 px (`--fs-tiny` 0.75rem; labels and eyebrows `--fs-label` 0.78rem; the phone's tab labels 11 px); running text on a phone ≥ 14 px (`--fs-small`). Tokens at the top of globals.css ("Type scale"); never write a font-size under 0.75rem.
-- **weight**: text under 20 px is never lighter than 400 (the body was 300: thin strokes vanished on dark walls). Jazz's prose face Poiret One has one hairline weight, so its prose gets a 0.45 px stroke in its own colour.
+- **weight**: text under 20 px is never lighter than 400 (the body was 300: thin strokes vanished on dark walls). (Jazz's first prose face, Poiret One, is one hairline weight and vanished over the room: its prose is Josefin Sans now, with its true italic.)
 - **contrast**: WCAG 4.5:1 (3:1 from 24 px) against what is actually behind the words (ancestors' colours, gradients weighted by opacity, a ::before paper; a picture behind is reported as "contrast?"). The book's inks (`--cb-rule`, `--cb-soft`) and the passport's are tuned to it; `.hint.warn` mixes `--accent2` with `--ink`; Cosmos buttons use a deeper gradient for white words.
 - **measure**: running text ≤ 80 characters a line (`max-width: 36em`, 31em in Alchemist's narrow Cormorant; "MEASURE" at the end of globals.css).
 - **ornament**: no decoration laid over words ("ORNAMENTS AWAY FROM TEXT"): the season's garland hangs at the top of the page and scrolls away (`position: absolute`; `html[data-season] .main` starts below its lowest bulb; the emblem pendants only from 1600 px); on phones the backdrop's figures (nazar, planet, record, branch, leaves, vine, lemons) are a 0.16 watermark, up to 1600 px 0.3, since the page's column reaches the screen's edges. Frames drawn around words on purpose (the Atelier's marquee bulbs) are exempt.
@@ -131,7 +131,7 @@ The owner found the first fonts generic ("AI-looking"). Each world now has a cha
 | Maison | Bodoni Moda | (display) |
 | Anatolia | Aref Ruqaa (Ottoman ruqʿa calligraphy) | (display) |
 | Cosmos | Syncopate | Exo 2 |
-| Jazz | Limelight | Poiret One |
+| Jazz | Limelight | Josefin Sans |
 | Sakura | Zen Antique | (display) |
 | Alchemist | Grenze Gotisch | (display) |
 | Tiki | Kavoon | Karla |
