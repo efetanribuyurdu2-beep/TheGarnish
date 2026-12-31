@@ -1,5 +1,6 @@
 import { COCKTAILS } from "@/core/data/cocktails";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { cardWorld, firstSentence, ldJson, recipeLd } from "@/lib/recipeData";
 import { shownNow } from "@/lib/serverPrefs";
 import { siteUrl } from "@/lib/siteUrl";
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const [{ id }, { lang }] = await Promise.all([params, shownNow()]);
   const c = COCKTAILS.find((x) => x.id === id);
+  if (!c && !id.startsWith("my-")) notFound(); // "my-…" is the visitor's own drink
   const book = bookPage(id);
   return (
     <>
